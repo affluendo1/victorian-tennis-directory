@@ -43,7 +43,7 @@
    const archive=activeHistorySeasonId?archiveGlobalRows():null;
    if(archive?.error)return {rows:[],notice:'This season’s player index could not load.'};
    if(archive&&!archive.rows)return {rows:[],notice:'Loading every section…'};
-   let rows=archive?.rows||DATA.globalPlayers||[];
+   let rows=archive?.rows||associationData().globalPlayers||[];
    if(!activeHistorySeasonId&&window.CustomSections)rows=rows.concat(CustomSections.catalog().flatMap(meta=>archiveGlobalRowsFromSection(CustomSections.payload(meta.section_code),meta)));
    return {rows};
   }

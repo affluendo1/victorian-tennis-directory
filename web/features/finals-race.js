@@ -386,7 +386,7 @@
       for (const card of $$('#fixturesList [data-predict-id]')) {
         const fixture = pending.find(row => row.fixtureId === card.dataset.predictId);
         if (!fixture || !rows.some(row => [fixture.home, fixture.away].includes(row.team) && row.status === 'In contention')) continue;
-        card.insertAdjacentHTML('beforeend', '<small class="race-fixture-tag">Finals race implications</small>');
+        card.querySelector('small')?.insertAdjacentHTML('beforeend', ' <span class="race-fixture-tag">Finals race implications</span>');
       }
       const button = document.createElement('button');
       button.type = 'button';

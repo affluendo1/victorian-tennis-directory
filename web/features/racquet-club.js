@@ -221,7 +221,7 @@
       sections.slice(3).map(tab=>navButton(tab,sections.indexOf(tab))).join('')+'</nav>' : '';
     dialog.innerHTML = header + (mode === 'settings' ? '<div class="rc-body rc-settings">' +
       '<label><input type="checkbox" data-rc-enable data-rc-focus="enable"' + (state.enabled ? ' checked' : '') +
-      '> Enable Gamify the Site</label><p>Earn Tennis Balls while using BRTA Power Ratings. Spin for racquets and trade duplicates for Club Cash.</p>' +
+      '> Enable Gamify the Site</label><p>Earn Tennis Balls while using Victorian Tennis Directory. Spin for racquets and trade duplicates for Club Cash.</p>' +
       '<p>Progress is saved in this browser. Club Cash is fictional.</p>' + (enabled() ?
         '<button class="button primary" data-rc-open data-rc-focus="open">Open Racquet Club</button>' : '') + '</div>' :
       '<div class="rc-shell"'+(presentation?' inert':'')+'>'+desktopNav+'<div class="rc-body" role="region" aria-label="'+panel+'">' + content() +
@@ -265,7 +265,7 @@
       (daily?'Daily pack · '+cash(M.config.dailyPack.cash)+' + '+M.config.dailyPack.balls+' 🎾':'Daily pack claimed')+'</button>'+
       (duplicates?'<button class="button secondary" data-rc-duplicates'+(busy?' disabled':'')+'>Sell duplicates · '+cash(duplicates)+'</button>':'')+'</div>'+
       (state.last && !busy && resultVisible ? resultCard(state.last) : '<p class="rc-spin-note">'+
-        (state.balls?'':'Explore BRTA Power Ratings to earn Tennis Balls.')+'</p>')+'</div></section>';
+        (state.balls?'':'Explore Victorian Tennis Directory to earn Tennis Balls.')+'</p>')+'</div></section>';
   }
 
   function spinProgress(setup) {

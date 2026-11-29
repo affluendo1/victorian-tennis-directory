@@ -2,12 +2,12 @@
 (function(root){'use strict';const R=BRTARefinement,cache=new Map();let limit=150,signature='',openRequest=0;
 function source(view='pairs'){
  if(ratingScope==='section')return{rows:BRTAHistory.withMovement(D,view==='pairs'?'pairs':'singles',ratingRound)};
- const file=view==='pairs'?'pair-search.json':'singles-search.json';let entry=cache.get(file);
+ const file=view==='pairs'?'pair-search.json':'singles-search.json';const key=associationKey(file);let entry=cache.get(key);
  if(!entry){
-   entry={rows:null,error:null};cache.set(file,entry);
+   entry={rows:null,error:null};cache.set(key,entry);
    BRTAActivity.run('Loading search index',async task=>{
      try{
-       const response=await fetch('data/archive/'+file+'?v='+encodeURIComponent(DATA.globalSync.checkedAt||''),{cache:'no-store'});
+       const response=await fetch('data/archive/'+file+'?v='+encodeURIComponent(associationData().globalSync.checkedAt||''),{cache:'no-store'});
        if(!response.ok)throw Error('The complete search index is not available yet.');
        const data=await response.json();
        task.stage(75,'Preparing searchable results…');

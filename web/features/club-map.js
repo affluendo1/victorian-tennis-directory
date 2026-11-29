@@ -1,9 +1,80 @@
 (function (root) {
   'use strict';
   const bounds = [[-38.7, 144.3], [-37.1, 146.3]];
-  const attribution = '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
-    '<a href="https://openmaptiles.org/">OpenMapTiles</a> · ' +
-    '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const streets = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const attribution = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const addresses = new Map();
+  let lastLookup = 0;
+
+  function addressLookup(lat, lng) {
+    const key = lat.toFixed(5) + ',' + lng.toFixed(5);
+    if (addresses.has(key)) return addresses.get(key);
+    if (Date.now()-lastLookup < 1100) return Promise.reject(Error('Wait a moment and try again.'));
+    lastLookup=Date.now();
+    const url = new URL('https://nominatim.openstreetmap.org/reverse');
+    url.search = new URLSearchParams({lat,lon:lng,format:'jsonv2',zoom:18});
+    const lookup = fetch(url,{signal:AbortSignal.timeout(7000)}).then(async response=>{
+      if(!response.ok)throw Error('Address lookup unavailable.');
+      const data=await response.json();
+      return data.display_name || 'No street address found here.';
+    }).catch(error=>{addresses.delete(key);throw error;});
+    addresses.set(key,lookup);
+    return lookup;
+  }
+
+  function pinTools(L,map) {
+    let placing = false, pin;
+    const control = L.control({position:'topright'});
+    control.onAdd = () => {
+      const button = document.createElement('button');
+      button.type='button';
+      button.className='vtd-map-pin';
+      button.textContent='Drop pin';
+      button.setAttribute('aria-pressed','false');
+      L.DomEvent.disableClickPropagation(button);
+      button.addEventListener('click',()=>{
+        placing=!placing;
+        button.setAttribute('aria-pressed',String(placing));
+        button.textContent=placing?'Select a spot':'Drop pin';
+        map.getContainer().classList.toggle('vtd-pin-placing',placing);
+      });
+      const drop = ({latlng}) => {
+        if (!placing) return;
+        button.click();
+        pin?.remove();
+        pin=L.marker(latlng,{draggable:true}).addTo(map);
+        const popup = () => {
+          const point=pin.getLatLng();
+          const body=document.createElement('div');
+          const status=document.createElement('p');
+          status.textContent=point.lat.toFixed(5)+', '+point.lng.toFixed(5);
+          const lookup=document.createElement('button');
+          lookup.type='button';
+          lookup.textContent='Look up address';
+          lookup.onclick=async()=>{
+            lookup.disabled=true;
+            status.textContent='Looking up address…';
+            try { status.textContent=await addressLookup(point.lat,point.lng); }
+            catch (error) { status.textContent=error.message || 'Address lookup unavailable.'; lookup.disabled=false; }
+          };
+          const remove=document.createElement('button');
+          remove.type='button';
+          remove.textContent='Remove pin';
+          remove.onclick=()=>{pin?.remove();pin=null;};
+          body.append(status,lookup,remove);
+          pin.bindPopup(body).openPopup();
+        };
+        pin.on('dragend',popup);
+        popup();
+      };
+      map.on('click',drop);
+      button.addEventListener('keydown',event=>{
+        if(placing && event.key==='Enter'){event.preventDefault();drop({latlng:map.getCenter()});}
+      });
+      return button;
+    };
+    control.addTo(map);
+  }
 
   function inside(coordinates) {
     return coordinates && Number.isFinite(coordinates.latitude) && Number.isFinite(coordinates.longitude) &&
@@ -33,7 +104,7 @@
     });
   }
 
-  let loading, tileSource;
+  let loading;
   function load() {
     if (!loading) loading = (async () => {
       if (!root.L) {
@@ -43,42 +114,10 @@
         document.head.append(css);
         await script('web/vendor/leaflet/leaflet.js');
       }
-      if (!root.L.vectorGrid) await script('web/vendor/leaflet/Leaflet.VectorGrid.bundled.js');
       return root.L;
     })().catch(error => { loading = null; throw error; });
     return loading;
   }
-
-  function tiles() {
-    if (!tileSource) tileSource = (async () => {
-      const response = await fetch('https://tiles.openfreemap.org/planet', { signal: AbortSignal.timeout(4500) });
-      if (!response.ok) throw Error('Street tiles unavailable.');
-      const source = await response.json();
-      if (!source.tiles?.length) throw Error('Street tiles unavailable.');
-      return source;
-    })().catch(error => { tileSource = null; throw error; });
-    return tileSource;
-  }
-
-  const area = fillColor => ({ fill: true, fillColor, fillOpacity: 1, stroke: false });
-  const line = (color, weight) => ({ color, weight, opacity: .95, fill: false });
-  const styles = {
-    water: area('#a4cde4'),
-    waterway: line('#a4cde4', 1.8),
-    landcover: properties => area(properties.class === 'wood' ? '#c5dbc4' : '#dce8ca'),
-    landuse: properties => area(properties.class === 'residential' ? '#efece2' : '#e7e7d4'),
-    park: area('#cce3c4'),
-    building: (properties, zoom) => zoom >= 15 ? area('#ded4c7') : [],
-    transportation: (properties, zoom) => {
-      const major = ['motorway', 'trunk', 'primary', 'secondary'].includes(properties.class);
-      if (zoom < 12 && !major) return [];
-      return [line(major ? '#e1bc7d' : '#dad4c8', major ? 4 : 2.7),
-        line(major ? '#fff1c0' : '#fffdfa', major ? 2.7 : 1.8)];
-    },
-    boundary: line('#aaa8a1', .8),
-    place: [], housenumber: [], transportation_name: [], water_name: [],
-    poi: [], aeroway: [], mountain_peak: [], aerodrome_label: []
-  };
 
   async function mountNetwork(container, clubs, onClubSelect, { signal, onTileError = () => {}, selectedId } = {}) {
     const L = await load();
@@ -111,25 +150,20 @@
     }
 
     let destroyed = false;
-    const ready = tiles().then(source => {
-      if (destroyed) return;
-      const grid = L.vectorGrid.protobuf(source.tiles[0], {
-        vectorTileLayerStyles: styles, rendererFactory: L.canvas.tile,
-        interactive: false, bounds, noWrap: true, maxNativeZoom: source.maxzoom || 14
-      });
-      return new Promise(resolve => {
-        const timeout = setTimeout(settle, 2200);
-        function settle() {
-          clearTimeout(timeout);
-          grid.off('load', settle);
-          signal?.removeEventListener('abort', settle);
-          resolve();
-        }
-        grid.once('load', settle);
-        signal?.addEventListener('abort', settle, { once: true });
-        grid.on('tileerror', onTileError).addTo(map);
-      });
-    }).catch(() => { if (!destroyed) onTileError(); });
+    pinTools(L,map);
+    const layer=L.tileLayer(streets,{attribution,maxZoom:19,noWrap:true,referrerPolicy:'strict-origin-when-cross-origin'});
+    const ready=new Promise(resolve=>{
+      const timeout = setTimeout(settle, 3000);
+      function settle(){
+        clearTimeout(timeout);
+        layer.off('load',settle);
+        signal?.removeEventListener('abort',settle);
+        resolve();
+      }
+      layer.once('load',settle);
+      signal?.addEventListener('abort',settle,{once:true});
+      layer.on('tileerror',onTileError).addTo(map);
+    });
 
     const observer = new ResizeObserver(() => {
       if (destroyed) return;

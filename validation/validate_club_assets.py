@@ -45,11 +45,26 @@ def validate():
         for ref in re.findall(r'url\([\'"]?([^\)\'\"]+)', css.read_text()):
             if not ref.startswith(('data:', 'http', '#')):
                 assert (css.parent/ref).is_file(), f'Missing CSS image: {ref}'
-    # these assets are not part of the startup shell.
-    for file in [ROOT/'index.html', ROOT/'sw.js']:
-        assert 'leaflet-markercluster' not in file.read_text()
-        assert 'assets/associations/' not in file.read_text()
-    print(f'Validated {len(logos)} association marks, {len(vendors)} pinned packages, image references and startup wiring.')
+    registry = json.loads((ROOT / 'data/associations.json').read_text())['associations']
+    release_logos = {}
+    for profile in registry:
+        if 'release_logo' not in profile:
+            continue
+        ref = profile['release_logo']
+        path = (ROOT / ref).resolve()
+        assert path.is_relative_to(ROOT / 'assets/associations'), ref
+        blob = path.read_bytes()
+        assert blob.startswith(b'\x89PNG\r\n\x1a\n'), ref
+        assert min(struct.unpack('>II', blob[16:24])) >= 1200, f'Expected a full-resolution mark: {ref}'
+        release_logos[profile['id']] = ref
+    assert set(release_logos) == ASSOCIATIONS - {'mdjta'}
+    published = {release_logos[profile['id']] for profile in registry
+                 if profile['status'] == 'published' and profile['id'] in release_logos}
+    for file in [ROOT / 'index.html', ROOT / 'sw.js']:
+        source = file.read_text()
+        assert 'leaflet-markercluster' not in source
+        assert set(re.findall(r'assets/associations/[a-z0-9/.-]+', source)) <= published
+    print(f'Validated {len(logos)} original marks, {len(release_logos)} release marks and {len(vendors)} pinned packages.')
 
 if __name__ == '__main__':
     validate()

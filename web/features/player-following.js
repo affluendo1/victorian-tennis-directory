@@ -10,16 +10,20 @@ window.BRTAPlayerFollowing = (() => {
   const locations = rows => [...new Set(rows.map(row =>
     [row.team, row.competitionLabel, row.sectionLabel].filter(Boolean).join(' · ')))];
   function setup({host, badge, careers, open, analytics, loadResults, openResults}) {
-    const saved = read(storageKey, {});
-    const state = {
-      pins: Array.isArray(saved.pins) ? saved.pins.filter(pin => Array.isArray(pin.anchors)) : [],
-      checkedLegacy: !!saved.checkedLegacy,
-    };
+    let activeKey = associationKey(storageKey);
+    function readState(key) {
+      const saved = read(key,{});
+      return {
+        pins:Array.isArray(saved.pins) ? saved.pins.filter(pin => Array.isArray(pin.anchors)) : [],
+        checkedLegacy:key !== storageKey || !!saved.checkedLegacy
+      };
+    }
+    let state = readState(activeKey);
     let model, report, request, visible, resultRequest, opening = false, checkedAt = 0;
     let sections = new Map(), loadingPaths = new Set(), feed = {slides:[], unread:[], tracking:[]};
     const candidates = new Map();
     const notifications = new Map();
-    const save = () => localStorage.setItem(storageKey, JSON.stringify(state));
+    const save = () => localStorage.setItem(activeKey, JSON.stringify(state));
     const anchor = row => ({
       player: row.player, team: row.team, seasonKey: row.seasonKey, seasonLabel: row.seasonLabel,
       sectionCode: row.sectionCode, competitionCode: row.competitionCode,
@@ -135,7 +139,8 @@ window.BRTAPlayerFollowing = (() => {
         return refreshResults(task, true);
       }
       loadingPaths = new Set(paths);
-      resultRequest = (async () => {
+      const startingState = state;
+      const job = (async () => {
         const fresh = new Map(sections);
         let next = 0, completed = 0;
         await Promise.all(Array.from({length: Math.min(4, paths.length)}, async () => {
@@ -146,13 +151,14 @@ window.BRTAPlayerFollowing = (() => {
             task?.stage(20 + 65 * ++completed / paths.length, 'Checked ' + completed + ' of ' + paths.length + ' followed sections');
           }
         }));
+        if (state !== startingState) return feed;
         sections = fresh;
         checkedAt = Date.now();
         paintResults();
         if (!host.hidden && !opening) draw();
         return feed;
-      })().finally(() => { resultRequest = null; });
-      return resultRequest;
+      })().finally(() => { if (resultRequest === job) resultRequest = null; });
+      return resultRequest = job;
     }
     async function viewResults(button) {
       if (opening) return;
@@ -195,7 +201,9 @@ window.BRTAPlayerFollowing = (() => {
     }
     function refresh() {
       if (request) return request;
-      request = Promise.all([careers(), analytics()]).then(([found, comparison]) => {
+      const startingState = state;
+      const job = Promise.all([careers(), analytics()]).then(([found, comparison]) => {
+        if (state !== startingState) return;
         model = found;
         report = comparison;
         migrate();
@@ -204,9 +212,9 @@ window.BRTAPlayerFollowing = (() => {
         refreshStars();
         if (!host.hidden) draw();
         return refreshResults();
-      }).catch(() => { if (!host.hidden) host.innerHTML = '<p>Player records could not be loaded.</p><button type="button" class="button secondary" data-follow-retry>Try again</button>'; })
-        .finally(() => { request = null; });
-      return request;
+      }).catch(() => { if (state === startingState && !host.hidden) host.innerHTML = '<p>Player records could not be loaded.</p><button type="button" class="button secondary" data-follow-retry>Try again</button>'; })
+        .finally(() => { if (request === job) request = null; });
+      return request = job;
     }
     function ranking(people) {
       const records = new Map();
@@ -219,7 +227,7 @@ window.BRTAPlayerFollowing = (() => {
         '<div class="following-rank"><div><span>Rank</span><strong>#' + rank + '<small> / ' + count + '</small></strong></div>' +
         '<div><span>Match record</span><strong>' + wins + '–' + (matches - wins) + '</strong></div>' +
         '<small class="following-rank-context">' +
-        (ladders > 1 ? ladders + ' calibrated BRTA ladders' : esc(competitionLabel(pool.split('/')[0]).split(' - ')[0]) + ' comparison group') +
+        (ladders > 1 ? ladders + ' calibrated ladders' : esc(competitionLabel(pool.split('/')[0]).split(' - ')[0]) + ' comparison group') +
         '</small></div>').join('');
     }
     function draw() {
@@ -322,6 +330,17 @@ window.BRTAPlayerFollowing = (() => {
       const active = [...document.querySelectorAll('[data-player-follow]')].find(item =>
         item.dataset.playerFollow === person.id && item.getClientRects().length);
       active?.focus({preventScroll: true});
+    });
+    window.addEventListener('vtd-association-change',() => {
+      activeKey = associationKey(storageKey);
+      state = readState(activeKey);
+      model = report = request = resultRequest = null;
+      sections = new Map();
+      loadingPaths = new Set();
+      checkedAt = 0;
+      candidates.clear();
+      notifications.clear();
+      paintResults();
     });
     window.addEventListener('brta-section-ready', () => {
       if (state.pins.length) refresh();

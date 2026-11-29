@@ -83,7 +83,7 @@
     });
   }
 
-  async function run(title, work, { priority = 0, message = 'Getting ready…', key = priority ? 'navigation' : null } = {}) {
+  async function run(title, work, { priority = 0, message = 'Getting ready…', key = priority ? 'navigation' : null, delay = 100 } = {}) {
     const job = { title, message, percent: 2, priority, key, started: performance.now(), ready: false };
     if (key) for (const previous of pending) {
       if (previous.key !== key) continue;
@@ -91,12 +91,13 @@
       pending.delete(previous);
     }
     pending.add(job);
+    if (!delay) job.ready = true;
     if (job.ready) draw();
-    const timer = setTimeout(() => {
+    const timer = delay ? setTimeout(() => {
       if (!pending.has(job)) return;
       job.ready = true;
       draw();
-    }, 100);
+    }, delay) : null;
     const task = {
       stage(value, label) {
         if (!pending.has(job)) return;

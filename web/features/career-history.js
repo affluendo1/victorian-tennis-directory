@@ -146,8 +146,13 @@
   const disciplineButtons = (value, attribute) => '<div class="skill-disciplines" role="group" aria-label="Discipline">'+
     Object.entries(disciplines).map(([key,text])=>'<button type="button" '+attribute+'="'+key+'" aria-pressed="'+(key===value)+'">'+text+'</button>').join('') + '</div>';
   const slotLabel = slot => ['Aut','Win','Spr','Sum'][slot % 4] + ' ’' + String(Math.floor(slot/4)).slice(-2);
-  function timeline(history, {seriesKey = point => point.pool, seriesLabel = ladderLabel, seriesIndex = null, legend = true, zoom = false, tight = false} = {}) {
-    const points = history.map(point=>({...point, slot:seasonSlot(point.row.seasonLabel,point.date)}))
+  function timeline(history, {
+    seriesKey = point => point.pool, seriesLabel = ladderLabel, seriesIndex = null,
+    legend = true, zoom = false, tight = false,
+    position = point => seasonSlot(point.row.seasonLabel,point.date), tickLabel = slotLabel,
+    axisSlots, description = 'Estimated playing skill by season and competition'
+  } = {}) {
+    const points = history.map(point=>({...point, slot:position(point)}))
       .filter(point => Number.isFinite(point.slot)).sort((a,b) => a.slot - b.slot);
     if (!points.length) return '<p class="skill-chart-empty">No season ratings for this discipline.</p>';
     const series = new Map();
@@ -157,8 +162,9 @@
       const previous = series.get(key).get(point.slot);
       if (!previous || point.count>previous.count) series.get(key).set(point.slot, point);
     }
-    const left=50,right=548,top=13,bottom=zoom?195:148;
-    const first=points[0].slot,last=points.at(-1).slot;
+    const width=axisSlots ? 680 : 560;
+    const left=50,right=width-12,top=13,bottom=zoom?195:148;
+    const first=axisSlots?.[0] ?? points[0].slot,last=axisSlots?.at(-1) ?? points.at(-1).slot;
     const pad = first===last ? 1 : .22;
     const x = slot => left + (slot-first+pad)/(last-first+2*pad)*(right-left);
     const ratings = points.map(point=>point.rating);
@@ -171,12 +177,12 @@
     const firstTick=Math.ceil(low/interval)*interval;
     const y = rating => bottom - (rating-low)/(high-low)*(bottom-top);
     const slots=[...new Set(points.map(point=>point.slot))];
-    const ticks=slots.length<=5?slots:[first,Math.round((2*first+last)/3),Math.round((first+2*last)/3),last];
+    const ticks=axisSlots || (slots.length<=5?slots:[first,Math.round((2*first+last)/3),Math.round((first+2*last)/3),last]);
     const grid = Array.from({length:Math.floor((high-firstTick)/interval)+1},(_,i)=>{
       const value=firstTick+i*interval,at=y(value);
       return '<path d="M'+left+' '+at+'H'+right+'"/><text x="'+(left-8)+'" y="'+(at+4)+'" text-anchor="end">'+value+'</text>';
     }).join('')+ticks.map((slot,i)=>'<text x="'+x(slot)+'" y="'+(bottom+18)+'" text-anchor="'+
-      (ticks.length===1?'middle':i===0?'start':i===ticks.length-1?'end':'middle')+'">'+slotLabel(slot)+'</text>').join('');
+      (ticks.length===1?'middle':i===0?'start':i===ticks.length-1?'end':'middle')+'">'+esc(tickLabel(slot))+'</text>').join('');
     let lines='', keyHTML='';
     for (const [index,[key,seasons]] of [...series].entries()) {
       const entries=[...seasons.values()], id=seriesIndex?seriesIndex(key):index, color=colour(id);
@@ -192,7 +198,7 @@
         }).join('')+'</g>';
       keyHTML+='<li><i style="background:'+color+'" aria-hidden="true"></i>'+esc(seriesLabel(entries[0]))+'</li>';
     }
-    return '<svg viewBox="0 0 560 '+(bottom+28)+'" role="img" aria-label="Estimated playing skill by season and competition">'+
+    return '<svg viewBox="0 0 '+width+' '+(bottom+28)+'" role="img" aria-label="'+esc(description)+'">'+
       '<g class="career99-axes">'+grid+'</g>'+lines+'</svg>'+(legend?'<ul class="career99-legend">'+keyHTML+'</ul>':'')+emergencyNotes(points,seriesLabel);
   }
 

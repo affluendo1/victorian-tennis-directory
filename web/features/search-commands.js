@@ -1,22 +1,25 @@
 (function(){
  const normal=renderRatings;let history=null,historyError=null,historyPending=false;
+ window.addEventListener('vtd-association-change',()=>{history=null;historyError=null;historyPending=false});
  function rowsForHistory(){
    if(history)return history;
    if(historyError||historyPending)return null;
+   const association=window.VTDData?.currentId();
    historyPending=true;
    const load=async task=>{
      try{
-       const response=await fetch('data/archive/rating-search.json?v='+encodeURIComponent(DATA.globalSync.checkedAt||''),{cache:'no-store'});
+       const response=await fetch('data/archive/rating-search.json?v='+encodeURIComponent(associationData().globalSync.checkedAt||''),{cache:'no-store'});
        if(!response.ok)throw Error('Search statistics are not available yet.');
        const data=await response.json();
        task?.stage(75,'Preparing historical rating statistics…');
+       if(association!==window.VTDData?.currentId())return null;
        history={};
        for(const cohort of ['all','ranked']){
          history[cohort]={};
          for(const [view,rows] of Object.entries(data[cohort]))history[cohort][view]=rows.map(([section,player,team,rating,wins,losses,gf,ga,qualified])=>({...data.sections[section],player,team,rating,wins,losses,gf,ga,qualified}));
        }
-     }catch(error){history=null;historyError=error.message;return false}
-     finally{historyPending=false;if(ratingScope==='history')renderRatings()}
+     }catch(error){if(association===window.VTDData?.currentId()){history=null;historyError=error.message}return false}
+     finally{if(association===window.VTDData?.currentId()){historyPending=false;if(ratingScope==='history')renderRatings()}}
    };
    if(activePage==='ratings')BRTAActivity.run('Loading historical ratings',load);else load();
    return null;
@@ -27,7 +30,7 @@
  else if(ratingScope==='all'){const archived=activeHistorySeasonId?archiveGlobalRows():null;rows=archived&&!archived.rows?[]:globalRatingRows(archived?.rows);if(archived&&!archived.rows){rows=[];notice=archived.error?'Could not load this season.':'Loading sections…'}}
  else rows=currentRows().rows;
  rows=rows.filter(r=>ratingScope==='section'||(!r.is_custom&&!String(r.sectionCode||'').startsWith('local-'))).map(r=>({...r,wins:r.wins??((r.s?.wins||0)+(r.d?.wins||0)),losses:r.losses??((r.s?.losses||0)+(r.d?.losses||0)),gf:r.gf??((r.s?.gf||0)+(r.d?.gf||0)),ga:r.ga??((r.s?.ga||0)+(r.d?.ga||0))})).filter(r=>showProv||(external?r.qualified:BRTAHistory.qualified(r,ratingView))).filter(r=>external||!$('#teamFilter').value||r.team===$('#teamFilter').value);
- const result=BRTASearchCommands.select(rows,q);$('#ratingsTitle').textContent=ratingInfo[ratingView][0]+' · '+q;$('#ratingsDesc').textContent=(ratingScope==='history'?'All published Saturday and Sunday history · published RM3 ratings':ratingScope==='all'?'All sections in this season':'This section')+'. Ranked entries only unless Provisional entries is enabled.';$('#ratingsHint').textContent=external?'Section ratings are fitted independently.':'';$('#teamFilter').disabled=external;renderBandInfo({bounds:[]});$('#ratingFilters').classList.remove('hidden');
+ const result=BRTASearchCommands.select(rows,q);$('#ratingsTitle').textContent=ratingInfo[ratingView][0]+' · '+q;$('#ratingsDesc').textContent=(ratingScope==='history'?'All published association history · published RM3 ratings':ratingScope==='all'?'All sections in this season':'This section')+'. Ranked entries only unless Provisional entries is enabled.';$('#ratingsHint').textContent=external?'Section ratings are fitted independently.':'';$('#teamFilter').disabled=external;renderBandInfo({bounds:[]});$('#ratingFilters').classList.remove('hidden');
  $('#ratingHead').innerHTML='<tr><th>Player / pair</th><th>Team</th>'+(external?'<th>Section / season</th>':'')+'<th>Power</th><th>W–L</th><th>Game %</th></tr>';
  $('#ratingBody').innerHTML=result.map(r=>'<tr><td>'+(external?globalPersonButton(r):ratingView==='pairs'?lab8PairLink(r.player,ratingRound):ratingPerson(r))+'</td><td>'+teamName(r.team)+'</td>'+(external?'<td>'+esc([r.sectionLabel,r.competitionLabel,r.seasonLabel].filter(Boolean).join(' · '))+'</td>':'')+'<td><b>'+r.rating+'</b></td><td>'+r.wins+'–'+r.losses+'</td><td>'+(r.gf+r.ga?(100*r.gf/(r.gf+r.ga)).toFixed(1)+'%':'—')+'</td></tr>').join('')||'<tr><td colspan="6">'+esc(notice||'No eligible entries.')+'</td></tr>';
  };

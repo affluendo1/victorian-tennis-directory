@@ -6,11 +6,12 @@
 
  const pending=f=>['Scheduled','Missing Result','Pending'].includes(f.status);
  const bye=f=>f.status==='Bye'||[f.home,f.away].some(team=>/^byes?$/i.test(String(team).trim()));
+ const usesLegacySchedule=data=>!data.meta?.association||data.meta.legacy_schedule_defaults===true;
  function stage(data,g){
   const named=[g.stage,g.label].map(value=>String(value||'').replace(/[_–—-]+/g,' '));
   if(named.some(value=>/^(?:semi ?finals?|s\.?f\.?)(?:\b|$)/i.test(value)))return 'semi_final';
   if(named.some(value=>/^(?:grand ?finals?|finals?|g\.?f\.?)(?:\b|$)/i.test(value)))return 'grand_final';
-  if(!data.meta?.is_custom&&!data.meta?.competition_rules&&Number(g.round)>(Number(data.meta?.regular_season_rounds)||14))
+  if(usesLegacySchedule(data)&&!data.meta?.is_custom&&!data.meta?.competition_rules&&Number(g.round)>(Number(data.meta?.regular_season_rounds)||14))
    return Number(g.round)===(Number(data.meta?.regular_season_rounds)||14)+1?'semi_final':'grand_final';
   return 'regular';
  }
@@ -28,7 +29,7 @@
   const played=new Set(regularResults.filter(f=>!pending(f)).map(fixtureKey));
   const missing=regular.filter(f=>!bye(f)&&pending(f)&&!played.has(fixtureKey(f)));
   const lastRound=Math.max(0,...regular.map(f=>Number(f.round)||0));
-  const expected=Number(data.meta?.regular_season_rounds)||(data.meta?.is_custom||data.meta?.competition_rules?lastRound:Math.max(14,lastRound));
+  const expected=Number(data.meta?.regular_season_rounds)||(data.meta?.is_custom||data.meta?.competition_rules||!usesLegacySchedule(data)?lastRound:Math.max(14,lastRound));
   const k=data.knockout||{};
   const playoffFixtures=all.flatMap(g=>(g.fixtures||[]).map(f=>withGroup(g,f)).filter(f=>!counts(data,f)&&!bye(f)));
   const roundCount=new Set(regularResults.filter(f=>!pending(f)).map(f=>String(f.round))).size;
@@ -78,8 +79,29 @@
  }
  function current(data){const calendar=(data.results||[]).filter(g=>counts(data,g)).filter(g=>(g.fixtures||[]).some(f=>!['Scheduled','Bye','Missing Result'].includes(f.status))).sort((a,b)=>Number(a.round)-Number(b.round)),latest=calendar.at(-1),past=new Map((data.standings||[]).map(r=>[r.team,blank(r.team)]));for(const g of calendar.filter(g=>Number(g.round)<Number(latest?.round)))for(const f of g.fixtures||[])if(counts(data,{...g,...f}))add(past,f);const before=new Map(order([...past.values()]).map(r=>[r.team,r]));return(data.standings||[]).map((r,i)=>{const prior=before.get(r.team),position=r.officialPosition||i+1;return{...r,position,positionChange:calendar.length>1&&!prior?.ambiguousPosition?prior.position-position:null,pointsChange:latest?Number(r.points)-Number(prior?.points||0):null}})}
  function project(data,fixtures){fixtures=fixtures.filter(f=>counts(data,f));const source=current(data);if(!fixtures.length)return source.map(r=>({...r,positionChange:0,pointsChange:0}));const rows=new Map(source.map(r=>[r.team,{...blank(r.team),...r,officialWins:undefined,officialDraws:undefined,officialLosses:undefined,officialPercentage:undefined,officialPosition:undefined}])),prior=new Map(source.map(r=>[r.team,r]));for(const f of fixtures)add(rows,f);const known=fixtures.every(f=>Number.isFinite(f.homePoints)&&Number.isFinite(f.awayPoints));return order([...rows.values()]).map(r=>({...r,position:known?r.position:null,points:known?r.points:null,pointsChange:known?r.points-prior.get(r.team).points:null,positionChange:known&&!r.ambiguousPosition?prior.get(r.team).position-r.position:null}))}
+ function projectedQualifiers(data,round,fixtures,rows){
+  const info=season(data);
+  const last=Number(data.meta?.regular_season_rounds)||(data.meta?.is_custom||data.meta?.competition_rules||!usesLegacySchedule(data)?info.lastRound:14);
+  const places=data.meta?.semifinalPlaces??(usesLegacySchedule(data)||data.meta?.is_custom?4:0);
+  const qualifiers=new Set();
+  if(Number(round)!==last||!places||rows.length<places||rows.some(row=>row.points==null||row.position==null))return null;
+  const completed=new Set(fixtures.filter(f=>counts(data,f)).map(fixtureKey));
+  if(!completed.size)return null;
+  for(const group of [...info.results,...info.fixtures])for(const fixture of group.fixtures||[]){
+   const entry=withGroup(group,fixture),key=fixtureKey(entry);
+   if(counts(data,entry)&&!pending(entry))completed.add(key);
+  }
+  for(const group of [...info.results,...info.fixtures])for(const fixture of group.fixtures||[]){
+   const entry=withGroup(group,fixture);
+   if(counts(data,entry)&&!bye(entry)&&pending(entry)&&!completed.has(fixtureKey(entry)))return null;
+  }
+  const cutoff=rows[places-1],below=rows[places];
+  if(below&&below.points===cutoff.points&&percentage(below)===percentage(cutoff))return null;
+  for(const row of rows.slice(0,places))qualifiers.add(row.team);
+  return qualifiers;
+ }
  function rounds(data){return(data.results||[]).filter(g=>counts(data,g)&&(g.fixtures||[]).some(f=>!['Scheduled','Bye','Missing Result'].includes(f.status))).map(g=>({round:Number(g.round),date:g.date,label:g.label||'Round '+g.round})).sort((a,b)=>a.round-b.round)}
  function at(data,round){const names=(data.standings||[]).map(r=>r.team),calendar=rounds(data).filter(g=>g.round<=round),now=calendar.at(-1)?.round,previous=calendar.at(-2)?.round;function snapshot(limit){const rows=new Map(names.map(team=>[team,blank(team)]));let known=true;for(const g of data.results||[])if(Number(g.round)<=limit&&counts(data,g))for(const f of g.fixtures||[])if(counts(data,{...g,...f})){if(!['Scheduled','Bye','Missing Result'].includes(f.status)&&(!Number.isFinite(f.homePoints)||!Number.isFinite(f.awayPoints)))known=false;add(rows,f)}return order([...rows.values()]).map(r=>({...r,points:known?r.points:null,position:known?r.position:null}))}const old=new Map(snapshot(previous??0).map(r=>[r.team,r]));return snapshot(now??0).map(r=>{const before=old.get(r.team);return{...r,positionChange:previous!=null&&r.position!=null&&before.position!=null&&!before.ambiguousPosition?before.position-r.position:null,pointsChange:r.points!=null&&before.points!=null?r.points-before.points:null}})}
- const api={percentage,order,current,project,counts,stage,season,prepare,pending,rounds,at};root.BRTAStandings=api;if(typeof module!=='undefined')module.exports=api;
+ const api={percentage,order,current,project,projectedQualifiers,counts,stage,season,prepare,pending,rounds,at};root.BRTAStandings=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
 /* BRTA Power Ratings 9.9g */

@@ -48,16 +48,6 @@
 .clubs9-alltime { margin-top: 14px; }
 .clubs9-map-frame { border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; }
 #clubs9Map { height: clamp(280px, 36vw, 415px); background: #f0eee5; isolation: isolate; }
-.clubs9-location:fullscreen, .clubs9-location.clubs9-map-expanded {
-  display: flex; flex-direction: column; padding: 18px;
-  border: 0; border-radius: 0; color: var(--text-color); background: var(--surface-raised);
-}
-.clubs9-location.clubs9-map-expanded { position: fixed; inset: 0; z-index: 10000; }
-.clubs9-location:fullscreen .clubs9-map-frame, .clubs9-location.clubs9-map-expanded .clubs9-map-frame {
-  flex: 1; display: flex; min-height: 0;
-}
-.clubs9-location:fullscreen #clubs9Map, .clubs9-location.clubs9-map-expanded #clubs9Map { flex: 1; height: auto; }
-body:has(.clubs9-map-expanded) { overflow: hidden; }
 .clubs9-logistics { margin: 12px 0; }
 .clubs9-logistics div {
   display: grid; grid-template-columns: minmax(85px, .8fr) minmax(0, 1.2fr);

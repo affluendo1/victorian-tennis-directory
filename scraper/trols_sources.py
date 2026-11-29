@@ -6,6 +6,8 @@ another association's controls is not evidence that its scoring rules are known.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+from pathlib import Path
 import re
 from urllib.parse import quote, urljoin, urlparse
 
@@ -47,20 +49,26 @@ class Association:
         return ':'.join(quote(v, safe='') for v in (self.key, season_id, kind, source_id))
 
 
-ASSOCIATIONS = {a.key: a for a in (
-    Association('brta', 'Bayside Regional Tennis', production_enabled=True),
-    Association('bdta', 'Berwick & District Tennis'),
-    Association('bdnta', 'Blackburn & District Night Tennis'),
-    Association('dvta', 'Diamond Valley Tennis'),
-    Association('erta', 'Eastern Region Tennis'),
-    Association('hdta', 'Heidelberg & Districts Tennis'),
-    Association('ldnta', 'Lilydale & Districts Night Tennis'),
-    Association('metro', 'Metro Masters Tennis'),
-    Association('mdjta', 'Moorabbin & District Junior Tennis', active=False),
-    Association('nejta', 'North Eastern Junior Tennis'),
-    Association('nentg', 'North Eastern Night Tennis Group'),
-    Association('wdta', 'Waverley Tennis'),
-)}
+REGISTRY = Path(__file__).resolve().parents[1] / 'data' / 'associations.json'
+
+
+def configured_associations() -> dict[str, Association]:
+    profiles = {}
+    for row in json.loads(REGISTRY.read_text(encoding='utf-8'))['associations']:
+        if row.get('source') != 'trols':
+            continue
+        profile = Association(
+            row['id'], row['name'],
+            active=row['status'] != 'archived',
+            production_enabled=bool(row.get('production_collector')),
+        )
+        if profile.key in profiles:
+            raise ValueError(f'Duplicate TROLS association {profile.key}')
+        profiles[profile.key] = profile
+    return profiles
+
+
+ASSOCIATIONS = configured_associations()
 
 
 def discover_associations(html: str) -> list[dict]:

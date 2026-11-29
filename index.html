@@ -17,24 +17,24 @@
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta id="themeColor" name="theme-color" content="#101318">
-  <meta name="application-name" content="BRTA Power Ratings">
+  <meta name="application-name" content="Victorian Tennis Directory">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BRTA Ratings">
+  <meta name="apple-mobile-web-app-title" content="VTD">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/brta-icon-180.png?v=8521">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/brta-icon-192.png">
-  <link rel="manifest" href="manifest.webmanifest?v=8521">
-  <title>BRTA Power Ratings | Tennis Results &amp; Standings</title>
-  <meta name="description" content="Check BRTA tennis results, fixtures, standings and player ratings across seven Melbourne competitions. Browse current and past seasons.">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/vtd/icon-180.png?v=vtd-home">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/vtd/icon-192.png?v=vtd-home">
+  <link rel="manifest" href="manifest.webmanifest?v=vtd-home">
+  <title>Victorian Tennis Directory | Results &amp; Standings</title>
+  <meta name="description" content="Explore Victorian tennis competitions. Find results, fixtures, standings, clubs and player ratings.">
   <link rel="canonical" href="https://affluendo1.github.io/brta-power-ratings/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="BRTA Power Ratings">
-  <meta property="og:title" content="BRTA Power Ratings | Tennis Results &amp; Standings">
-  <meta property="og:description" content="Check BRTA tennis results, fixtures, standings and player ratings across seven Melbourne competitions. Browse current and past seasons.">
+  <meta property="og:site_name" content="Victorian Tennis Directory">
+  <meta property="og:title" content="Victorian Tennis Directory | Results &amp; Standings">
+  <meta property="og:description" content="Explore Victorian tennis competitions. Find results, fixtures, standings, clubs and player ratings.">
   <meta property="og:url" content="https://affluendo1.github.io/brta-power-ratings/">
-  <meta property="og:image" content="https://affluendo1.github.io/brta-power-ratings/assets/brta-icon-512.png">
-  <meta property="og:image:alt" content="BRTA Power Ratings logo">
+  <meta property="og:image" content="https://affluendo1.github.io/brta-power-ratings/assets/vtd/light-mark.webp">
+  <meta property="og:image:alt" content="Victorian Tennis Directory logo">
   <style>
     #royalArchive.hidden{display:none!important}
     .auxiliary-reveal{animation:auxiliary-row-in .3s ease both}
@@ -64,7 +64,7 @@
 <link rel="stylesheet" href="web/styles/update841.css?v=99j-1">
 <link rel="stylesheet" href="web/styles/mini-updates.css?v=99999">
 <link rel="stylesheet" href="web/styles/update853.css?v=8544">
-<link rel="stylesheet" href="web/styles/clubs.css?v=99b">
+<link rel="stylesheet" href="web/styles/clubs.css?v=10-mobile-maps">
 <link rel="stylesheet" href="web/styles/model-vault.css?v=91011">
 <link rel="stylesheet" href="web/styles/archive-secret.css?v=9113">
 <link rel="stylesheet" href="web/styles/release91.css?v=99j-1">
@@ -73,17 +73,23 @@
 <link rel="stylesheet" href="web/styles/tutorials.css?v=914">
 <link rel="stylesheet" href="web/styles/players.css?v=99c">
 <link rel="stylesheet" href="web/styles/career-history.css?v=99j-3">
+<link rel="stylesheet" href="web/styles/vtd.css?v=10-mobile-maps">
 </head>
 <body>
 <header class="site-header">
   <div class="brand-block">
-    <button id="brandLogoSecret" class="brand-logo-button" type="button" aria-label="Open logo message" aria-haspopup="dialog" aria-controls="logoSecretOverlay"><img class="brand-logo" src="assets/brta-logo.png?v=8521" alt="" width="76" height="76"></button>
-    <div class="brand-copy"><div class="brand">BRTA Power Ratings</div>
-    <div class="subtitle" id="sectionSubtitle">Saturday &amp; Sunday AM · Spring 2026</div></div>
+    <a class="vtd-brand-link" id="vtdHomeLink" href="./" aria-label="Victorian Tennis Directory home">
+      <img class="vtd-mark vtd-mark-light" src="assets/vtd/light-mark.webp" width="78" height="78" alt="">
+      <img class="vtd-mark vtd-mark-dark" src="assets/vtd/dark-mark.webp" width="78" height="78" alt="">
+    </a>
+    <div class="brand-copy">
+      <a class="vtd-brand-link vtd-brand-title" href="./" aria-label="Victorian Tennis Directory home">VTD<span class="vtd-brand-full"> (Victorian Tennis Directory)</span></a>
+      <div class="subtitle vtd-header-context" id="sectionSubtitle"></div>
+    </div>
   </div>
   <div class="header-actions">
-    <button id="customCompetitionsBtn" class="button secondary" type="button" data-open-custom-competitions aria-haspopup="dialog" aria-controls="customAdminOverlay">Custom Competitions</button>
-    <div class="header-settings-group"><button id="customEditorBtn" class="button custom-editor-button hidden" type="button" aria-haspopup="dialog" aria-controls="customAdminOverlay">↩ Back to editor</button>
+    <button id="customCompetitionsBtn" class="button secondary" type="button" data-vtd-custom>Custom Competitions</button>
+    <div class="header-settings-group">
     <button id="settingsBtn" class="button secondary">Settings</button></div>
   </div>
   <table class="classic-masthead classic-only" role="presentation" border="1" cellpadding="4" cellspacing="0" hidden>
@@ -91,7 +97,222 @@
     <tbody><tr><td class="classic-brand-slot"></td><td class="classic-actions-slot"></td></tr></tbody>
   </table>
 </header>
-<main class="wrap">
+<main id="vtdHome" class="wrap vtd-home" hidden>
+  <header class="vtd-masthead vtd-home-hero">
+    <div class="vtd-home-mark">
+      <img class="vtd-mark vtd-mark-light" src="assets/vtd/light-mark.webp" width="220" height="220" alt="">
+      <img class="vtd-mark vtd-mark-dark" src="assets/vtd/dark-mark.webp" width="220" height="220" alt="">
+    </div>
+    <div class="vtd-masthead-copy">
+      <h1 id="vtdTitle" tabindex="-1">VTD Home</h1>
+      <p>Explore local tennis across Victoria, from weekly fixtures and scorecards to player ratings and past seasons.</p>
+    </div>
+  </header>
+  <section class="vtd-panel" aria-labelledby="vtdAssociations">
+    <header class="vtd-panel-title"><h2 id="vtdAssociations">Associations</h2></header>
+    <div class="vtd-association-grid">
+      <a class="vtd-association-card vtd-association-tile" href="#brta" data-vtd-association="brta" aria-label="Open Bayside Regional Tennis Association statistics">
+        <img src="assets/associations/brta/logo-vtd.png" width="108" height="108" alt=""><strong>BRTA</strong>
+      </a>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <div class="vtd-association-placeholder" aria-hidden="true"></div>
+      <a class="vtd-association-card vtd-association-tile vtd-custom-tile" href="#custom" data-vtd-custom>
+        <img src="assets/vtd/custom.webp" width="108" height="108" alt=""><strong>Custom Competitions</strong>
+      </a>
+    </div>
+  </section>
+  <div class="vtd-home-board vtd-finders vtd-section-gap">
+    <section class="vtd-panel" data-vtd-search="players" aria-labelledby="vtdFindPlayer">
+      <header class="vtd-panel-title"><h2 id="vtdFindPlayer">Find a Player</h2></header>
+      <label class="vtd-search-field">Player name<input type="search" autocomplete="off" placeholder="First name or surname"></label>
+      <p class="vtd-finder-status" role="status">Search published associations by name.</p><div data-vtd-search-results></div>
+    </section>
+    <section class="vtd-panel" data-vtd-search="clubs" aria-labelledby="vtdFindClub">
+      <header class="vtd-panel-title"><h2 id="vtdFindClub">Find a Club</h2></header>
+      <label class="vtd-search-field">Club name<input type="search" autocomplete="off" placeholder="Club name or alias"></label>
+      <p class="vtd-finder-status" role="status">Search published club directories.</p><div data-vtd-search-results></div>
+    </section>
+  </div>
+  <div class="vtd-home-board vtd-section-gap">
+    <section class="vtd-panel" aria-labelledby="vtdAbout">
+      <header class="vtd-panel-title"><h2 id="vtdAbout">About VTD</h2></header>
+      <div class="vtd-panel-copy vtd-coverage">
+        <p>Victorian Tennis Directory brings club tennis records together. Each association has its own competitions, seasons and sections. Follow a team through its draw and ladder, open a scorecard to see the individual matches, or revisit a past season.</p>
+        <p>VTD is independent. Official competition sources supply the published results. The directory adds player histories, performance ratings and fixture forecasts. In Custom Competitions you can build your own draw, enter scores and track standings on this device.</p>
+      </div>
+    </section>
+    <section class="vtd-panel" aria-labelledby="vtdRatingMeaning">
+      <header class="vtd-panel-title"><h2 id="vtdRatingMeaning">What Power ratings mean</h2></header>
+      <div class="vtd-panel-copy vtd-coverage">
+        <p>Power is an estimate of how strongly a player or doubles pair has performed in the selected section. Results against stronger opponents provide more evidence, and ratings with few matches are less certain.</p>
+        <p>Singles, doubles players and doubles pairs have separate tables. Use the round history to see how a rating changed during the season.</p>
+        <button class="button secondary" type="button" id="vtdTutorials">Tutorials</button>
+      </div>
+    </section>
+  </div>
+  <section class="vtd-panel vtd-directory-launch vtd-section-gap" aria-labelledby="vtdGlobalTitle">
+    <div>
+      <h2 id="vtdGlobalTitle">Global Directory</h2>
+      <p>Browse ratings, teams and fixtures by association, competition and season.</p>
+    </div>
+    <button class="button secondary" id="vtdExplorerOpen" type="button" aria-haspopup="dialog">Open directory</button>
+  </section>
+</main>
+<main id="vtdBrtaAbout" class="wrap brta-overview" hidden>
+  <header class="clubs9-hero vtd-masthead">
+    <div class="vtd-association-lead">
+      <span class="vtd-association-mark">
+        <img class="vtd-mark" width="68" height="68" alt="">
+      </span>
+      <div class="vtd-masthead-copy">
+        <h1 id="vtdAboutTitle" tabindex="-1"></h1>
+        <p data-vtd-overview-description hidden></p>
+      </div>
+    </div>
+    <nav class="vtd-association-actions" aria-label="Association navigation">
+      <a class="button primary" href="./" data-vtd-return>View Statistics</a>
+    </nav>
+  </header>
+  <div data-vtd-overview-body></div>
+</main>
+<template id="brtaOverviewContent">
+  <div class="brta-overview-layout">
+    <section class="vtd-panel brta-info" aria-labelledby="brtaAbout">
+      <header class="vtd-panel-title"><h2 id="brtaAbout">About BRTA</h2></header>
+      <div class="vtd-panel-copy">
+        <p>BRTA brings together more than 80 tennis clubs and night tennis teams, mainly in Melbourne’s suburbs south and east of Port Phillip Bay.</p>
+        <p>It formed in August 2000 when the Caulfield Carrum Tennis Association (founded in 1921) merged with the Southern Districts Tennis Association (founded in 1925). In January 2026, BRTA took on the Saturday morning competition of the Moorabbin &amp; Districts Junior Tennis Association, which was founded in 1964.</p>
+        <p>BRTA supports its members, organises interclub competitions and helps juniors develop through graded match play. It also supports representative teams with coaching.</p>
+        <ul class="brta-detail-links"><li><a href="https://www.trols.org.au/brta/index.php">TROLS association profile</a></li><li><a href="https://www.baysidetennis.asn.au/about-the-brta/">BRTA association website</a></li></ul>
+      </div>
+      <div class="brta-disclosures">
+        <details>
+          <summary>Junior pathways</summary>
+          <div class="brta-details">
+            <p>BRTA fields representative teams for Associations Junior Pennant and the Wayne Arthurs, Frank Sedgman, Alicia Molik and Pat Cash cups.</p>
+            <ul class="brta-detail-links">
+              <li><a href="https://www.baysidetennis.asn.au/juniors-2/">Junior club competitions</a></li>
+              <li><a href="https://www.baysidetennis.asn.au/juniors-2-2/">Representative teams</a></li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>BRTA &amp; UTR Sports</summary>
+          <div class="brta-details">
+            <p>TROLS sends yellow-ball results to UTR Sports. VTD calculates its own Power ratings.</p>
+            <a href="https://trols.org.au/trols_utr_faq.html">TROLS / UTR FAQ</a>
+          </div>
+        </details>
+        <details>
+          <summary>Supporters</summary>
+          <div class="brta-details">
+            <p>Bentleigh RSL · 50 Acres · Bendigo Bank</p>
+            <a href="https://www.trols.org.au/brta/index.php">Supporters listed on TROLS</a>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="vtd-panel" aria-labelledby="brtaCompetitions">
+      <header class="vtd-panel-title"><h2 id="brtaCompetitions">Competitions</h2></header>
+      <ul class="brta-competition-grid">
+        <li><a href="#brta" data-vtd-competition="TA"><strong>Tuesday AM</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="TN"><strong>Tuesday Night</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="WA"><strong>Wednesday AM</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="HA"><strong>Thursday AM</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="AA"><strong>Saturday AM</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="AP"><strong>Saturday PM</strong></a></li>
+        <li><a href="#brta" data-vtd-competition="UA"><strong>Sunday AM</strong></a></li>
+      </ul>
+    </section>
+    <div class="brta-overview-column">
+      <section class="vtd-panel" aria-labelledby="brtaAwards">
+        <header class="vtd-panel-title"><h2 id="brtaAwards">Awards</h2><p>Saturday junior club standings and other BRTA trophies.</p></header>
+        <div class="vtd-panel-copy"><button class="button secondary" type="button" id="brtaAwardsOpen" aria-haspopup="dialog">View BRTA awards</button></div>
+      </section>
+      <section class="vtd-panel" aria-labelledby="brtaJoining">
+        <header class="vtd-panel-title"><h2 id="brtaJoining">Joining a team</h2></header>
+        <div class="vtd-panel-copy">
+          <p>Start with a local club. Clubs enter teams in BRTA competitions, and junior teams are placed in sections by playing standard. Ask the club which competition and section would suit you.</p>
+          <ul class="brta-detail-links">
+            <li><a href="#brta" data-vtd-page="teams">Browse clubs</a></li>
+            <li><a href="https://www.baysidetennis.asn.au/juniors/">BRTA junior tennis</a></li>
+          </ul>
+        </div>
+      </section>
+      <section class="vtd-panel" aria-labelledby="brtaResources">
+        <header class="vtd-panel-title"><h2 id="brtaResources">Official links</h2></header>
+        <ul class="brta-row-list">
+          <li><a href="https://www.baysidetennis.asn.au/"><strong>BRTA website</strong></a></li>
+          <li><a href="https://www.trols.org.au/brta/index.php"><strong>BRTA on TROLS</strong></a></li>
+          <li><a href="https://www.trols.org.au/brta/s_start.php"><strong>TROLS Club Zone</strong><small>Club login</small></a></li>
+        </ul>
+        <div class="brta-disclosures">
+          <details>
+            <summary>More official links</summary>
+            <div class="brta-details">
+              <ul class="brta-detail-links">
+                <li><a href="https://www.baysidetennis.asn.au/contact/">Committee and contacts</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/news-2/">News and announcements</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/faqs/">Competition FAQs</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/about-the-brta/">Constitution and by-laws</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/juniors/">Juniors</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/seniors/">Seniors</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/midweek/">Midweek scoresheets and player pool</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/night-tennis/">Night tennis</a></li>
+                <li><a href="https://www.baysidetennis.asn.au/fines-and-penalties/">Fines and penalties</a></li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+<template id="brtaAwardsContent"><div class="vtd-award-content">
+          <section class="vtd-panel vtd-award-prize">
+            <header class="vtd-panel-title"><h2>Colin &amp; Lyn Price Award</h2></header>
+            <div class="vtd-panel-copy">
+              <p>Clubs need at least three teams to qualify.</p>
+              <div id="brtaAwardData" aria-live="polite"><p>Loading the award table…</p></div>
+              <ul class="brta-detail-links">
+                <li><a href="https://www.trols.org.au/brta/awards.php">Official award standings</a></li>
+                <li><a href="https://www.tennis.com.au/vic/news/2025/09/02/lyn-and-colin-price-honoured-for-decades-of-service-to-junior-tennis">About Colin and Lyn Price</a></li>
+              </ul>
+            </div>
+          </section>
+          <section class="vtd-panel vtd-award-trophies">
+            <header class="vtd-panel-title"><h2>Other BRTA trophies</h2></header>
+            <div class="vtd-panel-copy">
+              <dl>
+                <dt>Daryl Cox Memorial Shield</dt><dd>Highest season aggregate by a junior team. <a href="https://www.baysidetennis.asn.au/home/darry-cox-sheild/">About the Shield</a></dd>
+                <dt>Jack Butterworth Perpetual Cup</dt><dd>Best ratio of games won to games lost in the regular season.</dd>
+                <dt>Maison de Luxe Perpetual Cup</dt><dd>Top mixed section’s winter premiers.</dd>
+                <dt>Hartley Perpetual Cup</dt><dd>A-section summer mixed premiers.</dd>
+              </dl>
+              <a href="https://www.baysidetennis.asn.au/wp-content/uploads/2025/10/BRTA-BYLAWS-9-Oct-2025.pdf">BRTA by-laws and trophy rules (PDF)</a>
+            </div>
+          </section>
+        </div></template>
+<main id="vtdCustomEditor" class="wrap" tabindex="-1" aria-label="Custom Competitions editor" hidden></main>
+<main class="wrap" id="vtdWorkspace" hidden>
+  <a class="vtd-current-association" id="vtdAssociationLabel" href="#brta/about" data-vtd-about aria-label="Open Bayside Regional Tennis Association overview">
+    <img class="vtd-mark" src="assets/associations/brta/logo-vtd.png" width="54" height="54" alt="">
+    <strong>BRTA <span>(Bayside Regional Tennis Association)</span></strong>
+    <span class="vtd-association-chevron" aria-hidden="true"></span>
+  </a>
+    <button type="button" class="vtd-current-association" id="customEditorBtn" data-vtd-editor hidden>
+    <img class="vtd-mark" src="assets/vtd/custom.webp" width="54" height="54" alt="">
+    <strong>Custom Competitions <span>Editor</span></strong><span class="vtd-association-chevron" aria-hidden="true"></span>
+  </button>
+  <p class="notice" id="vtdCustomEmpty" hidden>Create a section in the editor to see its schedule, standings and ratings here.</p>
   <section class="section-picker" aria-label="Competition and section">
     <button id="returnLiveSection" class="return-live-section" type="button" hidden>
       <span aria-hidden="true">&#8592;</span><span><b>Return to your default section</b><small>Leave this past season and reopen the live competition</small></span>
@@ -102,7 +323,7 @@
       <div id="competitionOptions" class="choice-options" role="listbox" aria-label="Competition"></div>
     </div>
     <div class="section-choice" id="sectionPicker">
-      <span class="choice-label">Section</span>
+      <span class="choice-label" id="vtdSectionTerm">Section</span>
       <button id="sectionSelect" class="choice-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span>Loading sections</span><i aria-hidden="true"></i></button>
       <div id="sectionOptions" class="choice-options" role="listbox" aria-label="Section"></div>
     </div>
@@ -145,7 +366,7 @@
   </section>
 
   <section id="page-results" class="page active">
-    <div class="section-title"><div><h1>Results</h1></div><button id="latestRoundBtn" type="button" class="button secondary" aria-haspopup="dialog">Latest Round</button></div>
+    <div class="section-title"><div><h1>Results</h1></div><div class="vtd-results-actions"><button id="fixtureFinderBtn" class="button secondary" type="button" aria-haspopup="dialog">Fixture finder</button><button id="latestRoundBtn" type="button" class="button secondary" aria-haspopup="dialog">Latest Round</button></div></div>
     <div id="resultsList" class="results-list"></div>
   </section>
 
@@ -157,7 +378,7 @@
 </main>
 
 <main id="royalArchive" class="royal-archive hidden" aria-hidden="true"></main>
-<footer class="site-footer"><div class="classic-only classic-footer"><b>BRTA Power Ratings</b> · Version <span data-classic-version></span><br><button type="button" data-layout-open="methodology" aria-label="Read rating methodology">Methodology</button> | <button type="button" data-layout-open="rules" aria-label="Read BRTA rules">BRTA Rules</button></div><span id="siteIndependence"><b>BRTA Power Ratings</b> is an independent, unofficial site.</span> <span>Browse Bayside Regional Tennis Association results, fixtures, standings and player ratings across seven Melbourne competitions. Not affiliated with BRTA, Tennis Australia or UTR. Results are as entered on TROLS.</span></footer>
+<footer class="site-footer"><div class="classic-only classic-footer"><b>Victorian Tennis Directory</b> · Version <span data-classic-version></span><br><button type="button" data-layout-open="methodology" aria-label="Read rating methodology">Methodology</button> | <button type="button" data-layout-open="rules" aria-label="Read association laws">Association Laws</button></div><span id="siteIndependence"><b>Victorian Tennis Directory</b> is an independent, unofficial site.</span> <span>VTD is independent of the associations it covers, Tennis Australia and UTR Sports.</span></footer>
 
 
 <div id="logoSecretOverlay" class="overlay hidden"><div class="overlay-backdrop" data-logo-secret-close></div><section class="logo-secret-sheet" role="dialog" aria-modal="true" aria-labelledby="logoSecretTitle"><button id="logoSecretClose" type="button" class="close-btn" aria-label="Close">×</button><div class="overlay-title"><div class="kicker">BRTA POWER RATINGS</div><h2 id="logoSecretTitle">Prepare.</h2></div></section></div>
@@ -174,40 +395,41 @@
 <div id="modeSwitchOverlay" class="mode-switch hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" tabindex="-1" data-ms-cutscene><div class="mode-switch-box"><div class="progress-ring" id="progressRing" role="progressbar" aria-labelledby="loadingTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div><b id="progressPct" aria-hidden="true">0%</b></div></div><h2 id="loadingTitle">Loading</h2><p id="switchStatus" role="status">Getting ready…</p></div></div>
 <div id="installSettingsStash" hidden><button id="installBtn" class="button secondary" type="button" aria-haspopup="dialog" aria-controls="installOverlay">Install app</button></div>
 <div id="syncToastHost" class="sync-toast-host" aria-live="polite" aria-atomic="true"></div>
-<script src="web/core/activity.js?v=990t"></script>
+<script src="web/core/activity.js?v=10-directory"></script>
 <script src="web/core/dialogs.js?v=99b"></script>
+<script src="web/features/vtd-archive.js?v=10-release"></script>
 <script src="data.js?v=8521"></script>
 <script src="web/models/player-display.js?v=8541"></script>
 <script src="web/models/prediction.js?v=8521"></script>
 <script src="web/optional/records.js?v=8521"></script>
     <script src="web/models/lineups.js?v=8521"></script>
-<script src="web/models/standings.js?v=99b"></script>
+<script src="web/models/standings.js?v=10-layout"></script>
 <script src="web/models/rating-history.js?v=99c"></script>
 <script src="web/models/competition-formats.js?v=8521"></script>
 <script src="web/models/association-import.js?v=8521"></script>
 <script src="web/models/score-formats.js?v=8521"></script>
-<script src="web/models/custom-section-model.js?v=99i"></script>
+<script src="web/models/custom-section-model.js?v=10-directory"></script>
 <script src="web/models/custom-section-tools.js?v=99i"></script>
 <script src="web/models/export-853.js?v=91011"></script>
-<script src="web/features/custom-sections.js?v=99i"></script>
+<script src="web/features/custom-sections.js?v=10-release"></script>
 <script src="web/features/player-search.js?v=990t"></script>
 <script src="web/models/team-lab.js?v=990t"></script>
 <script src="web/features/team-lab-ui.js?v=990t"></script>
-<script src="web/features/changelog-data.js?v=99999"></script>
+<script src="web/features/changelog-data.js?v=10-release"></script>
 <script src="extras/past-software/releases.js?v=9111"></script>
-<script src="web/features/changelog.js?v=99j-1"></script>
+<script src="web/features/changelog.js?v=10-layout"></script>
 <script src="web/optional/parameters.js?v=8521"></script>
 <script src="web/optional/presentation.js?v=8521"></script>
 <script src="web/models/layout-model.js?v=99c"></script>
-<script src="web/features/maps.js?v=8521"></script>
+<script src="web/features/maps.js?v=10-mobile-maps"></script>
 <script src="web/features/waiting-game.js?v=990t"></script>
 <script src="web/models/rm4.js?v=9113"></script>
 <script src="web/models/rm4-engine.js?v=9113"></script>
 <script src="web/models/orchestra-fit.js?v=8521"></script>
 <script src="web/models/orchestra.js?v=audit2"></script>
-<script src="web/models/site-routes.js?v=9101"></script>
-<script src="web/core/app.js?v=99j-2"></script>
-<script src="web/core/layout.js?v=99j-2"></script>
+<script src="web/models/site-routes.js?v=10-layout"></script>
+<script src="web/core/app.js?v=10-release"></script>
+<script src="web/core/layout.js?v=10-layout"></script>
 <script src="web/features/confetti.js?v=8521"></script>
 <script src="web/features/archive.js?v=901"></script>
 <script src="web/optional/sequence.js?v=8521"></script>
@@ -218,61 +440,63 @@
 <script src="web/optional/orthography.js?v=8521"></script>
 <script src="web/models/search-commands.js?v=8521"></script>
 <script src="web/models/refinement.js?v=8521"></script>
-<script src="web/optional/lexicon.js?v=99b"></script>
+<script src="web/optional/lexicon.js?v=10-layout"></script>
 <script src="web/optional/archive-calculator.js?v=91011"></script>
 <script src="web/models/theme-studio.js?v=9014"></script>
-<script src="web/features/search-commands.js?v=901"></script>
+<script src="web/features/search-commands.js?v=10-layout"></script>
 <script src="web/features/theme-studio.js?v=9014"></script>
 <script src="web/optional/deeds-data.js?v=8521"></script>
 <script src="web/features/model-relay.js?v=8524"></script>
 <script src="web/optional/deeds.js?v=8521"></script>
-<script src="web/features/club-map.js?v=901"></script>
+<script src="web/features/club-map.js?v=10-directory"></script>
 <script src="web/models/fixture-records.js?v=99b"></script>
 <script src="web/features/latest-round.js?v=99e"></script>
-<script src="web/features/following.js?v=99b"></script>
-<script src="web/features/share-cards.js?v=99b"></script>
+<script src="web/features/following.js?v=10-layout"></script>
+<script src="web/features/share-cards.js?v=10-layout"></script>
 <script src="web/features/competition-formats.js?v=9121"></script>
-<script src="web/features/pair-search.js?v=99b"></script>
+<script src="web/features/pair-search.js?v=10-layout"></script>
 <script src="web/features/team-explorer.js?v=99b"></script>
 <script src="web/features/extras-refinement.js?v=8521"></script>
 <script src="web/features/rm4-ui.js?v=9121"></script>
 <script src="web/features/reading-pages.js?v=99c"></script>
-<script src="web/features/round-simulation.js?v=99j-1"></script>
+<script src="web/features/round-simulation.js?v=vtd10"></script>
 <script src="web/features/release84.js?v=99b"></script>
 <script src="web/features/standings-history.js?v=99b"></script>
 <script src="web/features/classic-ui.js?v=8521"></script>
 <script src="web/features/model-comparison.js?v=99c"></script>
-<script src="web/core/pwa.js?v=8521"></script>
+<script src="web/core/pwa.js?v=10-layout"></script>
 <script src="web/features/mini-updates.js?v=91"></script>
-<script src="web/features/export-853.js?v=99j"></script>
+<script src="web/features/export-853.js?v=vtd10"></script>
 <script src="web/models/clubs.js?v=99b"></script>
-<script src="web/features/clubs.js?v=99b"></script>
+<script src="web/features/clubs.js?v=10-mobile-maps"></script>
 <script src="web/models/clubs-backend.js?v=99b"></script>
 <script src="web/features/model-vault.js?v=99b"></script>
 <script src="web/features/archive-secret.js?v=9113"></script>
 <script src="web/themes/theme-calendar/presets.js?v=9014"></script>
 <script src="web/features/theme-calendar.js?v=91"></script>
-<script src="web/features/site-routes.js?v=913"></script>
+<script src="web/features/site-routes.js?v=10-layout"></script>
 <script src="web/models/finals-race.js?v=9121"></script>
-<script src="web/features/finals-race.js?v=99b"></script>
-<script src="web/features/fixture-details.js?v=99b"></script>
-<script src="web/features/scoreline-vault.js?v=9113"></script>
+<script src="web/features/finals-race.js?v=vtd10"></script>
+<script src="web/features/fixture-details.js?v=10-mobile-maps"></script>
+<script src="web/features/scoreline-vault.js?v=10-layout"></script>
 <script src="web/optional/round-zero.js?v=9111"></script>
 <script src="web/models/racquet-club.js?v=9123b"></script>
-<script src="web/features/racquet-club.js?v=9131"></script>
-<script src="web/features/tutorials.js?v=990t"></script>
-<script src="web/features/navigation.js?v=99e"></script>
+<script src="web/features/racquet-club.js?v=10-layout"></script>
+<script src="web/features/tutorials.js?v=10-directory"></script>
+<script src="web/features/navigation.js?v=10-release"></script>
 <script src="web/models/player-careers.js?v=990t"></script>
 <script src="web/features/player-rating-controls.js?v=99c"></script>
-<script src="web/features/player-following.js?v=99j-3"></script>
-<script src="web/features/career-history.js?v=99j-3"></script>
+<script src="web/features/player-following.js?v=10-layout"></script>
+<script src="web/features/career-history.js?v=10-layout"></script>
 <script src="web/models/career-report.js?v=99j-1"></script>
 <script src="web/features/following-results.js?v=99j-2"></script>
-<script src="web/features/skill-comparison.js?v=99j-3"></script>
-<script src="web/features/players.js?v=99j-3"></script>
+<script src="web/features/skill-comparison.js?v=10-layout"></script>
+<script src="web/features/players.js?v=10-layout"></script>
 
-<script src="web/features/random-layout.js?v=99g"></script>
 
+
+<script src="web/features/vtd-directory.js?v=10-release"></script>
+<script src="web/features/vtd-explorer.js?v=10-mobile-maps"></script>
 </body>
 </html>
 <!-- BRTA Power Ratings 9.9g -->

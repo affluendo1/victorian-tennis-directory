@@ -61,3 +61,11 @@ assert.equal(official.results.at(-1).date,'8 Nov 26');
 assert(!official.results.at(-1).dateEstimated);
 assert.equal(official.playoff({status:'Scheduled'},'grand_final').date,'15 Nov 26');
 /* BRTA Power Ratings 9.9g */
+
+const projectedTeams=['A','B','C','D','E','F','G','H'].map((team,i)=>({team,position:i+1,points:8-i,gamesFor:30-i,gamesAgainst:20+i}));
+const projectedFinal=[{round:14,home:'A',away:'H',status:'Completed'}];
+const finalDraw={meta:{regular_season_rounds:14},results:[],upcomingFixtures:[{round:14,fixtures:[{home:'A',away:'H',status:'Scheduled'}]}]};
+const projectedModel=require('../web/models/standings');
+assert.deepEqual([...projectedModel.projectedQualifiers(finalDraw,14,projectedFinal,projectedTeams)],['A','B','C','D']);
+assert.equal(projectedModel.projectedQualifiers(finalDraw,13,projectedFinal,projectedTeams),null);
+assert.equal(projectedModel.projectedQualifiers(finalDraw,14,[],projectedTeams),null);

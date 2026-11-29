@@ -33,10 +33,10 @@
       '<div class="fixture-logistics-grid"><div><span>Home</span><b>' + teamName(fixture.home) + '</b></div>' +
       '<div><span>Away</span><b>' + teamName(fixture.away) + '</b></div>' +
       '<div><span>Date and time</span><b>' + esc([date, time].filter(Boolean).join(' · ') || 'Not published') +
-      '</b></div><div><span>Playing venue</span><b>' + esc(venue) + '</b><small data-venue-side="fixture"></small></div></div>' +
+      '</b></div><div><span>Playing venue</span><b>' + esc(venue) + '</b><small data-venue-side="fixture"></small></div></div><div class="vtd-fixture-actions">' +
       (fixture.status === 'Scheduled' && BRTAFixtureRecords.iso(fixture.date)
         ? '<p><button class="button secondary" type="button" data-fixture-calendar>Add to calendar (.ics)</button> <small>'+ (time ? 'Reserves about 2 hours' : 'Saved as an all-day event') +'</small></p>' : '') +
-      (window.BRTAFinalsRace?.hint(fixture) || '') + '</section>';
+      (window.BRTAFinalsRace?.hint(fixture) || '') + '</div></section>';
   }
 
   async function hydrate(fixture, host) {
@@ -75,12 +75,14 @@
           const controller = new AbortController();
           maps.set(target, controller);
           const status = mapSection.querySelector('[role=status]');
+          const canvas = mapSection.querySelector('.fixture-logistics-map');
           try {
             task.stage(65, 'Opening the venue map…');
-            const map = await BRTAClubMap.mountNetwork(mapSection.querySelector('.fixture-logistics-map'), markers, () => {}, {
+            const map = await BRTAClubMap.mountNetwork(canvas, markers, () => {}, {
               signal: controller.signal, selectedId: 'fixture',
               onTileError: () => { status.textContent = 'Map tiles are unavailable. The venue pin may still be visible.'; }
             });
+            BRTAMaps.expandControl(canvas,'Fixture venue map',{signal:controller.signal});
             await map.ready;
           } catch (error) {
             if (error.name !== 'AbortError') status.textContent = 'The map could not load. Use the directions link above.';

@@ -8,7 +8,7 @@
   const overlay = document.createElement('div');
   overlay.id = 'navigationOverlay';
   overlay.className = 'overlay hidden';
-  overlay.innerHTML = '<div class="overlay-backdrop" data-nav-close></div><section class="settings-sheet navigation-sheet" role="dialog" aria-modal="true" aria-labelledby="navigationTitle"><header><div><span class="kicker">BRTA POWER RATINGS</span><h2 id="navigationTitle">Quick navigation</h2></div><button class="close-btn" data-nav-close aria-label="Close quick navigation">×</button></header><div id="navigationCrumbs" class="navigation-crumbs"></div><p id="navigationIntro"></p><div class="navigation-search"><button id="navigationBack" type="button" aria-label="Back to navigation">Back</button><input id="navigationSearch" type="search" autocomplete="off" enterkeyhint="go" placeholder="Where would you like to go?" aria-label="Search navigation" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="navigationResults"></div><div id="navigationResults" role="listbox" aria-label="Navigation results"></div><p id="navigationStatus" role="status"></p><footer><span>↑ ↓ to choose · Enter to open · Esc to go back</span><button class="export-link" id="navigationHelp">Tutorials</button></footer></section>';
+  overlay.innerHTML = '<div class="overlay-backdrop" data-nav-close></div><section class="settings-sheet navigation-sheet" role="dialog" aria-modal="true" aria-labelledby="navigationTitle"><header><div><span class="kicker">VICTORIAN TENNIS DIRECTORY</span><h2 id="navigationTitle">Quick navigation</h2></div><button class="close-btn" data-nav-close aria-label="Close quick navigation">×</button></header><div id="navigationCrumbs" class="navigation-crumbs"></div><p id="navigationIntro"></p><div class="navigation-search"><button id="navigationBack" type="button" aria-label="Back to navigation">Back</button><input id="navigationSearch" type="search" autocomplete="off" enterkeyhint="go" placeholder="Where would you like to go?" aria-label="Search navigation" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="navigationResults"></div><div id="navigationResults" role="listbox" aria-label="Navigation results"></div><p id="navigationStatus" role="status"></p><footer><span>↑ ↓ to choose · Enter to open · Esc to go back</span><button class="export-link" id="navigationHelp">Tutorials</button></footer></section>';
   const defaultForm = document.createElement('form');
   defaultForm.className = 'navigation-default-form';
   defaultForm.hidden = true;
@@ -123,9 +123,10 @@
     try {
       if (!await loadSection(row.section_code)) throw Error('Could not open this section. Try again.');
       if (saveDefault) {
-        localStorage.setItem('brta-default-competition', row.competition_code);
-        localStorage.setItem('brta-default-section', row.section_code);
+        localStorage.setItem(associationKey('brta-default-competition'), row.competition_code);
+        localStorage.setItem(associationKey('brta-default-section'), row.section_code);
       }
+      switchPage('results');
       localStorage.setItem('brta-onboarding-v1', '1');
       update();
       welcome = false;
@@ -138,11 +139,12 @@
   function guide() { window.BRTATutorial.open(); }
   const requests = new Map();
   async function json(path) {
-    if (!requests.has(path)) requests.set(path, fetch(path).then(response => {
+    const key = associationKey(path);
+    if (!requests.has(key)) requests.set(key, fetch(path).then(response => {
       if (!response.ok) throw Error('This directory could not be loaded. Try again.');
       return response.json();
-    }).catch(error => { requests.delete(path); throw error; }));
-    return requests.get(path);
+    }).catch(error => { requests.delete(key); throw error; }));
+    return requests.get(key);
   }
   async function archive() {
     const result = await ensureHistoryCatalog();
@@ -155,7 +157,7 @@
       season_label: section.season_label || season?.season_label };
   }
   async function payload(row) {
-    if (D.meta.section_code === row.section_code && (D.meta.season_id === row.season_id || !row.season_id)) return D;
+    if (D?.meta.section_code === row.section_code && (D.meta.season_id === row.season_id || !row.season_id)) return D;
     if (row.is_custom) return window.CustomSections.payload(row.section_code);
     return json(row.data_path || 'data/site/sections/' + row.section_code + '.json');
   }
@@ -311,7 +313,7 @@
   }
   function defaultMenu() {
     const catalog = official();
-    const saved = catalog.find(row => row.section_code === localStorage.getItem('brta-default-section'));
+    const saved = catalog.find(row => row.section_code === localStorage.getItem(associationKey('brta-default-section')));
     const initial = saved || catalog.find(row => row.section_code === D?.meta?.section_code) ||
       catalog.find(row => row.competition_code === D?.meta?.competition_code) || catalog[0];
     show('Default Section', [], 'Choose where the site opens on this device.', true);
@@ -368,7 +370,7 @@
       nested('Past seasons', 'Browse competitions, years and sections', historyMenu),
       nested('This section', 'Browse teams, players and fixtures', () => sectionMenu(D.meta, activeHistorySeasonId ? historyCatalog?.seasons.find(season => season.id === activeHistorySeasonId) : null)),
       nested('Clubs across competitions', 'Explore team entries and results', clubDirectory),
-      action('Custom Competitions', 'Create or edit a competition', () => window.CustomSections?.open()),
+      action('Custom Competitions', 'Create or edit a competition', () => window.VTDDirectory ? VTDDirectory.openCustom() : window.CustomSections?.open()),
       action('Export section', 'Download results or a section report', () => window.BRTAExportUI853.open()),
       nested('Default Section', 'Choose where the site opens', defaultMenu),
       action('Settings', 'Theme, model and preferences', () => openSettings()),
@@ -512,7 +514,7 @@
   toolbar.querySelector('#navigationDefault').onclick = () => { openNavigation(); defaultMenu(); };
   toolbar.querySelector('#navigationGuide').onclick = guide;
   function update() {
-    const saved = currentCatalog().find(row => row.section_code === localStorage.getItem('brta-default-section'));
+    const saved = currentCatalog().find(row => row.section_code === localStorage.getItem(associationKey('brta-default-section')));
     toolbar.querySelector('#navigationDefault').title = saved ? 'Default · ' + sectionCompetitionLabel(saved) + ' · ' + saved.section_label : 'Choose where the site opens';
   }
   document.querySelector('#settingsBtn').innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-1 3-3 1-2 5 2 5 3 1 1 3h6l1-3 3-1 2-5-2-5-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span>';
@@ -544,7 +546,7 @@
       ['#settingsBtn', 'Settings'],
       ['#latestRoundBtn', 'Latest Round'],
       ['#customEditorBtn', 'Back to editor'],
-      ['#customCompetitionsBtn', 'Custom Competitions'],
+      ['#customCompetitionsBtn', document.getElementById('customCompetitionsBtn')?.textContent || 'Custom Competitions'],
       ['.rc-entry', 'Racquet Club']
     ];
     for (const [selector, label] of entries) {
@@ -580,7 +582,7 @@
     introduced = true;
     openNavigation();
     welcome = true;
-    show('Welcome to BRTA Power Ratings', [
+    show('Welcome to Victorian Tennis Directory', [
       action('Find my competition', 'Choose your day and section, then save it as your default', defaultMenu),
       action('Start tutorial', 'A short guide to results, ratings, clubs and predictions', guide),
       action('Explore this section', 'You can choose a home section at any time above the main tabs', () => {})

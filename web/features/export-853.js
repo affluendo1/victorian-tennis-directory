@@ -9,6 +9,7 @@ const download=(text,name,type)=>{const url=URL.createObjectURL(new Blob([text],
 function selected(){
  const meta=(typeof D!=='undefined'&&D?.meta)||null;
 
+ if(meta?.is_custom&&!root.CustomSections.catalog().some(row=>row.section_code===meta.section_code))throw Error('This custom section was deleted. Open another section to export it.');
  if(!meta)throw Error('Open a competition section first.');
  return meta;
 }
@@ -38,6 +39,14 @@ async function run(mode){
   task.stage(35,'Preparing the selected export format…');
   if(mode==='csv'||mode==='technical'){
    download(api.csv(data,mode==='technical'),base+(mode==='technical'?'-technical':'-results')+'.csv','text/csv;charset=utf-8');
+  }else if(mode==='copy'){
+   const backup=saved?{format:'brta-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
+   if(root.CustomSections.openCopy(backup)){
+    busy=false;
+    close(false);
+    document.querySelector('#customAdminOverlay:not(.hidden) .close-btn')?.focus();
+    return true;
+   }
   }else if(mode==='json'){
    const backup=saved?{format:'brta-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
    root.CustomSectionModel.validate(backup.sections[0]);
@@ -79,12 +88,12 @@ function promptCreator(backup){
  creatorPrompt.querySelector('[data-creator-yes]').onclick=()=>{try{if(!root.CustomSections?.openBackup)throw Error('Custom Competitions is unavailable.');if(root.CustomSections.openBackup(backup)){dismiss();close();}}catch(e){creatorPrompt.querySelector('#export853ImportError').textContent=e.message;}};
  creatorPrompt.querySelector('[data-creator-yes]').focus();
 }
-function close(){
+function close(restoreFocus=true){
  if(!modal||modal.classList.contains('hidden')||busy)return;
  modal.classList.add('hidden');
  root.BRTAOverlays?.unlock?.(modal);
  if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');
- returnFocus?.focus?.({preventScroll:true});
+ if(restoreFocus!==false)returnFocus?.focus?.({preventScroll:true});
 }
 function open(){
  returnFocus=document.activeElement;
@@ -96,14 +105,16 @@ function open(){
  let description='Open a section to export it.';
  try{exportTarget={...selected()};description=title(exportTarget);exportModel=exportTarget.is_custom?(exportTarget.modelChoice||{V3:'RM3',V3B:'RM3b'}[exportTarget.ratingModel]||exportTarget.ratingModel||'RM4.2'):selectedRatingModel()}catch(_){exportTarget=null;exportModel=null}
  const choices=[
+  ['complete','Complete Section','Download a full report with ratings, fixtures and results.'],
+  ['copy','Copy to Custom Competitions','Save an editable copy on this device.'],
   ['csv','CSV','Original results table, without extra technical columns.'],
-  ['complete','Complete Section','Full section report with ratings, fixtures and results.'],
   ['technical','Technical CSV','CSV plus source match and fixture IDs.'],
   ['json','Editable JSON','A Section Creator backup you can import and edit.'],
   ['markdown','Markdown','A clean, portable round-by-round match report.'],
   ...(auxiliaryEnabled()?[['comparison','Rating model comparison','All enabled rating models and round histories.']]:[])
  ];
- modal.innerHTML='<div class="overlay-backdrop" data-export-close></div><section class="settings-sheet export853-sheet" role="dialog" aria-modal="true" aria-labelledby="export853Title"><button type="button" class="close-btn" data-export-close aria-label="Close export chooser">×</button><div class="overlay-title"><div class="kicker">CURRENT SECTION</div><h2 id="export853Title">Export section</h2><p>'+esc(description)+'</p></div><div class="export853-choices">'+choices.map(([code,name,desc])=>'<button type="button" data-export-853="'+code+'"><b>'+name+'</b><span>'+desc+'</span></button>').join('')+'</div><p id="export853Status" role="status" aria-live="polite">Choose a format to download a copy.</p></section>';
+ const buttons=items=>items.map(([code,name,desc])=>'<button type="button" data-export-853="'+code+'"><b>'+name+'</b><span>'+desc+'</span></button>').join('');
+ modal.innerHTML='<div class="overlay-backdrop" data-export-close></div><section class="settings-sheet export853-sheet" role="dialog" aria-modal="true" aria-labelledby="export853Title"><button type="button" class="close-btn" data-export-close aria-label="Close export chooser">×</button><div class="overlay-title"><div class="kicker">CURRENT SECTION</div><h2 id="export853Title">Export section</h2><p>'+esc(description)+'</p></div><div class="export853-choices">'+buttons(choices.slice(0,2))+'</div><details class="export853-more"><summary>More export formats</summary><div class="export853-choices">'+buttons(choices.slice(2))+'</div></details><p id="export853Status" role="status" aria-live="polite"></p></section>';
  modal.querySelectorAll('[data-export-close]').forEach(b=>b.onclick=close);
  modal.querySelectorAll('[data-export-853]').forEach(b=>b.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();run(b.getAttribute('data-export-853'));}));
  modal.classList.remove('hidden');root.BRTAOverlays?.lock?.(modal);

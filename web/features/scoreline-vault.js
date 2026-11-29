@@ -19,7 +19,7 @@
 
   function loadRecords() {
     return archive ||= Promise.all(['archive', 'current'].map(async scope => {
-      const response = await fetch('data/' + scope + '/scorelines.json?v=' + encodeURIComponent(DATA.globalSync.checkedAt || ''));
+      const response = await fetch('data/' + scope + '/scorelines.json?v=' + encodeURIComponent(associationData().globalSync.checkedAt || ''));
       if (!response.ok) throw Error('The scoreline index could not be loaded.');
       return response.json();
     })).catch(error => { archive = null; throw error; });
@@ -30,7 +30,7 @@
       '<rect width="1000" height="650" fill="#f5f1df"/><rect x="35" y="35" width="930" height="580" fill="none" stroke="#525a2b" stroke-width="4"/>' +
       '<g text-anchor="middle" font-family="Georgia, serif" fill="#232618"><text x="500" y="150" font-size="25" letter-spacing="4">SCORELINE VAULT</text>' +
       '<text x="500" y="310" font-size="95">' + esc(score) + '</text><text x="500" y="425" font-size="28">' + count.toLocaleString() +
-      ' matching scorelines out of ' + total.toLocaleString() + ' recorded</text><text x="500" y="525" font-size="22">BRTA Power Ratings</text></g></svg>';
+      ' matching scorelines out of ' + total.toLocaleString() + ' recorded</text><text x="500" y="525" font-size="22">Victorian Tennis Directory</text></g></svg>';
     downloadFile(svg, 'scoreline-' + BRTAFileName(score) + '.svg', 'image/svg+xml;charset=utf-8');
   }
   const BRTAFileName = value => value.replace(/[^0-9]+/g, '-').replace(/^-|-$/g, '');

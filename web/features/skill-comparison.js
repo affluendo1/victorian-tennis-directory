@@ -6,6 +6,37 @@ window.BRTASkillComparison = (() => {
   const option = (value, title, selected) => '<option value="' + esc(value) + '"' + (selected ? ' selected' : '') + '>' + esc(title) + '</option>';
   const action = (label,key,extra='') => '<button type="button" class="button secondary" data-skill-action="'+key+'" '+extra+'>'+label+'</button>';
 
+  function legend(players,points,removable=false) {
+    const plotted=new Set(points.map(point=>point.id));
+    return '<ul class="skill-selected" aria-label="Players on this graph">'+players.map((player,i)=>{
+      const name=esc(player.name);
+      return '<li class="skill-name-pill'+(plotted.has(player.id)?'':' no-skill-series')+'">'+
+        '<button type="button" class="skill-name" data-skill-highlight="'+i+'" aria-label="Highlight '+name+'">'+
+        '<i aria-hidden="true" style="--series-colour:'+BRTACareerTimeline.colour(i)+'"></i><span>'+name+'</span></button>'+
+        '<span class="skill-name-tooltip" aria-hidden="true">'+name+'</span>'+
+        (removable?'<button type="button" class="skill-remove-name" data-skill-action="remove-player" data-skill-player="'+i+'" aria-label="Remove '+name+'">×</button>':'')+
+        '</li>';
+    }).join('')+'</ul>';
+  }
+  function bindHighlight(node) {
+    function highlight(event) {
+      const name=event.target.closest?.('[data-skill-highlight]');
+      if(!name)return;
+      const chart=name.closest('.skill-comparison-graph');
+      if(event.relatedTarget?.closest?.('[data-skill-highlight]')===name)return;
+      const focused=name.dataset.skillHighlight;
+      chart.querySelectorAll('[data-skill-series]').forEach(line=>line.classList.toggle('dimmed',line.dataset.skillSeries!==focused));
+    }
+    function clear(event) {
+      const name=event.target.closest?.('[data-skill-highlight]');
+      if(!name||event.relatedTarget?.closest?.('[data-skill-highlight]')===name)return;
+      name.closest('.skill-comparison-graph').querySelectorAll('.skill-series.dimmed').forEach(line=>line.classList.remove('dimmed'));
+    }
+    node.addEventListener('pointerover',highlight);
+    node.addEventListener('pointerout',clear);
+    node.addEventListener('focusin',highlight);
+    node.addEventListener('focusout',clear);
+  }
   function setup(host, {careers, section, load, teams, teamPlayers, followedPlayers}) {
     const workspaces=new Map(), histories=new Map(), searches=new WeakMap();
     let active='', override='', revision=0, settingsOpen=false, presets, expandedSheet;
@@ -13,14 +44,15 @@ window.BRTASkillComparison = (() => {
     catch { presets={}; }
     presets=Object.fromEntries(Object.entries(presets).filter(([id,item])=>id.startsWith('preset-') && item?.id===id &&
       typeof item.name==='string' && Array.isArray(item.graphs) && item.graphs.length && item.graphs.every(graph=>Array.isArray(graph?.players))));
-    const competitions = () => [...new Set((DATA.catalog||[]).map(row=>row.competition_code))];
+    const competitions = () => [...new Set((associationData().catalog||[]).map(row=>row.competition_code))];
     function workspace(code=active) {
-      if (!workspaces.has(code)) workspaces.set(code,{graphs:[newGraph()],scope:'section',preset:'',name:''});
-      return workspaces.get(code);
+      const key=associationKey(code);
+      if (!workspaces.has(key)) workspaces.set(key,{graphs:[newGraph()],scope:'section',preset:'',name:''});
+      return workspaces.get(key);
     }
     const contextCode=()=>section()?.competition_code || competitions()[0];
     function selectCompetition() { active=override || contextCode(); workspace(); }
-    const historyKey=(player,code)=>JSON.stringify([code,player.id]);
+    const historyKey=(player,code)=>JSON.stringify([window.VTDData?.currentId(),code,player.id]);
     function ensure(player,code) {
       const key=historyKey(player,code);
       if (histories.has(key)) return histories.get(key).query;
@@ -35,18 +67,6 @@ window.BRTASkillComparison = (() => {
     }
     const inform=text=>{const status=host.querySelector('[data-skill-status]');if(status)status.textContent=text;};
     const titleFor=(graph,i)=>graph.title || (i===0?'Player comparison':'Comparison '+(i+1));
-    function legend(graph,points,removable) {
-      const plotted=new Set(points.map(point=>point.id));
-      return '<ul class="skill-selected" aria-label="Players on this graph">'+graph.players.map((player,i)=>{
-        const name=esc(player.name);
-        return '<li class="skill-name-pill'+(plotted.has(player.id)?'':' no-skill-series')+'">'+
-          '<button type="button" class="skill-name" data-skill-highlight="'+i+'" aria-label="Highlight '+name+'">'+
-          '<i aria-hidden="true" style="--series-colour:'+BRTACareerTimeline.colour(i)+'"></i><span>'+name+'</span></button>'+
-          '<span class="skill-name-tooltip" aria-hidden="true">'+name+'</span>'+
-          (removable?'<button type="button" class="skill-remove-name" data-skill-action="remove-player" data-skill-player="'+i+'" aria-label="Remove '+name+'">×</button>':'')+
-          '</li>';
-      }).join('')+'</ul>';
-    }
     function graphCard(graph,i) {
       return '<article class="skill-comparison-graph" data-skill-graph="'+i+'"><header><h3>'+esc(titleFor(graph,i))+'</h3><div class="skill-graph-actions">'+
         action('Expand','expand-graph','aria-label="Expand '+esc(titleFor(graph,i))+'"')+
@@ -59,7 +79,7 @@ window.BRTASkillComparison = (() => {
     function settings(view) {
       const here=section()?.competition_code===active;
       const options=competitions().map(code=>option(code,codeLabel(code),override===code)).join('');
-      const saved=Object.values(presets).filter(preset=>preset.competition===active).sort((a,b)=>a.name.localeCompare(b.name));
+      const saved=Object.values(presets).filter(preset=>preset.competition===associationKey(active)).sort((a,b)=>a.name.localeCompare(b.name));
       return '<details class="skill-settings"'+(settingsOpen?' open':'')+'><summary>Graph settings</summary>'+
         '<div class="skill-settings-body"><div class="career99-filters"><label>Competition<select data-skill-competition>'+
         option('','Follow current section',!override)+options+'</select></label><label>Player search<select data-skill-scope>'+
@@ -74,7 +94,7 @@ window.BRTASkillComparison = (() => {
       selectCompetition();
       const view=workspace(), here=section()?.competition_code===active;
       const rosters=here?teams():[];
-      const others=[...workspaces.entries()].filter(([code,w])=>code!==active && w.graphs.some(g=>g.players.length));
+      const others=competitions().filter(code=>code!==active && workspaces.get(associationKey(code))?.graphs.some(g=>g.players.length));
       revision++;
       host.innerHTML='<div class="skill-workspace-head"><div><h2>Compare career skill</h2><span class="skill-competition-pill">'+esc(codeLabel(active))+'</span></div>'+
         '<div class="skill-workspace-actions">'+action('Add graph','add-graph')+'</div></div>'+
@@ -83,7 +103,7 @@ window.BRTASkillComparison = (() => {
           '</select></label>'+action('Add preset graph','team-preset')+'<span role="status" data-skill-preset-status></span></div>'+
         settings(view)+'<div class="skill-graph-list">'+view.graphs.map(graphCard).join('')+'</div>'+
         (others.length?'<details class="skill-other-workspaces"><summary>Graphs from other competitions</summary><div>'+
-          others.map(([code])=>action(esc(codeLabel(code)),'other-competition','data-skill-code="'+esc(code)+'"')).join('')+'</div></details>':'');
+          others.map(code=>action(esc(codeLabel(code)),'other-competition','data-skill-code="'+esc(code)+'"')).join('')+'</div></details>':'');
       host.querySelector('.skill-settings').addEventListener('toggle',event=>{settingsOpen=event.target.open;});
       view.graphs.flatMap(graph=>graph.players).forEach(player=>{void ensure(player,active);});
       drawPlots();
@@ -100,7 +120,7 @@ window.BRTASkillComparison = (() => {
         seriesIndex:key=>graph.players.findIndex(player=>player.id===key),legend:false,zoom,tight,seriesLabel:point=>graph.players.find(player=>player.id===point.id)?.name}):
         '<p class="skill-chart-empty">'+(pending?'Loading match histories…':graph.players.length?'No season ratings for this discipline.':'Add players to compare their season ratings.')+'</p>';
       if (unavailable) plot.insertAdjacentHTML('beforeend','<p class="skill-data-note">Some match histories were unavailable.</p>');
-      node.querySelector('[data-skill-legend]').innerHTML=legend(graph,points,removable);
+      node.querySelector('[data-skill-legend]').innerHTML=legend(graph.players,points,removable);
       node.querySelectorAll('[data-skill-discipline]').forEach(button=>
         button.setAttribute('aria-pressed',String(button.dataset.skillDiscipline===graph.discipline)));
     }
@@ -146,10 +166,10 @@ window.BRTASkillComparison = (() => {
     function savePreset() {
       const view=workspace(),name=view.name.trim();
       if(!name){inform('Enter a name for the preset.');return;}
-      const existing=Object.values(presets).find(p=>p.competition===active&&p.name===name);
+      const existing=Object.values(presets).find(p=>p.competition===associationKey(active)&&p.name===name);
       if(existing&&existing.id!==view.preset&&!confirm('Replace the preset “'+name+'”?'))return;
       const id=existing?.id||'preset-'+(crypto.randomUUID?.()||Date.now());
-      presets[id]={id,name,competition:active,scope:view.scope,graphs:structuredClone(view.graphs)};
+      presets[id]={id,name,competition:associationKey(active),scope:view.scope,graphs:structuredClone(view.graphs)};
       view.preset=id;
       draw();
       if(save())inform('Saved '+name+'.');
@@ -230,27 +250,8 @@ window.BRTASkillComparison = (() => {
       }
     });
 
-    function bindHighlight(node) {
-      function highlight(event) {
-        const name=event.target.closest?.('[data-skill-highlight]');
-        if(!name)return;
-        const chart=name.closest('article');
-        if(event.relatedTarget?.closest?.('[data-skill-highlight]')===name)return;
-        const focused=name.dataset.skillHighlight;
-        chart.querySelectorAll('[data-skill-series]').forEach(line=>line.classList.toggle('dimmed',line.dataset.skillSeries!==focused));
-      }
-      function clear(event) {
-        const name=event.target.closest?.('[data-skill-highlight]');
-        if(!name||event.relatedTarget?.closest?.('[data-skill-highlight]')===name)return;
-        name.closest('article').querySelectorAll('.skill-series.dimmed').forEach(line=>line.classList.remove('dimmed'));
-      }
-      node.addEventListener('pointerover',highlight);
-      node.addEventListener('pointerout',clear);
-      node.addEventListener('focusin',highlight);
-      node.addEventListener('focusout',clear);
-    }
     bindHighlight(host);
-    async function openExpanded(title,code,getGraph,isTeam=false) {
+    async function openExpanded(title,code,getGraph,isTeam=false,mountExtra) {
       if(expandedSheet?.isConnected)return;
       const sheet=BRTAOverlays.openSheet(title,'<article class="skill-comparison-graph skill-team-graph">'+
         '<div class="skill-expanded-controls" data-skill-expanded-controls></div>'+
@@ -258,6 +259,7 @@ window.BRTASkillComparison = (() => {
         {className:'skill-expanded-dialog'});
       if(isTeam)sheet.classList.add('skill-team-dialog');
       expandedSheet=sheet;
+      mountExtra?.(sheet);
       const node=sheet.querySelector('article');
       bindHighlight(sheet);
       try {
@@ -287,8 +289,8 @@ window.BRTASkillComparison = (() => {
         await Promise.all(tasks);
       }catch{if(sheet.isConnected)node.querySelector('[data-skill-plot]').textContent='Match histories could not be loaded.';}
     }
-    function openTeam(team) {
-      return openExpanded(team.team+' · Career skill',contextCode(),()=>fromTeam(team),true);
+    function openTeam(team,extra) {
+      return openExpanded(team.team+' · Career skill',contextCode(),()=>fromTeam(team),true,extra);
     }
     return {
       draw(){if(!host.childElementCount)draw();},
@@ -300,5 +302,5 @@ window.BRTASkillComparison = (() => {
       openTeam
     };
   }
-  return {setup};
+  return {setup, legend, bindHighlight};
 })();

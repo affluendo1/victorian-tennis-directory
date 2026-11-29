@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "associations": [
+    {
+      "id": "brta",
+      "name": "Bayside Regional Tennis Association",
+      "source": "trols",
+      "section_term": "Section",
+      "logo": "assets/associations/brta/logo-vtd.png",
+      "status": "published",
+      "catalog": "data.js",
+      "release_logo": "assets/associations/brta/logo-vtd.png",
+      "abbreviation": "BRTA",
+      "bundled": true,
+      "competition_order": [
+        "TA",
+        "TN",
+        "WA",
+        "HA",
+        "AA",
+        "AP",
+        "UA"
+      ],
+      "overview_template": "brtaOverviewContent",
+      "laws_template": "brta",
+      "description": "BRTA runs interclub tennis across Melbourne\u2019s south and east, with weekend junior and senior competitions and midweek doubles.",
+      "production_collector": "brta",
+      "route_default_competition": "UA",
+      "club_directory_url": "https://www.trols.org.au/brta/clubs.php"
+    },
+    {
+      "id": "wdta",
+      "name": "Waverley and District Tennis Association",
+      "source": "trols",
+      "section_term": "Grade",
+      "logo": "assets/associations/wdta/logo.png",
+      "status": "staging",
+      "release_logo": "assets/associations/wdta/logo-vtd.png"
+    },
+    {
+      "id": "erta",
+      "status": "staging",
+      "name": "Eastern Region Tennis Association",
+      "release_logo": "assets/associations/erta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "nejta",
+      "status": "staging",
+      "name": "North Eastern Junior Tennis Association",
+      "release_logo": "assets/associations/nejta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "bdta",
+      "status": "staging",
+      "name": "Berwick and District Tennis Association",
+      "release_logo": "assets/associations/bdta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "dvta",
+      "status": "staging",
+      "name": "Diamond Valley Tennis Association",
+      "release_logo": "assets/associations/dvta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "bdnta",
+      "status": "staging",
+      "name": "Blackburn & District Night Tennis Association",
+      "release_logo": "assets/associations/bdnta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "nentg",
+      "status": "staging",
+      "name": "North Eastern Night Tennis Group",
+      "release_logo": "assets/associations/nentg/logo-vtd.png",
+      "logo_note": "VTD uses an unofficial circular adaptation of the NENTG wordmark, based on its original typography and design.",
+      "source": "trols"
+    },
+    {
+      "id": "ldnta",
+      "status": "staging",
+      "name": "Lilydale & District Night Tennis Association",
+      "release_logo": "assets/associations/ldnta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "hdta",
+      "status": "staging",
+      "name": "Heidelberg and Districts Tennis Association",
+      "release_logo": "assets/associations/hdta/logo-vtd.png",
+      "source": "trols"
+    },
+    {
+      "id": "metro",
+      "status": "staging",
+      "name": "Metro Masters Tennis Association",
+      "release_logo": "assets/associations/metro/logo-vtd.png",
+      "abbreviation": "MMTA",
+      "source": "trols"
+    },
+    {
+      "id": "custom",
+      "name": "Custom Competitions",
+      "logo": "assets/vtd/custom.webp",
+      "source": "local",
+      "section_term": "Section",
+      "status": "local"
+    },
+    {
+      "id": "mdjta",
+      "name": "Moorabbin & District Junior Tennis Association",
+      "source": "trols",
+      "status": "archived"
+    }
+  ],
+  "default_association": "brta"
+}

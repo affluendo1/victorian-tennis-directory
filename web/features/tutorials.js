@@ -7,6 +7,18 @@
     result: '#resultOverlay', player: '#profileOverlay', prediction: '#predictionOverlay', navigation: '#navigationOverlay'
   };
   const topics = [
+    { id:'home', title:'VTD Home and Global Directory', detail:'Find an association, a player, a club or a section file', page:'home',
+      steps:[
+        ['.vtd-association-grid','Choose an association','Open an association tile for its statistics. The Custom Competitions tile opens the sections you create on this device.'],
+        ['[data-vtd-search="players"]','Search published records','Find a player or club across the published associations. Each result shows its association abbreviation.'],
+        ['#vtdExplorer','Browse the Global Directory','Open folders to choose a competition, season and section. Double-click a file, or select it and press Enter, to open the ratings, team or fixture.']
+      ] },
+
+    { id:'custom', title:'Custom Competitions', detail:'Your own association, competitions and sections', page:'custom',
+      steps:[
+        ['#customEditorBtn','Open the editor','Use this banner to open the editor. Create a section, name its competition and season, then add its teams and fixtures.'],
+        ['#sectionPicker','View your statistics','After saving a section, choose Back to Stats. Use the competition and section selectors to look up its match results and ratings.']
+      ] },
     { id: 'start', title: 'Make it yours', detail: 'Competition, section and your default', page: 'results',
       steps: [
         ['#competitionPicker', 'Choose your competition', 'Start with the day you play. The competition selector includes every current BRTA competition.'],
@@ -15,6 +27,7 @@
       ] },
     { id: 'results', title: 'Results & scoresheets', detail: 'From a team result to each individual rubber', page: 'results',
       steps: [
+        ['#fixtureFinderBtn','Find a meeting between two teams','Enter two teams. The finder links to each published scorecard or the outlook for a scheduled fixture.'],
         ['.result-round', 'The round at a glance', 'Results are grouped by round. Each match shows the two teams, the score and the team points.'],
         ['.result-match[data-match-id]', 'Open a scorecard', 'Select a completed match to inspect the singles and doubles scores.'],
         ['#resultContent .result-scorecard', 'Read the scoresheet', 'Each row is one rubber. Scores stay between the two sides, with winners highlighted.', 'result'],
@@ -38,7 +51,8 @@
     { id: 'clubs', title: 'Clubs & teams', detail: 'Club details, team stats and participation', page: 'teams',
       steps: [
         ['#page-teams', 'Your section’s clubs', 'Choose a club to see its information and the teams represented in this section.'],
-        ['#page-teams', 'Explore participation', 'Participation connects a club to its entries across competitions and seasons. Custom competitions show their team statistics directly.']
+        ['#page-teams', 'Explore participation', 'Participation connects a club to its entries across competitions and seasons. Custom competitions show their team statistics directly.'],
+        ['#clubs9Map','Read and mark the map','Zoom in for street names. Drop a pin to look up its nearest mapped street address.']
       ] },
     { id: 'fixtures', title: 'Fixtures & predictions', detail: 'Upcoming matches and lineup comparisons', page: 'fixtures',
       steps: [
@@ -78,7 +92,7 @@
     const seen = completed();
     library.querySelector('.tutorial-topics').innerHTML = topics.map(topic =>
       '<button class="tutorial-topic" data-tutorial="' + topic.id + '"><span class="tutorial-topic-icon" aria-hidden="true">' +
-      ({ start:'⌂',results:'≡',standings:'▤',ratings:'▥',clubs:'⌂',fixtures:'▦',history:'◷',navigation:'⌕' })[topic.id] +
+      ({ home:'▤',custom:'⚙',start:'⌂',results:'≡',standings:'▤',ratings:'▥',clubs:'⌂',fixtures:'▦',history:'◷',navigation:'⌕' })[topic.id] +
       '</span><span><b>' + topic.title + '</b><small>' + topic.detail + '</small></span>' + (seen.includes(topic.id) ? '<span class="tutorial-done">Completed</span>' : '') + '</button>').join('');
     library.classList.remove('hidden');
     window.BRTAOverlays.lock(library);
@@ -150,7 +164,14 @@
     panel.querySelector('[data-tour="next"]').textContent = position === steps.length-1 ? 'Finish' : 'Next';
     panel.querySelector('.tutorial-progress span').style.width = ((position+1)/steps.length*100)+'%';
     closeExample();
-    if (activePage !== item.topic.page) switchPage(item.topic.page);
+    if (item.topic.page==='home') window.VTDDirectory?.goHome();
+    else if (item.topic.page==='custom') {
+      if (!window.VTDDirectory?.isCustom()) await window.VTDDirectory?.openCustom();
+    } else {
+      if (document.getElementById('vtdWorkspace')?.hidden || window.VTDDirectory?.isCustom()) await window.VTDDirectory?.openOfficial();
+      if (activePage !== item.topic.page) switchPage(item.topic.page);
+    }
+    if (request !== token) return;
     tour.classList.remove('hidden');
     window.BRTAOverlays.lock(tour);
     panel.focus({ preventScroll: true });
@@ -205,7 +226,7 @@
   }
   function start(id) {
     closeLibrary();
-    origin = { page: activePage, playersView: ratingScope, scroll: [scrollX, scrollY], focus: menuFocus };
+    origin = { custom: window.VTDDirectory?.isCustom(), home: !document.getElementById('vtdHome')?.hidden, page: activePage, playersView: ratingScope, scroll: [scrollX, scrollY], focus: menuFocus };
     steps = topics.filter(topic => id === 'all' || topic.id === id).flatMap(topic => topic.steps.map(step => ({ topic, step })));
     position = 0;
     renderStep();
@@ -224,7 +245,9 @@
     origin = null;
     if (previous) {
       if (ratingScope !== previous.playersView) setRatingScope(previous.playersView);
-      switchPage(previous.page);
+      if(previous.home)window.VTDDirectory?.goHome();
+      else if(previous.custom && !window.VTDDirectory?.isCustom()) void window.VTDDirectory.openCustom().then(()=>switchPage(previous.page));
+      else switchPage(previous.page);
       scrollTo(...previous.scroll);
       if (previous.focus?.isConnected) previous.focus.focus({ preventScroll: true });
     }

@@ -17,25 +17,30 @@
   const escape = esc;
   const localClub = () => selected?.id.startsWith('local:');
 
-  function json(path) {
-    if (!requests.has(path)) {
-      requests.set(path, fetch(path, { signal: AbortSignal.timeout?.(15000) }).then(response => {
+  function json(path, id = root.VTDData?.currentId()) {
+    const key = JSON.stringify([id,path]);
+    const options = {signal:AbortSignal.timeout?.(15000)};
+    if (!requests.has(key)) {
+      const load = root.VTDData ? VTDData.fetch(path,options,id) : fetch(path,options);
+      requests.set(key,load.then(response => {
         if (!response.ok) throw Error('This club data could not be loaded.');
         if (!path.endsWith('.gz')) return response.json();
         return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
       }).catch(error => {
-        requests.delete(path);
+        requests.delete(key);
         throw error;
       }));
     }
-    return requests.get(path);
+    return requests.get(key);
   }
 
   async function prepare() {
     if (directory && catalog) return;
+    const source = root.VTDData?.currentId();
     const [foundation, archive] = await Promise.all([
       json('data/current/club-foundation.json'), json('data/archive/clubs.json')
     ]);
+    if (source !== root.VTDData?.currentId()) return;
     if (!directory) directory = Model.directory(network = foundation);
     catalog = archive;
   }
@@ -175,7 +180,7 @@
     }
 
     const term = Model.key(query);
-    const aliases = new Set(Object.entries(network.aliases || {}).filter(([alias]) => term && alias.includes(term))
+    const aliases = new Set(Object.entries(foundation.aliases || {}).filter(([alias]) => term && alias.includes(term))
       .map(([, value]) => value.club_id));
     const matched = [...pool.values()].filter(club => !term || Model.key(club.name).includes(term) ||
       aliases.has(directory.clubs.get(club.id)?.legacy_id)).map(club => {
@@ -274,11 +279,11 @@
     return '<div class="clubs9-overview"><section class="clubs9-card clubs9-location">' +
       '<div class="clubs9-card-head"><div><span class="kicker">VENUE</span><h3>Club map</h3></div>' +
       (availableMap ? '<div class="clubs9-map-actions">'+(point ? button('Focus venue', 'focus-map') : '')+
-        button('Expand map', 'map')+'</div>' : '') + '</div>' +
+        button('Expand map', 'map', '', 'disabled')+'</div>' : '') + '</div>' +
       (availableMap ? '<div class="clubs9-map-controls">' + choice('clubMap', 'Map scope') +
         '<div class="clubs9-map-key" aria-label="Map key"><span class="selected">Selected club</span>' +
         '<span class="section">This section</span><span class="competition">Current competition</span>' +
-        '<span class="history">BRTA history</span></div></div>' +
+        '<span class="history">Association history</span></div></div>' +
         '<div class="clubs9-map-frame"><div id="clubs9Map" aria-label="Club and section venues"></div></div>' +
         '<p id="clubs9MapStatus" class="clubs9-note" role="status"></p>' : '<p>Loading club venues…</p>') +
       '</section><section class="clubs9-card clubs9-logistics-card"><span class="kicker">CLUB DIRECTORY</span><h3>Club logistics</h3>' +
@@ -297,7 +302,7 @@
       '<div class="clubs9-links">' + directions(venue) + (club?.websites || []).map(url => link(url, 'Club website ↗')).join('') +
       (point ? link('https://www.openstreetmap.org/?mlat=' + point.latitude + '&mlon=' + point.longitude +
         '#map=17/' + point.latitude + '/' + point.longitude, 'Open venue map ↗') : '') +
-      link('https://www.trols.org.au/brta/clubs.php', 'TROLS directory ↗') + '</div></section></div>' +
+      link(root.VTDData?.currentProfile()?.club_directory_url, 'Official club directory ↗') + '</div></section></div>' +
       '<section class="clubs9-card clubs9-alltime"><span class="kicker">ALL-TIME PERFORMANCE</span><h3>How the club has performed</h3>' +
       '<div class="clubs9-filters clubs9-history-filters">' + choice('clubHistoryCompetition', 'Competition') +
       '</div><div data-clubs-history-stats>Loading participation records…</div><div data-clubs-archive-names></div></section>';
@@ -337,15 +342,23 @@
     }, { signal, selectedId: selected.id, onTileError: () => {
       if (id === revision && status.isConnected) status.textContent = 'Street tiles are unavailable. Club markers still show relative locations.';
     }}).then(mount => {
-      if (!signal.aborted) { mountedMap = mount; return mount.ready; }
+      if (signal.aborted) return;
+      mountedMap = mount;
+      const control = container.closest('.clubs9-location')?.querySelector('[data-clubs-action="map"]');
+      if (control) {
+        BRTAMaps.expandControl(container,'Club map',{button:control,signal});
+        control.disabled = false;
+      }
+      return mount.ready;
     }).catch(error => {
       if (id === revision && error.name !== 'AbortError' && status.isConnected) status.textContent = error.message;
     });
   }
 
   function loadCompetition(code) {
-    if (!competitionRecords.has(code)) {
-      competitionRecords.set(code, json('data/archive/club-participation/' + code + '.json.gz').then(rows => {
+    const key = associationKey(code);
+    if (!competitionRecords.has(key)) {
+      competitionRecords.set(key, json('data/archive/club-participation/' + code + '.json.gz').then(rows => {
         const clubs = new Map();
         for (const row of rows) {
           const id = resolve(row.team, row, row.club);
@@ -354,15 +367,15 @@
         }
         return { clubs, reference: Model.benchmark(rows) };
       }).catch(error => {
-        competitionRecords.delete(code);
+        competitionRecords.delete(key);
         throw error;
       }));
     }
-    return competitionRecords.get(code);
+    return competitionRecords.get(key);
   }
 
   function loadRecords(codes) {
-    const key = [...codes].sort().join('|');
+    const key = associationKey([...codes].sort().join('|'));
     if (!recordScopes.has(key)) {
       const request = Promise.allSettled([...codes].map(loadCompetition)).then(parts => {
         const clubs = new Map(), reference = new Map();
@@ -555,7 +568,7 @@
       '<section class="clubs9-past-block"><h3>Past seasons</h3>' + (past.length ? past.map((group, index) =>
         seasonGroup(group, index === 0)).join('') : '<p class="clubs9-note">No past entries in this scope.</p>') + '</section>' +
       '<p data-clubs-navigation role="status"></p>';
-    bindChoice('clubCompetition', [['', 'All BRTA competitions'], ...competitionChoices()], competition,
+    bindChoice('clubCompetition', [['', 'All association competitions'], ...competitionChoices()], competition,
        value => { competition = value; render(); });
     bindChoice('clubEntryOrder', [['section', 'Section order'], ['performance', 'Best performance']], entryOrder,
       value => { entryOrder = value; participation(); });
@@ -760,7 +773,7 @@
         if (selected && panel === 'overview') {
           dest.innerHTML = overview();
           bindChoice('clubMap', mapScopes, mapScope, value => { mapScope = value; render(); });
-          const filters = [['', 'All BRTA competitions'], ...competitionChoices()];
+          const filters = [['', 'All association competitions'], ...competitionChoices()];
           const changeHistory = value => {
             historyCompetition = value;
             bindChoice('clubHistoryCompetition', filters, historyCompetition, changeHistory);
@@ -784,15 +797,15 @@
 
   function mount(section) {
     if (!section) return;
-    const changed = !data || data.meta.section_code !== section.meta.section_code || data.meta.season_id !== section.meta.season_id;
+    const changed = !data || data.meta.association !== section.meta.association || data.meta.section_code !== section.meta.section_code || data.meta.season_id !== section.meta.season_id;
     data = section;
     if (changed) {
       selected = null;
       team = '';
       panel = section.meta.is_custom ? 'stats' : 'overview';
       if (section.meta.is_custom) searchOpen = false;
-      const configured = localStorage.getItem('brta-default-competition');
-      const defaultCompetition = (DATA.catalog || []).some(row => row.competition_code === configured) ? configured : section.meta.competition_code;
+      const configured = localStorage.getItem(associationKey('brta-default-competition'));
+      const defaultCompetition = (associationData().catalog || []).some(row => row.competition_code === configured) ? configured : section.meta.competition_code;
       competition = defaultCompetition;
       historyCompetition = defaultCompetition;
       mapScope = 'section';
@@ -854,35 +867,6 @@
       if (action === 'panel') { panel = value; window.BRTARouteUI?.club(team, panel); render(); }
       if (action === 'search') { searchOpen = !searchOpen; render(); if (searchOpen) $('[data-clubs-query]')?.focus(); }
       if (action === 'focus-map') mountedMap?.focusSelected();
-      if (action === 'map') toggleMap(control.closest('.clubs9-location'));
-    }
-  });
-  function updateMapButton(section) {
-    const control = section?.querySelector('[data-clubs-action="map"]');
-    if (!control) return;
-    const expanded = document.fullscreenElement === section || section.classList.contains('clubs9-map-expanded');
-    control.textContent = expanded ? 'Close map' : 'Expand map';
-    control.setAttribute('aria-pressed', String(expanded));
-  }
-
-  async function toggleMap(section) {
-    if (document.fullscreenElement === section) await document.exitFullscreen();
-    else if (section.classList.contains('clubs9-map-expanded')) section.classList.remove('clubs9-map-expanded');
-    else {
-      try {
-        if (!section.requestFullscreen) throw Error('Fullscreen unavailable');
-        await section.requestFullscreen();
-      } catch { section.classList.add('clubs9-map-expanded'); }
-    }
-    updateMapButton(section);
-  }
-
-  document.addEventListener('fullscreenchange', () => updateMapButton($('.clubs9-location')));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      const section = $('.clubs9-map-expanded');
-      section?.classList.remove('clubs9-map-expanded');
-      updateMapButton(section);
     }
   });
   document.addEventListener('input', event => {
@@ -893,7 +877,41 @@
     if (control.matches('[data-clubs-provisional]')) { showProvisional = control.checked; searchResults(); }
   });
 
-  root.BRTAClubs = { mount, openTeam, openSearch, ready: () => pendingView,
+  async function searchDirectory(term, source = root.VTDData?.currentId()) {
+    const current = source === root.VTDData?.currentId();
+    const foundation = await json('data/current/club-foundation.json',source);
+    const venues = Model.directory(foundation);
+    const key = Model.key(term);
+    const aliases = new Set(Object.entries(foundation.aliases || {}).filter(([alias]) => alias.includes(key)).map(([, value]) => value.club_id));
+    const matching = name => Model.key(name).includes(key);
+    const clubs = new Map([...venues.clubs.values()].filter(club=>matching(club.name)||aliases.has(club.legacy_id))
+      .map(club=>[club.id,{...club,locationLabel:venues.venues.get(club.main_venue_id)?.address_lines?.join(', ')}]));
+    if (current && clubs.size < 12) {
+      await prepare().catch(() => {});
+      if (source !== root.VTDData?.currentId() || !catalog) return [...clubs.values()].slice(0,12);
+      const records = await loadRecords(new Set(Object.keys(catalog.competitions)));
+      for (const [id,rows] of records.clubs) {
+        if (clubs.has(id) || !matching(rows[0].club)) continue;
+        clubs.set(id,directory.clubs.get(id)||{id,name:rows[0].club});
+      }
+    }
+    return [...clubs.values()].sort((a,b) => Number(!Model.key(a.name).startsWith(key)) - Number(!Model.key(b.name).startsWith(key)) || a.name.localeCompare(b.name)).slice(0,12);
+  }
+  async function openDirectoryClub(club) {
+    switchPage('teams');
+    await pendingView;
+    return select(club);
+  }
+
+  root.addEventListener('vtd-association-change',() => {
+    navigation++;
+    revision++;
+    directory = network = catalog = selected = null;
+    recordIndex = null;
+    trail.length = 0;
+    mapAbort?.abort();
+  });
+  root.BRTAClubs = { mount, openTeam, openSearch, searchDirectory, openDirectoryClub, ready: () => pendingView,
     leave: () => { navigation++; revision++; destinationView = null; mapAbort?.abort(); } };
   BRTATeamLabUI.open = name => openTeam(name);
   if (new URLSearchParams(location.search).get('view') === 'clubs') {

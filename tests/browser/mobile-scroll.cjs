@@ -17,12 +17,11 @@ for (const round of competition.rounds) {
 async function openCompetition(page) {
   await page.addInitScript(() => { localStorage.setItem('brta-rating-model', 'RM3'); localStorage.setItem('brta-onboarding-v1', '1'); });
   await page.goto(baseURL);
-  await page.locator('.result-match').first().waitFor();
+  await page.locator('#modeSwitchOverlay').waitFor({state:'hidden'});
   await page.evaluate(async section => {
     CustomSections.openBackup({ format: 'brta-custom-sections', version: 1, sections: [section] });
-    close('#customAdminOverlay');
-    if (!(await loadSection(section.id))) throw Error('Could not load the custom fixture set');
-    switchPage('results');
+    await VTDDirectory.openCustom(section.id);
+    if (D?.meta?.section_code !== section.id) throw Error('Could not load the custom fixture set');
   }, competition);
 }
 
@@ -84,10 +83,10 @@ async function checkScorecardAndEditor(page) {
   await status.scrollIntoViewIfNeeded();
   await status.focus();
   const top = await viewportPosition(status);
-  assert(await editor.evaluate(element => element.scrollTop) > 40, 'Editor test must start down the fixture');
+  assert(await editor.evaluate(element => (element.closest('.vtd-inline-editor') ? document.scrollingElement : element).scrollTop) > 40, 'Editor test must start down the fixture');
   await status.selectOption('Unfinished');
   assert.equal(await status.inputValue(), 'Unfinished');
-  assert(await editor.evaluate(element => element.scrollTop) > 40, 'Editor must stay scrolled after a change');
+  assert(await editor.evaluate(element => (element.closest('.vtd-inline-editor') ? document.scrollingElement : element).scrollTop) > 40, 'Editor must stay scrolled after a change');
   assert(Math.abs(await viewportPosition(status) - top) <= 3, 'Editor must keep the edited match in place');
   assert(await status.evaluate(element => element === document.activeElement), 'Editor must restore focus');
 }

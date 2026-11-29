@@ -400,10 +400,10 @@ def main():
     if not 1<=args.workers<=4:parser.error('--workers must be between 1 and 4')
     if any(v is not None and v<0 for v in (args.limit_sections,args.limit_matches,args.limit_clubs,args.limit_seasons,args.limit_competitions)):
         parser.error('Limits must be non-negative')
-    for reserved in ('data/current','data/site','data/archive'):
+    for reserved in ('data/current','data/site','data/archive','data/published'):
         out=args.out.resolve();target=Path(reserved).resolve()
         if out==target or target in out.parents or out in target.parents:
-            parser.error('Collector output must be separate from BRTA production data')
+            parser.error('Collector output must be separate from published association data')
     keys=list(ASSOCIATIONS) if 'all' in args.associations else list(dict.fromkeys(args.associations))
     def collect(key):
         result=Collector(key,args.out,refresh=args.refresh,history=args.history,

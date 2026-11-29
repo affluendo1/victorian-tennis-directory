@@ -93,6 +93,12 @@
    const rows = BRTAStandings.project(D, fixtures);
    const missing = state.fixtures.length - fixtures.length;
    const unknown = rows.some(row => row.points == null);
+   const qualifiers = !missing && BRTAStandings.projectedQualifiers(D, state.round, fixtures, rows);
+   const seeds = qualifiers ? [...qualifiers] : [];
+   const bracket = seeds.length===4 ? knockoutHTML({
+     ...D, standings:rows, results:[], upcomingFixtures:[],
+     knockout:{semifinals:[[0,3],[1,2]].map(([a,b])=>({home:seeds[a],away:seeds[b],date:'',status:'Projected'}))}
+   }) : '';
    const changes = rows.filter(row => row.positionChange).map(row => teamName(row.team) +
      (row.positionChange > 0 ? ' up ' : ' down ') + Math.abs(row.positionChange));
    BRTAOverlays.openSheet('Simulated standings · Round ' + state.round,
@@ -101,9 +107,10 @@
      (!fixtures.some(fixture => BRTAStandings.counts(D, fixture)) ? '<p>No regular-season ladder changes were projected.</p>' : '') +
      (state.byes?.length ? '<p class="round-bye-summary"><b>Bye:</b> '+state.byes.map(teamName).join(' · ')+' remain unchanged.</p>' : '') +
      (unknown ? '<p>Competition points are published by TROLS for this format. Projected points and positions are unavailable.</p>' : '') +
+     (qualifiers ? '<p><b>Projected final standings</b> · Q marks a simulated qualifier.</p>'+bracket : '') +
      (changes.length ? '<p><b>Position changes</b> · ' + changes.join(' · ') + '</p>' : '') +
      '<div class="table-wrap simulated84-standings"><table><thead>' + standingsHeadHTML() +
-     '</thead><tbody>' + standingsRowsHTML(rows) + '</tbody></table></div>');
+     '</thead><tbody>' + standingsRowsHTML(rows, qualifiers || null) + '</tbody></table></div>');
  }
  document.addEventListener('submit', event => {
    if (!event.target.matches('.round-scenario-form')) return;

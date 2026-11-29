@@ -42,7 +42,7 @@
   }
 
   function settingsHTML() {
-    return '<div class="settings-group settings-wide version-settings"><div><h3>Version</h3><strong class="site-version">'+escape(latest.version)+'</strong><p>See what’s new in BRTA Power Ratings.</p></div><button class="button primary" type="button" data-changelog-open aria-haspopup="dialog" aria-controls="changelogOverlay">Changelog</button></div>';
+    return '<div class="settings-group settings-wide version-settings"><div><h3>Version</h3><strong class="site-version">'+escape(latest.version)+'</strong><p>See what’s new in Victorian Tennis Directory.</p></div><button class="button primary" type="button" data-changelog-open aria-haspopup="dialog" aria-controls="changelogOverlay">Changelog</button></div>';
   }
 
   function setTab(name, focus = false) {

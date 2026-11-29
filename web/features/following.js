@@ -24,8 +24,8 @@ async function dataFor(pin) {
     return section ? CustomSections.payload(section.section_code) : null;
   }
   const competition = pin.scope.split('|')[0];
-  if (pin.seasonId && DATA.catalog.some(row => row.competition_code === competition) &&
-      !DATA.catalog.some(row => row.competition_code === competition && row.season_id === pin.seasonId)) return null;
+  if (pin.seasonId && associationData().catalog.some(row => row.competition_code === competition) &&
+      !associationData().catalog.some(row => row.competition_code === competition && row.season_id === pin.seasonId)) return null;
   const response = await fetch(pin.dataPath, { cache: 'no-store' });
   if (!response.ok) throw Error('Section unavailable');
   const data = await response.json();

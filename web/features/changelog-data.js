@@ -2,6 +2,23 @@
 // Retrospective entries use source-commit timestamps; sourceCommit records their provenance.
 window.BRTA_RELEASES = Object.freeze([
 {
+  "version": "10.0",
+  "size": "major",
+  "title": "Victorian Tennis Directory",
+  "committedAt": "2026-11-29T13:09:00+11:00",
+  "changes": [
+    "VTD Home provides an association directory and searches for players and clubs. Association cards open statistics, with an overview available from the association banner.",
+    "The Global Directory opens ratings, team graphs and fixtures in dialogs. The round-by-round Power chart labels semifinals and grand finals separately.",
+    "The BRTA overview includes its competitions and awards. Club and fixture maps expand into a larger view.",
+    "Custom Competitions has a separate workspace and editor. Back returns to the page you came from.",
+    "The desktop header stays in reach while the mobile header keeps the competition and section below the VTD title.",
+    "Quick Navigation and section tabs stay within reach as you scroll.",
+    "Export a complete section or copy it directly into Custom Competitions.",
+    "Custom fixture edits preserve the round list position, and the last regular-season simulation can show projected qualifiers.",
+    "Association-scoped collection and staging prepare the next WDTA integration."
+  ]
+},
+{
   "version": "9.9.9.9.9",
   "size": "small",
   "title": "Get Ready",

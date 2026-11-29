@@ -14,11 +14,11 @@
   const roundKey = fixture => ({ semifinal: 'semifinal', semi_final: 'semifinal', final: 'final', grand_final: 'final', 'grand-final': 'final' })[fixture.stage] || 'r' + fixture.round;
   const fixtureKey = fixture => slug(fixture.home) + '-v-' + slug(fixture.away);
 
-  function parse(path) {
+  function parse(path, competitionRoutes = competitions) {
     const [scope, ...parts] = path.toLowerCase().split('/').filter(Boolean);
     if (!['current', 'history'].includes(scope) || parts.some(part => !/^[a-z0-9][a-z0-9_-]*$/.test(part))) return null;
     const season = scope === 'history' ? parts.shift() : null;
-    const competition = keyFor(competitions, parts[0]) || Object.keys(competitions).find(key => key.toLowerCase() === parts[0]);
+    const competition = keyFor(competitionRoutes, parts[0]) || Object.keys(competitionRoutes).find(key => key.toLowerCase() === parts[0]);
     if (competition) parts.shift();
     const [section, pageName = 'results', ...detail] = parts;
     const page = keyFor(pages, pageName) || (pageName === 'teams' ? 'teams' : null);
@@ -29,15 +29,15 @@
     return { season, competition, section, page, detail };
   }
 
-  function path(meta, page, { view, fixture, club, panel, fixtureId = false } = {}) {
-    if (!meta || meta.is_custom || !competitions[meta.competition_code] || !pages[page]) return '';
+  function path(meta, page, { view, fixture, club, panel, fixtureId = false, competitionRoutes = competitions } = {}) {
+    if (!meta || meta.is_custom || !competitionRoutes[meta.competition_code] || !pages[page]) return '';
     // Current-season payloads still carry a season label for display. only an
     // archive payload belongs under /history/; otherwise returning home can
     // leave the section trapped behind an archive-looking URL.
     const season = meta.is_archive ? slug(meta.season_label) : '';
     const parts = [season ? 'history' : 'current'];
     if (season) parts.push(season);
-    parts.push(competitions[meta.competition_code], slug(meta.section_label), pages[page]);
+    parts.push(competitionRoutes[meta.competition_code], slug(meta.section_label), pages[page]);
     if (page === 'ratings' && views[view] && view !== 'singles') parts.push(views[view]);
     if (page === 'teams' && club) parts.push(slug(club), panel || 'overview');
     if (fixture && ['results', 'fixtures'].includes(page)) parts.push(roundKey(fixture), fixtureId ? slug(fixture.fixtureId) : fixtureKey(fixture));

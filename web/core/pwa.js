@@ -15,7 +15,7 @@
     const isApple=ios();
     guide.innerHTML=isApple
       ?"<b>On iPhone or iPad</b><ol><li>Open this page in Safari.</li><li>Tap the Share button in the browser toolbar.</li><li>Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol>"
-      :"<b>On a computer</b><ol><li>Open this site in Chrome or Edge.</li><li>Use the install icon in the address bar, or open the browser menu.</li><li>Choose <b>Install BRTA Power Ratings</b>.</li></ol>";
+      :"<b>On a computer</b><ol><li>Open this site in Chrome or Edge.</li><li>Use the install icon in the address bar, or open the browser menu.</li><li>Choose <b>Install Victorian Tennis Directory</b>.</li></ol>";
     nativeButton.classList.toggle("hidden",!deferredPrompt);
     overlay.classList.remove("hidden");
     document.body.classList.add("modal-open");

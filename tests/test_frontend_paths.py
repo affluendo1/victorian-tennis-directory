@@ -9,7 +9,7 @@ class FrontendPathsTests(unittest.TestCase):
     def test_public_homepage_is_indexable(self):
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
         title = re.search(r'<title>(.*?)</title>', html).group(1)
-        self.assertTrue(title.startswith('BRTA Power Ratings | '), title)
+        self.assertTrue(title.startswith('Victorian Tennis Directory | '), title)
         self.assertNotIn('preview', title.lower())
         self.assertNotRegex(html.lower(), r'<meta\b[^>]*\bnoindex\b')
         sitemap = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')

@@ -31,7 +31,7 @@
     }catch(e){throw Error('The saved custom-section data could not be read. Import a backup to restore it.')}
   }
   function persist(next){localStorage.setItem(STORE,JSON.stringify(next));sections=next;payloadCache.clear();root.dispatchEvent(new Event('brta-custom-sections-change'))}
-  const metadata=s=>({section_code:s.id,section_label:s.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(s.season||'Custom season'),season_id:s.id,season_label:s.season||'Custom season',is_custom:true});
+  const metadata=s=>({section_code:s.id,section_label:s.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(s.season||'Custom season'),season_id:s.id,season_label:s.season||'Custom season',competition_name:(typeof s.competition==='string'&&s.competition.trim())||s.season||'Custom Competition',is_custom:true});
   function catalog(){if(!enabled())return [];try{return read().map(metadata)}catch(e){return []}}
   function payload(code){const section=read().find(s=>s.id===code);if(!section)throw Error('This custom section is not saved in this browser.');if(!payloadCache.has(code))payloadCache.set(code,M.build(section));return payloadCache.get(code)}
   function editable(section){const next=M.clone(section);for(const r of next?.rounds||[])for(const f of r.fixtures||[]){const seen=new Set();for(const [index,m] of (f.rubbers||[]).entries()){if(!m.id||seen.has(m.id)){const key='match-'+f.id+'-'+index;let suffix=1;m.id=key;while(seen.has(m.id))m.id=key+'-'+suffix++}seen.add(m.id)}}return next}
@@ -44,7 +44,27 @@
   const button=(action,label,cls='secondary',extra='')=>'<button type="button" class="button '+cls+'" data-ca-action="'+action+'" '+extra+'>'+label+'</button>';
   function ensureOverlay(){if($('#customAdminOverlay'))return;const el=document.createElement('div');el.id='customAdminOverlay';el.className='overlay hidden';el.innerHTML='<div class="overlay-backdrop" data-ca-action="close"></div><section class="ca-sheet" role="dialog" aria-modal="true" aria-labelledby="caTitle"><header class="ca-head"><div><div class="kicker">YOUR TENNIS WORLD</div><h2 id="caTitle">Custom Competitions</h2></div>'+button('close','×','secondary','aria-label="Close creator"')+'</header><div id="caMessage" role="status" aria-live="polite"></div><div id="caBody"></div></section>';document.body.appendChild(el);el.addEventListener('click',click);el.addEventListener('change',change);el.addEventListener('input',inputEvent);el.addEventListener('keydown',e=>{if(e.key==='Enter'&&['score-h','score-a'].includes(e.target.dataset.ca)){e.preventDefault();const fields=[...el.querySelectorAll('input[data-ca="score-h"],input[data-ca="score-a"]')],next=fields[fields.indexOf(e.target)+1];next?.focus();next?.select();}});}
   function message(text,error=false){const box=$('#caMessage');if(box){box.textContent=text;box.className=text?'ca-message '+(error?'ca-error':'ca-success'):''}}
-  function open(){if(!enabled())return;unlocked=true;ensureOverlay();$('#customAdminOverlay').classList.remove('hidden');document.body.classList.add('modal-open');message('');render()}
+  function mountInline(host){
+    ensureOverlay();
+    const editor=$('#customAdminOverlay'), sheet=editor.querySelector('.ca-sheet');
+    const closeButton=sheet.querySelector('.ca-head [data-ca-action=close]');
+    closeButton.textContent=host?'Back to Stats':'×';
+    closeButton.setAttribute('aria-label',host?'Back to Stats':'Close creator');
+    (host||document.body).append(editor);
+    editor.classList.toggle('overlay',!host);
+    editor.classList.toggle('vtd-inline-editor',!!host);
+    if(host){sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');}
+    else{sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');}
+  }
+  function open(){
+    if(!enabled())return;
+    unlocked=true;
+    const inline=window.VTDDirectory?.showEditor();
+    mountInline(inline||null);
+    $('#customAdminOverlay').classList.remove('hidden');
+    if(!inline)document.body.classList.add('modal-open');
+    message('');render();
+  }
   const RETURN_VIEW_KEY='brta-editor-return-8541';
   function rememberEditorView(view){
     if(!view?.sectionId)return;
@@ -60,15 +80,17 @@
       el.tagName===focus.tag&&el.id===focus.id&&Object.entries(focus.keys).every(([key,value])=>el.dataset[key]===value)&&
       Object.keys(el.dataset).length===Object.keys(focus.keys).length);
   }
+  const editorScroller=body=>body.closest('.vtd-inline-editor')?(document.scrollingElement||document.documentElement):body;
+  const editorViewport=(body,scroller)=>scroller===body?body.getBoundingClientRect():{top:0,bottom:root.innerHeight};
   function captureEditorView(){
     const body=$('#caBody'),active=document.activeElement,match=active?.closest?.('.ca-rubber[data-ca-match-id]');
-    const viewport=body.getBoundingClientRect(),available=[...body.querySelectorAll('.ca-rubber[data-ca-match-id]')];
+    const scroller=editorScroller(body),viewport=editorViewport(body,scroller),available=[...body.querySelectorAll('.ca-rubber[data-ca-match-id]')];
     const visible=available.filter(el=>{const box=el.getBoundingClientRect();return box.bottom>viewport.top+15&&box.top<viewport.bottom});
     const anchor=(match&&visible.includes(match)?match:null)||visible.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-viewport.top)-Math.abs(b.getBoundingClientRect().top-viewport.top))[0];
     const focus=active&&body.contains(active)&&(active.id||active.dataset.ca||active.dataset.caAction)?
       {matchId:match?.dataset.caMatchId||null,tag:active.tagName,id:active.id,keys:{...active.dataset}}:null;
     if(focus)focus.index=focusTargets(match||body,focus).indexOf(active);
-    return {sectionId:draft.id,tab,roundId,fixtureId,scroll:body.scrollTop,
+    return {sectionId:draft.id,tab,roundId,fixtureId,scroll:scroller.scrollTop,
       navScroll:body.querySelector('.ca-round-nav')?.scrollTop||0,
       openMatches:[...body.querySelectorAll('.ca-rubber[data-ca-match-id]')].filter(el=>el.querySelector('.ca-match-details')?.open).map(el=>el.dataset.caMatchId),
       openOthers:[...body.querySelectorAll('details:not(.ca-match-details)')].map(el=>el.open),
@@ -80,11 +102,12 @@
     const open=new Set(view.openMatches||[]);
     matches.forEach(el=>{const details=el.querySelector('.ca-match-details');if(details)details.open=open.has(el.dataset.caMatchId)});
     body.querySelectorAll('details:not(.ca-match-details)').forEach((el,i)=>{if(view.openOthers)el.open=!!view.openOthers[i]});
+    const scroller=editorScroller(body);
     const locate=()=>{
-      body.scrollTop=Number(view.scroll)||0;
+      scroller.scrollTop=Number(view.scroll)||0;
       const nav=body.querySelector('.ca-round-nav');if(nav)nav.scrollTop=Number(view.navScroll)||0;
       const anchor=matches.find(el=>el.dataset.caMatchId===view.anchor?.matchId);
-      if(anchor){const diff=anchor.getBoundingClientRect().top-body.getBoundingClientRect().top-Number(view.anchor.top);body.scrollTop+=diff}
+      if(anchor){const diff=anchor.getBoundingClientRect().top-editorViewport(body,scroller).top-Number(view.anchor.top);scroller.scrollTop+=diff}
     };
     locate();
     const f=view.focus;
@@ -116,7 +139,7 @@
     eightRaise($('#customAdminOverlay'));
     return true;
   }
-  function bindHeader(code=viewedSectionId){viewedSectionId=code;const btn=$('#customEditorBtn');if(!btn)return;btn.classList.toggle('hidden',!enabled()||!code);btn.onclick=()=>openSection(viewedSectionId);}
+  function bindHeader(code=viewedSectionId){viewedSectionId=code;const btn=$('#customEditorBtn');if(!btn||btn.hasAttribute('data-vtd-editor'))return;btn.classList.toggle('hidden',!enabled()||!code);btn.onclick=()=>openSection(viewedSectionId);}
   function close(){
     if(dirty&&!confirm('Close without saving your section changes?'))return false;
     const code=draft?.id,exists=!!code&&read().some(s=>s.id===code);
@@ -125,6 +148,7 @@
     $('#customAdminOverlay').classList.add('hidden');
     if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');
     // the section behind the editor should always be the saved competition just edited.
+    if(window.VTDDirectory?.isEditor()){void VTDDirectory.openCustom(exists?code:null);return true;}
     if(exists)root.dispatchEvent(new CustomEvent('brta-custom-section-open',{detail:code}));
     return true;
   }
@@ -144,11 +168,11 @@
     if(added.semifinals)additions.push(added.semifinals+' semifinals');
     message('Section saved on this device.'+(additions.length?' Added '+additions.join(' and ')+'.':' Export a backup to keep another copy.'));
   }
-  function render(){const body=$('#caBody'),domRound=body?.querySelector('.ca-round-nav>.button.primary')?.dataset.id,domFixture=body?.querySelector('.ca-fixture-tabs>.button.primary')?.dataset.id;const sameView=!body?.querySelector('.ca-rubber')||((domRound||null)===(roundId||null)&&(domFixture||null)===(fixtureId||null));const view=draft&&sameView&&body?.dataset.editorTab===tab?captureEditorView():null;const scroll=body?.scrollTop||0;if(!enabled())return;unlocked=true;let list;try{list=read()}catch(e){$('#caBody').innerHTML='<p>'+esc(e.message)+'</p><input id="caImport" type="file" accept=".json,application/json">';return}
+  function render(){const body=$('#caBody'),domRound=body?.querySelector('.ca-round-nav>.button.primary')?.dataset.id,domFixture=body?.querySelector('.ca-fixture-tabs>.button.primary')?.dataset.id;const sameView=!body?.querySelector('.ca-rubber')||((domRound||null)===(roundId||null)&&(domFixture||null)===(fixtureId||null));const view=draft&&sameView&&body?.dataset.editorTab===tab?captureEditorView():null;const scroll=body?.scrollTop||0,navScroll=body?.querySelector('.ca-round-nav')?.scrollTop||0;if(!enabled())return;unlocked=true;let list;try{list=read()}catch(e){$('#caBody').innerHTML='<p>'+esc(e.message)+'</p><input id="caImport" type="file" accept=".json,application/json">';return}
     const nav='<div class="ca-toolbar"><label class="ca-picker">Your sections<select id="caSection">'+options(list.map(s=>({id:s.id,name:s.name})),draft?.id,'Select a section')+'</select></label>'+button('new','New section','primary')+button('import','Import backup')+button('export-all','Back up all')+'<input id="caImport" type="file" accept=".json,application/json" hidden></div>';
-    if(!draft){$('#caBody').innerHTML=nav+'<div class="ca-empty"><h3>Your own competition, your own scorecards.</h3><p>Create a section, register its teams and players, then add rounds and fixtures. Saved sections appear under <b>Custom Competitions</b> in the competition selector, without enabling Extras.</p>'+button('new','Create a section','primary')+'</div>';return}
+    if(!draft){$('#caBody').innerHTML=nav+'<div class="ca-empty"><h3>Your own competition, your own scorecards.</h3><p>Create a section, register its teams and players, then add rounds and fixtures. Saved sections appear on the Custom Competitions statistics page, grouped by competition name.</p>'+button('new','Create a section','primary')+'</div>';return}
     body.dataset.editorTab=tab;
-    body.innerHTML=nav+'<div class="ca-section-head"><div><h3>'+esc(draft.name)+'</h3><span id="caSaveState">'+(dirty?'Unsaved changes':'Saved on this device')+'</span></div><div class="ca-actions">'+button('save','Save changes','primary')+button('view','View section')+button('export','Export backup')+button('delete','Delete section','danger')+'</div></div><nav class="ca-tabs">'+[['setup','Section setup'],['roster','Teams & players'],['rounds','Rounds & fixtures']].map(([value,label])=>button('tab',label,tab===value?'primary':'secondary','data-value="'+value+'"')).join('')+'</nav>'+(tab==='setup'?setupHTML():tab==='roster'?rosterHTML():roundsHTML());$('#caBody').scrollTop=scroll;const keep=pendingEditorView?.sectionId===draft.id&&pendingEditorView.tab===tab?pendingEditorView:view;if(keep){restoreEditorView(keep);pendingEditorView=null;}
+    body.innerHTML=nav+'<div class="ca-section-head"><div><h3>'+esc(draft.name)+'</h3><span id="caSaveState">'+(dirty?'Unsaved changes':'Saved on this device')+'</span></div><div class="ca-actions">'+button('save','Save changes','primary')+button('view','View section')+button('export','Export backup')+button('delete','Delete section','danger')+'</div></div><nav class="ca-tabs">'+[['setup','Section setup'],['roster','Teams & players'],['rounds','Rounds & fixtures']].map(([value,label])=>button('tab',label,tab===value?'primary':'secondary','data-value="'+value+'"')).join('')+'</nav>'+(tab==='setup'?setupHTML():tab==='roster'?rosterHTML():roundsHTML());$('#caBody').scrollTop=scroll;const keep=pendingEditorView?.sectionId===draft.id&&pendingEditorView.tab===tab?pendingEditorView:view;if(keep){restoreEditorView(keep);pendingEditorView=null;}else if(tab==='rounds'){const rounds=body.querySelector('.ca-round-nav');if(rounds)rounds.scrollTop=navScroll;}
   }
   function setupHTML(){
   const standard=M.specialistCompatible(draft);
@@ -158,7 +182,7 @@
   const optionsFor=(key,arr,current)=>'<select data-ca="'+key+'">'+arr.map(([v,n])=>'<option value="'+v+'" '+(Number(current)===v?'selected':'')+'>'+n+'</option>').join('')+'</select>';
   return '<div class="ca-setup-shell"><header class="ca-setup-hero"><span>COMPETITION DESIGN</span><h3>Section setup</h3><p>Design the rules, squads and ratings in clearly separated steps.</p></header>'+
     section('01 · Competition','Save a complete first leg to schedule the return fixtures. After all regular rounds are finished, saving seeds semifinals from the standings.',
-      field('Section name',input('name',draft.name))+field('Season',input('season',draft.season))+field('Semifinal places',input('semifinalPlaces',draft.semifinalPlaces??4,'number','min="0" max="32"')))+
+      field('Section name',input('name',draft.name))+field('Competition name',input('competition',draft.competition??draft.season??''))+field('Season',input('season',draft.season))+field('Semifinal places',input('semifinalPlaces',draft.semifinalPlaces??4,'number','min="0" max="32"')))+
     section('02 · Scoring rules','Configure the scoring format and match lengths.',
       field('Scoring format','<select data-ca="format"><option value="sets" '+(draft.format==='sets'?'selected':'')+'>Sets</option><option value="rubbers" '+(draft.format==='rubbers'?'selected':'')+'>Rubbers</option></select>')+
       field('Singles set target',optionsFor('setTarget',[[4,'4 games'],[6,'6 games']],draft.setTarget))+
@@ -294,11 +318,11 @@
     }
     if(key==='ratingModel'&&value==='V3B'&&!confirm('RM3b is experimental for this section. Enable it?')){render();return;}
     if(key==='auto-status'){f.autoStatus=value;refreshScores();mark();return;}
-    if(['name','season','semifinalPlaces','doublesSurnames','ratingModel','format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)){draft[key]=['semifinalPlaces','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)?Number(value):value;if(key==='format'){draft.singlesBestOf=value==='rubbers'?3:1;draft.doublesBestOf=1;draft.doublesTarget=value==='rubbers'?8:6;}}
+    if(['name','season','competition','semifinalPlaces','doublesSurnames','ratingModel','format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)){draft[key]=['semifinalPlaces','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)?Number(value):value;if(key==='format'){draft.singlesBestOf=value==='rubbers'?3:1;draft.doublesBestOf=1;draft.doublesTarget=value==='rubbers'?8:6;}}
     else if(key==='team-name')draft.teams.find(t=>t.id===el.dataset.id).name=value;
     else if(key==='player-name')p.name=value;else if(key==='player-team'){for(const round of draft.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if(m[side]?.includes(p.id))m[side+'RegisteredTeams']=m[side].map((id,i)=>m[side+'RegisteredTeams']?.[i]??draft.players.find(x=>x.id===id)?.teamId??'');p.teamId=value;}else if(key==='player-order')p.order=Number(value);else if(key==='player-emergency')p.emergency=value;else if(key==='player-nocode')p.noCode=value;
     else if(key==='round-number')r.number=Number(value);else if(key==='round-date')r.date=value;else if(key==='round-label')r.label=value;else if(key==='round-stage'){r.stage=value;mark();render();return;}
-    else if(key==='fixture-home'||key==='fixture-away'){const side=key==='fixture-home'?'home':'away';if(f[side+'TeamId']!==value&&(f.rubbers.length||f[side+'Lineup']?.length)&&!confirm('Changing a team clears this fixture’s lineups and scorecard. Continue?')){render();return}f[side+'TeamId']=value;f.homeLineup=[];f.awayLineup=[];delete f.homeDoublesPairs;delete f.awayDoublesPairs;f.rubbers=[];f.status=f.awayTeamId?'Scheduled':'Bye';delete f.homeAttendees;delete f.awayAttendees;fillDefaultSquads(f)}
+    else if(key==='fixture-home'||key==='fixture-away'){const side=key==='fixture-home'?'home':'away';if(f[side+'TeamId']===value)return;if(f.rubbers.some(match=>(match.sets||[]).some(set=>[set.h,set.a].some(score=>score!=null&&score!=='')))&&!confirm('Changing a team clears this fixture’s lineups and scorecard. Continue?')){render();return}f[side+'TeamId']=value;f.homeLineup=[];f.awayLineup=[];delete f.homeDoublesPairs;delete f.awayDoublesPairs;f.rubbers=[];f.status=f.awayTeamId?'Scheduled':'Bye';delete f.homeAttendees;delete f.awayAttendees;fillDefaultSquads(f)}
     else if(key==='fixture-status'){if(value==='Wash Out')T.washOut(f,draft);else {const empty=T.noPlayWashout(f);f.status=value;f.autoStatus=false;if(empty&&value==='Scheduled')fillDefaultSquads(f)}}else if(key==='fixture-home-points')f.homePointsOverride=value;else if(key==='fixture-away-points')f.awayPointsOverride=value;
     else if(key==='match-player'){
       const side=el.dataset.side,old=m[side][i];
@@ -412,7 +436,7 @@
     }catch(error){message(error.message,true)}
   }
   root.addEventListener('brta-module-toggle',()=>{bindSettings();bindHeader();if(!enabled()){unlocked=false;dirty=false;draft=null;$('#customAdminOverlay')?.classList.add('hidden');root.dispatchEvent(new Event('brta-custom-sections-change'))}else root.dispatchEvent(new Event('brta-custom-sections-change'))});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#customAdminOverlay')&&!$('#customAdminOverlay').classList.contains('hidden')){e.stopImmediatePropagation();close()}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#customAdminOverlay')?.classList.contains('overlay')&&!$('#customAdminOverlay').classList.contains('hidden')){e.stopImmediatePropagation();close()}},true);
   function openBackup(backup){
     if(backup?.format!=='brta-custom-sections'||backup.version!==1||!Array.isArray(backup.sections)||backup.sections.length!==1)throw Error('Choose a single editable Custom Competitions JSON backup.');
     const section=backup.sections[0];M.validate(section);
@@ -425,6 +449,13 @@
     persist(read().filter(s=>s.id!==section.id).concat(M.clone(section)));
     open();return true;
   }
-  root.CustomSections={catalog,payload,bindSettings,bindHeader,open,openSection,openFixture,openBackup,metadata,validate:M.validate};
+  function openCopy(backup){
+    const section=M.clone(backup.sections[0]);
+    section.id='local-'+id();
+    section.name+=' (copy)';
+    section.updatedAt=new Date().toISOString();
+    return openBackup({...backup,sections:[section]});
+  }
+  root.CustomSections={catalog,payload,canLeave:()=>!dirty||confirm('Leave the editor with unsaved changes?'),openCopy,bindSettings,bindHeader,open,openSection,openFixture,openBackup,metadata,validate:M.validate};
 })(window);
 /* BRTA Power Ratings 9.9g */

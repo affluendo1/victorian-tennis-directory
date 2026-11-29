@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from scraper.trols_sources import ASSOCIATIONS
+from scraper.vtd_stage import stage
 from scraper.trols_collect import Collector, Store, asset_key, document, options, parse_results, parse_scorecard, validate_selection
 
 FIXTURES=Path(__file__).parent/'fixtures'/'trols-associations'
@@ -43,6 +44,22 @@ class FakeClient:
 
 
 class CollectionTests(unittest.TestCase):
+    def test_vtd_staging_retains_wdta_scope_and_native_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture, output = Path(tmp) / 'capture', Path(tmp) / 'staging'
+            Collector('wdta', capture, history='current', client=FakeClient()).run()
+            catalog = stage('wdta', capture, output)
+            self.assertEqual(catalog['section_term'], 'Grade')
+            self.assertEqual(catalog['status'], 'staging')
+            self.assertEqual(len(catalog['sections']), 2)
+            self.assertEqual(len({row['id'] for row in catalog['sections']}), 2)
+            first = catalog['sections'][0]
+            section = json.loads((output / 'wdta' / first['data_path']).read_text())
+            self.assertEqual(section['rating_status'], 'requires_explicit_format_rules')
+            self.assertEqual(section['scorecards'][0]['competition_code'], first['competition_code'])
+            self.assertTrue(section['ladder']['data']['tables'])
+
+
     def test_crlf_cache_reuses_exact_source_bytes(self):
         class CRLFClient(FakeClient):
             def read(self, *args, **kwargs):

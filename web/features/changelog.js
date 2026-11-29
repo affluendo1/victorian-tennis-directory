@@ -76,7 +76,7 @@
     overlay.className = 'overlay changelog-overlay hidden';
     overlay.innerHTML = '<div class="overlay-backdrop" data-changelog-close></div>'+
       '<section class="changelog-sheet" role="dialog" aria-modal="true" aria-labelledby="changelogTitle" aria-describedby="changelogTimezone">'+
-      '<header class="changelog-header"><div><div class="kicker">BRTA POWER RATINGS</div><h2 id="changelogTitle">Changelog</h2><p id="changelogTimezone">Update times shown in Melbourne time.</p></div><button class="changelog-close" type="button" data-changelog-close aria-label="Close changelog">×</button></header>'+
+      '<header class="changelog-header"><div><div class="kicker">VICTORIAN TENNIS DIRECTORY</div><h2 id="changelogTitle">Changelog</h2><p id="changelogTimezone">Update times shown in Melbourne time.</p></div><button class="changelog-close" type="button" data-changelog-close aria-label="Close changelog">×</button></header>'+
       '<div class="changelog-tabs" role="tablist" aria-label="Changelog views">'+
       '<button id="changelog-latest-tab" type="button" role="tab" aria-selected="true" aria-controls="changelog-latest" data-changelog-tab="latest">Latest update</button>'+
       '<button id="changelog-history-tab" type="button" role="tab" aria-selected="false" aria-controls="changelog-history" tabindex="-1" data-changelog-tab="history">Full history</button></div>'+

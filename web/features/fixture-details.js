@@ -1,19 +1,21 @@
 (function () {
   'use strict';
-  let foundation;
+  const foundations = new Map();
   const maps = new WeakMap();
   const calendarLocations = new WeakMap();
   const points = venue => venue?.coordinates;
   const address = venue => venue?.address_lines?.join(', ') || '';
   const published = fixture => !String(fixture.fixtureId).startsWith('custom:') && !fixture.simulated;
-  function load() {
-    return foundation ||= fetch('data/current/club-foundation.json').then(response => {
+  function load(id) {
+    if (!foundations.has(id)) foundations.set(id,
+      (window.VTDData?.fetch || fetch)('data/current/club-foundation.json',{},id).then(response => {
       if (!response.ok) throw Error('Club locations are unavailable.');
       return response.json();
     }).then(network => ({ network, directory: BRTAClubData.directory(network) })).catch(error => {
-      foundation = null;
+      foundations.delete(id);
       throw error;
-    });
+    }));
+    return foundations.get(id);
   }
   function directions(label, venue) {
     const location = points(venue);
@@ -26,7 +28,7 @@
   function html(fixture) {
     if (!published(fixture)) return '';
     const date = roundDate(fixture.date, fixture.dateEstimated), venue = fixture.venue || 'Venue not published';
-    const clock = BRTAFixtureRecords.time(fixture.startTime, D.meta.competition_code);
+    const clock = BRTAFixtureRecords.time(fixture.startTime, D.meta.competition_code, D.meta.is_custom?'custom':D.meta.association);
     const hour = Number(clock.slice(0, 2));
     const time = clock ? (hour % 12 || 12) + ':' + clock.slice(2, 4) + (hour >= 12 ? ' pm' : ' am') : '';
     return '<section class="fixture-logistics" data-fixture-logistics="' + esc(fixture.fixtureId) + '"><h3>Fixture details</h3>' +
@@ -42,19 +44,19 @@
   async function hydrate(fixture, host) {
     const target = host.querySelector('[data-fixture-logistics]');
     if (!target || D.meta.is_custom) return;
-    const meta = D.meta;
+    const section = D, meta = section.meta;
     try {
       await BRTAActivity.run('Loading fixture venue and map', async task => {
         task.stage(25, 'Reading the club directory…');
-        const { network, directory } = await load();
-        if (!target.isConnected || target.closest('.overlay')?.classList.contains('hidden')) return;
+        const { network, directory } = await load(meta.association);
+        if (D !== section || !target.isConnected || target.closest('.overlay')?.classList.contains('hidden')) return;
         function homeVenue(team) {
           const club = directory.clubs.get(directory.resolve(team, meta, clubBaseName(team)));
           return directory.venues.get(club?.main_venue_id);
         }
         const home = homeVenue(fixture.home);
-        const assignment = network.venue_assignments.find(row => row.fixture_id === fixture.fixtureId &&
-          row.source?.season_id === meta.season_id) || network.venue_assignments.find(row => row.scope === 'fixture' &&
+        const assignment = (network.venue_assignments || []).find(row => row.fixture_id === fixture.fixtureId &&
+          row.source?.season_id === meta.season_id) || (network.venue_assignments || []).find(row => row.scope === 'fixture' &&
           row.source?.season_id === meta.season_id && row.source?.section_code === meta.section_code &&
           String(row.round) === String(fixture.round) && row.home_team === fixture.home);
         const venueKey = BRTAClubData.key(fixture.venue);
@@ -106,7 +108,7 @@
       label: roundHeading(fixture), venue: calendarLocations.get(target) || fixture.venue };
     const url = new URL(location.href);
     const text = BRTAFixtureRecords.ics(D, fixture.home, [entry], { url: url.href });
-    downloadFile(text, 'brta-fixture-' + String(fixture.fixtureId).replace(/[^\w-]/g, '-') + '.ics', 'text/calendar;charset=utf-8');
+    downloadFile(text, 'vtd-fixture-' + String(fixture.fixtureId).replace(/[^\w-]/g, '-') + '.ics', 'text/calendar;charset=utf-8');
   });
 
   window.BRTAFixtureDetails = { html, hydrate, closeMap(id) {

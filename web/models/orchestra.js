@@ -13,8 +13,9 @@
  const eligibleName=s=>/^[\p{L}][\p{L}'’-]+(?: [\p{L}][\p{L}'’-]+)+$/u.test(nameKey(s))&&!/unnamed|unknown|emergency|fill.?in/i.test(s);
  const isModel=n=>n==='Automatic'||choices.includes(n);
  const cache=new WeakMap();
+ const brtaJunior=data=>(!data.meta?.association||data.meta.association==='brta')&&!data.meta?.is_custom&&['AA','UA'].includes(data.meta?.competition_code);
  function configured(data,m){
-  const r=data.meta?.customRules||data.meta?.competition_rules,junior=['AA','UA'].includes(data.meta?.competition_code),rubbers=junior&&data.format==='rubbers';
+  const r=data.meta?.customRules||data.meta?.competition_rules,rubbers=brtaJunior(data)&&data.format==='rubbers';
   const bestOf=r?(r[m.type==='Singles'?'singlesBestOf':'doublesBestOf']||1):rubbers&&m.type==='Singles'?3:(m.bestOf||1);
   return{...m,target:r?(m.type==='Singles'?r.setTarget:r.doublesTarget||r.setTarget):rubbers&&m.type==='Doubles'?8:(m.target||6),green:!!data.greenBall,bestOf,matchTiebreak:bestOf===3?(r?r.matchTiebreak!==false:rubbers):false};
  }
@@ -23,7 +24,7 @@
   const customJunior=data.meta?.is_custom&&data.format==='rubbers'&&
     Number(rules?.setTarget)===6&&Number(rules?.doublesTarget)===8&&
     Number(rules?.singlesBestOf)===3&&Number(rules?.doublesBestOf)===1;
-  if((['AA','UA'].includes(data.meta?.competition_code)&&data.format==='rubbers')||customJunior)return'junior.rubbers';
+  if((brtaJunior(data)&&data.format==='rubbers')||customJunior)return'junior.rubbers';
   if(m.green&&m.bestOf===1)return'sets.green';
   if(m.bestOf===3)return m.matchTiebreak?'adult.match-tiebreak':'adult.full-third';
   return m.target===6?'sets.standard':'adult.extended-set';
@@ -33,7 +34,7 @@
   return bundle.definitions[kind==='Foundation'?(p==='sets.green'?'Foundation 04 game-only-cap24':long?'Foundation 04 uncapped':'Foundation 03 rho75'):long?'Melody 04 uncapped':'Melody 01'];
  }
  function snapshot(data,history){
-  if(data.meta?.is_custom)return null;
+  if(data.meta?.is_custom||(data.meta?.association||'brta')!==(history?.association||'brta'))return null;
   const s=history?.seasons?.[data.meta?.season_id],competition=data.meta?.competition_code;
   if(!s||s.competition!==competition||!s.cutoffExclusive||!s.latestHistoryDate||s.latestHistoryDate>=s.cutoffExclusive)return null;
   const start=E.prepare(data).map(m=>m.date).filter(Boolean).sort()[0];

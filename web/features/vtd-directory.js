@@ -209,16 +209,20 @@
     if (showResults && !isEditor() && activePage === previousPage) switchPage('results');
   }
 
-  function rememberCustomOrigin() {
-    if (isCustom()) return;
-    const official = officialRoute();
-    if (official && !workspace.hidden) visits.set(official.source.id,location.hash);
-    customOrigin = {
+  function captureWorkspace() {
+    return {
       url:location.href, scroll:window.scrollY, page:activePage,
       catalog:viewCatalog, season:activeHistorySeasonId, data:D,
       ratingView, ratingRound, ratingScope, search:$('#search').value, team:$('#teamFilter').value,
       resultRound, sourceId:directory.currentId(), focus:document.activeElement
     };
+  }
+
+  function rememberCustomOrigin() {
+    if (isCustom()) return;
+    const official = officialRoute();
+    if (official && !workspace.hidden) visits.set(official.source.id,location.hash);
+    customOrigin = captureWorkspace();
   }
 
   function openCustom(code) {
@@ -236,32 +240,46 @@
       return;
     }
     go(origin.url, false);
-    if (origin.data && origin.catalog.length) {
-      if (origin.sourceId) await directory.select(origin.sourceId);
-      if (request !== revision) return;
-      viewCatalog = origin.catalog;
-      activeHistorySeasonId = origin.season;
-      const release = suppressNavigation();
-      try {
-        if (D !== origin.data && !await loadSection(origin.data.meta.section_code, origin.data, null, () => request === revision && !isCustom())) return;
-        if (officialRoute()?.path && officialRoute().path !== 'about') await window.BRTARouteUI?.restoreCurrent();
-        if (request !== revision) return;
-        ratingView = origin.ratingView;
-        ratingRound = origin.ratingRound;
-        ratingScope = origin.ratingScope;
-        resultRound = origin.resultRound;
-        $('#search').value = origin.search;
-        $('#teamFilter').value = origin.team;
-        renderRatings();
-        renderResults();
-        switchPage(origin.page);
-      } finally {
-        release();
-      }
-    }
+    await restoreWorkspace(origin, () => request === revision && !isCustom(), true);
     if (request !== revision) return;
     window.scrollTo(0,origin.scroll);
     origin.focus?.focus({preventScroll:true});
+  }
+
+  async function restoreWorkspace(origin, isCurrent, restoreRoute = false) {
+    const release = suppressNavigation();
+    try {
+      if (origin.sourceId && origin.sourceId !== directory.currentId() &&
+          !await directory.select(origin.sourceId,isCurrent)) return;
+      if (!isCurrent()) return;
+      if (!origin.data || !origin.catalog.length) {
+        if (D) {
+          D = committedCatalog = null;
+          activeHistorySeasonId = committedHistorySeason = null;
+          viewCatalog = directory.data().catalog;
+          setupSelectors();
+        }
+        return;
+      }
+      viewCatalog = origin.catalog;
+      activeHistorySeasonId = origin.season;
+      if (D !== origin.data && !await loadSection(origin.data.meta.section_code, origin.data, null, isCurrent)) return;
+      if (restoreRoute && officialRoute()?.path && officialRoute().path !== 'about') await window.BRTARouteUI?.restoreCurrent(isCurrent);
+      if (!isCurrent()) return;
+      ratingView = origin.ratingView;
+      ratingRound = origin.ratingRound;
+      ratingScope = origin.ratingScope;
+      resultRound = origin.resultRound;
+      $('#search').value = origin.search;
+      $('#teamFilter').value = origin.team;
+      document.querySelectorAll('#ratingTabs [data-rating]').forEach(button =>
+        button.classList.toggle('active',button.dataset.rating === ratingView));
+      renderRatings();
+      renderResults();
+      switchPage(origin.page);
+    } finally {
+      release();
+    }
   }
 
   function suppressNavigation() {
@@ -272,15 +290,19 @@
   async function showOfficial(id = officialRoute()?.source.id || directory.currentId() || defaultSource, href) {
     const request = ++revision;
     await ready;
-    const source = await directory.select(id || defaultSource).catch(() => null);
+    const current = () => request === revision;
+    const source = await directory.select(id || defaultSource,current).catch(() => null);
     if (request !== revision) return false;
     if (!source) {
+      if (officialRoute() && directory.currentId() !== id) go('./');
       BRTAOverlays.openSheet('Statistics unavailable','<p>Could not load this association. Try again.</p>');
       return false;
     }
     const route = href || associationHref(source);
+    const bare = route === '#'+source.id;
     go(route);
-    if (route !== '#'+source.id && await window.BRTARouteUI?.restoreCurrent()) return true;
+    if (!bare && await window.BRTARouteUI?.restoreCurrent(current)) return current();
+    if (!current()) return false;
     if (!D || D.meta?.is_custom || (D.meta?.association || defaultSource) !== source.id || !viewCatalog.length || viewCatalog.every(row => row.is_custom)) {
       activeHistorySeasonId = null;
       viewCatalog = directory.data().catalog;
@@ -289,7 +311,13 @@
       try {
         switchPage('results');
         const code = choiceValue('sectionSelect');
-        if (!code || !await loadSection(code, null, null, () => request === revision && !isCustom())) return false;
+        if (!code || !await loadSection(code, null, null, current)) {
+          if (current()) {
+            go('./');
+            BRTAOverlays.openSheet('Statistics unavailable','<p>Could not open the selected section. Try again.</p>');
+          }
+          return false;
+        }
       } finally {
         release();
       }
@@ -327,12 +355,13 @@
     const target = officialRoute(new URL(link.href,document.baseURI).hash);
     if (link.hasAttribute('data-vtd-about')) {
       if (!target) return;
+      revision++;
       overviewOrigin = !workspace.hidden && !isCustom() ? target.source.id : null;
       if (overviewOrigin) visits.set(overviewOrigin,location.hash);
       return go('#'+target.source.id+'/about');
     }
     const id = target?.source.id || officialRoute()?.source.id;
-    if (!await showOfficial(id)) return;
+    if (!await showOfficial(id,link.hasAttribute('data-vtd-association') ? '#'+id : undefined)) return;
     if (link.dataset.vtdPage) switchPage(link.dataset.vtdPage);
     if (link.dataset.vtdCompetition) {
       activeHistorySeasonId = null;
@@ -342,14 +371,26 @@
       if (code && await loadSection(code) && !workspace.hidden) switchPage('results');
     }
   });
-  function changedRoute() {
-    const old = renderedRoute;
+  let popURL;
+  function changedRoute(event) {
+    if (event.type === 'hashchange' && event.newURL !== location.href) return;
+    if (event.type === 'hashchange' && popURL === event.newURL) {
+      popURL = null;
+      return;
+    }
+    popURL = event.type === 'popstate' ? location.href : null;
+    revision++;
+    BRTAOverlays.dismissSheets();
+    for (const overlay of document.querySelectorAll('.overlay:not(.hidden)[id]')) {
+      if (overlay.id !== 'modeSwitchOverlay') close('#'+overlay.id,{route:false});
+    }
     render();
-    if (isEditor() && old !== 'editor') CustomSections.open();
-    if (renderedRoute === 'custom' && old !== 'custom') void startCustom();
-    const route = officialRoute();
-    if (renderedRoute === 'official' && route && !route.path &&
-        (old === 'custom' || old === 'editor' || route.source.id !== directory.currentId())) void showOfficial(route.source.id,location.hash);
+    if (isEditor()) CustomSections.open();
+    else if (isCustom()) void startCustom();
+    else {
+      const route = officialRoute();
+      if (route && route.path !== 'about') void showOfficial(route.source.id,location.hash);
+    }
   }
   window.addEventListener('popstate', changedRoute);
   window.addEventListener('hashchange', changedRoute);
@@ -368,8 +409,8 @@
       go('#custom/editor', false);
       return editor;
     },
-    goHome: () => go('./'),
-    suppressNavigation,
+    goHome: () => { revision++; go('./'); },
+    suppressNavigation, captureWorkspace, restoreWorkspace,
     isPreviewing: () => previewDepth > 0,
     openCustom, openOfficial:showOfficial, isCustom, isEditor, startCustom,
     refreshCustom() {

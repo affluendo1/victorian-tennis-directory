@@ -17,7 +17,7 @@ function source(view='pairs'){
  }
  if(entry.error)return{rows:[],notice:entry.error};if(!entry.rows)return{rows:[],notice:'Loading partnerships and section history…'};
  let rows=R.scoped(entry.rows,{scope:ratingScope,seasonKey:activeHistorySeasonId,sectionCodes:viewCatalog.map(s=>s.section_code)});
- if(ratingScope==='all'&&!activeHistorySeasonId&&window.CustomSections)for(const meta of CustomSections.catalog()){const data=CustomSections.payload(meta.section_code);rows=rows.concat(((view==='pairs'?data.doubles:data.singles)||[]).map(r=>({...r,sectionCode:meta.section_code,sectionLabel:meta.section_label,isCurrent:true,dataPath:null,isCustom:true}))) }
+ if(ratingScope==='all'&&!window.VTDDirectory&&!activeHistorySeasonId&&window.CustomSections)for(const meta of CustomSections.catalog()){const data=CustomSections.payload(meta.section_code);rows=rows.concat(((view==='pairs'?data.doubles:data.singles)||[]).map(r=>({...r,sectionCode:meta.section_code,sectionLabel:meta.section_label,isCurrent:true,dataPath:null,isCustom:true}))) }
  return{rows};
 }
 async function openRow(row,pair=true){

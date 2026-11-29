@@ -2,7 +2,7 @@
 const weights=Object.freeze({RM3:1,RM3b:2});
 function outcomeCode(data,type='Singles'){
  const m=data.meta||data,year=String(m.season_label||m.competition_label||'').match(/\b(20\d{2})/);
- return !m.is_custom&&['AA','UA'].includes(m.competition_code)&&type==='Singles'&&(data.format||m.format)==='rubbers'&&!!year&&+year[1]>=2026;
+ return !m.is_custom&&(!m.association||m.association==='brta')&&['AA','UA'].includes(m.competition_code)&&type==='Singles'&&(data.format||m.format)==='rubbers'&&!!year&&+year[1]>=2026;
 }
 function parse(value,{outcomeCode=false}={}){
  const text=String(value||''),sets=[...text.matchAll(/(\[)?\s*(\d+)\s*[-–:]\s*(\d+)(?:\([^)]*\))?\s*\]?/g)].map(m=>({h:+m[2],a:+m[3],mt:!!m[1],unknown:false}));

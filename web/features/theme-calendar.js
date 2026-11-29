@@ -89,7 +89,7 @@
     toggle.checked = enabled;
     const groups = [document.createElement('optgroup'), document.createElement('optgroup')];
     groups[0].label = 'Monkeytype counterparts';
-    groups[1].label = 'BRTA editions';
+    groups[1].label = 'VTD editions';
     for (const preset of [...presets].sort((a, b) => a.name.localeCompare(b.name))) {
       groups[preset.source ? 0 : 1].append(new Option(preset.name, 'calendar-' + preset.id));
     }
@@ -109,7 +109,7 @@
       const name = esc(preset.name);
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">' +
         '<rect width="960" height="560" fill="' + bg + '"/><path d="M50 55H910" stroke="' + accent + '" stroke-width="3"/>' +
-        '<g font-family="Arial,sans-serif" fill="' + ink + '"><text x="50" y="102" font-size="20" letter-spacing="3">BRTA POWER RATINGS</text>' +
+        '<g font-family="Arial,sans-serif" fill="' + ink + '"><text x="50" y="102" font-size="20" letter-spacing="3">VICTORIAN TENNIS DIRECTORY</text>' +
         '<text x="50" y="164" font-size="48" font-weight="700">' + name + '</text><text x="50" y="203" font-size="20">' + esc(date) + '</text>' +
         '<rect x="50" y="247" width="860" height="70" fill="' + panel + '" stroke="' + muted + '"/>' +
         '<text x="72" y="290" font-size="22">#1　Sample player</text><text x="880" y="290" font-size="22" text-anchor="end">2,480 Power</text>' +

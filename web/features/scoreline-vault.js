@@ -2,7 +2,8 @@
   'use strict';
 
   const normal = value => String(value || '').replace(/[–−]/g, '-').replace(/\s+/g, ' ').trim();
-  let portal, overlay, archive, taps, query = '', revision = 0;
+  const archives = new Map();
+  let portal, overlay, taps, query = '', revision = 0;
   const canonical = value => {
     const match = normal(value).match(/^(\[)?(\d{1,3})-(\d{1,3})(\])?$/);
     if (!match || !!match[1] !== !!match[4] || +match[2] === +match[3]) return '';
@@ -18,11 +19,13 @@
   };
 
   function loadRecords() {
-    return archive ||= Promise.all(['archive', 'current'].map(async scope => {
+    const id = window.VTDData?.currentId();
+    if (!archives.has(id)) archives.set(id, Promise.all(['archive', 'current'].map(async scope => {
       const response = await fetch('data/' + scope + '/scorelines.json?v=' + encodeURIComponent(associationData().globalSync.checkedAt || ''));
       if (!response.ok) throw Error('The scoreline index could not be loaded.');
       return response.json();
-    })).catch(error => { archive = null; throw error; });
+    })).catch(error => { archives.delete(id); throw error; }));
+    return archives.get(id);
   }
 
   function certificate(score, count, total) {

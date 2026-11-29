@@ -40,8 +40,9 @@ function standingsView(data,options={}){
    .filter(f=>f.stage==='semi_final'&&!fixtureIsBye(f))).flatMap(f=>[f.home,f.away]);
  const qualifiers=new Set(semifinalists.length?semifinalists:(data.knockout?.qualifiers||[]).map(x=>x.team));
  const missing=season.missing;
- let caveat=(missing?'<b>Incomplete: '+missing+' scorecard'+(missing===1?'':'s')+' missing.</b> ':'')+
-   '% = games won ÷ games lost × 100. Used to separate teams tied on points.';
+ let caveat=missing?'<b>Incomplete: '+missing+' scorecard'+(missing===1?'':'s')+' missing.</b> ':'';
+ if(usesBRTAJuniorRules(data))caveat+='% = games won ÷ games lost × 100. BRTA uses games percentage to separate teams tied on points.';
+ else caveat+='Standings use the published ladder where available.';
  if(data.meta?.is_archive)caveat+=rows.some(r=>r.standingsSource==='TROLS')?
    ' Final positions and points are published by TROLS; match records are reconstructed.':
    ' The final ladder was unavailable; standings are reconstructed from published results.';
@@ -58,7 +59,7 @@ function renderStandings(){
  $('#knockoutSummary').innerHTML=view.knockout;
 }
 function renderFixtures(){renderFixtureRounds();const host=$('#fixturesList'),sections=[...host.children],past=[];const completed=new Set((D.results||[]).filter(r=>(r.fixtures||[]).every(f=>!BRTAStandings.pending(f)||(!isPlayoff(r)&&f.status!=='Scheduled'))).map(r=>String(r.round)));for(const section of sections){const round=(D.upcomingFixtures||[])[sections.indexOf(section)];if(round&&completed.has(String(round.round)))past.push(section)}if(past.length){const details=document.createElement('details');details.className='previous-rounds';details.innerHTML='<summary>Previous rounds <span>'+past.length+' Played Rounds</span></summary>';host.prepend(details);past.forEach(s=>details.append(s));}}
-function historyDialogHTML(){return'<div class="history-selects"><label>Competition<select id="historyCompetition"><option value="AA">Saturday AM</option><option value="UA">Sunday AM</option></select></label><label>Season<select id="historySeason"></select></label><label>Section<select id="historySection"></select></label></div><p id="historyInfo" role="status">Loading seasons…</p><div class="history-actions"><button class="button primary" id="historyOpenBtn">View selected section</button><button class="button secondary" id="historyCurrentBtn">Return to current season</button></div>'}
+function historyDialogHTML(){return'<div class="history-selects"><label>Competition<select id="historyCompetition"></select></label><label>Season<select id="historySeason"></select></label><label>Section<select id="historySection"></select></label></div><p id="historyInfo" role="status">Loading seasons…</p><div class="history-actions"><button class="button primary" id="historyOpenBtn">View selected section</button><button class="button secondary" id="historyCurrentBtn">Return to current season</button></div>'}
 function associationLaws() {
  const directory=window.VTDDirectory;
  if(directory?.isCustom())return '<div class="settings-group"><h3>Rules for this section</h3><p>The section editor sets the match format, scoring and finals places.</p></div>';
@@ -106,6 +107,7 @@ function layoutSearchPump(){
 
 function layoutSearchFit(key,code,model){
  const entry={rows:null,error:false,promise:null};
+ const profile=window.VTDData?.currentProfile();
  const section=viewCatalog.find(row=>row.section_code===code);
  const active=D.meta.section_code===code?D:null;
  layoutSearchCache.set(key,entry);
@@ -114,16 +116,16 @@ function layoutSearchFit(key,code,model){
      try{
        let payload=active;
        if(!payload){
-         payload=section?.is_custom?CustomSections.payload(code):await fetch(section?.data_path||('data/site/sections/'+code+'.json')).then(response=>{
+         payload=section?.is_custom?CustomSections.payload(code):await (window.VTDData?.fetch || fetch)(section?.data_path||('data/site/sections/'+code+'.json'),{},profile?.id).then(response=>{
            if(!response.ok)throw Error('Section unavailable');
            return response.json();
          });
-         payload=await layoutApplyModel(normaliseTeamLabels(payload),model);
+         payload=await layoutApplyModel(profile && !profile.bundled ? payload : normaliseTeamLabels(payload),model);
        }
        entry.rows=new Map(archiveGlobalRowsFromSection(payload,section||{section_code:code}).map(row=>[row.player,row]));
      }catch{entry.error=true}
      finally{resolve()}
-     if(ratingScope==='all'&&activePage==='ratings')renderRatings();
+     if(profile?.id===window.VTDData?.currentId()&&ratingScope==='all'&&activePage==='ratings')renderRatings();
    });
    queueMicrotask(layoutSearchPump);
  });
@@ -137,7 +139,7 @@ function layoutSearchRatings(rows){
  rows=rows.map(row=>({...row,...Object.fromEntries(ratings.filter(key=>Number.isFinite(row[key])).map(key=>[key,Math.round(1500+indexFactor*(row[key]-1500))])),...Object.fromEntries(['singlesSe','doublesSe','overallSe'].filter(key=>Number.isFinite(row[key])).map(key=>[key,Math.round(indexFactor*row[key])]))}));
  const model=selectedRatingModel(),query=$('#search').value.trim().toLowerCase();
  if(model==='RM3'||!query)return rows;
- const scope=[activeHistorySeasonId||'current',model,selectedRatingCentre()].join(':');
+ const scope=associationKey([activeHistorySeasonId||'current',model,selectedRatingCentre()].join(':'));
  const fits=new Set();
  const results=rows.map(row=>{
    if(!row.player.toLowerCase().includes(query))return row;

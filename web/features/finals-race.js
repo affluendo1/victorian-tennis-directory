@@ -349,7 +349,7 @@
     return (data.upcomingFixtures || []).some(group => (group.fixtures || []).some(fixture => {
       const name = [group.stage, group.label, fixture.stage, fixture.label].join(' ');
       const day = BRTAFixtureRecords.iso(fixture.date || group.date);
-      const start = BRTAFixtureRecords.time(fixture.startTime, data.meta.competition_code);
+      const start = BRTAFixtureRecords.time(fixture.startTime, data.meta.competition_code, data.meta.is_custom?'custom':data.meta.association);
       return /final|playoff|knockout|\bsf\b/i.test(name) && !model.bye(fixture) && day &&
         (day < today || (day === today && start && start.slice(0, 2) + ':' + start.slice(2, 4) <= local.hour + ':' + local.minute));
     }));
@@ -361,7 +361,7 @@
     pools = new Map();
     rubberCache = new Map();
     pending = model.remaining(data);
-    places = Number(data.meta?.semifinalPlaces ?? 4);
+    places = Number(data.meta?.semifinalPlaces ?? (!data.meta?.association || data.meta.is_custom || data.meta.legacy_schedule_defaults ? 4 : 0));
     caps = model.pointsCap(data);
     const eligible = !BRTAStandings.season(data).complete && !model.finalsStarted(data) && !scheduledFinalsUnderway() && data.standings?.length > places && places > 0 &&
       (data.meta.is_archive || playedRound() >= 10 || (playedRound() > 0 && new Set(pending.map(row => row.round)).size <= 4));

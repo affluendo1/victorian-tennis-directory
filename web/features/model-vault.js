@@ -566,7 +566,7 @@
         historyIndex = Math.max(0, Math.min(history.length, historyIndex + (event.key === 'ArrowUp' ? -1 : 1)));
         consoleInput.value = history[historyIndex] || '';
       });
-      if (!lines.length) print('BRTA local console. Type help for commands.', 'system');
+      if (!lines.length) print('VTD local console. Type help for commands.', 'system');
     }
     historyIndex = history.length;
     open(consoleLayer, 'input');

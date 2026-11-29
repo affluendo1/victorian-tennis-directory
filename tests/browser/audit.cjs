@@ -21,13 +21,40 @@ w.HTMLCanvasElement.prototype.getContext=()=>canvas;w.HTMLMediaElement.prototype
 w.confirm=()=>true;
 w.localStorage.setItem('brta-following-v1',JSON.stringify({pins:[null,{},false],pending:[null,{}]}));
 w.DecompressionStream=global.DecompressionStream;w.Response=global.Response;
-w.fetch=async url=>{const file=path.join(ROOT,new URL(url,w.document.baseURI).pathname.replace('/brta-power-ratings/',''));if(file.endsWith('.json.gz')&&fs.existsSync(file))return new Response(fs.readFileSync(file));if(!fs.existsSync(file))return {ok:false,status:404,json:async()=>null};return{ok:true,json:async()=>JSON.parse(fs.readFileSync(file,'utf8'))}};
+// Exercise a second publication with deliberately overlapping BRTA codes.
+const secondSection=JSON.parse(fs.readFileSync(ROOT+'/data/site/sections/UA006.json','utf8'));
+Object.assign(secondSection.meta,{
+  association:'wdta', competition_label:'WDTA Weekend - Spring 2026', section_label:'Grade Three',
+});
+const secondPath='data/published/wdta/sections/UA006.json';
+w.fetch=async url=>{
+  const relative=new URL(url,w.document.baseURI).pathname.replace('/brta-power-ratings/','');
+  const file=path.join(ROOT,relative);
+  const json=value=>({ok:true,json:async()=>structuredClone(value)});
+  if(relative==='data/associations.json'){
+    const registry=JSON.parse(fs.readFileSync(file,'utf8'));
+    Object.assign(registry.associations.find(source=>source.id==='wdta'),{
+      status:'published',catalog:'data/published/wdta/catalog.json',
+    });
+    return json(registry);
+  }
+  if(relative==='data/published/wdta/catalog.json')return json({
+    association:'wdta',defaultSectionCode:'UA006',catalog:[{...secondSection.meta,data_path:secondPath}],
+  });
+  if(relative===secondPath)return json(secondSection);
+  if(file.endsWith('.json.gz')&&fs.existsSync(file))return new Response(fs.readFileSync(file));
+  if(!fs.existsSync(file))return {ok:false,status:404,json:async()=>null};
+  return json(JSON.parse(fs.readFileSync(file,'utf8')));
+};
 w.Worker=require('../fixtures/rating-worker.cjs');
 const ctx=dom.getInternalVMContext();
 for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/brta-power-ratings/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
 w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
-(async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert(w.document.querySelectorAll('#ratingBody [data-player]').length>20);console.log('Loaded current section and all feature scripts');
+(async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert(w.document.querySelectorAll('#ratingBody [data-player]').length>20);
+assert.equal(w.BRTA_RELEASES[0].committedAt,'2026-11-29T19:00:00+11:00');
+assert.equal(w.BRTA_RELEASES[0].version,'10.0');
+console.log('Loaded current section and all feature scripts');
 const click=s=>{assert(w.document.querySelector(s),s);w.document.querySelector(s).focus();w.document.querySelector(s).click()};
 const waitForActivity=async()=>{for(let i=0;i<100&&!w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden');i++)await tick()};
 const esc=()=>w.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
@@ -368,7 +395,8 @@ assert(!w.document.querySelector('#customAdminOverlay').classList.contains('hidd
 click('#customAdminOverlay [data-ca-action="view"]');
 await vm.runInContext("loadSection('local-test')",ctx);
 w.URL.createObjectURL=()=> 'blob:ui-audit';w.URL.revokeObjectURL=()=>{};
-w.HTMLAnchorElement.prototype.click=function(){};
+const clickAnchor=w.HTMLAnchorElement.prototype.click;
+w.HTMLAnchorElement.prototype.click=function(){if(!this.download)return clickAnchor.call(this);};
 click('#exportSectionBtn');await tick();
 click('[data-export-853="json"]');await tick();await tick();
 assert(w.document.querySelector('#export853ImportPrompt'),'Editable export opens the import prompt');
@@ -485,6 +513,50 @@ const totalsDoc=new w.DOMParser().parseFromString(vm.runInContext("resultDetailH
 assert.equal(totalsDoc.querySelectorAll('.result-metrics b>.win').length,3);
 assert.equal(totalsDoc.querySelectorAll('.result-metrics b>.loss').length,3);
 assert.equal(totalsDoc.querySelector('.result-points .win').textContent,'8');
+const until=async(fn,label)=>{
+  for(let i=0;i<140&&!fn();i++)await tick();
+  assert(fn(),label+' | '+w.location.hash+' | '+w.VTDData.currentId()+' | '+w.document.querySelector('.section-load-error')?.textContent+' | '+w.document.querySelector('.shared-sheet-overlay:not(.hidden)')?.textContent);
+};
+await waitForActivity();
+click('#vtdHomeLink');
+assert(!w.document.querySelector('#vtdHome').hidden,'Home is visible');
+click('[data-vtd-association="wdta"]');
+await until(()=>vm.runInContext("D?.meta.association==='wdta'",ctx),'Second association loaded');
+assert.equal(w.document.querySelector('#vtdSectionTerm').textContent,'Grade');
+assert.match(w.document.querySelector('#sectionSubtitle').textContent,/Grade Three/);
+assert(!/BRTA/.test(w.document.querySelector('#standingsCaveat').textContent));
+await waitForActivity();
+click('.main-tab[data-page="standings"]');
+const wdtaRoute=w.location.hash;
+assert.match(wdtaRoute,/#wdta\/current\/ua\/grade-three\/standings/);
+click('#vtdHomeLink');
+w.location.hash=wdtaRoute;
+await until(()=>!w.document.querySelector('#vtdWorkspace').hidden && vm.runInContext("activePage==='standings' && D.meta.association==='wdta'",ctx),'Hash navigation restores second association');
+await tick();
+click('#vtdHomeLink');
+click('#vtdExplorerOpen');
+const explorerEntry=async name=>{
+  const row=()=>[...w.document.querySelectorAll('#vtdExplorer [data-vtd-entry]')].find(el=>
+    el.querySelector('.vtd-explorer-item-name').textContent.trim()===name);
+  await until(row,'Directory entry: '+name);
+  row().dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true}));
+};
+await explorerEntry('BRTA');
+await explorerEntry('Sunday AM');
+const sundaySeason=JSON.parse(fs.readFileSync(ROOT+'/data/site/sections/UA006.json','utf8')).meta.season_label;
+await explorerEntry(sundaySeason);
+await explorerEntry('Sets 3');
+await explorerEntry('Ratings');
+await explorerEntry('singles-ratings');
+await until(()=>w.document.querySelector('.vtd-file-dialog #page-ratings'),'Directory opens an embedded BRTA ratings view');
+assert.equal(vm.runInContext('D.meta.association',ctx),'brta');
+await waitForActivity();
+esc();
+await until(()=>!w.document.querySelector('.vtd-file-dialog'),'Close the directory file');
+esc();
+await until(()=>vm.runInContext("D?.meta.association==='wdta' && activePage==='standings'",ctx),'Directory restores the prior association and tab');
+assert(w.document.querySelector('#vtdWorkspace').hidden);
+console.log('Cross-association routes, competition rules and Global Directory workspace restoration passed');
 if(errors.length)throw Error(errors.join('\n'));console.log('No script/runtime errors');closeDOM();})().catch(e=>{console.error(e.stack);console.error(errors);closeDOM();process.exitCode=1});
 
 

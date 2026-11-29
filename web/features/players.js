@@ -501,7 +501,7 @@
     if (scope === 'season' && report.ranks[person.id]?.length) {
       const poolStats = report.ranks[person.id].map(([pool, rank, count, matches, wins, ladders]) =>
         '<article><strong>#' + rank + '<small> / ' + count + '</small></strong><span>' +
-        (ladders > 1 ? ladders + ' calibrated BRTA ladders' : esc(competitionLabel(pool.split('/')[0]).split(' - ')[0]) + ' comparison group') +
+        (ladders > 1 ? ladders + ' calibrated association ladders' : esc(competitionLabel(pool.split('/')[0]).split(' - ')[0]) + ' comparison group') +
         ' · ' + wins + ' wins from ' + matches + ' matches</span></article>').join('');
       career.querySelector('.career-rollup').insertAdjacentHTML('afterend', '<section class="career-season-form"><h3>How they compare this season</h3>' +
         poolStats + '<p>This is a rough comparison with other active players. It weighs the difficulty of their section with how many matches and games they won.</p></section>');

@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const routes = require('../web/models/site-routes');
 const standings = require('../web/models/standings');
+const fixtureRecords = require('../web/models/fixture-records');
+const scores = require('../web/models/score-formats');
 const registry = require('../data/associations.json');
 
 async function testDataSources() {
@@ -38,6 +40,9 @@ async function testDataSources() {
   assert.equal(data.currentId(),registry.default_association);
   assert(!(await data.published()).some(row => row.status !== 'published'));
   assert.equal(await data.select('custom'),false);
+  const early = data.select('example');
+  await data.select(registry.default_association);
+  assert.equal(await early,false,'A slow association request cannot win after a newer choice');
   await data.select('example');
   assert.equal(data.data().catalog[0].section_label,'Grade A');
   await data.fetch('data/archive/player-search.json');
@@ -45,11 +50,19 @@ async function testDataSources() {
   await data.fetch('data/archive/player-search.json',{},registry.default_association);
   assert.equal(urls.at(-1),(registry.associations[0].archive_base || 'data/archive/')+'player-search.json');
   assert.equal(data.currentId(),'example','Global search must not switch the open association');
+  await assert.rejects(data.fetch('data/archive/player-search.json',{},'wdta'),/unavailable/);
+  await assert.rejects(data.fetch('data/archive/../current/catalog.json'),/Invalid/);
   await data.select(registry.default_association);
   assert.equal(data.data().catalog[0].section_label,'Sets 9');
 }
 
 function testRoundAxisAndRoutes() {
+  const meta = {competition_code:'UA',season_id:'UA39',section_code:'UA006',season_label:'Spring 2026',format:'rubbers'};
+  assert.equal(fixtureRecords.scope({meta}), fixtureRecords.scope({meta:{...meta,association:'brta'}}));
+  assert.notEqual(fixtureRecords.scope({meta}),fixtureRecords.scope({meta:{...meta,association:'wdta'}}));
+  assert.equal(fixtureRecords.time('7:00','TN','wdta'),'070000');
+  assert.equal(scores.outcomeCode({meta}),true);
+  assert.equal(scores.outcomeCode({meta:{...meta,association:'wdta'}}),false);
   const path = routes.path({competition_code:'TU',section_label:'Grade A'},'ratings',{competitionRoutes:{TU:'tu'}});
   assert.equal(routes.parse(path,{TU:'tu'}).competition,'TU');
   assert.equal(standings.stage({meta:{association:'example'}},{round:16}),'regular');

@@ -2,6 +2,7 @@
   'use strict';
   const launcher = document.getElementById('vtdExplorerOpen');
   if (!launcher) return;
+  let preview;
   const label = section => [section.competition_label?.split(' - ')[0], section.season_label, section.section_label].filter(Boolean).join(' · ');
   function homeSearch(panel) {
     const input = panel.querySelector('input');
@@ -60,9 +61,10 @@
       const item = rounds.get(key) || { ...group, matches: new Map() };
       for (const fixture of group.fixtures || []) {
         if (fixtureIsBye(fixture)) continue;
-        const previous = item.matches.get(fixture.fixtureId);
+        const id = fixture.fixtureId || JSON.stringify([fixture.home,fixture.away]);
+        const previous = item.matches.get(id);
         if (previous && fixture.status === 'Scheduled' && previous.status !== 'Scheduled') continue;
-        item.matches.set(fixture.fixtureId,{...fixture,round:group.round,stage:fixture.stage||group.stage,date:fixture.date||group.date});
+        item.matches.set(id,{...fixture,round:group.round,stage:fixture.stage||group.stage,date:fixture.date||group.date});
       }
       rounds.set(key,item);
     }
@@ -70,9 +72,9 @@
   }
 
   function showFixture(fixture, options) {
-    if (canPredictFixture(fixture,fixture.round) && fixtureById(fixture.fixtureId)) openPrediction(fixture.fixtureId);
+    if (fixture.fixtureId && canPredictFixture(fixture,fixture.round) && fixtureById(fixture.fixtureId)) openPrediction(fixture.fixtureId);
     else {
-      const result = findMatch(fixture.fixtureId) || findFixtureResult(fixture,fixture.round);
+      const result = findFixtureResult(fixture,fixture.round);
       if (result) openMatch(result.fixtureId,options);
       else BRTAOverlays.openSheet('Fixture details','<p>'+esc(fixture.home+' v '+fixture.away)+'</p><p>'+esc(fixture.status||'No scorecard published')+'</p>');
     }
@@ -83,6 +85,7 @@
     const rounds = fixtureRounds(D);
     const matches = rounds.flatMap(row => [...row.matches.values()]);
     const teams = [...new Set(matches.flatMap(row => [row.home,row.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const section = D;
     const sheet = BRTAOverlays.openSheet('Fixture finder', '<form class="vtd-fixture-finder"><div class="vtd-versus">'+
       '<label>First team<input name="first" type="search" list="vtdFixtureTeams" required autocomplete="off"></label><strong aria-hidden="true">vs</strong>'+
       '<label>Second team<input name="second" type="search" list="vtdFixtureTeams" required autocomplete="off"></label></div>'+
@@ -113,7 +116,7 @@
     });
     output.addEventListener('click',e => {
       const button = e.target.closest('[data-vtd-fixture]');
-      if (button) showFixture(found[Number(button.dataset.vtdFixture)]);
+      if (button && D === section) showFixture(found[Number(button.dataset.vtdFixture)]);
     });
   });
 
@@ -177,19 +180,26 @@
   }
 
   async function openFile({meta,rows,season,source},data,page,open) {
+    const session = preview;
+    if (!session) return;
+    const current = () => preview === session && location.href === session.origin.url;
     await BRTAActivity.run('Opening directory entry',async task=>{
-      const release = VTDDirectory.suppressNavigation();
-      try {
-        if (!meta.is_custom) await VTDData.select(source.id);
-        if ((!meta.is_custom && D?.meta?.association !== source.id) || D?.meta?.section_code !== meta.section_code || D?.meta?.season_id !== meta.season_id || !!D.meta.is_custom !== !!meta.is_custom) {
-          viewCatalog=rows;
-          activeHistorySeasonId=season?.id||null;
-          if (!await loadSection(meta.section_code,data,task)) throw Error('This section could not be opened.');
+      if (!meta.is_custom && !await VTDData.select(source.id,current)) return false;
+      if (!current()) return false;
+      session.changed = true;
+      if ((!meta.is_custom && D?.meta?.association !== source.id) || D?.meta?.section_code !== meta.section_code ||
+          D?.meta?.season_id !== meta.season_id || !!D?.meta?.is_custom !== !!meta.is_custom) {
+        viewCatalog = rows;
+        activeHistorySeasonId = season?.id || null;
+        if (!await loadSection(meta.section_code,data,task,current)) {
+          if (!current()) return false;
+          throw Error('This section could not be opened.');
         }
-        task.stage(90,'Opening the selected view…');
-        switchPage(page);
-        await open();
-      } finally { release(); }
+      }
+      if (!current()) return false;
+      task.stage(90,'Opening the selected view…');
+      switchPage(page);
+      await open();
     },{priority:1});
   }
 
@@ -271,8 +281,15 @@
   }
 
   launcher.addEventListener('click', () => {
+    const session = {origin:VTDDirectory.captureWorkspace(),release:VTDDirectory.suppressNavigation(),changed:false};
+    preview = session;
     const sheet = BRTAOverlays.openSheet('Global Directory','<div id="vtdExplorer"></div>',{
-      className:'vtd-explorer-dialog', keepOpen:true
+      className:'vtd-explorer-dialog', keepOpen:true, onDismiss() {
+        if (preview === session) preview = null;
+        session.release();
+        const current = () => !preview && location.href === session.origin.url;
+        if (session.changed && current()) void VTDDirectory.restoreWorkspace(session.origin,current);
+      }
     });
     mountExplorer(sheet.querySelector('#vtdExplorer'));
   });

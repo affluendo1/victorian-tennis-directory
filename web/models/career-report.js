@@ -241,7 +241,7 @@
       'summary{cursor:pointer;font-weight:700;padding:7px 0}details{border-top:1px solid #dce4df;padding-top:4px;margin-top:6px}' +
       'small,.muted{color:#465854}.brand{font-weight:750;color:#155e46}@media print{body{background:white}main{padding:0}.table{overflow:visible}' +
       'table{font-size:7pt}th,td{padding:3px;white-space:normal}header,section{border:0;padding:0}tr{break-inside:avoid}}</style></head><body><main>' +
-      '<header><span class="brand">BRTA Power Ratings</span><h1>' + esc(report.name) + '</h1><p>Career report · ' + esc(report.generatedAt.slice(0,10)) +
+      '<header><span class="brand">Victorian Tennis Directory</span><h1>' + esc(report.name) + '</h1><p>Career report · ' + esc(report.generatedAt.slice(0,10)) +
       '</p><p>First dated match ' + esc(report.first) + ' · Last dated match ' + esc(report.last) + '</p><p>Teams · ' + esc(report.teams.join(', ') || 'Unlisted') +
       (report.names.length > 1 ? '<br>Recorded names · ' + esc(report.names.join(', ')) : '') + '</p>' + summary(report.records) +
       '<p class="muted">' + esc(coverage) + 'Coverage is limited to BRTA records linked to this player by the published archive. ' +
@@ -257,7 +257,7 @@
       '<section><h2>How to read this report</h2><p>Scores are shown from the player’s side. The embedded data also preserves the published home–away score. ' +
       'Season best wins prioritise the strongest division in each ladder, then available pre-round opponent Power, then game margin. ' +
       'Upsets rank wins by the pre-round Power gap where both Power estimates are available. A dash marks missing or inapplicable data.</p>' +
-      '<p>Source · <a href="https://affluendo1.github.io/brta-power-ratings/">BRTA Power Ratings</a></p></section></main>' +
+      '<p>Source · <a href="https://affluendo1.github.io/brta-power-ratings/">Victorian Tennis Directory</a></p></section></main>' +
       '<script type="application/json" id="brta-career-data">' + json + '</script></body></html>';
   }
 

@@ -3,7 +3,7 @@
   const request = window.fetch.bind(window);
   const registryURL = new URL('data/associations.json',document.baseURI);
   const bundles = new Map();
-  let registry, definition, active;
+  let registry, definition, active, selection = 0;
   const ready = () => registry ||= request(registryURL).then(async response => {
     if (!response.ok) throw Error('The association directory is unavailable.');
     const value = await response.json();
@@ -35,10 +35,12 @@
     return bundles.get(source.id).promise;
   }
 
-  async function select(id) {
+  async function select(id, isCurrent = () => true) {
+    const token = ++selection;
     const source = await profile(id);
     if (!source || source.status !== 'published') return false;
     await bundle(source);
+    if (token !== selection || !isCurrent()) return false;
     if (active !== source.id) {
       active = source.id;
       window.dispatchEvent(new Event('vtd-association-change'));
@@ -55,9 +57,15 @@
 
   async function scopedFetch(input, options, id) {
     const match = typeof input === 'string' && /^data\/(archive|current)\/(.+)$/.exec(input);
+    // Explicit association paths and requests outside the data namespace pass through.
+    // Reject traversals before URL resolution can leave the association directory.
+    if (match && /(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i.test(match[2].split(/[?#]/)[0]))
+      throw Error('Invalid association data path.');
     if (!match) return request(input,options);
     let source;
-    try { source = await profile(id); } catch { /* Keep bundled files usable offline. */ }
+    try { source = await profile(id); }
+    catch (error) { if (id) throw error; }
+    if (id && source?.status !== 'published') throw Error('Association statistics unavailable.');
     const base = source?.[match[1]+'_base'];
     const directory = base || (source && !source.bundled ? 'data/published/'+source.id+'/'+match[1]+'/' : null);
     const path = directory ? new URL(match[2],new URL(directory,document.baseURI)) : input;

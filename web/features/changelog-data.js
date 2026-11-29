@@ -5,7 +5,7 @@ window.BRTA_RELEASES = Object.freeze([
   "version": "10.0",
   "size": "major",
   "title": "Victorian Tennis Directory",
-  "committedAt": "2026-11-29T13:09:00+11:00",
+  "committedAt": "2026-11-29T19:00:00+11:00",
   "changes": [
     "VTD Home provides an association directory and searches for players and clubs. Association cards open statistics, with an overview available from the association banner.",
     "The Global Directory opens ratings, team graphs and fixtures in dialogs. The round-by-round Power chart labels semifinals and grand finals separately.",

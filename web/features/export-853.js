@@ -121,25 +121,33 @@ function open(){
  modal.querySelector('[data-export-853]')?.focus();
 }
 function showSchedule(){
+ const profile = root.VTDData?.currentProfile();
+ if (D?.meta?.is_custom || root.VTDDirectory?.isCustom())
+   return BRTAOverlays.openSheet('Results checking','<p>Custom results are saved on this device.</p>');
+ const bundled = !profile || profile.bundled;
+ const source = profile?.id;
  let o=$('#checkSchedule853');
  if(!o){
   o=document.createElement('div');o.id='checkSchedule853';o.className='overlay hidden schedule853-overlay';document.body.append(o);
-  o.innerHTML='<div class="overlay-backdrop" data-check853-close></div><section class="settings-sheet schedule853-sheet" role="dialog" aria-modal="true" aria-labelledby="check853Title"><button type="button" class="close-btn" data-check853-close aria-label="Close">×</button><div class="overlay-title"><div class="kicker">RESULTS SYNC</div><h2 id="check853Title">Results checking</h2><p>Fast checks run throughout the day and prioritize sections with recent play. The full sync is scheduled around <b>3 pm Melbourne time</b>. Publishing may finish later.</p></div><div class="schedule853-sync-grid"><article class="schedule853-sync-card"><h3>Most recent published check</h3><div id="check853Latest" role="status">Loading the latest check…</div></article><article class="schedule853-sync-card"><h3>Last check that found results</h3><div id="check853Positive" role="status">Loading the last successful discovery…</div></article></div></section>';
+  o.innerHTML='<div class="overlay-backdrop" data-check853-close></div><section class="settings-sheet schedule853-sheet" role="dialog" aria-modal="true" aria-labelledby="check853Title"><button type="button" class="close-btn" data-check853-close aria-label="Close">×</button><div class="overlay-title"><div class="kicker">RESULTS SYNC</div><h2 id="check853Title">Results checking</h2><p data-sync-schedule></p></div><div class="schedule853-sync-grid"><article class="schedule853-sync-card"><h3>Most recent published check</h3><div id="check853Latest" role="status">Loading the latest check…</div></article><article class="schedule853-sync-card"><h3>Last check that found results</h3><div id="check853Positive" role="status">Loading the last successful discovery…</div></article></div></section>';
   const close=()=>{o.classList.add('hidden');root.BRTAOverlays?.unlock?.(o);$('#statusStrip [data-check-schedule]')?.focus({preventScroll:true})};
   root.BRTAOverlays?.register?.(o.id,close);
   o.querySelectorAll('[data-check853-close]').forEach(b=>b.onclick=close);
  }
+ o.querySelector('[data-sync-schedule]').textContent = bundled
+   ? 'Fast checks run throughout the day. The full BRTA sync is scheduled around 3 pm Melbourne time.'
+   : 'Check information comes from the latest published snapshot for this association.';
  o.querySelector('#check853Latest').textContent='Loading the latest check…';
  o.querySelector('#check853Positive').textContent='Loading the last successful discovery…';
  o.classList.remove('hidden');root.BRTAOverlays?.lock?.(o);o.querySelector('.close-btn').focus();
  const stamp=iso=>{if(!iso)return 'Not recorded';const d=new Date(iso);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',dateStyle:'medium',timeStyle:'short'}).format(d):'Not recorded';};
  const humanLabel=label=>String(label||'').replace(/\bMens\s+S\/D\b/i,"Men's singles & doubles").replace(/\bWomens\s+S\/D\b/i,"Women's singles & doubles").replace(/\bS\/D\b/gi,'singles & doubles');
  const sectionGroups=(codes,catalog)=>{
-  const known=[...(root.DATA?.catalog||[]),...(catalog?.sections||[])],meta=new Map(known.map(s=>[s.section_code,s]));
+  const known=[...(associationData().catalog||[]),...(catalog?.sections||[])],meta=new Map(known.map(s=>[s.section_code,s]));
   const types={AP:'Saturday PM',HA:'Thursday AM',AA:'Saturday AM',UA:'Sunday AM',TA:'Tuesday AM',TN:'Tuesday Night',WA:'Wednesday AM'};
   const groups=new Map();
   for(const code of codes){
-   const sectionCode=String(code).replace(/\.json$/i,''),record=meta.get(sectionCode),competition=record?.competition_label||types[sectionCode.slice(0,2)]||'Other competition';
+   const sectionCode=String(code).replace(/\.json$/i,''),record=meta.get(sectionCode),competition=record?.competition_label||(bundled && types[sectionCode.slice(0,2)])||'Other competition';
    const name=record?.section_label||('Section '+(Number(String(code).slice(2))||'name unavailable'));
    if(!groups.has(competition))groups.set(competition,[]);
    groups.get(competition).push(humanLabel(name));
@@ -147,9 +155,9 @@ function showSchedule(){
   return '<ul class="check853-friendly-list">'+[...groups].map(([comp,items])=>'<li><b>'+esc(comp)+'</b><span>'+items.map(esc).join(', ')+'</span></li>').join('')+'</ul>';
  };
  const detail=(x,latest,catalog)=>{if(!x)return '<p>No discovery has been recorded by the new tracker yet.</p>';const found=latest?!!x.new_results:true,n=Number(x.changed_sections?.length||0);return '<p><b>'+esc(stamp(x.checked_at_utc))+'</b></p><p>'+esc(found?'New or corrected official results were detected.':'No new results were detected.')+'</p>'+(found?'<p>'+esc(n?n+' section'+(n===1?'':'s')+' updated:':'Results changed; section names were not recorded.')+'</p>'+(n?sectionGroups(x.changed_sections,catalog):''):'')+(x.validation&&latest?'<p>Source validation: '+esc(x.validation==='source discrepancies'?'Some source results need reviewing.':x.validation)+'</p>':'')};
- const json=path=>fetch(path+'?stamp='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Check data unavailable.');return r.json()});
+ const json=path=>(root.VTDData?.fetch || fetch)(path+'?stamp='+Date.now(),{cache:'no-store'},source).then(r=>{if(!r.ok)throw Error('Check data unavailable.');return r.json()});
  Promise.all([json('data/current/last_check.json'),json('data/current/catalog.json').catch(()=>null)]).then(([data,catalog])=>{
-  if(!o.isConnected||o.classList.contains('hidden'))return;
+  if(!o.isConnected||o.classList.contains('hidden')||root.VTDData?.currentId()!==source)return;
   o.querySelector('#check853Latest').innerHTML=detail(data,true,catalog);
   o.querySelector('#check853Positive').innerHTML=detail(data.last_positive,false,catalog);
  }).catch(()=>{if(o.isConnected){o.querySelector('#check853Latest').textContent='The latest check could not be loaded.';o.querySelector('#check853Positive').textContent='The historical discovery log is unavailable.';}});

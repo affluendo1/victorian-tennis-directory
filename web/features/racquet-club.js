@@ -209,7 +209,7 @@
       '<span data-rc-top-luck>'+ratio(stats.effectiveLuck)+' luck</span><span data-rc-top-boosts title="Active fuel boosts">'+stats.boosts.length+' boosts</span>' +
       '<button class="button secondary rc-icon-button" data-rc-tab="Settings" data-rc-focus="settings" aria-label="Racquet Club settings">⚙</button></div>' : '';
     const header = '<header class="rc-header"><div class="rc-brand"><button class="button secondary" data-rc-close data-rc-focus="close">'+
-      (mode==='club'?'← Back to BRTA':'Close')+'</button><span class="rc-brand-mark" aria-hidden="true">◉</span><h2 id="racquetClubTitle">'+title+'</h2></div>'+info+'</header>';
+      (mode==='club'?'← Back to VTD':'Close')+'</button><span class="rc-brand-mark" aria-hidden="true">◉</span><h2 id="racquetClubTitle">'+title+'</h2></div>'+info+'</header>';
     const navButton = (tab, i, name = tab) => '<button type="button" data-rc-tab="'+tab+'" data-rc-focus="tab-'+tab+
       '" aria-current="'+(tab===panel?'page':'false')+'"><span aria-hidden="true">'+navIcons[i]+'</span><b>'+name+'</b>'+
       (tab==='Key Vault'&&state.keys.length?'<small>'+state.keys.length+'</small>':'')+'</button>';

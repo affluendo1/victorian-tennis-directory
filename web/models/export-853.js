@@ -91,7 +91,7 @@ function toBackup(source,now=new Date().toISOString()){
   teamId(f.home);teamId(f.away);
  };
  // this archive includes a different section's regular-season schedule.
- const archiveScheduleMismatch=source.meta.is_archive&&source.meta.section_code==='AA32-AA002';
+ const archiveScheduleMismatch=source.meta.is_archive&&(!source.meta.association||source.meta.association==='brta')&&source.meta.section_code==='AA32-AA002';
  if(!archiveScheduleMismatch)for(const r of source.upcomingFixtures||[])for(const f of r.fixtures||[])add(r,f,false);
  for(const r of source.results||[])for(const f of r.fixtures||[])add(r,f,true);
  // preserve registered order when published; infer only where the official record is silent.

@@ -27,6 +27,9 @@
     if (!document.querySelector('.overlay:not(.hidden)')) document.body.classList.remove('modal-open');
     sheet.focus?.focus({ preventScroll: true });
   }
+  function dismissSheets() {
+    while (sheetStack.length) dismissSheet();
+  }
   function openSheet(title, html, { className, keepOpen = false, onDismiss } = {}) {
     if (sheetStack.length && !sheetStack.at(-1).keepOpen) dismissSheet();
     const focus = document.activeElement;
@@ -100,7 +103,7 @@
       event.stopImmediatePropagation();
     }
   },true);
-  root.BRTAOverlays={top,lock,unlock,sync,openSheet,dismissSheet,register:(id,callback)=>callbacks.set(id,callback)};
+  root.BRTAOverlays={top,lock,unlock,sync,openSheet,dismissSheet,dismissSheets,register:(id,callback)=>callbacks.set(id,callback)};
 })(window);
 
 /* BRTA Power Ratings 9.9g */

@@ -146,8 +146,8 @@
 
   function searchControls() {
     bindChoice('clubScope', [
-      ['section', 'This section'], ['brta', 'All BRTA clubs'], ...competitionChoices(),
-      ['beta', 'BRTA archive · beta'], ['beyond', 'Beyond BRTA · coming later']
+      ['section', 'This section'], ['all-clubs', 'All association clubs'], ...competitionChoices(),
+      ['club-archive', 'Historical clubs']
     ], scope, value => { scope = value; searchControls(); refreshRecords(); });
     bindChoice('clubSort', [
       ['name', 'Alphabetical'], ['results', 'Best historical results'],
@@ -158,12 +158,8 @@
   function searchResults() {
     const dest = $('[data-clubs-results]');
     if (!dest) return;
-    if (scope === 'beyond') {
-      dest.textContent = 'Club search beyond BRTA will be available in a later update.';
-      return;
-    }
     if (!recordIndex) {
-      dest.textContent = 'Loading the BRTA club directory…';
+      dest.textContent = 'Loading the club directory…';
       return;
     }
 
@@ -171,16 +167,16 @@
     const scopedCompetition = catalog.competitions[scope] ? scope : null;
     if (scope === 'section') sectionClubs.forEach(club => pool.set(club.id, { id: club.id, name: club.name }));
     else {
-      if (scope === 'brta') directory.clubs.forEach(club => pool.set(club.id, club));
+      if (scope === 'all-clubs') directory.clubs.forEach(club => pool.set(club.id, club));
       for (const [id, rows] of recordIndex.clubs) {
         if (scopedCompetition && !rows.some(row => row.competition === scopedCompetition)) continue;
-        if (scope === 'beta' && !rows.some(row => !row.current)) continue;
+        if (scope === 'club-archive' && !rows.some(row => !row.current)) continue;
         pool.set(id, { id, name: directory.clubs.get(id)?.name || rows[0].club });
       }
     }
 
     const term = Model.key(query);
-    const aliases = new Set(Object.entries(foundation.aliases || {}).filter(([alias]) => term && alias.includes(term))
+    const aliases = new Set(Object.entries(network.aliases || {}).filter(([alias]) => term && alias.includes(term))
       .map(([, value]) => value.club_id));
     const matched = [...pool.values()].filter(club => !term || Model.key(club.name).includes(term) ||
       aliases.has(directory.clubs.get(club.id)?.legacy_id)).map(club => {
@@ -210,7 +206,7 @@
   function header() {
     const s = standing(team);
     const detail = team ? data.meta.season_label + ' · ' + competitionLabel(data.meta.competition_code) + ' · ' +
-      data.meta.section_label : 'BRTA club directory';
+      data.meta.section_label : 'Association club directory';
     const record = s ? [s.officialWins ?? s.wins, s.officialDraws ?? s.draws, s.officialLosses ?? s.losses] : [];
     return '<header class="clubs9-hero"><div><span class="kicker">' + escape(detail) + '</span><h2>' +
       escape(team && Model.key(team) !== Model.key(selected.name) ? team : selected.name) + '</h2>' +
@@ -237,7 +233,7 @@
   }
 
   const mapScopes = [
-    ['section', 'Clubs in this section'], ['competition', 'Current competition'], ['history', 'All recorded BRTA clubs']
+    ['section', 'Clubs in this section'], ['competition', 'Current competition'], ['history', 'All recorded association clubs']
   ];
 
   function overview() {
@@ -357,11 +353,12 @@
 
   function loadCompetition(code) {
     const key = associationKey(code);
+    const venues = directory;
     if (!competitionRecords.has(key)) {
       competitionRecords.set(key, json('data/archive/club-participation/' + code + '.json.gz').then(rows => {
         const clubs = new Map();
         for (const row of rows) {
-          const id = resolve(row.team, row, row.club);
+          const id = venues?.resolve(row.team, row, row.club) || 'observed:' + Model.key(row.club);
           if (!clubs.has(id)) clubs.set(id, []);
           clubs.get(id).push(row);
         }
@@ -408,7 +405,7 @@
       if (mapScope === 'history') add('');
       if (mapScope === 'competition') add(data.meta.competition_code);
     }
-    if (searchOpen && scope !== 'beyond') add(scope === 'section' ? data.meta.competition_code :
+    if (searchOpen) add(scope === 'section' ? data.meta.competition_code :
       catalog.competitions[scope] ? scope : '');
     return codes;
   }
@@ -768,7 +765,7 @@
           teamRatings(lab);
         }
         if (selected && panel === 'participation') dest.innerHTML = localClub() ?
-          '<p class="clubs9-note">Local clubs have no published BRTA participation records.</p>' :
+          '<p class="clubs9-note">Local clubs have no published association participation records.</p>' :
           '<p role="status">Loading club participation…</p>';
         if (selected && panel === 'overview') {
           dest.innerHTML = overview();
@@ -878,21 +875,21 @@
   });
 
   async function searchDirectory(term, source = root.VTDData?.currentId()) {
-    const current = source === root.VTDData?.currentId();
-    const foundation = await json('data/current/club-foundation.json',source);
+    const [foundation, archive] = await Promise.all([
+      json('data/current/club-foundation.json',source),
+      json('data/archive/clubs.json',source).catch(() => null)
+    ]);
     const venues = Model.directory(foundation);
     const key = Model.key(term);
     const aliases = new Set(Object.entries(foundation.aliases || {}).filter(([alias]) => alias.includes(key)).map(([, value]) => value.club_id));
     const matching = name => Model.key(name).includes(key);
     const clubs = new Map([...venues.clubs.values()].filter(club=>matching(club.name)||aliases.has(club.legacy_id))
       .map(club=>[club.id,{...club,locationLabel:venues.venues.get(club.main_venue_id)?.address_lines?.join(', ')}]));
-    if (current && clubs.size < 12) {
-      await prepare().catch(() => {});
-      if (source !== root.VTDData?.currentId() || !catalog) return [...clubs.values()].slice(0,12);
-      const records = await loadRecords(new Set(Object.keys(catalog.competitions)));
-      for (const [id,rows] of records.clubs) {
-        if (clubs.has(id) || !matching(rows[0].club)) continue;
-        clubs.set(id,directory.clubs.get(id)||{id,name:rows[0].club});
+    for (const competition of Object.values(archive?.competitions || {})) {
+      for (const club of competition.clubs || []) {
+        if (!matching(club.name)) continue;
+        const id = venues.resolve(club.name) || 'observed:' + Model.key(club.name);
+        if (!clubs.has(id)) clubs.set(id, venues.clubs.get(id) || {id,name:club.name});
       }
     }
     return [...clubs.values()].sort((a,b) => Number(!Model.key(a.name).startsWith(key)) - Number(!Model.key(b.name).startsWith(key)) || a.name.localeCompare(b.name)).slice(0,12);
@@ -908,6 +905,7 @@
     revision++;
     directory = network = catalog = selected = null;
     recordIndex = null;
+    scope = 'section';
     trail.length = 0;
     mapAbort?.abort();
   });

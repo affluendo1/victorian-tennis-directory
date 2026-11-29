@@ -21,7 +21,7 @@
       ] },
     { id: 'start', title: 'Make it yours', detail: 'Competition, section and your default', page: 'results',
       steps: [
-        ['#competitionPicker', 'Choose your competition', 'Start with the day you play. The competition selector includes every current BRTA competition.'],
+        ['#competitionPicker', 'Choose your competition', 'Start with the day you play. The selector lists current competitions for this association.'],
         ['#sectionPicker', 'Find your section', 'Choose your section here. You can change sections whenever you want.'],
         ['#navigationDefault', 'Set your home section', 'Default Section saves where the site opens on this device. You can save your current section or choose another one.']
       ] },
@@ -44,7 +44,7 @@
         ['.players-rating-search', 'Filter section ratings', 'Search for a player or pair, or choose a team. Try part of a name or a close spelling.'],
         ['#ratingBody tr', 'Power and performance bands', 'Power summarises recorded performance. Bands show where a rating sits within the section.'],
         ['#profileContent .profile-head', 'Inside a Player Lab', 'The Section Lab shows graphs and results for the selected section. Use Career to see other seasons and rivalries.', 'player'],
-        ['#careerSearch', 'Search across seasons', 'Find a player in the BRTA archive. Choose a scope to narrow the results or select a player to open their Career Lab.', 'directory'],
+        ['#careerSearch', 'Search across seasons', 'Find a player in this association’s archive. Choose a scope to narrow the results or select a player to open their Career Lab.', 'directory'],
         ['#playersRosters .players-roster-title', 'Read the section lineups', 'Switch between Singles and Overall to change the colours and Power shown. Use a team’s Power order button to sort its players.', 'directory'],
         ['[data-following-open]', 'Keep track of players', 'Star someone in search results or their Player Lab. The gold star here opens your Following list.', 'directory']
       ] },

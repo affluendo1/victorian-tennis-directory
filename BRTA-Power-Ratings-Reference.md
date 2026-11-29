@@ -1,6 +1,6 @@
-# BRTA Power Ratings
+# Victorian Tennis Directory
 
-results, ladders and power ratings for BRTA tennis. [open the site](https://affluendo1.github.io/brta-power-ratings/) and pick a competition and section.
+Explore results, ladders and player ratings for Victorian club tennis. [Open VTD](https://affluendo1.github.io/brta-power-ratings/) and pick an association, competition and section.
 
 melody is the default for the ratings table and orchestra does the predictions.
 you can swap the models in settings. the in-site changelog has the current version.
@@ -266,7 +266,7 @@ restores or transfers them to another browser; matching section IDs are replaced
 only after confirmation. Backups contain your custom competition data.
 Clearing site data removes local sections, so keep backups.
 
-BRTA Power Ratings is an unofficial analytics site for BRTA Saturday AM/PM, Sunday AM, Tuesday AM/Night, Wednesday AM and Thursday AM tennis. It is not affiliated with BRTA, Tennis Australia or UTR. Match records come from TROLS and are treated as official-as-entered records; the site does not claim that a nominated player was necessarily the player who physically took the court.
+Victorian Tennis Directory is an independent site for Victorian club tennis. BRTA is the first published association, with Saturday AM/PM, Sunday AM, Tuesday AM/Night, Wednesday AM and Thursday AM competitions. VTD is independent of the associations it covers, Tennis Australia and UTR Sports. Match records come from TROLS and are treated as official-as-entered records; the site does not claim that a nominated player was necessarily the player who physically took the court.
 
 ## What the site does
 
@@ -289,7 +289,7 @@ Other views are opened from the header or player profiles:
 With Extras enabled, open **Diagnostics** from Quick Navigation and enter
 `clubs-backend UA Kings Park` to calculate archived club totals. Omit the
 competition code to use the published competition you have open.
-- **Settings** contains display preferences, Theme Studio, methodology and BRTA rules. The section picker also links directly to past seasons. **Export section** beneath the competition/section picker opens the export chooser.
+- **Settings** contains display preferences, Theme Studio, methodology and association laws. The section picker also links directly to past seasons. **Export section** beneath the competition/section picker opens the export chooser.
 
 ### Clubs
 
@@ -377,12 +377,12 @@ The address bar follows the season, competition, section, tab, ratings disciplin
 
 TROLS is the source for entered fixture results, scorecards, fixture order and current published points. For the current season, the site reconstructs standings from the fixture data, retains published points where available, and applies the 2026 BRTA Weekend Junior By-Laws when a washout or full-team forfeit has no numeric points in the source. Under those rules, Sets and Green Ball use a 4-point team-win / 2-point team-draw base; Rubbers use 2 / 1. Set points are added separately. Current reconstructed ties are ordered by points, then game percentage (games won divided by games lost, multiplied by 100).
 
-For archived seasons, a published TROLS final ladder takes precedence over a reconstructed table. If no final ladder is published, the site reconstructs the table from the available results and labels that limitation. Open **Settings → BRTA rules** for the rule summary and official by-law link.
+For archived seasons, a published TROLS final ladder takes precedence over a reconstructed table. If no final ladder is published, the site reconstructs the table from the available results and labels that limitation. Open **Settings → Association Laws** for the rule summary and official by-law link.
 
 ## Settings and exports
 
 Settings contains display preferences, default competition and section choices,
-Theme Studio and links to Methodology and BRTA rules. Official-section tables default
+Theme Studio and links to Methodology and association laws. Official-section tables default
 to **4.2 Melody**, with **4.2 Orchestra** predictions. Change the saved rating model
 from the Home rating-model control or Settings. Existing valid preferences are retained.
 

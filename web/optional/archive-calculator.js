@@ -114,7 +114,7 @@
   window.BRTAArchiveCalculator = { redeem(value) {
     if (!code || value.trim() !== code) return false;
     code = undefined;
-    const content = '𝚃𝚑𝚒𝚜 𝚠𝚊𝚜 𝚊 𝚠𝚊𝚜𝚝𝚎 𝚘𝚏 𝚝𝚒𝚖𝚎. 😂\n\n\n\nBRTA Power Ratings says: code_code_47_brta_power_code\n';
+    const content = '𝚃𝚑𝚒𝚜 𝚠𝚊𝚜 𝚊 𝚠𝚊𝚜𝚝𝚎 𝚘𝚏 𝚝𝚒𝚖𝚎. 😂\n\n\n\nVictorian Tennis Directory says: code_code_47_brta_power_code\n';
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;

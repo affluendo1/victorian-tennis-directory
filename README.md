@@ -50,22 +50,24 @@ preserves that evidence for scoring and importer review.
    rating evidence. Use the explicit match contracts in
    `web/models/competition-formats.js` and the validation in
    `web/models/association-import.js`.
-2. Write the normalized web payloads under `data/published/<association>/`. The
-   registry's `catalog` points to a JSON object with `association`, `catalog`,
-   `defaultSectionCode` and optional `globalPlayers` and `globalSync`. Section rows
-   supply their own competition and section labels and `data_path`. Each section
-   payload declares `meta.association`, its competition rules, and its real schedule
-   and playoff stages. Set `semifinalPlaces` when simulating qualification applies.
-3. Set `archive_base` and `current_base` to the association's corresponding
-   directories. Player and club search use the existing player index and club
-   foundation formats. Archive and career tools use that association's indexes.
-   Configure `section_term`, `competition_order` and any laws or overview content
-   in the registry, then switch its status to `published` once verified.
+2. Build a reviewed bundle outside the production data directory. Include
+   `catalog.json` with the association ID, current sections and a default section,
+   plus `archive/catalog.json`, `archive/player-search.json`, `archive/clubs.json`
+   and `current/club-foundation.json`. Supply the archive search and analytics
+   indexes supported by the association. Section file paths in the catalogues
+   and search indexes are relative to the bundle root.
+3. Validate the bundle with
+   `python -m scraper.vtd_publish --association wdta --bundle debug/reviewed-wdta --check`.
+   Run the same command without `--check` to install the snapshot and update its
+   registry entry. Review and commit the snapshot and registry together.
+4. Test the new association's results, archive and search on a preview before
+   deploying. Each section declares its association, competition rules and
+   schedule, including finals stages where applicable.
 
-The scheduled BRTA publisher in `scraper/sync_trols.py` and
-`scraper/fast_sync.py` still serves the established BRTA pipeline. These jobs feed the published BRTA catalog and history. WDTA still needs its reviewed scoring rules, normalized publication
-bundle and live verification. The shared scraper and staging commands can be
-tested with the checked-in WDTA captures.
+The scheduled BRTA jobs still refresh the established BRTA feed. The independent
+publisher can install or refresh reviewed bundles for other associations. WDTA
+still needs its reviewed scoring rules, normalized data and live verification
+before it can be scheduled for automatic refresh.
 
 The BRTA overview includes the official Saturday junior club award snapshot.
 Refresh it with `python -m scraper.brta_awards` before rebuilding. The importer

@@ -38,6 +38,9 @@ async function checkPrediction(page) {
   const name = await player.getAttribute('data-predict-player');
   const control = sheet.locator('[data-predict-side="home"][data-predict-player=' + JSON.stringify(name) + ']');
   await control.focus();
+  // A tall mobile viewport can show the first lineup checkbox at the top.
+  // Start from a known scroll offset before checking that an edit preserves it.
+  await sheet.evaluate(element => { if (element.scrollTop < 64) element.scrollTop = 64; });
   const top = await viewportPosition(control);
   assert(await sheet.evaluate(element => element.scrollTop) > 40, 'Prediction test must start down the sheet');
   await control.press('Space');

@@ -58,14 +58,14 @@
     history[replace ? 'replaceState' : 'pushState'](null, '', next);
   }
 
-  async function restore(route) {
+  async function restore(route, isCurrent = () => true) {
     const request = ++revision;
+    const current = () => request === revision && isCurrent();
     opening = true;
     fixture = fixturePage = club = panel = null;
     try {
       const source = window.VTDDirectory?.officialRoute()?.source;
-      if (source) await VTDData.select(source.id);
-      if (request !== revision) return false;
+      if (!current() || source && VTDData.currentId() !== source.id) return false;
       const catalog = currentCatalog().filter(row => !row.is_custom);
       const matchSection = row => (!route.competition || row.competition_code === route.competition) &&
         routes.sectionMatches(row, route.section);
@@ -73,7 +73,7 @@
         .map(row => ({ row }));
       if (route.season && !matches.length) {
         const historyCatalog = await ensureHistoryCatalog();
-        if (request !== revision) return false;
+        if (!current()) return false;
         matches = (historyCatalog?.seasons || []).filter(season => !season.is_current && routes.sameSeason(season.season_label, route.season))
           .flatMap(season => historySeasonSections(season).filter(matchSection).map(row => ({ row, season })));
       }
@@ -88,9 +88,9 @@
       if ((source && D?.meta?.association !== source.id) || D?.meta?.section_code !== row.section_code || activeHistorySeasonId !== (season?.id ?? null)) {
         viewCatalog = season ? historySeasonSections(season) : currentCatalog();
         activeHistorySeasonId = season?.id ?? null;
-        if (!await loadSection(row.section_code, null, null, () => request === revision)) return false;
+        if (!await loadSection(row.section_code, null, null, current)) return false;
       }
-      if (request !== revision) return false;
+      if (!current()) return false;
       if (route.page === 'ratings') {
         const view = Object.keys(routes.views).find(key => routes.views[key] === route.detail[0]) || 'singles';
         ratingScope = 'section';
@@ -103,12 +103,13 @@
       switchPage(route.page);
       if (route.page === 'teams' && route.detail[0]) {
         await window.BRTAClubs?.ready();
-        if (request !== revision) return false;
+        if (!current()) return false;
         const target = (D.standings || []).find(row => routes.slug(row.team) === route.detail[0]);
         if (target) {
           club = target.team;
           panel = route.detail[1] || 'overview';
           await window.BRTAClubs?.openTeam(club, panel);
+          if (!current()) return false;
         } else notice('This club link could not be matched in the section.');
       }
       if (route.detail.length && ['fixtures', 'results'].includes(route.page)) {
@@ -128,13 +129,14 @@
   }
 
   window.BRTARouteUI = {
-    async start() {
+    async start(deferRestore = false) {
       started = true;
       if (directory && redirectedPath) {
         const registry = await VTDData.ready().catch(() => null);
         if (registry) history.replaceState(null,'',new URL('#'+registry.default_association+'/'+redirectedPath,base));
         redirectedPath = '';
       }
+      if (deferRestore) return false;
       const route = read();
       if (!route) return false;
       const restored = await restore(route).catch(() => false);
@@ -142,7 +144,7 @@
       if (!restored) window.addEventListener('brta-section-ready', () => notice('This section link could not be opened.'), { once: true });
       return restored;
     },
-    restoreCurrent() { const route=read(); return route ? restore(route).catch(() => false) : false; },
+    restoreCurrent(isCurrent) { const route=read(); return route ? restore(route,isCurrent).catch(() => false) : false; },
     section() { fixture = fixturePage = club = panel = null; publish(location.pathname === base.pathname); },
     page() {
       if (!fixture && activePage === 'teams' && club) return publish();
@@ -179,12 +181,7 @@
       }
     }
   };
-  window.addEventListener('popstate', async () => {
-    const official = window.VTDDirectory?.officialRoute();
-    if (official?.path && official.path !== 'about') {
-      try { await VTDData.select(official.source.id); } catch { return; }
-    }
-    if (directory && (window.VTDDirectory?.officialRoute()?.path === 'about' || window.VTDDirectory?.isEditor())) { revision++; opening = false; return; }
+  if (!directory) window.addEventListener('popstate', async () => {
     const route = read();
     if (route) {
       if (!await restore(route).catch(() => false) && D) notice('This section link could not be opened.');
@@ -193,7 +190,7 @@
       opening = true;
       fixture = fixturePage = club = panel = null;
       for (const overlay of $$('.overlay:not(.hidden)')) if (overlay.id) close('#' + overlay.id);
-      if(!directory || window.VTDDirectory?.officialRoute()?.path === '' || location.hash === '#custom') switchPage('results');
+      switchPage('results');
       opening = false;
     }
   });

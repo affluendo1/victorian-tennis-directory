@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-11-29T10:57:45.708020+00:00",
+  "synced_at_utc": "2026-11-29T13:17:07.080828+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -932,5 +932,5 @@
       "message": "Incomplete TROLS score for WA004061 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
     }
   ],
-  "elapsed_seconds": 88.8
+  "elapsed_seconds": 89.6
 }

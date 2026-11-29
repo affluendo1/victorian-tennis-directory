@@ -144,5 +144,17 @@ console.log('Roster text, matching IDs, row order, archival/reactivation, transf
   const complete=copy(section);
   assert.deepEqual(T.completeDraw(section),{returnFixtures:0,semifinals:0});
   assert.deepEqual(section,complete,'Repeated saves are idempotent');
+  const semi=section.rounds.at(-1);
+  const final={id:'championship',number:semi.number+1,date:T.plusDays(semi.date,7),stage:'grand_final',fixtures:[]};
+  section.rounds.push(final);
+  assert.equal(T.seedGrandFinal(section,final),false,'Both semifinal winners are required');
+  semi.fixtures[0].status='Forfeited By';
+  semi.fixtures[1].status='Wash Out';
+  assert.equal(T.seedGrandFinal(section,final),false,'A washout does not produce a winner');
+  semi.fixtures[1].status='Forfeited To';
+  assert.equal(T.seedGrandFinal(section,final),true);
+  assert.deepEqual(final.fixtures.map(f=>[f.homeTeamId,f.awayTeamId,f.status]),[['t0','t2','Scheduled']]);
+  assert.equal(T.seedGrandFinal(section,final),false,'A repeated save preserves the fixture');
+  assert.equal(M.build(section,{fixturesOnly:true}).at(-1).fixtures.length,1);
   M.validate(section);
 }

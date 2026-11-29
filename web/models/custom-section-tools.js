@@ -139,10 +139,30 @@
     return {id:uuid(),homeTeamId,awayTeamId,status:awayTeamId?'Scheduled':'Bye',
       homeLineup:[],awayLineup:[],rubbers:[]};
   }
+  function seedSemifinals(section, regular, existing, number) {
+    const count=Math.min(section.semifinalPlaces??4,section.teams.length);
+    if(count<2||count%2||!regular.length||regular.some(r=>!r.fixtures.length||
+      r.fixtures.some(f=>f.awayTeamId&&f.status==='Scheduled')))return 0;
+    const teams=new Map(section.teams.map(t=>[t.name,t.id]));
+    const seeds=M.build(section,{standingsOnly:true}).slice(0,count).map(row=>teams.get(row.team));
+    const semi=existing||{id:uuid(),number,date:plusDays(regular.at(-1).date,7),stage:'semi_final',fixtures:[]};
+    semi.fixtures=seeds.slice(0,count/2).map((home,i)=>scheduledFixture(home,seeds[count-1-i]));
+    if(!existing)section.rounds.push(semi);
+    return semi.fixtures.length;
+  }
   function completeDraw(section){
     const teamCount=section.teams.length,legLength=teamCount-(teamCount%2===0?1:0);
     const regular=section.rounds.filter(r=>M.roundStage(r)==='regular').sort((a,b)=>a.number-b.number);
     const summary={returnFixtures:0,semifinals:0};
+    const semiRounds=section.rounds.filter(r=>M.roundStage(r)==='semi_final');
+    const existingSemi=semiRounds.length===1?semiRounds[0]:null;
+    const finalNumber=section.rounds.find(r=>M.roundStage(r)==='grand_final')?.number;
+    // An explicitly scheduled semifinal ends a manually configured regular draw.
+    if(existingSemi&&!existingSemi.fixtures.length&&regular.at(-1)?.number<existingSemi.number&&
+      (finalNumber==null||Number(existingSemi.number)<Number(finalNumber))){
+      summary.semifinals=seedSemifinals(section,regular,existingSemi,Number(existingSemi.number));
+      return summary;
+    }
     if(teamCount<2||regular.length<legLength)return summary;
 
     const start=Number(regular[0].number),firstLeg=regular.slice(0,legLength);
@@ -186,23 +206,29 @@
     const secondLeg=Array.from({length:legLength},(_,i)=>byNumber.get(start+legLength+i));
     if(!secondLeg.every((round,i)=>round&&M.roundStage(round)==='regular'&&isFullRound(round,legLength+i)))return summary;
     const returnMatches=secondLeg.flatMap(r=>r.fixtures).filter(f=>f.awayTeamId);
-    const returnKeys=new Set(returnMatches.map(matchKey));
-    if(returnKeys.size!==firstMatches.length||firstMatches.some(f=>
-      !returnKeys.has(matchKey({homeTeamId:f.awayTeamId,awayTeamId:f.homeTeamId}))))return summary;
-    if(firstMatches.concat(returnMatches).some(f=>f.status==='Scheduled'))return summary;
-
-    const semiNumber=regularEnd+1,existingSemi=byNumber.get(semiNumber);
-    if(section.rounds.some(r=>M.roundStage(r)==='semi_final'&&(r!==existingSemi||r.fixtures.length)))return summary;
-    if(existingSemi&&M.roundStage(existingSemi)!=='semi_final')return summary;
-    const count=Math.min(section.semifinalPlaces??4,teamCount);
-    if(count<2||count%2)return summary;
-    const teams=new Map(section.teams.map(t=>[t.name,t.id]));
-    const seeds=M.build(section,{standingsOnly:true}).slice(0,count).map(row=>teams.get(row.team));
-    const semi=existingSemi||{id:uuid(),number:semiNumber,date:plusDays(secondLeg.at(-1).date,7),stage:'semi_final',fixtures:[]};
-    semi.fixtures=seeds.slice(0,count/2).map((home,i)=>scheduledFixture(home,seeds[count-1-i]));
-    if(!existingSemi)section.rounds.push(semi);
-    summary.semifinals=semi.fixtures.length;
+    const returnPairs=new Set(returnMatches.map(pair));
+    if(returnPairs.size!==firstMatches.length||firstMatches.some(f=>!returnPairs.has(pair(f))))return summary;
+    if(semiRounds.length)return summary;
+    let semiNumber=regularEnd+1;
+    while(byNumber.has(semiNumber))semiNumber++;
+    if(finalNumber!=null&&semiNumber>=Number(finalNumber))return summary;
+    summary.semifinals=seedSemifinals(section,[...firstLeg,...secondLeg],null,semiNumber);
     return summary;
+  }
+  function seedGrandFinal(section, round) {
+    if (M.roundStage(round)!=='grand_final' || round.fixtures.length ||
+        section.rounds.some(r=>M.roundStage(r)==='grand_final' && r.fixtures.length)) return false;
+    const semis=section.rounds.filter(r=>M.roundStage(r)==='semi_final' && r.number<round.number)
+      .flatMap(r=>r.fixtures);
+    if (semis.length!==2 || semis.some(f=>!['Completed','Forfeited By','Forfeited To'].includes(f.status))) return false;
+    const ids=new Set(semis.map(f=>f.id));
+    const results=M.build(section,{fixturesOnly:true}).flatMap(r=>r.fixtures)
+      .filter(f=>ids.has(f.fixtureId));
+    const teams=new Map(section.teams.map(team=>[team.name,team.id]));
+    const winners=results.map(f=>teams.get(f.winner));
+    if (winners.length!==2 || winners.some(id=>!id) || winners[0]===winners[1]) return false;
+    round.fixtures.push(scheduledFixture(...winners));
+    return true;
   }
   function delimited(text,separator){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(!quoted&&c===separator){row.push(field.trim());field=''}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field=''}else field+=c}if(quoted)throw Error('Unclosed quotation mark in the imported table.');row.push(field.trim());if(row.some(Boolean))rows.push(row);return rows}
   function parse(text,section,defaults={}){
@@ -265,6 +291,6 @@
     for(const round of next.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if((m[side]||[]).some(id=>prior.get(id)?.teamId!==current.get(id)?.teamId))m[side+'RegisteredTeams']=(m[side]||[]).map((id,i)=>m[side+'RegisteredTeams']?.[i]??prior.get(id)?.teamId??'');
     M.validate(next);return {section:next,summary};
   }
-  const api={parse,merge,completeDraw,scheduledFixture,finish,lineup,generate,reconcileSquad,makeMatch,scoreSets,date,plusDays,doublesPairs,hasEnteredResults,hasPlayed,noPlayWashout,washOut,fillMissing,rosterPlayers,rosterText,replaceRoster,playerReferences};root.CustomSectionTools=api;if(typeof module!=='undefined')module.exports=api;
+  const api={parse,merge,completeDraw,seedGrandFinal,scheduledFixture,finish,lineup,generate,reconcileSquad,makeMatch,scoreSets,date,plusDays,doublesPairs,hasEnteredResults,hasPlayed,noPlayWashout,washOut,fillMissing,rosterPlayers,rosterText,replaceRoster,playerReferences};root.CustomSectionTools=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 /* BRTA Power Ratings 9.9g */

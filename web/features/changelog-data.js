@@ -2,6 +2,17 @@
 // Retrospective entries use source-commit timestamps; sourceCommit records their provenance.
 window.BRTA_RELEASES = Object.freeze([
 {
+  "version": "10&1",
+  "size": "small",
+  "title": "Player History and custom finals",
+  "committedAt": "2026-11-29T21:43:11+11:00",
+  "changes": [
+    "Restore archive data in preview builds and update shared links for the new VTD address.",
+    "Bring Back to editor back to the Custom Competitions header alongside the editor banner.",
+    "Seed semifinals from the final ladder and fill the grand final with the two semifinal winners."
+  ]
+},
+{
   "version": "10.0",
   "size": "major",
   "title": "Victorian Tennis Directory",

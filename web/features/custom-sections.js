@@ -158,6 +158,7 @@
     if(!unlocked||!enabled())throw Error('Unlock Admin before saving.');
     const saved=M.validate(M.clone(draft)),view=captureEditorView();
     const added=T.completeDraw(saved);
+    const grandFinal=saved.rounds.some(round=>T.seedGrandFinal(saved,round));
     M.validate(saved);
     saved.updatedAt=new Date().toISOString();
     persist(read().filter(s=>s.id!==saved.id).concat(saved));
@@ -166,6 +167,7 @@
     const additions=[];
     if(added.returnFixtures)additions.push(added.returnFixtures+' return fixtures');
     if(added.semifinals)additions.push(added.semifinals+' semifinals');
+    if(grandFinal)additions.push('the grand final fixture');
     message('Section saved on this device.'+(additions.length?' Added '+additions.join(' and ')+'.':' Export a backup to keep another copy.'));
   }
   function render(){const body=$('#caBody'),domRound=body?.querySelector('.ca-round-nav>.button.primary')?.dataset.id,domFixture=body?.querySelector('.ca-fixture-tabs>.button.primary')?.dataset.id;const sameView=!body?.querySelector('.ca-rubber')||((domRound||null)===(roundId||null)&&(domFixture||null)===(fixtureId||null));const view=draft&&sameView&&body?.dataset.editorTab===tab?captureEditorView():null;const scroll=body?.scrollTop||0,navScroll=body?.querySelector('.ca-round-nav')?.scrollTop||0;if(!enabled())return;unlocked=true;let list;try{list=read()}catch(e){$('#caBody').innerHTML='<p>'+esc(e.message)+'</p><input id="caImport" type="file" accept=".json,application/json">';return}
@@ -181,7 +183,7 @@
   const section=(name,desc,content)=>'<section class="ca-setup-card"><div class="ca-setup-intro"><h3>'+name+'</h3><p>'+desc+'</p></div><div class="ca-grid">'+content+'</div></section>';
   const optionsFor=(key,arr,current)=>'<select data-ca="'+key+'">'+arr.map(([v,n])=>'<option value="'+v+'" '+(Number(current)===v?'selected':'')+'>'+n+'</option>').join('')+'</select>';
   return '<div class="ca-setup-shell"><header class="ca-setup-hero"><span>COMPETITION DESIGN</span><h3>Section setup</h3><p>Design the rules, squads and ratings in clearly separated steps.</p></header>'+
-    section('01 · Competition','Save a complete first leg to schedule the return fixtures. After all regular rounds are finished, saving seeds semifinals from the standings.',
+    section('01 · Competition','Save a complete first leg to schedule the return fixtures. After the regular draw is complete, save to seed the semifinals. Set an empty round to Grand final to match the two semifinal winners.',
       field('Section name',input('name',draft.name))+field('Competition name',input('competition',draft.competition??draft.season??''))+field('Season',input('season',draft.season))+field('Semifinal places',input('semifinalPlaces',draft.semifinalPlaces??4,'number','min="0" max="32"')))+
     section('02 · Scoring rules','Configure the scoring format and match lengths.',
       field('Scoring format','<select data-ca="format"><option value="sets" '+(draft.format==='sets'?'selected':'')+'>Sets</option><option value="rubbers" '+(draft.format==='rubbers'?'selected':'')+'>Rubbers</option></select>')+
@@ -321,7 +323,19 @@
     if(['name','season','competition','semifinalPlaces','doublesSurnames','ratingModel','format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)){draft[key]=['semifinalPlaces','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)?Number(value):value;if(key==='format'){draft.singlesBestOf=value==='rubbers'?3:1;draft.doublesBestOf=1;draft.doublesTarget=value==='rubbers'?8:6;}}
     else if(key==='team-name')draft.teams.find(t=>t.id===el.dataset.id).name=value;
     else if(key==='player-name')p.name=value;else if(key==='player-team'){for(const round of draft.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if(m[side]?.includes(p.id))m[side+'RegisteredTeams']=m[side].map((id,i)=>m[side+'RegisteredTeams']?.[i]??draft.players.find(x=>x.id===id)?.teamId??'');p.teamId=value;}else if(key==='player-order')p.order=Number(value);else if(key==='player-emergency')p.emergency=value;else if(key==='player-nocode')p.noCode=value;
-    else if(key==='round-number')r.number=Number(value);else if(key==='round-date')r.date=value;else if(key==='round-label')r.label=value;else if(key==='round-stage'){r.stage=value;mark();render();return;}
+    else if(key==='round-number')r.number=Number(value);else if(key==='round-date')r.date=value;else if(key==='round-label')r.label=value;else if(key==='round-stage'){
+      r.stage=value;
+      if(value==='grand_final'&&!r.fixtures.length){
+        try{
+          if(T.seedGrandFinal(draft,r)){
+            fixtureId=r.fixtures[0].id;
+            fillDefaultSquads(r.fixtures[0]);
+            message('Grand final seeded from the semifinal winners.');
+          }
+        }catch(error){message(error.message,true);}
+      }
+      mark();render();return;
+    }
     else if(key==='fixture-home'||key==='fixture-away'){const side=key==='fixture-home'?'home':'away';if(f[side+'TeamId']===value)return;if(f.rubbers.some(match=>(match.sets||[]).some(set=>[set.h,set.a].some(score=>score!=null&&score!=='')))&&!confirm('Changing a team clears this fixture’s lineups and scorecard. Continue?')){render();return}f[side+'TeamId']=value;f.homeLineup=[];f.awayLineup=[];delete f.homeDoublesPairs;delete f.awayDoublesPairs;f.rubbers=[];f.status=f.awayTeamId?'Scheduled':'Bye';delete f.homeAttendees;delete f.awayAttendees;fillDefaultSquads(f)}
     else if(key==='fixture-status'){if(value==='Wash Out')T.washOut(f,draft);else {const empty=T.noPlayWashout(f);f.status=value;f.autoStatus=false;if(empty&&value==='Scheduled')fillDefaultSquads(f)}}else if(key==='fixture-home-points')f.homePointsOverride=value;else if(key==='fixture-away-points')f.awayPointsOverride=value;
     else if(key==='match-player'){

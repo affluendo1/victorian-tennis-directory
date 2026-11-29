@@ -612,7 +612,7 @@ tr:not(.band-divider):is(.b18,.b19) > td:first-child { box-shadow:inset 3px 0 va
 
 .header-settings-group { display: flex; align-items: stretch; gap: 6px; flex: none; }
 @media(max-width:760px) {
-  .header-settings-group:has(#customEditorBtn:not(.hidden)) { grid-column: span 2; }
+  .header-settings-group:has(#customHeaderEditorBtn:not([hidden])) { grid-column: span 2; }
   .header-settings-group > .button { flex: 1 1 0; }
 }
 html[data-theme="light"] #settingsBtn {

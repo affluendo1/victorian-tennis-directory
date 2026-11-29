@@ -1,6 +1,6 @@
 # Victorian Tennis Directory
 
-Explore results, ladders and player ratings for Victorian club tennis. [Open VTD](https://affluendo1.github.io/brta-power-ratings/) and pick an association, competition and section.
+Explore results, ladders and player ratings for Victorian club tennis. [Open VTD](https://affluendo1.github.io/victorian-tennis-directory/) and pick an association, competition and section.
 
 melody is the default for the ratings table and orchestra does the predictions.
 you can swap the models in settings. the in-site changelog has the current version.
@@ -36,7 +36,7 @@ you can swap the models in settings. the in-site changelog has the current versi
   reporting.
 - **8.5.3:** Added section export options and more flexible custom competition tools.
 
-[Open the live site](https://affluendo1.github.io/brta-power-ratings/)
+[Open the live site](https://affluendo1.github.io/victorian-tennis-directory/)
 
 ### Historical model notes (8.4.x)
 
@@ -127,7 +127,7 @@ and Overall views. Team Explorer expands to show the full fixture list.
 Returning visitors see the changelog once after a newer release. The Ratings
 star opens Following management, including the followed-player filter.
 
-[Open the live site](https://affluendo1.github.io/brta-power-ratings/)
+[Open the live site](https://affluendo1.github.io/victorian-tennis-directory/)
 
 ### Version and changelog
 
@@ -371,7 +371,7 @@ Round-by-round snapshots refit the ratings using results available through each 
 
 Open **Finals Race** in late-season Fixtures or below the Standings table. The initial view uses conservative points bounds to flag teams that have clinched or been eliminated. **Run the Numbers** samples future scorecards using the chosen rating model and lineup depth. Exact ties at the cutoff share qualification credit. Each browser keeps its own forecast snapshots for comparison with later results.
 
-The address bar follows the season, competition, section, tab, ratings discipline and published fixture. For example, `/brta-power-ratings/history/spring-2026/sunday-am/sets-6/fixtures/r14/lauriston-v-kings-park/` opens a specific fixture. Links under `/current/` resolve against the live season, and the short `/current/s6/ratings/` form prefers Sunday AM if more than one competition matches. The Clubs tab also supports links to a particular team and panel. A fixture without a round must identify a unique tie. GitHub Pages' custom 404 bootstraps nested routes on a fresh visit.
+The address bar follows the season, competition, section, tab, ratings discipline and published fixture. For example, `/victorian-tennis-directory/history/spring-2026/sunday-am/sets-6/fixtures/r14/lauriston-v-kings-park/` opens a specific fixture. Links under `/current/` resolve against the live season, and the short `/current/s6/ratings/` form prefers Sunday AM if more than one competition matches. The Clubs tab also supports links to a particular team and panel. A fixture without a round must identify a unique tie. GitHub Pages' custom 404 bootstraps nested routes on a fresh visit.
 
 ## Results, standings and BRTA scoring
 

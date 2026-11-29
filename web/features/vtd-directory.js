@@ -127,6 +127,7 @@
       label.querySelector('strong span').textContent = '('+source.name+')';
     }
     document.getElementById('vtdSectionTerm').textContent = source?.section_term || 'Section';
+    document.getElementById('customHeaderEditorBtn').hidden = route !== 'custom';
     document.getElementById('customEditorBtn').hidden = !custom;
     document.getElementById('customEditorBtn').classList.remove('hidden');
     if (route === 'official') visits.set(source.id, location.hash);

@@ -7,11 +7,12 @@
 </head>
 <body>
   <h1>Page unavailable</h1>
-  <p><a href="/brta-power-ratings/">Open Victorian Tennis Directory</a></p>
+  <p><a href="/victorian-tennis-directory/">Open Victorian Tennis Directory</a></p>
   <script>
-    const base = location.pathname.startsWith('/brta-power-ratings/') ? '/brta-power-ratings/' : '/';
+    const project = location.pathname.match(/^\/(?:victorian-tennis-directory|brta-power-ratings)\//i)?.[0];
+    const base = project === '/brta-power-ratings/' ? '/victorian-tennis-directory/' : project || '/';
     document.querySelector('a').href = base;
-    const path = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : '';
+    const path = location.pathname.slice((project || '/').length);
     const pastRelease = path.match(/^extras\/past-software\/([a-z]+[0-9]+)(?:\/((?:current|history)\/[a-z0-9][a-z0-9_/-]*))?\/?$/i);
     if (pastRelease) {
       const params = new URLSearchParams({ release: pastRelease[1] });

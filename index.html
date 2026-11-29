@@ -8,7 +8,7 @@
       !localStorage.getItem('brta-history-selection');
   </script>
   <script>
-    const deepLinkBase = location.pathname.match(/^(\/(?:brta-power-ratings\/)?)(?:current|history)\//i)?.[1];
+    const deepLinkBase = location.pathname.match(/^(\/(?:(?:victorian-tennis-directory|brta-power-ratings)\/)?)(?:current|history)\//i)?.[1];
     if (deepLinkBase) {
       const base = document.createElement('base');
       base.href = deepLinkBase;
@@ -27,13 +27,13 @@
   <link rel="manifest" href="manifest.webmanifest?v=vtd-home">
   <title>Victorian Tennis Directory | Results &amp; Standings</title>
   <meta name="description" content="Explore Victorian tennis competitions. Find results, fixtures, standings, clubs and player ratings.">
-  <link rel="canonical" href="https://affluendo1.github.io/brta-power-ratings/">
+  <link rel="canonical" href="https://affluendo1.github.io/victorian-tennis-directory/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Victorian Tennis Directory">
   <meta property="og:title" content="Victorian Tennis Directory | Results &amp; Standings">
   <meta property="og:description" content="Explore Victorian tennis competitions. Find results, fixtures, standings, clubs and player ratings.">
-  <meta property="og:url" content="https://affluendo1.github.io/brta-power-ratings/">
-  <meta property="og:image" content="https://affluendo1.github.io/brta-power-ratings/assets/vtd/light-mark.webp">
+  <meta property="og:url" content="https://affluendo1.github.io/victorian-tennis-directory/">
+  <meta property="og:image" content="https://affluendo1.github.io/victorian-tennis-directory/assets/vtd/light-mark.webp">
   <meta property="og:image:alt" content="Victorian Tennis Directory logo">
   <style>
     #royalArchive.hidden{display:none!important}
@@ -67,7 +67,7 @@
 <link rel="stylesheet" href="web/styles/clubs.css?v=10-mobile-maps">
 <link rel="stylesheet" href="web/styles/model-vault.css?v=91011">
 <link rel="stylesheet" href="web/styles/archive-secret.css?v=9113">
-<link rel="stylesheet" href="web/styles/release91.css?v=99j-1">
+<link rel="stylesheet" href="web/styles/release91.css?v=vtd-10-and-1">
 <link rel="stylesheet" href="web/styles/racquet-club.css?v=9112">
 <link rel="stylesheet" href="web/styles/navigation.css?v=99c">
 <link rel="stylesheet" href="web/styles/tutorials.css?v=914">
@@ -90,6 +90,7 @@
   <div class="header-actions">
     <button id="customCompetitionsBtn" class="button secondary" type="button" data-vtd-custom>Custom Competitions</button>
     <div class="header-settings-group">
+    <button id="customHeaderEditorBtn" class="button secondary custom-editor-button" type="button" data-vtd-editor aria-controls="vtdCustomEditor" hidden>↩ Back to editor</button>
     <button id="settingsBtn" class="button secondary">Settings</button></div>
   </div>
   <table class="classic-masthead classic-only" role="presentation" border="1" cellpadding="4" cellspacing="0" hidden>
@@ -408,16 +409,16 @@
 <script src="web/models/competition-formats.js?v=8521"></script>
 <script src="web/models/association-import.js?v=8521"></script>
 <script src="web/models/score-formats.js?v=vtd-maintenance"></script>
-<script src="web/models/custom-section-model.js?v=10-directory"></script>
-<script src="web/models/custom-section-tools.js?v=99i"></script>
+<script src="web/models/custom-section-model.js?v=vtd-10-and-1"></script>
+<script src="web/models/custom-section-tools.js?v=vtd-10-and-1"></script>
 <script src="web/models/export-853.js?v=vtd-maintenance"></script>
-<script src="web/features/custom-sections.js?v=10-release"></script>
+<script src="web/features/custom-sections.js?v=vtd-10-and-1"></script>
 <script src="web/features/player-search.js?v=990t"></script>
 <script src="web/models/team-lab.js?v=990t"></script>
 <script src="web/features/team-lab-ui.js?v=990t"></script>
-<script src="web/features/changelog-data.js?v=vtd-maintenance"></script>
+<script src="web/features/changelog-data.js?v=vtd-10-and-1"></script>
 <script src="extras/past-software/releases.js?v=9111"></script>
-<script src="web/features/changelog.js?v=vtd-maintenance"></script>
+<script src="web/features/changelog.js?v=vtd-10-and-1"></script>
 <script src="web/optional/parameters.js?v=8521"></script>
 <script src="web/optional/presentation.js?v=8521"></script>
 <script src="web/models/layout-model.js?v=99c"></script>
@@ -449,7 +450,7 @@
 <script src="web/features/model-relay.js?v=8524"></script>
 <script src="web/optional/deeds.js?v=8521"></script>
 <script src="web/features/club-map.js?v=10-directory"></script>
-<script src="web/models/fixture-records.js?v=vtd-maintenance"></script>
+<script src="web/models/fixture-records.js?v=vtd-10-and-1"></script>
 <script src="web/features/latest-round.js?v=99e"></script>
 <script src="web/features/following.js?v=vtd-maintenance"></script>
 <script src="web/features/share-cards.js?v=10-layout"></script>
@@ -488,14 +489,14 @@
 <script src="web/features/player-rating-controls.js?v=99c"></script>
 <script src="web/features/player-following.js?v=10-layout"></script>
 <script src="web/features/career-history.js?v=10-layout"></script>
-<script src="web/models/career-report.js?v=vtd-maintenance"></script>
+<script src="web/models/career-report.js?v=vtd-10-and-1"></script>
 <script src="web/features/following-results.js?v=99j-2"></script>
 <script src="web/features/skill-comparison.js?v=10-layout"></script>
-<script src="web/features/players.js?v=vtd-maintenance"></script>
+<script src="web/features/players.js?v=vtd-10-and-1"></script>
 
 
 
-<script src="web/features/vtd-directory.js?v=vtd-maintenance"></script>
+<script src="web/features/vtd-directory.js?v=vtd-10-and-1"></script>
 <script src="web/features/vtd-explorer.js?v=vtd-maintenance"></script>
 </body>
 </html>

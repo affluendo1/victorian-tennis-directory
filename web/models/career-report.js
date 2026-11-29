@@ -257,7 +257,7 @@
       '<section><h2>How to read this report</h2><p>Scores are shown from the player’s side. The embedded data also preserves the published home–away score. ' +
       'Season best wins prioritise the strongest division in each ladder, then available pre-round opponent Power, then game margin. ' +
       'Upsets rank wins by the pre-round Power gap where both Power estimates are available. A dash marks missing or inapplicable data.</p>' +
-      '<p>Source · <a href="https://affluendo1.github.io/brta-power-ratings/">Victorian Tennis Directory</a></p></section></main>' +
+      '<p>Source · <a href="https://affluendo1.github.io/victorian-tennis-directory/">Victorian Tennis Directory</a></p></section></main>' +
       '<script type="application/json" id="brta-career-data">' + json + '</script></body></html>';
   }
 

@@ -208,7 +208,7 @@
     for(const [team,rows] of rowsByTeam){const lg=new Map(),pg=new Map();for(const row of rows){if(row.lineup.length){const key=JSON.stringify(row.lineup);if(!lg.has(key))lg.set(key,[]);lg.get(key).push(row);}for(const name of row.pairs){if(!pg.has(name))pg.set(name,[]);pg.get(name).push(row);}}const lineups=[...lg].map(([key,group])=>({players:JSON.parse(key),...summary(group)})).sort((a,b)=>b.matches-a.matches||b.wins-a.wins||a.players.join().localeCompare(b.players.join())),pairs=[...pg].map(([name,group])=>({pair:name,...summary(group)})).sort((a,b)=>b.matches-a.matches||b.wins-a.wins||a.pair.localeCompare(b.pair));output[team]={completedTies:rows.length,lineupCount:lineups.length,lineupStability:lineups.length?Math.round(1000*lineups[0].matches/rows.length)/10:null,lineups,pairs};}
     return output;
   }
-  function build(section,{standingsOnly=false}={}){
+  function build(section,{standingsOnly=false,fixturesOnly=false}={}){
     validate(section);const ratingModel=ratingModelFor(section),tm=new Map(section.teams.map(t=>[t.id,t.name])),pm=new Map(section.players.map(p=>[p.id,p.name])),singles=[],doubles=[],results=[],upcomingFixtures=[],standings=new Map(section.teams.map(t=>[t.name,{team:t.name,played:0,wins:0,draws:0,losses:0,rubbersFor:0,rubbersAgainst:0,gamesFor:0,gamesAgainst:0,points:0}]));
     const dateLabel=date=>new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'}).replace(/ /g,' '),calendar=section.rounds.slice().sort((a,b)=>a.number-b.number);
     for(const round of calendar){const group={round:Number(round.number),date:dateLabel(round.date),label:roundLabel(round),stage:roundStage(round),fixtures:[]};
@@ -237,6 +237,7 @@
     }
     const rows=[...standings.values()].sort((a,b)=>b.points-a.points||(b.gamesAgainst?b.gamesFor/b.gamesAgainst:b.gamesFor?Infinity:0)-(a.gamesAgainst?a.gamesFor/a.gamesAgainst:a.gamesFor?Infinity:0)||a.team.localeCompare(b.team));
     if(standingsOnly)return rows;
+    if(fixturesOnly)return upcomingFixtures;
     const ratingHistory={players:{},rounds:[],tables:{}},doublesRatingHistory={tables:{}},latest=results[0]?.round||0;let sr=[],dr=[],pr=[];
     for(const round of calendar.filter(r=>Number(r.number)<=latest)){
       const rnd=Number(round.number),sm=singles.filter(m=>m.round<=rnd),dm=doubles.filter(m=>m.round<=rnd);sr=fit(sm,false,false,ratingModel);dr=fit(dm,true,section.format==='rubbers',ratingModel);pr=fit(dm,false,false,ratingModel);const powers=new Map(dr.map(x=>[x.player,x.rating]));pr.forEach(p=>{p.individualAverage=Math.round(mean(p.player.split(' / ').map(n=>powers.get(n)||1500)));p.pairEffect=p.rating-p.individualAverage});ratingHistory.tables[rnd]=sr;doublesRatingHistory.tables[rnd]={pairs:pr,doublesPlayers:dr};ratingHistory.rounds.push({round:rnd,date:dateLabel(round.date),players:sr.length});sr.forEach(p=>(ratingHistory.players[p.player]??=[]).push([rnd,p.rating,p.se,p.matches,p.team]));

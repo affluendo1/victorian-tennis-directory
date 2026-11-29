@@ -2,7 +2,7 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'../..');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.stack));
-const dom=new JSDOM(fs.readFileSync(ROOT+'/index.html','utf8'),{url:'https://affluendo1.github.io/brta-power-ratings/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
+const dom=new JSDOM(fs.readFileSync(ROOT+'/index.html','utf8'),{url:'https://affluendo1.github.io/victorian-tennis-directory/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
 const w=dom.window;w.localStorage.setItem('brta-onboarding-v1','1');
 const closeDOM=require('../fixtures/dom-lifecycle.cjs')(w);
 w.localStorage.setItem('brta-rating-model','RM3');w.localStorage.setItem('brta-rating-centre','1500');
@@ -28,7 +28,7 @@ Object.assign(secondSection.meta,{
 });
 const secondPath='data/published/wdta/sections/UA006.json';
 w.fetch=async url=>{
-  const relative=new URL(url,w.document.baseURI).pathname.replace('/brta-power-ratings/','');
+  const relative=new URL(url,w.document.baseURI).pathname.replace('/victorian-tennis-directory/','');
   const file=path.join(ROOT,relative);
   const json=value=>({ok:true,json:async()=>structuredClone(value)});
   if(relative==='data/associations.json'){
@@ -48,12 +48,12 @@ w.fetch=async url=>{
 };
 w.Worker=require('../fixtures/rating-worker.cjs');
 const ctx=dom.getInternalVMContext();
-for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/brta-power-ratings/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
+for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/victorian-tennis-directory/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
 w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert(w.document.querySelectorAll('#ratingBody [data-player]').length>20);
-assert.equal(w.BRTA_RELEASES[0].committedAt,'2026-11-29T19:00:00+11:00');
-assert.equal(w.BRTA_RELEASES[0].version,'10.0');
+assert.equal(w.BRTA_RELEASES.find(release=>release.version==='10.0').committedAt,'2026-11-29T19:00:00+11:00');
+assert.equal(w.BRTA_RELEASES[0].version,'10&1');
 console.log('Loaded current section and all feature scripts');
 const click=s=>{assert(w.document.querySelector(s),s);w.document.querySelector(s).focus();w.document.querySelector(s).click()};
 const waitForActivity=async()=>{for(let i=0;i<100&&!w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden');i++)await tick()};
@@ -101,7 +101,8 @@ esc();await tick();assert(w.document.querySelector('#layoutOverlay').classList.c
 click('[data-studio="theme"]');await tick();esc();await tick();assert(w.document.querySelector('#themeStudioOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));console.log('Theme creator Escape preserves Settings');
 click('[data-changelog-open]');await tick();
 assert.equal(w.document.querySelector('.release-heading h3').textContent,w.BRTA_RELEASES.find(release=>release.size==='major').version);
-assert.equal(w.BRTAChangelog.version,'10.0');
+assert.equal(w.BRTAChangelog.version,'10&1');
+assert.match(w.document.querySelector('.release-patch').textContent,/Follow-up to 10\.0/);
 assert.equal(w.document.querySelector('.release-heading h3').textContent,'10.0');
 click('#changelog-history-tab');
 assert.equal(w.document.getElementById('release-9.9b').querySelector('.release-name').textContent,w.BRTA_RELEASES.find(release=>release.version==='9.9b').title);
@@ -458,8 +459,9 @@ click('#customAdminOverlay [data-ca-action="close"]');await tick();
 click('#customCompetitionsBtn');await waitForActivity();
 assert.equal(w.document.body.dataset.vtdRoute,'official','Header Back returns to the prior association');
 click('#customCompetitionsBtn');await waitForActivity();
-click('#customEditorBtn');
-assert(!w.document.querySelector('#customAdminOverlay').classList.contains('hidden'),'Workspace editor shortcut opens the creator');
+assert(!w.document.querySelector('#customEditorBtn').hidden,'Editor banner remains available');
+click('#customHeaderEditorBtn');
+assert(!w.document.querySelector('#customAdminOverlay').classList.contains('hidden'),'Header editor shortcut opens the creator');
 console.log('Repeated special-status edits, auto-status, save/return position, custom-model export and header entry passed');
 // exercise the ordinary creator flow through its actual controls.
 click('[data-ca-action="new"]');

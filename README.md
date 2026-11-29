@@ -1,6 +1,6 @@
 # Victorian Tennis Directory
 
-An independent directory for Victorian club tennis results, standings, fixtures and player ratings. BRTA is the first published association. [Open VTD](https://affluendo1.github.io/brta-power-ratings/).
+An independent directory for Victorian club tennis results, standings, fixtures and player ratings. BRTA is the first published association. [Open VTD](https://affluendo1.github.io/victorian-tennis-directory/).
 
 - Pick a competition and section to see scorecards, the ladder and upcoming fixtures.
 - Use **Players** to browse section ratings or look up a player’s career.

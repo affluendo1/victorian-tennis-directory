@@ -3,7 +3,7 @@
 
   const releases = root.BRTA_RELEASES;
   const latest = releases[0];
-  const followup=release=>/^(\d+(?:\.\d+)*[a-z]+)&[1-9]\d*$/i.exec(release.version)?.[1];
+  const followup=release=>/^(\d+(?:\.\d+)*[a-z]*)&[1-9]\d*$/i.exec(release.version)?.[1].replace(/^10$/,'10.0');
   const isAnchor=release=>/^\d+$/.test(release.version)||
     (!/^\d+[a-z]+$/i.test(release.version)&&!followup(release)&&['major','large'].includes(release.size));
   const parentRelease=releases.find(isAnchor)||latest,patches=releases.slice(0,releases.indexOf(parentRelease));

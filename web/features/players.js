@@ -175,10 +175,11 @@
     if (!careerIndexes.has(id)) careerIndexes.set(id,(async () => {
       if (id === window.VTDData?.currentId() && playerSearchIndex) return playerSearchIndex;
       const path = 'data/archive/player-search.json';
-      const res = await (window.VTDData ? VTDData.fetch(path,{},id) : fetch(path));
+      const options = {cache:'no-store', signal:AbortSignal.timeout?.(30000)};
+      const res = await (window.VTDData?.fetch || fetch)(path,options,id);
       if (!res.ok) throw Error('The career index could not be loaded.');
       const index = await res.json();
-      if (index.version !== 1 || !Array.isArray(index.entries)) throw Error('The career index is unavailable.');
+      if (index.version !== 1 || !['entries','players','sections'].every(key => Array.isArray(index[key]))) throw Error('The career index is unavailable.');
       if (id === window.VTDData?.currentId()) playerSearchIndex = index;
       return index;
     })().then(index => BRTACareers.build(index,BRTAPlayerSearch)).catch(error => {

@@ -611,6 +611,16 @@ tr:not(.band-divider):is(.b18,.b19) > td:first-child { box-shadow:inset 3px 0 va
 #standingsBody .club-link::after { content: none; }
 
 .header-settings-group { display: flex; align-items: stretch; gap: 6px; flex: none; }
+body:not([data-vtd-route="custom"]) #customHeaderEditorBtn,
+#customHeaderEditorBtn[hidden] { display: none; }
+
+#customHeaderEditorBtn {
+  background: #79baff;
+  border-color: #79baff;
+  color: #071c2d;
+}
+#customHeaderEditorBtn:hover { background: #9cccff; }
+
 @media(max-width:760px) {
   .header-settings-group:has(#customHeaderEditorBtn:not([hidden])) { grid-column: span 2; }
   .header-settings-group > .button { flex: 1 1 0; }

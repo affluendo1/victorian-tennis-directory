@@ -9,6 +9,8 @@
   function directory(network) {
     const clubs = new Map(network.clubs.map(club => [club.id, club]));
     const names = new Map(network.clubs.map(club => [club.legacy_id, club.id]));
+    const nicknamePrefixes = network.association === 'brta' ?
+      [...names.keys()].filter(name => name.length >= 4).sort((a,b) => b.length-a.length) : [];
     const venues = new Map(network.venues.map(venue => [venue.id, venue]));
     const teams = new Map(network.teams.map(team => [
       [team.season_id, team.section_code, key(team.name)].join('|'), team
@@ -20,6 +22,12 @@
         const slug = key(label);
         const id = names.get(network.aliases?.[slug]?.club_id || slug);
         if (id) return id;
+      }
+      const code = section.competition_code || section.competition || section.competitionCode;
+      const slug = key(name);
+      if (code === 'TN' && !slug.endsWith('-bye')) {
+        const prefix = nicknamePrefixes.find(label => slug.startsWith(label+'-'));
+        if (prefix) return names.get(prefix);
       }
       return null;
     }

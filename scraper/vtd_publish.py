@@ -99,6 +99,12 @@ def load_reviewed_bundle(bundle: Path, association: str) -> dict[str, dict]:
     ):
         raise ValueError("The club foundation has an unsupported schema or association")
     search_indexes["archive/player-search.json"] = players
+    transfers = bundle / "archive" / "player-links.json"
+    if transfers.is_file():
+        index = read_object(transfers)
+        if not all(isinstance(index.get(key), dict) for key in ("ids", "singletons")):
+            raise ValueError("Invalid player-links.json schema")
+        search_indexes["archive/player-links.json"] = index
     for filename in ("pair-search.json", "singles-search.json"):
         relative = "archive/" + filename
         if (bundle / relative).is_file():

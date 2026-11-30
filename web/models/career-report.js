@@ -4,6 +4,8 @@
   const Scores = root.BRTAScores || requireLocal('./score-formats');
   const Lab = root.BRTALabModel || requireLocal('./lab-model');
   const History = root.BRTAHistory || requireLocal('./rating-history');
+  const Standings = root.BRTAStandings || requireLocal('./standings');
+  const Music = root.VTDMusic || requireLocal('./music');
   const Career = root.BRTACareerTimeline || requireLocal('../features/career-history');
   const members = Lab.members;
   const dateValue = match => Career.matchTime(match.date) ?? Infinity;
@@ -36,6 +38,45 @@
     });
   }
 
+  function fixtureOutcome(fixture, stage) {
+    const ownWinner = fixture.winner === fixture.home || fixture.winner === fixture.away;
+    if (ownWinner) return {winner:fixture.winner, winnerSource:'Published'};
+    const side = fixture.winnerSide || fixture.winner_side;
+    if (side === 'home' || side === 'away') return {winner:fixture[side],winnerSource:'Published'};
+    if (!['Completed','Draw','Tied'].includes(fixture.status)) return {winner:null,winnerSource:null};
+    const margin = field => {
+      const home = fixture['home'+field], away = fixture['away'+field];
+      return Number.isFinite(home) && Number.isFinite(away) ? home-away : null;
+    };
+    const counts = [margin('Sets') ?? margin('Rubbers'), margin('Games')].filter(value=>value != null);
+    const priorities = stage === 'regular' ? [margin('Points'), ...counts] : counts;
+    const decided = priorities.find(value=>value);
+    if (decided) return {winner:decided > 0 ? fixture.home : fixture.away, winnerSource:'From team scores'};
+    if (fixture.status !== 'Completed' || priorities.some(value=>value != null)) return {winner:'Draw',winnerSource:'From team scores'};
+    return {winner:null,winnerSource:null};
+  }
+
+  function dateForFixture(data, fixture, group, stage, regularDates) {
+    const posted = [fixture.date,group.date].find(date=>Number.isFinite(Career.matchTime(date)));
+    if (posted) return {date:posted, dateSource:fixture.dateEstimated || group.dateEstimated ? 'Estimated schedule' : 'Published result'};
+    if (stage === 'regular') return {date:null,dateSource:null};
+    const calendar = (data.calendarEvents || data.meta?.calendar_events || []).find(event =>
+      Standings?.stage(data,event) === stage && Number.isFinite(Career.matchTime(event.date)));
+    const scheduled = (data.upcomingFixtures || []).flatMap(row => row.fixtures || []).find(item =>
+      item.date && ((item.fixtureId && item.fixtureId === fixture.fixtureId) ||
+      (item.home === fixture.home && item.away === fixture.away && Standings?.stage(data,item) === stage)));
+    const estimate = Standings?.season(data).playoff(fixture,stage);
+    const last = Math.max(...regularDates.filter(Number.isFinite));
+    for (const [date, dateSource] of [[calendar?.date,'Published schedule'],[scheduled?.date,'Published schedule'],
+      [estimate?.date,'Estimated schedule']]) {
+      const time = Career.matchTime(date);
+      if (Number.isFinite(time) && (!Number.isFinite(last) || time >= last && time-last <= 120*86400000)) return {date,dateSource};
+    }
+    return {date:null,dateSource:null};
+  }
+  const displayDate = match => match.date && match.dateSource && match.dateSource !== 'Published result' ?
+    match.date+' ('+match.dateSource.toLowerCase()+')' : match.date;
+
   function extract(data, entry, rated, modelLabel) {
     const matches = [];
     const ties = new Map();
@@ -50,10 +91,14 @@
       if (view === 'singles') return History.rowsAt(rated, 'singles', pre).find(row => row.player === player)?.rating ?? null;
       return Lab.pairPower(rated, player, pre).rating;
     };
+    const regularDates = (data.results || []).filter(group => (!Standings || Standings.stage(data,group) === 'regular'))
+      .map(group => Career.matchTime(group.date));
     for (const group of data.results || []) for (const fixture of group.fixtures || []) {
-      const round = Number(fixture.round ?? group.round), date = fixture.date || group.date || null;
+      const round = Number(fixture.round ?? group.round);
       const pre = preRounds.findLast(value => value < round);
-      const fixtureId = fixture.fixtureId || null, stage = fixture.stage || group.stage || 'regular';
+      const fixtureId = fixture.fixtureId || null;
+      const stage = Standings?.stage(data,{...group,...fixture,round,stage:fixture.stage || group.stage}) || 'regular';
+      const {date,dateSource} = dateForFixture(data,fixture,group,stage,regularDates);
       const sideFor = rubber => {
         const sides = ['home','away'].filter(side => members(rubber[side]).includes(entry.player));
         const exact = sides.filter(side => fixture[side] === entry.team);
@@ -81,15 +126,15 @@
         const known = rubber.valid_for_rating !== false && status === 'Completed' && won != null && sets.length > 0;
         const flags = rubber[side + 'Emergencies'];
         const slot = members(own).indexOf(entry.player);
-        matches.push({entry, fixtureId, round: Number.isFinite(round) ? round : null, date, stage, type,
+        matches.push({entry, fixtureId, round: Number.isFinite(round) ? round : null, date, dateSource, stage, type,
           position: rubber.position || null, ownTeam: fixture[side], oppTeam: fixture[other], opponent, partner,
           pair: doubles ? Lab.key(own) : null, home: rubber.home, away: rubber.away, side, status, won, sourceScore,
           score: sourceScore && (side === 'home' ? sourceScore : Scores.flip(sourceScore)),
           gamesFor, gamesAgainst, rated: known, emergency: Array.isArray(flags) ? !!flags[slot] : !!rubber[side + 'Emergency'],
           beforeRound: pre ?? null, preOwn: known ? prePower(view, own, pre) : null, preOpponent: known ? prePower(view, opponent, pre) : null});
         const key = JSON.stringify([section, fixtureId || round, fixture.home, fixture.away, side]);
-        if (!ties.has(key)) ties.set(key, {fixtureId, round: Number.isFinite(round) ? round : null, date, stage, side,
-          home: fixture.home, away: fixture.away, status: fixture.status, winner: fixture.winner ?? null,
+        if (!ties.has(key)) ties.set(key, {fixtureId, round: Number.isFinite(round) ? round : null, date, dateSource, stage, side,
+          home: fixture.home, away: fixture.away, status: fixture.status, ...fixtureOutcome(fixture,stage),
           homeRubbers: fixture.homeRubbers ?? null, awayRubbers: fixture.awayRubbers ?? null,
           homeSets: fixture.homeSets ?? null, awaySets: fixture.awaySets ?? null,
           homeGames: fixture.homeGames ?? null, awayGames: fixture.awayGames ?? null,
@@ -97,8 +142,8 @@
       }
     }
     const pairs = [...new Set(matches.map(match => match.pair).filter(Boolean))];
-    const skillMatches = ['singles','doublesPlayers'].flatMap(kind => Lab.matches(data, entry.player, kind)
-      .filter(match => !entry.team || match.team === entry.team).map(match => ({...match, kind, entry})));
+    const skillMatches = ['singles','doublesPlayers'].flatMap(kind =>
+      Career.careerMatches(Lab.matches(data, entry.player, kind), data, entry, kind));
     return {entry, team, ties: [...ties.values()].sort(chronological), matches: matches.sort(chronological),
       qualifying: !!data.knockout?.qualifiers?.some(row => row.team === entry.team),
       champion: !!entry.team && data.knockout?.champion === entry.team, runnerUp: !!entry.team && data.knockout?.runnerUp === entry.team,
@@ -188,7 +233,7 @@
       r.scored ? points(r.gamesFor,r.gamesAgainst) : null,pct(r.gamesFor,r.gamesFor+r.gamesAgainst),r.rated]));
   const expandable = (label, html, open = false) => '<details' + (open ? ' open' : '') + '><summary>' + esc(label) + '</summary>' + html + '</details>';
   const describeMatch = match => [match.type, match.opponent, match.score, match.entry.competitionLabel, match.entry.sectionLabel,
-    match.date || roundTitle(match), match.partner ? 'with ' + match.partner : '', match.preOpponent == null ? '' :
+    displayDate(match) || roundTitle(match), match.partner ? 'with ' + match.partner : '', match.preOpponent == null ? '' :
       'opponent Power ' + match.preOpponent + ' before the round'].filter(Boolean).join(' · ');
 
   function sectionHTML(section) {
@@ -198,10 +243,10 @@
     const standing = team ? '<p>' + esc(team.final ? 'Final ladder' : 'Current ladder') + ' #' + esc(team.position) +
       ' · ' + esc(team.points) + ' points · ' + esc([team.officialWins??team.wins,team.officialDraws??team.draws,team.officialLosses??team.losses].join('–')) +
       ' team W–D–L' + (champion ? ' · Champion' : runnerUp ? ' · Runner-up' : qualifying ? ' · Qualified for finals' : '') + '</p>' : '';
-    const matchRows = matches.map(match => [match.date,roundTitle(match),match.type,match.position,match.opponent,match.partner,
+    const matchRows = matches.map(match => [displayDate(match),roundTitle(match),match.type,match.position,match.opponent,match.partner,
       resultLabel(match.won),match.score,match.status,match.emergency ? 'Yes' : '—',match.rated ? 'Yes' : '—',match.preOwn,match.preOpponent]);
-    const tieRows = ties.map(tie => [tie.date,roundTitle(tie),tie.home,tie.away,tie.status,points(tie.homeRubbers,tie.awayRubbers),
-      points(tie.homeSets,tie.awaySets),points(tie.homeGames,tie.awayGames),points(tie.homePoints,tie.awayPoints),tie.winner]);
+    const tieRows = ties.map(tie => [displayDate(tie),roundTitle(tie),tie.home,tie.away,tie.status,points(tie.homeRubbers,tie.awayRubbers),
+      points(tie.homeSets,tie.awaySets),points(tie.homeGames,tie.awayGames),points(tie.homePoints,tie.awayPoints),tie.winner,tie.winnerSource]);
     const ratingRows = ratings.flatMap(series => {
       const points = [...series.rounds,...(series.current?[series.current]:[])];
       return points.map(row => [series.label,series.player,row.round ?? 'Final/latest',row.date,row.rating,row.rank,row.standardError,
@@ -209,7 +254,7 @@
     });
     return expandable(name, standing + '<h4>Match log</h4>' + table(['Date','Round','Discipline','Position','Opponent','Partner','Result','Score',
       'Status','Emergency','Rated','Pre-round Power','Opponent Power'],matchRows) + '<h4>Team fixtures played</h4>' +
-      table(['Date','Round','Home','Away','Status','Rubbers','Sets','Games','Points','Winner'],tieRows) +
+      table(['Date','Round','Home','Away','Status','Rubbers','Sets','Games','Points','Winner','Winner source'],tieRows) +
       '<h4>Power history</h4><p>' + esc(section.model || 'Rating model unavailable') + '</p>' +
       table(['Discipline','Player or pair','Round','Date','Power','Rank','SE','Lower','Upper','Modelled matches','Status'],ratingRows), true);
   }
@@ -222,9 +267,10 @@
         (item.dominant ? '<li><b>Largest game margin</b> · ' + esc(describeMatch(item.dominant)) + '</li>' : '')).join('') +
         '</ul>' : '<p>No rated wins recorded.</p>') + season.sections.map(sectionHTML).join('') + '</section>').join('');
     const skill = ['overall','singles','doubles'].map(view => expandable(view[0].toUpperCase()+view.slice(1),
-      table(['Season','Competition','Sections','Last dated match','Matches','Music skill','Comparison scale','Evidence'],
+      table(['Season','Competition','Sections','Last dated match','Matches','4.2 Music skill','Comparison scale','Evidence'],
         report.history[view].map(point => [point.row.seasonLabel,point.row.competitionLabel,
-          point.sections.map(section => section.label).join(', '),dateText(point.date),point.count,point.rating,point.comparison || point.pool,point.count < 5 ? 'Provisional' : ''])),
+          point.sections.map(section => section.label).join(', '),dateText(point.date),point.count,point.rating,Music?.comparisonLabel(point) || point.row.competitionLabel,
+          point.emergencyOnly ? 'Provisional · emergency appearances only' : point.count < 5 ? 'Provisional · '+point.count+' rated '+(point.count===1?'match':'matches') : 'Established'])),
       view === 'overall')).join('');
     const recordTable = rows => table(['Player or pair','Team','Discipline','Matches','Wins','Losses','Undecided','Games'],
       rows.map(row => [row.name,row.team,row.type,row.recorded,row.wins,row.losses,row.undecided,row.scored ? points(row.gamesFor,row.gamesAgainst) : null]));
@@ -232,7 +278,7 @@
       (report.missingPower ? report.missingPower + ' loaded section records use published fallback ratings. ' : '');
     const json = JSON.stringify(report).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-      esc(report.name) + ' · BRTA career report</title><style>' +
+      esc(report.name) + ' · VTD career report</title><style>' +
       'body{font:16px/1.5 system-ui,sans-serif;color:#182929;background:#f6f8f6;margin:0}main{max-width:1120px;margin:auto;padding:clamp(14px,4vw,48px)}' +
       'header,section{background:#fff;border:1px solid #dce4df;padding:clamp(13px,3vw,28px);border-radius:8px;margin-bottom:16px}' +
       'h1,h2,h3,h4{line-height:1.18;margin:1em 0 .45em}h1{font-size:clamp(30px,7vw,50px);margin-top:.2em}p{margin:.45em 0 1em}a{color:#155e46}' +
@@ -244,11 +290,11 @@
       '<header><span class="brand">Victorian Tennis Directory</span><h1>' + esc(report.name) + '</h1><p>Career report · ' + esc(report.generatedAt.slice(0,10)) +
       '</p><p>First dated match ' + esc(report.first) + ' · Last dated match ' + esc(report.last) + '</p><p>Teams · ' + esc(report.teams.join(', ') || 'Unlisted') +
       (report.names.length > 1 ? '<br>Recorded names · ' + esc(report.names.join(', ')) : '') + '</p>' + summary(report.records) +
-      '<p class="muted">' + esc(coverage) + 'Coverage is limited to BRTA records linked to this player by the published archive. ' +
+      '<p class="muted">' + esc(coverage) + 'Coverage is limited to the published records linked to this player. ' +
       'Totals include recorded match outcomes, including non-rated results. Game totals include recorded ordinary-set games. Section Power model · ' +
       esc(report.model) + '.</p></header><nav aria-label="Report sections"><a href="#skill">Skill history</a> · <a href="#opponents">Opponents and partners</a> · ' +
       report.seasons.map((season,i) => '<a href="#season-' + i + '">' + esc(season.label) + '</a>').join(' · ') + '</nav>' +
-      '<section id="skill"><h2>Music · Career skill history</h2><p>' + esc(Career.skillMethod) + ' Compare only pools that share a Music scale.</p>' + skill +
+      '<section id="skill"><h2>4.2 Music · Career skill history</h2><p>' + esc(Career.skillMethod) + ' Ratings based on fewer than five matches are provisional. Compare ratings only within the same scale.</p>' + skill +
       '<h3>Best seasons</h3>' + table(['Award','Value','Competition seasons'],report.awards.map(award => [award.label,
         ['winRate','gameShare'].includes(award.field) ? award.value.toFixed(1)+'%' : award.value,
         award.seasons.map(season => season.season + ' · ' + season.competition).join(', ')])) + '</section>' + seasons +
@@ -256,7 +302,7 @@
       recordTable(report.rivals) + '<h3>Doubles partners</h3>' + recordTable(report.partners) + '</section>' +
       '<section><h2>How to read this report</h2><p>Scores are shown from the player’s side. The embedded data also preserves the published home–away score. ' +
       'Season best wins prioritise the strongest division in each ladder, then available pre-round opponent Power, then game margin. ' +
-      'Upsets rank wins by the pre-round Power gap where both Power estimates are available. A dash marks missing or inapplicable data.</p>' +
+      'Upsets rank wins by the pre-round Power gap where both estimates are available. Dates from the schedule and winners derived from team scores are labelled.</p>' +
       '<p>Source · <a href="https://affluendo1.github.io/victorian-tennis-directory/">Victorian Tennis Directory</a></p></section></main>' +
       '<script type="application/json" id="brta-career-data">' + json + '</script></body></html>';
   }

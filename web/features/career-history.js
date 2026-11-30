@@ -64,7 +64,7 @@
     });
   }
 
-  const skillMethod = 'Music estimates playing skill using division, game share and match count. Each division step is worth 45 points before form and cross-competition adjustments. Singles and doubles were tuned separately on earlier BRTA seasons using log loss, then checked on later matches. Supported pools share a scale through recorded appearances by the same players. Overall blends the singles and doubles estimates by matches played. Estimates depend on the depth of the archive and the amount of crossover.';
+  const skillMethod = '4.2 Music estimates playing level by season. Division gives each rating a starting point. For BRTA, published section ratings account for opponent strength and doubles partners. Music uses game share and match count when that evidence is unavailable. Singles and doubles are calibrated separately. Overall weights them by matches played. Competitions with demonstrated player overlap can share a rating scale.';
   const greenOffset = {AA:10, UA:22};
   const rubbersOffset = {AA:2, UA:3};
   function skillScale(row) {
@@ -122,7 +122,7 @@
           Music?.scope(tier.sourcePool,'singles',row.association) === tier.sourcePool &&
           Music?.scope(tier.sourcePool,'doubles',row.association) === tier.sourcePool;
         const shift = canAlign ? Music?.offset(tier.sourcePool,kind,row.association) || 0 : 0;
-        const adjustment = Music ? Music.adjustment(kind,sample.length,result.winRate,result.gameShare,row.association) :
+        const adjustment = Music ? Music.adjustment(kind,sample.length,result.winRate,result.gameShare,row.association,sample[0].sectionStrength) :
           45 * 12 * Math.tanh(80 * (.2 * result.winRate + .8 * result.gameShare - .5) * sample.length / (sample.length + 2) / 12);
         baseline += sample.length * (tier.baseline + shift);
         display += sample.length * (tier.baseline + shift + adjustment);
@@ -135,7 +135,7 @@
       point.sections.push({label: row.sectionLabel, code: row.sectionCode, baseline: Math.round(baseline / count), count,
         winRate: winRate * 100, gameShare: gameShare * 100, rating: Math.round(score)});
     }
-    return [...seasons.values()].filter(point=>point.count).map(({weighted, ...point}) => ({...point, rating: Math.round(weighted / point.count)}))
+    return [...seasons.values()].filter(point=>point.count).map(({weighted, ...point}) => ({...point, rating: Math.round(weighted / point.count), discipline}))
       .sort((a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || a.pool.localeCompare(b.pool));
   }
 
@@ -150,7 +150,13 @@
     return d.getUTCFullYear()*4 + [3,0,0,0,0,1,1,1,2,2,2,3][d.getUTCMonth()];
   }
 
-  const career = {matchTime, seasonRecords, seasonAwards, skillScale, skillHistory, skillMethod, seasonSlot};
+  function careerMatches(matches, data, entry, kind) {
+    const sectionStrength = Music?.sectionStrength(data, entry, kind);
+    return matches.filter(match => !entry.team || match.team === entry.team)
+      .map(match => ({...match, entry, kind, sectionStrength}));
+  }
+
+  const career = {careerMatches, matchTime, seasonRecords, seasonAwards, skillScale, skillHistory, skillMethod, seasonSlot};
   if (typeof module !== 'undefined') module.exports = career;
   if (typeof window === 'undefined') return;
 
@@ -160,16 +166,25 @@
   const showCompetition = row => row.competitionLabel || competitionLabel(row.competitionCode);
   const label = row => row.seasonLabel + ' · ' + showCompetition(row);
   const ladderLabel = point => Music?.calibration?.poolLabels[point.sourcePool] || showCompetition(point.row);
+  const isGreen = point => point.sourcePool?.endsWith('/green');
   function comparisonCharts(points, options = {}) {
     const groups = new Map();
-    for (const point of points) {
-      const key = point.comparison || point.sourcePool || point.pool;
+    const place = (key, point) => {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(point);
+    };
+    const keyOf = point => point.comparison || point.sourcePool || point.pool;
+    for (const point of points.filter(point => !isGreen(point))) place(keyOf(point),point);
+    for (const point of points.filter(isGreen)) {
+      const open = point.sourcePool.replace(/\/green$/,'/open');
+      const counterpart = Music?.scope(open,point.discipline,point.row.association) || open;
+      const destination = [counterpart,open].find(key=>groups.has(key));
+      place(destination ?? keyOf(point),point);
     }
     if (groups.size <= 1) return timeline(points, options);
     return [...groups.values()].map(rows => '<section class="music-scale"><h4>'+
-      esc([...new Set(rows.map(ladderLabel))].join(' / '))+'</h4>'+timeline(rows,options)+'</section>').join('');
+      esc([...new Set(rows.filter(point=>!isGreen(point)).map(ladderLabel))].join(' / ') || 'Green Ball')+
+      '</h4>'+timeline(rows,options)+'</section>').join('');
   }
   const disciplines = {singles:'Singles', doubles:'Doubles', overall:'Overall'};
   const disciplineButtons = (value, attribute) => '<div class="skill-disciplines" role="group" aria-label="Discipline">'+
@@ -186,7 +201,7 @@
     if (!points.length) return '<p class="skill-chart-empty">No season ratings for this discipline.</p>';
     const series = new Map();
     for (const point of points) {
-      const key = seriesKey(point);
+      const key = JSON.stringify([seriesKey(point),isGreen(point)]);
       if (!series.has(key)) series.set(key, new Map());
       const bucket = series.get(key);
       const previous = bucket.get(point.slot);
@@ -198,12 +213,16 @@
           emergencySections: [...previous.emergencySections || [], ...point.emergencySections || []]});
       }
     }
-    const width=axisSlots ? 680 : 560;
-    const left=50,right=width-12,top=13,bottom=zoom?195:148;
+    const compact = !axisSlots && window.matchMedia?.('(max-width: 540px)').matches;
+    const width=axisSlots ? 680 : compact ? 310 : 560;
+    const greenPoints=points.filter(isGreen), mainPoints=points.filter(point=>!isGreen(point));
+    const greenLane=greenPoints.length && mainPoints.length;
+    const left=compact?38:50,right=width-12,top=13,mainBottom=zoom?195:148;
+    const laneTop=mainBottom+29, bottom=mainBottom+(greenLane?89:0);
     const first=axisSlots?.[0] ?? points[0].slot,last=axisSlots?.at(-1) ?? points.at(-1).slot;
     const pad = first===last ? 1 : .22;
     const x = slot => left + (slot-first+pad)/(last-first+2*pad)*(right-left);
-    const ratings = points.map(point=>point.rating);
+    const ratings = (greenLane?mainPoints:points).map(point=>point.rating);
     const min=Math.min(...ratings),max=Math.max(...ratings),spread=max-min;
     const margin=tight?Math.max(1,spread*.025):zoom?Math.max(5,spread*.07):Math.max(20,spread*.10);
     const tickTarget=Math.max(tight?1:5,(spread+2*margin)/4),magnitude=10**Math.floor(Math.log10(tickTarget));
@@ -211,31 +230,45 @@
     const low=Math.max(0,tight?Math.floor(min-margin):Math.floor((min-margin)/interval)*interval);
     const high=tight?Math.max(low+2,Math.ceil(max+margin)):Math.max(low+interval*2,Math.ceil((max+margin)/interval)*interval);
     const firstTick=Math.ceil(low/interval)*interval;
-    const y = rating => bottom - (rating-low)/(high-low)*(bottom-top);
+    const y = rating => mainBottom - (rating-low)/(high-low)*(mainBottom-top);
+    const greenRatings=greenPoints.map(point=>point.rating);
+    const greenLow=Math.max(0,Math.floor((Math.min(...greenRatings)-30)/50)*50);
+    const greenHigh=Math.ceil((Math.max(...greenRatings)+30)/50)*50;
+    const greenY=rating=>bottom-8-(rating-greenLow)/(greenHigh-greenLow)*(bottom-laneTop-14);
+    const greenGuide=greenLane?'<g class="career99-axes green-skill-lane"><rect x="'+left+'" y="'+(laneTop-3)+'" width="'+(right-left)+'" height="'+(bottom-laneTop+3)+'"/>'+
+      [greenLow,greenHigh].map(value=>'<text x="'+(left-8)+'" y="'+(greenY(value)+4)+'" text-anchor="end">'+value+'</text>').join('')+
+      '<text x="'+left+'" y="'+(laneTop-8)+'">Green Ball</text></g>':'';
     const slots=[...new Set(points.map(point=>point.slot))];
-    const ticks=axisSlots || (slots.length<=5?slots:[first,Math.round((2*first+last)/3),Math.round((first+2*last)/3),last]);
+    const fitTicks = compact ? slots.filter((slot,i)=>slot===first || slot===last ||
+      (x(slot)-x(slots[i-1])>=48 && x(last)-x(slot)>=48)) : slots;
+    const ticks=axisSlots || (fitTicks.length<=5?fitTicks:[first,Math.round((2*first+last)/3),Math.round((first+2*last)/3),last]);
     const grid = Array.from({length:Math.floor((high-firstTick)/interval)+1},(_,i)=>{
       const value=firstTick+i*interval,at=y(value);
       return '<path d="M'+left+' '+at+'H'+right+'"/><text x="'+(left-8)+'" y="'+(at+4)+'" text-anchor="end">'+value+'</text>';
     }).join('')+ticks.map((slot,i)=>'<text x="'+x(slot)+'" y="'+(bottom+18)+'" text-anchor="'+
       (ticks.length===1?'middle':i===0?'start':i===ticks.length-1?'end':'middle')+'">'+esc(tickLabel(slot))+'</text>').join('');
     let lines='', keyHTML='';
-    for (const [index,[key,seasons]] of [...series].entries()) {
-      const entries=[...seasons.values()], id=seriesIndex?seriesIndex(key):index, color=colour(id);
-      const coords=point=>x(point.slot).toFixed(1)+','+y(point.rating).toFixed(1);
+    for (const [index,seasons] of [...series.values()].entries()) {
+      const entries=[...seasons.values()], firstPoint=entries[0], green=isGreen(firstPoint);
+      const id=seriesIndex?seriesIndex(seriesKey(firstPoint)):index, color=colour(id);
+      const scaleY=green && greenLane ? greenY : y;
+      const coords=point=>x(point.slot).toFixed(1)+','+scaleY(point.rating).toFixed(1);
       const regular=entries.filter(point=>!point.emergencyOnly);
       lines+='<g class="skill-series" data-skill-series="'+id+'">'+
-        (regular.length>1?'<polyline points="'+regular.map(coords).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="2.6"/>':'')+
+        (regular.length>1?'<polyline points="'+regular.map(coords).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="2.6"'+(green?' stroke-dasharray="5 5"':'')+'/>':'')+
         entries.map(point=>{
-          const cx=x(point.slot).toFixed(1), cy=y(point.rating).toFixed(1);
+          const cx=x(point.slot).toFixed(1), cy=scaleY(point.rating).toFixed(1);
+          const info = esc([seriesLabel(point), point.row?.seasonLabel, Math.round(point.rating) + ' rating',
+            point.emergencyOnly ? 'Emergency appearances only' : ''].filter(Boolean).join(' · '));
           return point.emergencyOnly
-            ? '<path class="skill-emergency-point" d="M'+cx+' '+(Number(cy)-5)+' l 5 5 -5 5 -5 -5 z" fill="var(--surface)" stroke="'+color+'" stroke-width="2"><title>Emergency appearances only · '+esc(point.row.seasonLabel)+'</title></path>'
-            : '<circle cx="'+cx+'" cy="'+cy+'" r="'+(regular.length===1?5:3.3)+'" fill="'+color+'"/>';
+            ? '<path class="skill-emergency-point" d="M'+cx+' '+(Number(cy)-5)+' l 5 5 -5 5 -5 -5 z" fill="var(--surface)" stroke="'+color+'" stroke-width="2"><title>'+info+'</title></path>'
+            : green ? '<rect x="'+(Number(cx)-3.5)+'" y="'+(Number(cy)-3.5)+'" width="7" height="7" fill="var(--surface)" stroke="'+color+'" stroke-width="2"><title>'+info+'</title></rect>'
+            : '<circle cx="'+cx+'" cy="'+cy+'" r="'+(regular.length===1?5:3.3)+'" fill="'+color+'"><title>'+info+'</title></circle>';
         }).join('')+'</g>';
       keyHTML+='<li><i style="background:'+color+'" aria-hidden="true"></i>'+esc(seriesLabel(entries[0]))+'</li>';
     }
-    return '<svg viewBox="0 0 '+width+' '+(bottom+28)+'" role="img" aria-label="'+esc(description)+'">'+
-      '<g class="career99-axes">'+grid+'</g>'+lines+'</svg>'+(legend?'<ul class="career99-legend">'+keyHTML+'</ul>':'')+emergencyNotes(points,seriesLabel);
+    return '<svg viewBox="0 0 '+width+' '+(bottom+28)+'" role="img" aria-label="'+esc(description+(greenLane?' with Green Ball on its own scale':''))+'">'+
+      '<g class="career99-axes">'+grid+'</g>'+greenGuide+lines+'</svg>'+(greenPoints.length?'<p class="green-skill-note"><span aria-hidden="true"></span> Green Ball uses its own rating scale.</p>':'')+(legend?'<ul class="career99-legend">'+keyHTML+'</ul>':'')+emergencyNotes(points,seriesLabel);
   }
 
   function emergencyNotes(points, seriesLabel) {
@@ -282,7 +315,7 @@
     panel.querySelector('[data-career-expand]').addEventListener('click',()=>{
       let discipline=panel.querySelector('[data-career-discipline][aria-pressed="true"]').dataset.careerDiscipline;
       let tight=false;
-      const sheet=BRTAOverlays.openSheet('Music · Career skill rating','<div class="skill-expanded-controls">'+
+      const sheet=BRTAOverlays.openSheet('4.2 Music · Career skill rating','<div class="skill-expanded-controls">'+
         disciplineButtons(discipline,'data-career-expanded-discipline')+
         '<button type="button" class="button secondary" data-skill-tight aria-pressed="false">Tighter Y-axis</button></div>'+
         '<div class="career99-chart" data-career-expanded-chart></div>',{className:'skill-expanded-dialog'});

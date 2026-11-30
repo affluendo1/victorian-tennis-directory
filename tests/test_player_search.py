@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from generate_player_search import build_player_search, section_players
-from player_identity import appearances, link
+from player_identity import appearances, link, transfer_links
 from datetime import date
 
 
@@ -64,6 +64,23 @@ class PlayerSearchTests(unittest.TestCase):
         self.assertEqual(link(rows), [])
         aliases = {('alex lee', 'club'): 'example', ('alexander li', 'other club'): 'example'}
         self.assertEqual(link(rows, aliases), [[0, 1]])
+
+    def test_exact_name_transfer_requires_corroboration_and_has_no_close_alternative(self):
+        def days(month):
+            return {date(2026,month,day) for day in (1,8,15,22)}
+        rows = [('Alex Lee','First Club',days(4)),
+                ('Alex Lee','Second Club',days(8)),
+                ('Alex Lee','Third Club',days(8))]
+        contexts = [dict(competitionCode='WDTA-J',seasonKey=season,sectionLabel=label) for season,label in
+                    [('autumn','Grade 10'),('spring','Grade 9'),('spring','Grade 9')]]
+        peers = [{'sam li','rory doe'}, {'sam li','rory doe'}, {'different person'}]
+        self.assertEqual(transfer_links(rows,contexts,peers,[None]*3), [[0,1]])
+        peers[2] = peers[1]
+        self.assertEqual(transfer_links(rows,contexts,peers,[None]*3), [])
+        peers[2] = set()
+        self.assertEqual(transfer_links(rows,contexts,[{'sam li'}, *peers[1:]],[None]*3), [])
+        self.assertEqual(transfer_links([rows[0],(rows[1][0],rows[1][1],rows[0][2])],
+                                        contexts[:2],peers[:2],[None]*2), [])
 
     def test_forfeit_does_not_create_a_same_day_conflict(self):
         fixture = {'home': 'Club', 'away': 'Other Club', 'rubbers': [

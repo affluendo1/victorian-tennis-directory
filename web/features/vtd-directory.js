@@ -81,7 +81,7 @@
     if (!host || !calibration) return;
     const label = pool => esc(window.VTDMusic.poolLabel(pool));
     host.insertAdjacentHTML('beforeend',
-      '<p>Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
+      '<p>4.2 Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
       Object.entries(calibration.disciplines).map(([discipline, data]) =>
         '<h3>'+esc(discipline.charAt(0).toUpperCase()+discipline.slice(1))+'</h3><ul>'+
         data.groups.map(group => '<li>'+group.pools.map(label).join(' / ')+'</li>').join('')+

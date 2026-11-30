@@ -885,11 +885,15 @@
     const matching = name => Model.key(name).includes(key);
     const clubs = new Map([...venues.clubs.values()].filter(club=>matching(club.name)||aliases.has(club.legacy_id))
       .map(club=>[club.id,{...club,locationLabel:venues.venues.get(club.main_venue_id)?.address_lines?.join(', ')}]));
-    for (const competition of Object.values(archive?.competitions || {})) {
+    for (const [code,competition] of Object.entries(archive?.competitions || {})) {
       for (const club of competition.clubs || []) {
         if (!matching(club.name)) continue;
-        const id = venues.resolve(club.name) || 'observed:' + Model.key(club.name);
-        if (!clubs.has(id)) clubs.set(id, venues.clubs.get(id) || {id,name:club.name});
+        const id = venues.resolve(club.name,{competition_code:code}) || 'observed:' + Model.key(club.name);
+        if (!clubs.has(id)) {
+          const official = venues.clubs.get(id);
+          clubs.set(id, official ? {...official,locationLabel:venues.venues.get(official.main_venue_id)?.address_lines?.join(', ')} :
+            {id,name:club.name});
+        }
       }
     }
     return [...clubs.values()].sort((a,b) => Number(!Model.key(a.name).startsWith(key)) - Number(!Model.key(b.name).startsWith(key)) || a.name.localeCompare(b.name)).slice(0,12);

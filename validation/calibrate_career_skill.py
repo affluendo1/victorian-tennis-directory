@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRAIN_END = 2024 * 4
 HOLDOUT = 2026 * 4 + 2
 BASELINE = (80, 2, .2, 12)
+RELEASED = {'singles': (64, 6, 0, 12), 'doubles': (24, 2, 0, 12)}
 POOL_LABELS = {
     'AA/open': 'Saturday AM · Junior open', 'UA/open': 'Sunday AM · Junior open',
     'AA/green': 'Saturday AM · Green Ball', 'UA/green': 'Sunday AM · Green Ball',
@@ -65,7 +66,11 @@ def division(row):
 def snapshots():
     index = json.loads((ROOT / 'data/archive/player-search.json').read_bytes())
     reviewed = json.loads((ROOT / 'web/models/player-identity-aliases.json').read_bytes())
-    aliases = {tuple(anchor): key for key, group in reviewed.items() for anchor in group['appearances']}
+    links_file = ROOT / 'data/archive/player-links.json'
+    transfers = json.loads(links_file.read_bytes()) if links_file.is_file() else {}
+    aliases = {tuple(anchor): key for key, anchors in transfers.get('singletons',{}).items() for anchor in anchors}
+    aliases.update({tuple(anchor): key for key, group in reviewed.items() for anchor in group['appearances']})
+    remap = transfers.get('ids',{})
     identities = defaultdict(lambda: defaultdict(set))
     for player, section, team, *ids in index['entries']:
         name = index['players'][player]
@@ -73,19 +78,31 @@ def snapshots():
         code = row['sectionCode']
         identity = (aliases.get((name, team, row['seasonLabel'], code)) or
                     aliases.get((name, team, row['seasonLabel'], code.rsplit('-', 1)[-1])) or
-                    (ids[0] if ids else None))
+                    (remap.get(ids[0],ids[0]) if ids else None))
         if identity:
             identities[section][(name, team)].add(identity)
 
     seasons = defaultdict(list)
     samples = defaultdict(lambda: defaultdict(lambda: np.zeros(4)))
     last_days = {}
+    ratings = {}
+    section_levels = {}
+    section_end = {}
     for i, row in enumerate(index['sections']):
         order = league_round(row['seasonLabel'])
         tier = division(row)
         if order < 2018 * 4 or not tier:
             continue
         pool, level = tier
+        section_levels[i] = level
+        payload = ROOT / row['dataPath']
+        if payload.is_file():
+            published = json.loads(payload.read_bytes())
+            for kind, table in [('singles', 'singles'), ('doubles', 'doublesIndividuals')]:
+                for record in published.get(table, []):
+                    keys = identities[i].get((record['player'], record.get('team')), ())
+                    if len(keys) == 1 and isinstance(record.get('rating'), (int, float)):
+                        ratings[kind, i, next(iter(keys))] = (record['rating'], record['matches'])
         zone = 'current' if row['isCurrent'] else 'archive'
         base = ROOT / 'data' / zone / 'sections' / row['sectionCode']
         for discipline, column in [('singles', 'player'), ('doubles', 'pair')]:
@@ -107,6 +124,7 @@ def snapshots():
                     day = played_date(match.get('date'))
                     if gf + ga <= 0 or not day:
                         continue
+                    section_end[discipline, i] = max(section_end.get((discipline, i), day), day)
                     slots = []
                     for side, team, won, games in [('home', home, home == winner, gf),
                                                      ('away', away, away == winner, ga)]:
@@ -121,22 +139,29 @@ def snapshots():
                             ids.append(key)
                             if j >= len(flags) or flags[j].strip() != 'true':
                                 sample = (discipline, order, pool, key)
-                                samples[sample][level] += (1, int(won), games, gf + ga)
+                                samples[sample][i] += (1, int(won), games, gf + ga)
                                 last_days[sample] = max(last_days.get(sample, day), day)
                         slots.append(ids)
                     combined = slots[0] + slots[1]
                     if len(set(combined)) == len(combined) == (2 if column == 'player' else 4):
                         seasons[discipline, order].append((pool, home == winner, day, *slots))
-    compact = {key: tuple((level, int(n), w/n - .5, games/total - .5)
-                           for level, (n, w, games, total) in sorted(rows.items()))
+    def evidence(key, section, n):
+        # A published fit is only comparable when it represents the same set of rubbers.
+        rating, count = ratings.get((key[0], section, key[3]), (1500, 0))
+        if count != n:
+            return None
+        return ((rating - 1500) / 450, section_end[key[0], section])
+
+    compact = {key: tuple((section_levels[i], int(n), w/n - .5, games/total - .5, evidence(key, i, n))
+                           for i, (n, w, games, total) in sorted(rows.items()))
                for key, rows in samples.items() if sum(row[0] for row in rows.values()) >= 3}
     return seasons, compact, last_days
 
 
 def score(profile, settings):
     form, shrink, wins, cap = settings
-    return sum(n * (level + cap * np.tanh(form * (wins*w + (1-wins)*g) * n / (n+shrink) / cap))
-               for level, n, w, g in profile) / sum(row[1] for row in profile)
+    return sum(n * (level + cap * np.tanh(form * (wins * w + (1 - wins) * g) * n / (n + shrink) / cap))
+               for level, n, w, g, _ in profile) / sum(row[1] for row in profile)
 
 
 def overlaps(samples, settings, discipline):
@@ -207,6 +232,16 @@ def examples(seasons, samples, last_days, discipline, bridge):
             updates[season].append((pool, player, profile))
     connected = {pool: group['pools'] for group in bridge['groups'] for pool in group['pools']}
     rows = []
+
+    def available(row, day, season):
+        if not row or season - row[0] > 8:
+            return None
+        order, pool, profile, end = row
+        # A section fit can see other players' matches after this player's last match.
+        evidence = tuple((level, n, w, g, strength[0] if strength and strength[1] < day else None)
+                         for level, n, w, g, strength in profile)
+        return order, pool, evidence, end
+
     for season in sorted(updates.keys() | {order for kind, order in seasons if kind == discipline}):
         for pool, winner, day, home, away in seasons.get((discipline, season), []):
             if season < TRAIN_END:
@@ -221,8 +256,7 @@ def examples(seasons, samples, last_days, discipline, bridge):
                 other = max((row for p in allowed if p!=pool and (row := latest(p))),
                             key=lambda row: row[0], default=None)
                 best = own if own and (not other or own[0] >= other[0]) else other
-                sides.append((own if own and season-own[0]<=8 else None,
-                               best if best and season-best[0]<=8 else None))
+                sides.append((available(own, day, season), available(best, day, season)))
             if all(best for _,best in sides):
                 rows.append((season, winner, pool, sides))
         for pool, player, profile in updates[season]:
@@ -230,7 +264,7 @@ def examples(seasons, samples, last_days, discipline, bridge):
     return rows
 
 
-def benchmark(rows, grid, offsets):
+def benchmark(rows, grid, offsets, released):
     profiles = list(dict.fromkeys(entry[2] for _,_,_, sides in rows for pair in sides for entry in pair if entry))
     ids = {profile: i for i, profile in enumerate(profiles)}
     results = np.asarray([r[1] for r in rows], dtype=float)
@@ -263,27 +297,56 @@ def benchmark(rows, grid, offsets):
         if not len(y):
             return 6
         return min((2,3,4,5,6,8,10,12,16,24,32),key=lambda t: np.mean(np.logaddexp(0,st/t)-y*st/t))
+    profile_index = np.repeat(np.arange(len(profiles)), [len(p) for p in profiles])
+    flat = np.array([row for p in profiles for row in p], dtype=float)
+    level, count, wins, games, strength = flat.T
+    weights = count / np.bincount(profile_index, count)[profile_index]
+
+    def score_all(settings):
+        form, shrink, win_weight, cap, *extra = settings
+        blend, curve, strength_weight = extra or (0, 0, 10)
+        game_signal = games + curve * games ** 3
+        raw = form * (win_weight * wins + (1 - win_weight) * game_signal) * count / (count + shrink)
+        rating = np.where(np.isfinite(strength), (1-blend)*raw + blend*strength_weight*strength, raw)
+        return np.bincount(profile_index, weights * (level + cap * np.tanh(rating / cap)))
+
+    periods = [(order >= t * 4) & (order < (t + 1) * 4) for t in (2024, 2025, 2026)]
     best_metric, winner = float('inf'), None
     for settings in grid:
-        scores = np.array([score(profile,settings) for profile in profiles])
+        scores = score_all(settings)
         gap = diff(scores[old])
         temp = choose(gap,same)
-        metric = np.mean((np.logaddexp(0,gap/temp)-results*gap/temp)[same & train])
+        losses = np.logaddexp(0,gap/temp)-results*gap/temp
+        metric = np.mean([losses[window & same & train].mean() for window in periods
+                          if np.any(window & same & train)])
         if metric < best_metric:
             best_metric, winner = metric, (settings,temp)
     settings, temperature = winner
-    original = np.array([score(p,BASELINE) for p in profiles])
+    original = score_all(BASELINE)
     baseline = diff(original[old])
     baseline /= choose(baseline,same)
-    scores = np.array([score(p,settings) for p in profiles])
+    released_scores = score_all(released)
+    released_within = diff(released_scores[old])
+    released_cross = diff(released_scores[best]+shifts)
+    scores = score_all(settings)
     estimates = diff(scores[old])/temperature
     calibrated = diff(scores[best]+shifts)
     unadjusted = diff(scores[best])
     transfer_temp = choose(calibrated,transfer)
     raw_temp = choose(unadjusted,transfer)
+    coverage = np.asarray([any(rating is not None for *_, rating in profile) for profile in profiles])
     return {'form': list(settings), 'temperature': temperature,
-            'withinPool': {'baseline': stats(baseline,same), 'music': stats(estimates,same)},
-            'crossPool': {'unaligned': stats(unadjusted/raw_temp,transfer),
+            'evidenceCoverage': {
+                'validation': round(float(coverage[best[train]].mean()), 4),
+                'latest': round(float(coverage[best[~train]].mean()), 4),
+            },
+            'byTrainingPeriod': {str(year): {
+                'v10and2': stats(released_within/choose(released_within,same), same & window)['validation'],
+                'music': stats(estimates, same & window)['validation'],
+            } for year, window in zip((2024,2025,2026), periods)},
+            'withinPool': {'baseline': stats(baseline,same), 'v10and2': stats(released_within/choose(released_within,same),same),
+                           'music': stats(estimates,same)},
+            'crossPool': {'v10and2': stats(released_cross/choose(released_cross,transfer),transfer), 'unaligned': stats(unadjusted/raw_temp,transfer),
                           'music': stats(calibrated/transfer_temp,transfer),
                           'byDestination': {pool: stats(calibrated/transfer_temp,transfer & (pools==pool))
                                             for pool in sorted(set(pools[transfer]))}}}
@@ -291,14 +354,16 @@ def benchmark(rows, grid, offsets):
 
 def main():
     seasons, samples, last_days = snapshots()
-    output = {'schema': 1, 'validation': '2024 through Autumn 2026', 'holdout': 'Spring 2026 onward', 'poolLabels': POOL_LABELS, 'disciplines': {}}
+    output = {'schema': 2, 'validation': '2024 through Autumn 2026', 'holdout': 'Spring 2026 onward (repeated date check)', 'poolLabels': POOL_LABELS, 'disciplines': {}}
     for discipline in ('singles', 'doubles'):
-        bridge = overlaps(samples, BASELINE, discipline)
+        bridge = overlaps(samples, RELEASED[discipline], discipline)
         rows = examples(seasons, samples, last_days, discipline, bridge)
-        grid = itertools.product((24,48,64,80,100), (2,6,12), (0,.2,.5,.8), (6,12))
-        result = benchmark(rows, grid, bridge['offsets'])
-        bridge = overlaps(samples, result['form'], discipline)
-        result = benchmark(examples(seasons,samples,last_days,discipline,bridge), [result['form']], bridge['offsets'])
+        raw_grid = itertools.product((16,24,40,64,80,100), (2,6,12), (0,.25), (8,12,20), (0,1.5))
+        strength_settings = [(0, 10), (.5, 10), (.75, 10)] + [(1, w) for w in (6, 8, 10, 12, 15, 18, 24)]
+        grid = ((form,shrink,wins,cap,blend,curve,weight)
+                for form,shrink,wins,cap,curve in raw_grid
+                for blend,weight in strength_settings)
+        result = benchmark(rows, itertools.chain([RELEASED[discipline]], grid), bridge['offsets'], RELEASED[discipline])
         output['disciplines'][discipline] = {**bridge, **result}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true', help='Refresh the versioned web configuration')

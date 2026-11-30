@@ -122,29 +122,33 @@ tr.followed-standing > td:first-child, .bracket-team.followed-standing { box-sha
 .skill-workspace-head, .skill-comparison-graph > header {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
 }
-.skill-workspace-head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
 .skill-workspace-head h2, .skill-comparison-graph h3 { margin: 0; }
-.skill-competition-pill {
-  display: inline-block; color: var(--text-color); font-size: .79rem; font-weight: 680; border: 1px solid var(--border-color);
-  border-radius: 99px; padding: .25em .65em; background: var(--surface-raised);
+.skill-workspace-head p, .skill-search-controls p { color: var(--muted-color); margin: 5px 0 0; }
+.skill-search-controls {
+  margin-block: 16px; padding: 12px; background: var(--surface-raised);
+  border: 1px solid var(--border-color); border-radius: 8px;
 }
-.skill-team-preset { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; margin-top: 12px; }
-.skill-team-preset label, .skill-player-picker, .skill-setting-titles label { display: grid; gap: 4px; font-size: .83rem; font-weight: 660; }
+.skill-search-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; max-width: 720px; }
+.skill-search-fields label, .skill-team-preset label, .skill-player-picker, .skill-setting-titles label {
+  display: grid; gap: 5px; min-width: 0; font-size: .875rem; font-weight: 690;
+}
+.skill-search-controls p { font-size: .875rem; margin-top: 9px; }
+.skill-team-preset { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-block: 4px 12px; }
 .skill-comparison :is(input,select) {
-  border: 1px solid var(--border-color); min-height: 35px; padding: 6px 9px; max-width: 100%;
+  border: 1px solid var(--border-color); min-height: 42px; padding: 8px 10px; max-width: 100%;
   background: var(--surface); color: var(--text-color); border-radius: 7px; font: inherit;
 }
-.skill-settings, .skill-other-workspaces { margin-block: 10px; }
-.skill-settings summary, .skill-other-workspaces summary { cursor: pointer; font-weight: 690; color: var(--muted-color); }
+.skill-settings, .skill-other-workspaces { margin-top: 14px; }
+.skill-settings summary, .skill-other-workspaces summary { cursor: pointer; font-weight: 690; padding: 7px 0; }
 .skill-settings-body { padding: 8px 10px; background: var(--surface-raised); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 6px; }
 .skill-settings-body .career99-filters, .skill-setting-titles { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .skill-other-workspaces button { margin: 6px 6px 0 0; }
 .skill-graph-list { display: grid; align-items: start; gap: 13px; }
-@media (min-width:940px) { .skill-graph-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (min-width:940px) { .skill-graph-list-multiple { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .skill-comparison-graph {
-  min-width: 0; padding: 11px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--surface-raised);
+  min-width: 0; padding: clamp(12px,2vw,18px); border: 1px solid var(--border-color); border-radius: 10px; background: var(--surface-raised);
 }
-.skill-comparison-graph > header button { font-size: .75rem; min-height: 28px; padding: 4px 8px; }
+.skill-comparison-graph > header button { font-size: .82rem; min-height: 36px; padding: 6px 10px; }
 .skill-disciplines { display: inline-flex; border-radius: 7px; background: var(--surface); border: 1px solid var(--border-color); gap: 2px; padding: 2px; margin-block: 8px; }
 .skill-disciplines button { padding: 4px 9px; border: 0; border-radius: 5px; color: var(--muted-color); background: transparent; min-height: 29px; }
 .skill-disciplines button[aria-pressed="true"] { background: var(--surface-raised); color: var(--text-color); box-shadow: 0 0 0 1px var(--border-color); font-weight: 750; }
@@ -166,10 +170,21 @@ tr.followed-standing > td:first-child, .bracket-team.followed-standing { box-sha
 .skill-name-tooltip { display: none; position: absolute; bottom: calc(100% + 4px); left: 0; pointer-events: none; z-index: 3; width: max-content;
   max-width: min(210px,70vw); font-size: .78rem; color: var(--text-color); background: var(--surface-raised); border: 1px solid var(--border-color); border-radius: 5px; padding: 3px 7px; box-shadow: 0 3px 9px #0002; }
 .skill-name:hover + .skill-name-tooltip, .skill-name:focus-visible + .skill-name-tooltip { display: block; }
-.skill-player-picker { max-width: 360px; margin-top: 8px; }
-[data-skill-candidates] { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-[data-skill-candidates] button { display: grid; text-align: start; }
-[data-skill-candidates] small { color: var(--muted-color); }
+.skill-player-picker { max-width: 420px; margin-top: 14px; }
+[data-skill-candidates]:not(:empty) {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap: 6px; margin: 7px 0 4px; max-height: min(260px,43dvh); overflow-y: auto;
+}
+[data-skill-candidates] button {
+  min-width: 0; min-height: 46px; display: grid; text-align: start; gap: 3px; padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+[data-skill-candidates] :is(small,p) { color: var(--muted-color); }
+[data-skill-candidates] p { margin: 4px 0; }
+@media (max-width:540px) {
+  .skill-search-fields { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .skill-workspace-actions .button, .skill-team-preset .button { min-height: 42px; }
+}
 .skill-team-dialog .settings-sheet { width: min(860px,calc(100vw - 20px)); }
 .skill-team-graph .career99-chart { padding: 8px; }
 .roster-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
@@ -189,3 +204,9 @@ tr.followed-standing > td:first-child, .bracket-team.followed-standing { box-sha
 @media (max-width:600px) {
   .skill-expanded-dialog .settings-sheet { width: calc(100vw - 12px); padding: 14px; }
 }
+
+
+.green-skill-lane rect { fill: color-mix(in srgb, #588a35 20%, var(--surface)); stroke: #658442; stroke-dasharray: 4 3; }
+.green-skill-lane text { font-weight: 700; }
+.green-skill-note { margin: 4px 6px 6px; font-size: .8rem; color: var(--muted-color); }
+.green-skill-note span { display:inline-block; width:1em; border-top:2px dashed currentColor; vertical-align:middle; }

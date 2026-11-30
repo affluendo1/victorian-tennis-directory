@@ -121,7 +121,7 @@
   });
 
   const folder = (name, children) => ({ name, children });
-  const file = (name, open) => ({ name, open });
+  const file = (name, type, open) => ({ name, type, open });
   const group = (rows,key) => {
     const groups = new Map();
     for (const row of rows) {
@@ -164,16 +164,16 @@
       }
       const roundEntries = fixtureRounds(data).filter(row=>row.matches.size).map(round =>
         folder(roundHeading(round),()=>[...round.matches.values()].map(match=>
-          file(match.home+' v '+match.away,()=>openFile(selection,data, 'fixtures', () => showFixture(match,{showFixtureDetails:false}))))));
+          file(match.home+' v '+match.away,'Fixture',()=>openFile(selection,data, 'fixtures', () => showFixture(match,{showFixtureDetails:false}))))));
       return [
         folder('Ratings', () => [
-          folder('team-ratings',()=>teams.map(team => file(team,()=>openFile(selection,data,'ratings',()=>{
+          folder('team-ratings',()=>teams.map(team => file(team,'Rating graph',()=>openFile(selection,data,'ratings',()=>{
             return BRTAPlayers.teamGraph(team, mountTeamPowerGraph);
           })))),
           ...[['singles-ratings','singles'],['doubles-ratings','doublesPlayers'],['pair-ratings','pairs'],['overall-ratings','overall']].map(([name,view]) =>
-            file(name,()=>openFile(selection,data,'ratings',()=>showRatingView(view)))),
+            file(name,'Rating table',()=>openFile(selection,data,'ratings',()=>showRatingView(view)))),
         ]),
-        folder('Teams',()=>teams.map(team=>file(team,()=>openFile(selection,data,'teams',()=>showTeamView(team))))),
+        folder('Teams',()=>teams.map(team=>file(team,'Team record',()=>openFile(selection,data,'teams',()=>showTeamView(team))))),
         folder('Fixtures',()=>roundEntries)
       ];
     }));
@@ -281,6 +281,7 @@
   }
 
   launcher.addEventListener('click', () => {
+    if (preview) return;
     const session = {origin:VTDDirectory.captureWorkspace(),release:VTDDirectory.suppressNavigation(),changed:false};
     preview = session;
     const sheet = BRTAOverlays.openSheet('Global Directory','<div id="vtdExplorer"></div>',{
@@ -298,93 +299,293 @@
     const root = folder('Global Directory',async () => (await VTDData.ready()).associations
       .filter(source => ['published','local'].includes(source.status))
       .map(source => folder(source.abbreviation || source.name,()=>associationFolders(source))));
-    let path = [root], entries = [], request = 0, selected = -1;
-    function status(message) { explorer.querySelector('[role=status]').textContent = message; }
-    function select(index) {
-      selected = index;
-      explorer.querySelectorAll('[data-vtd-entry]').forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
-      explorer.querySelector('[data-vtd-open]').disabled = selected < 0;
+    const views = {details:'Details', list:'List', small:'Small icons', large:'Large icons'};
+    const sorts = {original:'Folder order', name:'Name (A–Z)', reverse:'Name (Z–A)', type:'Type'};
+    const preferencesKey = 'vtd-directory-view';
+    let preferences;
+    try { preferences = JSON.parse(localStorage.getItem(preferencesKey)); } catch {}
+    let view = Object.hasOwn(views, preferences?.view) ? preferences.view : 'details';
+    let sort = Object.hasOwn(sorts, preferences?.sort) ? preferences.sort : 'original';
+    let showTree = preferences?.showTree ?? !matchMedia('(max-width: 620px)').matches;
+    const collator = new Intl.Collator('en-AU', {numeric:true, sensitivity:'base'});
+    const childrenByFolder = new WeakMap();
+    const pendingFolders = new WeakMap();
+    const expandedFolders = new WeakSet([root]);
+    const history = [[root]];
+    let historyIndex = 0, path = history[0], entries = [], visible = [], selected = null;
+    let request = 0, loading = false, openingFile = false;
+
+    const icon = kind => '<i class="vtd-file-icon '+kind+'" aria-hidden="true"></i>';
+    const command = (key, glyph, title, extra = '') =>
+      '<button class="vtd-explorer-command" type="button" data-vtd-'+key+' title="'+title+'" '+extra+'>'+
+      '<span aria-hidden="true">'+glyph+'</span><span>'+title+'</span></button>';
+    const options = items => Object.entries(items).map(([key,value])=>'<option value="'+key+'">'+value+'</option>').join('');
+    explorer.innerHTML = '<div class="vtd-explorer-toolbar" aria-label="Directory toolbar">'+
+      command('back','←','Back')+command('forward','→','Forward')+command('up','↑','Up')+
+      command('tree','▤','Folders','aria-pressed="true" aria-controls="vtdFolderTree"')+
+      '<div class="vtd-explorer-view-options"><label>View <select data-vtd-view>'+options(views)+'</select></label>'+
+      '<label>Sort <select data-vtd-sort>'+options(sorts)+'</select></label></div></div>'+
+      '<div class="vtd-explorer-address"><button type="button" data-vtd-address-toggle><span>Address</span><span aria-hidden="true"> ▾</span></button>'+
+      '<nav class="vtd-explorer-path" aria-label="Directory path"></nav>'+
+      '<input data-vtd-address hidden readonly aria-label="Folder path" spellcheck="false">'+
+      '<input data-vtd-filter type="search" aria-label="Filter this folder" placeholder="Filter this folder" autocomplete="off"></div>'+
+      '<div class="vtd-explorer-body"><aside class="vtd-explorer-sidebar" id="vtdFolderTree" aria-label="Folders">'+
+      '<h3>Folders</h3><div data-vtd-tree-items></div></aside>'+
+      '<div class="vtd-explorer-files"><div class="vtd-explorer-columns"><button type="button" data-vtd-column="name">Name</button>'+
+      '<button type="button" data-vtd-column="type">Type</button></div>'+
+      '<ul class="vtd-explorer-list" aria-label="Folder contents"></ul><p class="vtd-explorer-empty" hidden></p></div></div>'+
+      '<div class="vtd-explorer-footer"><p role="status"></p><button class="vtd-explorer-command" type="button" data-vtd-open disabled>Open</button></div>';
+
+    const get = key => explorer.querySelector('[data-vtd-'+key+']');
+    const crumbs = explorer.querySelector('.vtd-explorer-path');
+    const list = explorer.querySelector('.vtd-explorer-list');
+    const empty = explorer.querySelector('.vtd-explorer-empty');
+    const status = message => { explorer.querySelector('[role=status]').textContent = message; };
+    const type = entry => entry.children ? 'File folder' : entry.type;
+    const rowAt = index => list.querySelector('[data-vtd-entry="'+index+'"]');
+    get('view').value = view;
+    get('sort').value = sort;
+
+    function remember() {
+      try { localStorage.setItem(preferencesKey, JSON.stringify({view,sort,showTree})); } catch {}
     }
-    function paint() {
-      const crumbs = path.map((node,i) => '<button type="button" data-vtd-path="'+i+'"'+
-        (i === path.length-1 ? ' aria-current="location"' : '')+'>'+esc(node.name)+'</button>')
-        .join(' <span class="vtd-explorer-separator" aria-hidden="true">›</span> ');
-      const rows = entries.map((entry,i) => {
-        const kind = entry.children ? 'folder' : 'file';
-        return '<li><button class="vtd-explorer-row" type="button" data-vtd-entry="'+i+'" aria-pressed="false">'+
-          '<span class="vtd-explorer-item-name"><i class="vtd-file-icon '+kind+'" aria-hidden="true"></i>'+esc(entry.name)+'</span>'+
-          '<span class="vtd-explorer-type">'+(entry.children ? 'Folder' : 'VTD file')+'</span></button></li>';
-      }).join('');
-      explorer.innerHTML = '<div class="vtd-explorer-toolbar">'+
-        '<button class="vtd-explorer-up" type="button" data-vtd-up aria-label="Up one folder" title="Up one folder"'+(path.length === 1 ? ' disabled' : '')+'>↑</button>'+
-        '<nav class="vtd-explorer-path" aria-label="Directory path">'+crumbs+'</nav></div>'+
-        '<div class="vtd-explorer-body"><aside class="vtd-explorer-sidebar"><button type="button" data-vtd-path="0">Associations</button></aside>'+
-        '<div class="vtd-explorer-files"><div class="vtd-explorer-columns vtd-explorer-row" aria-hidden="true"><span>Name</span><span>Type</span></div>'+
-        '<ul class="vtd-explorer-list" aria-label="Folder contents">'+rows+'</ul></div></div>'+
-        '<div class="vtd-explorer-footer"><p role="status"></p><button type="button" data-vtd-open disabled>Open</button></div>';
-      status(entries.length ? entries.length+(entries.length === 1 ? ' item' : ' items') : 'This folder is empty.');
-      const location = explorer.querySelector('[aria-current=location]');
-      explorer.querySelector('.vtd-explorer-path').scrollLeft = location.offsetLeft;
-    }
-    async function browse(target) {
-      const id = ++request;
-      status('Opening folder…');
-      try {
-        const children = await target.at(-1).children();
-        if (!explorer.isConnected || request !== id) return;
-        entries = children;
-        selected = -1;
-        path = target;
-        paint();
-        (explorer.querySelector('[data-vtd-entry]') || explorer.querySelector('[aria-current=location]')).focus({preventScroll:true});
-      } catch {
-        if (explorer.isConnected && request === id) status('Could not open this folder. Try again.');
+    function select(entry) {
+      selected = entry;
+      [...list.querySelectorAll('[data-vtd-entry]')].forEach((row,i) => {
+        row.setAttribute('aria-pressed', String(visible[i] === selected));
+        row.tabIndex = visible[i] === (selected || visible[0]) ? 0 : -1;
+      });
+      get('open').disabled = !selected || loading || openingFile;
+      if (!loading && !openingFile) {
+        const count = visible.length + (visible.length === 1 ? ' item' : ' items');
+        status(count+(visible.length !== entries.length ? ' of '+entries.length : '')+(selected ? '  ·  '+selected.name : ''));
       }
     }
-    let openingFile = false;
-    async function activate(index) {
-      const entry = entries[index];
-      if (!entry || openingFile) return;
+    function renderFiles() {
+      const query = get('filter').value.trim().toLocaleLowerCase();
+      visible = entries.filter(entry => entry.name.toLocaleLowerCase().includes(query));
+      if (sort !== 'original') visible.sort((a,b) =>
+        Number(!a.children)-Number(!b.children) ||
+        (sort === 'type' ? collator.compare(type(a),type(b)) : 0) ||
+        (sort === 'reverse' ? -1 : 1)*collator.compare(a.name,b.name));
+      explorer.dataset.view = view;
+      explorer.querySelector('.vtd-explorer-columns').hidden = view !== 'details';
+      for (const button of explorer.querySelectorAll('[data-vtd-column]')) {
+        const direction = button.dataset.vtdColumn === 'type' && sort === 'type' ? '▴' :
+          button.dataset.vtdColumn === 'name' && sort === 'name' ? '▴' :
+          button.dataset.vtdColumn === 'name' && sort === 'reverse' ? '▾' : '';
+        button.setAttribute('aria-pressed',String(Boolean(direction)));
+        button.textContent = (button.dataset.vtdColumn === 'type' ? 'Type' : 'Name') + (direction ? ' '+direction : '');
+      }
+      list.innerHTML = visible.map((entry,i) => '<li><button class="vtd-explorer-row" type="button" data-vtd-entry="'+i+'" title="'+esc(entry.name)+'">'+
+        '<span class="vtd-explorer-item-name">'+icon(entry.children ? 'folder' : 'file')+'<span>'+esc(entry.name)+'</span></span>'+
+        '<span class="vtd-explorer-type">'+esc(type(entry))+'</span></button></li>').join('');
+      empty.textContent = query ? 'No items match this filter.' : 'This folder is empty.';
+      empty.hidden = loading || visible.length > 0;
+      select(visible.includes(selected) ? selected : null);
+    }
+    function renderTree() {
+      const outlet = get('tree-items');
+      const targets = [];
+      function branch(target) {
+        const node = target.at(-1), i = targets.push(target)-1;
+        const here = node === path.at(-1);
+        const children = childrenByFolder.get(node)?.filter(entry => entry.children);
+        const expanded = expandedFolders.has(node);
+        const toggle = children && !children.length ? '<span aria-hidden="true"></span>' :
+          '<button type="button" data-vtd-tree-toggle="'+i+'" aria-expanded="'+expanded+'" aria-label="'+
+          (expanded ? 'Collapse ' : 'Expand ')+esc(node.name)+'">'+(expanded ? '−' : '+')+'</button>';
+        return '<li><div class="vtd-tree-row">'+toggle+
+          '<button type="button" data-vtd-tree-path="'+i+'"'+(here?' aria-current="location"':'')+'>'+
+          icon('folder')+esc(node.name)+'</button></div>'+
+          (expanded && children?.length ? '<ul>'+children.map(child=>branch([...target,child])).join('')+'</ul>' : '')+'</li>';
+      }
+      outlet.innerHTML = '<ul>'+branch([root])+'</ul>';
+      explorer.dataset.tree = String(showTree);
+      get('tree').setAttribute('aria-pressed',String(showTree));
+      return targets;
+    }
+    let treePaths = [];
+    function readFolder(node) {
+      if (childrenByFolder.has(node)) return childrenByFolder.get(node);
+      if (!pendingFolders.has(node)) {
+        const load = Promise.resolve().then(node.children).then(children => {
+          childrenByFolder.set(node,children);
+          return children;
+        }).finally(() => pendingFolders.delete(node));
+        pendingFolders.set(node,load);
+      }
+      return pendingFolders.get(node);
+    }
+    async function toggleBranch(node, button) {
+      if (!node || loading || openingFile) return;
+      const collapse = expandedFolders.has(node);
+      try {
+        if (!collapse) {
+          button.disabled = true;
+          await readFolder(node);
+          if (!explorer.isConnected) return;
+        }
+        if (collapse) expandedFolders.delete(node);
+        else expandedFolders.add(node);
+        const refocus = document.activeElement === button || document.activeElement === document.body;
+        treePaths = renderTree();
+        const index = treePaths.findIndex(target => target.at(-1) === node);
+        if (refocus && index >= 0) {
+          (explorer.querySelector('[data-vtd-tree-toggle="'+index+'"]') || explorer.querySelector('[data-vtd-tree-path="'+index+'"]'))?.focus();
+        }
+      } catch {
+        button.disabled = false;
+        status('Could not open this folder. Try again.');
+      }
+    }
+    function showAddress(show) {
+      crumbs.hidden = show;
+      get('address').hidden = !show;
+      get('address-toggle').setAttribute('aria-expanded', String(show));
+      if (show) {
+        get('address').focus();
+        get('address').select();
+      }
+    }
+    function renderPath() {
+      crumbs.innerHTML = path.map((node,i) => '<button type="button" data-vtd-path="'+i+'"'+
+        (i === path.length-1 ? ' aria-current="location"' : '')+'>'+esc(node.name)+'</button>')
+        .join('<span class="vtd-explorer-separator" aria-hidden="true">›</span>');
+      crumbs.scrollLeft = crumbs.scrollWidth;
+      if (!get('address').hidden) showAddress(false);
+      get('address').value = path.map(node => node.name).join(' / ');
+      get('back').disabled = historyIndex === 0;
+      get('forward').disabled = historyIndex === history.length-1;
+      get('up').disabled = path.length === 1;
+      treePaths = renderTree();
+      const pane = explorer.querySelector('.vtd-explorer-sidebar');
+      const active = pane.querySelector('[aria-current]');
+      if (active && pane.clientHeight) {
+        const item = active.getBoundingClientRect(), bounds = pane.getBoundingClientRect();
+        if (item.bottom > bounds.bottom || item.top < bounds.top+32) pane.scrollTop += item.top-bounds.top-42;
+      }
+    }
+    async function browse(target, visit = null, highlight = null) {
+      if (!target?.length || openingFile) return;
+      const id = ++request;
+      loading = true;
+      select(selected);
+      status('Opening folder…');
+      try {
+        const node = target.at(-1), children = await readFolder(node);
+        if (!explorer.isConnected || request !== id) return;
+        if (visit != null) historyIndex = visit;
+        else if (node !== path.at(-1)) {
+          history.splice(++historyIndex, history.length-historyIndex, target);
+        }
+        target.forEach(folder => expandedFolders.add(folder));
+        path = target;
+        entries = children;
+        selected = highlight;
+        get('filter').value = '';
+        list.scrollTop = 0;
+        loading = false;
+        renderPath();
+        renderFiles();
+        (rowAt(Math.max(0,visible.indexOf(selected))) || crumbs.querySelector('[aria-current]')).focus({preventScroll:true});
+      } catch {
+        if (!explorer.isConnected || request !== id) return;
+        loading = false;
+        select(selected);
+        status('Could not open this folder. Try again.');
+      }
+    }
+    function moveHistory(delta) {
+      const index = historyIndex+delta;
+      return browse(history[index],index,path.at(-1));
+    }
+    async function activate(entry) {
+      if (!entry || loading || openingFile) return;
+      select(entry);
       if (entry.children) return browse([...path,entry]);
+      let failed = false;
       try {
         openingFile = true;
+        get('open').disabled = true;
+        status('Opening '+entry.name+'…');
         await entry.open();
       } catch {
-        status('Could not open this file. Try again.');
+        failed = true;
       } finally {
         openingFile = false;
+        if (explorer.isConnected) {
+          select(selected);
+          if (failed) status('Could not open this file. Try again.');
+        }
       }
     }
     explorer.addEventListener('click',event => {
-      const crumb = event.target.closest('[data-vtd-path]');
-      if (crumb) return void browse(path.slice(0,Number(crumb.dataset.vtdPath)+1));
-      if (event.target.closest('[data-vtd-up]')) return void browse(path.slice(0,-1));
-      if (event.target.closest('[data-vtd-open]')) return void activate(selected);
-      const row = event.target.closest('[data-vtd-entry]');
-      if (!row) return;
-      const index = Number(row.dataset.vtdEntry);
-      if (event.pointerType === 'touch' || matchMedia('(max-width: 620px)').matches) return void activate(index);
-      select(index);
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.matches('[data-vtd-path]')) return void browse(path.slice(0,Number(button.dataset.vtdPath)+1));
+      if (button.matches('[data-vtd-tree-toggle]')) return void toggleBranch(treePaths[Number(button.dataset.vtdTreeToggle)]?.at(-1),button);
+      if (button.matches('[data-vtd-tree-path]')) return void browse(treePaths[Number(button.dataset.vtdTreePath)]);
+      if (button.matches('[data-vtd-back]')) return void moveHistory(-1);
+      if (button.matches('[data-vtd-forward]')) return void moveHistory(1);
+      if (button.matches('[data-vtd-up]')) return void browse(path.slice(0,-1),null,path.at(-1));
+      if (button.matches('[data-vtd-open]')) return void activate(selected);
+      if (button.matches('[data-vtd-tree]')) {
+        showTree = !showTree;
+        treePaths = renderTree();
+        remember();
+      }
+      if (button.matches('[data-vtd-address-toggle]')) showAddress(get('address').hidden);
+      if (button.matches('[data-vtd-column]')) {
+        sort = button.dataset.vtdColumn === 'type' ? 'type' : sort === 'name' ? 'reverse' : 'name';
+        get('sort').value = sort;
+        renderFiles();
+        remember();
+      }
+      if (!button.matches('[data-vtd-entry]') || loading || openingFile) return;
+      const entry = visible[Number(button.dataset.vtdEntry)];
+      if (event.pointerType === 'touch' || event.detail === 0 || matchMedia('(max-width: 620px)').matches) return void activate(entry);
+      select(entry);
     });
-    explorer.addEventListener('dblclick',event => {
+    list.addEventListener('dblclick',event => {
       const row = event.target.closest('[data-vtd-entry]');
-      if (row) void activate(Number(row.dataset.vtdEntry));
+      if (row) void activate(visible[Number(row.dataset.vtdEntry)]);
+    });
+    get('filter').addEventListener('input',renderFiles);
+    explorer.addEventListener('change',event => {
+      if (event.target === get('view')) view = event.target.value;
+      else if (event.target === get('sort')) sort = event.target.value;
+      else return;
+      renderFiles();
+      remember();
     });
     explorer.addEventListener('keydown',event => {
-      const row = event.target.closest('[data-vtd-entry]');
-      if (!row) return;
-      const index = Number(row.dataset.vtdEntry);
-      if (event.key === 'Enter') {
+      if (event.altKey && ['ArrowLeft','ArrowRight','ArrowUp','d'].includes(event.key)) {
         event.preventDefault();
-        void activate(index);
-      } else if (['ArrowUp','ArrowDown'].includes(event.key)) {
-        event.preventDefault();
-        const next = Math.max(0,Math.min(entries.length-1,index+(event.key === 'ArrowUp' ? -1 : 1)));
-        select(next);
-        explorer.querySelector('[data-vtd-entry="'+next+'"]').focus();
+        if (event.key === 'd') showAddress(true);
+        else if (event.key === 'ArrowUp') void browse(path.slice(0,-1),null,path.at(-1));
+        else void moveHistory(event.key === 'ArrowLeft' ? -1 : 1);
+        return;
       }
+      if (event.key === '/' && !event.target.closest('input, select')) {
+        event.preventDefault();
+        get('filter').focus();
+        return;
+      }
+      const row = event.target.closest('[data-vtd-entry]');
+      if (!row || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      const index = Number(row.dataset.vtdEntry);
+      const columns = view === 'small' || view === 'large' ? getComputedStyle(list).gridTemplateColumns.split(' ').length : 1;
+      const step = {ArrowUp:-columns, ArrowDown:columns, ArrowLeft:-1, ArrowRight:1};
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length-1 :
+        Math.max(0,Math.min(visible.length-1,index+step[event.key]));
+      event.preventDefault();
+      select(visible[next]);
+      rowAt(next)?.focus();
     });
-    paint();
+
+    renderPath();
+    renderFiles();
     void browse(path);
   }
 })();

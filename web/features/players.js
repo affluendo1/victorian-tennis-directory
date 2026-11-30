@@ -11,7 +11,7 @@
   const directory = document.createElement('section');
   directory.className = 'players-directory';
   directory.hidden = true;
-  directory.innerHTML = '<div class="players-search-panel"><h2>Find a player</h2><div class="players-directory-fields"><label class="players-search-input"><span>Player name</span><span class="players-search-control">' + BRTARatingControls.searchIcon + '<input type="search" id="careerSearch" placeholder="First name or surname" autocomplete="off"></span></label><label>Search scope<select id="careerSearchScope"><option value="section">This section</option><option value="season">Current seasons</option><option value="competition">This competition · all seasons</option><option value="all" selected>All association history</option></select></label></div></div><div id="careerSearchStatus" role="status"></div><div id="careerSearchResults"></div><section id="playersRosters"></section>';
+  directory.innerHTML = '<div class="players-search-panel"><h2>Find a player</h2><div class="players-directory-fields"><label class="players-search-input"><span>Player name</span><span class="players-search-control">' + BRTARatingControls.searchIcon + '<input type="search" id="careerSearch" placeholder="First name or surname" autocomplete="off"></span></label><label>Find players in<select id="careerSearchScope"><option value="section">This section</option><option value="season">Current seasons</option><option value="competition">All seasons in this competition</option><option value="all" selected>All seasons in this association</option></select></label></div></div><div id="careerSearchStatus" role="status"></div><div id="careerSearchResults"></div><section id="playersRosters"></section>';
   page.prepend(hero, directory);
   const query = directory.querySelector('input');
   const found = directory.querySelector('#careerSearchResults');
@@ -186,6 +186,9 @@
       if (id === window.VTDData?.currentId()) playerSearchIndex = index;
       return index;
     })().then(async index => {
+      const transfers = await (window.VTDData?.fetch || fetch)('data/archive/player-links.json',{},id)
+        .then(response => response.ok ? response.json() : {}).catch(() => ({}));
+      index = BRTACareers.applyTransferLinks(index,transfers);
       if (id === 'brta') index = BRTACareers.applyReviewedLinks(index, await reviewedHistory());
       return BRTACareers.build(index,BRTAPlayerSearch,id);
     }).catch(error => {
@@ -443,7 +446,7 @@
         ...(clubs > 1 ? [['Clubs', clubs]] : [])
       ].map(([text, n]) => '<div><b>' + n + '</b><span>' + text + '</span></div>').join('') + '</div>' +
       '<div class="career-rollup" role="status">Loading recorded matches…</div>' +
-      (scope === 'career' ? '<section class="profile-section career99"><h3>Music · Career skill rating</h3><div class="career99-content"></div></section><div class="career-progression"></div><section class="career-match-log career-rivals"><h3>Singles rivalries</h3><p>Loading repeat opponents…</p></section>' : '') +
+      (scope === 'career' ? '<section class="profile-section career99"><h3>4.2 Music · Career skill rating</h3><div class="career99-content"></div></section><div class="career-progression"></div><section class="career-match-log career-rivals"><h3>Singles rivalries</h3><p>Loading repeat opponents…</p></section>' : '') +
       '<div class="career-timeline">' + [...new Set(rows.map(r => r.seasonLabel))].map(s =>
         '<section class="career-year' + (currentLabels.includes(s) ? ' career-year-current' : '') +
         '"><div class="career-year-head"><h3>' + esc(s) + '</h3>' + (currentLabels.includes(s) ? '<span>Current season</span>' : '') + (scope === 'career' && currentLabels.includes(s) ?
@@ -528,7 +531,7 @@
   function sectionPayload(row) {
     const path = row.dataPath, key = associationKey(path);
     if (!payloads.has(key)) {
-      payloads.set(key, fetch(path, {signal: AbortSignal.timeout?.(30000)}).then(response => {
+      payloads.set(key, (window.VTDData?.fetch || fetch)(path, {signal: AbortSignal.timeout?.(30000)},row.association).then(response => {
         if (!response.ok) throw Error('No published section');
         return response.json();
       }).then(normaliseTeamLabels).catch(error => {
@@ -568,10 +571,9 @@
         try {
           const data = await sectionPayload(row);
           for (const kind of ['singles','doublesPlayers']) {
-            for (const match of L8.matches(data, row.player, kind)) {
-              if (row.team && match.team !== row.team) continue;
+            for (const match of BRTACareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind)) {
               const key = JSON.stringify([row.seasonKey,row.sectionCode,match.fixtureId || match.round,kind,match.position,match.opp,match.partner]);
-              matches.set(key, {...match, kind, entry: row});
+              matches.set(key, match);
             }
           }
         } catch { unavailable++; }
@@ -620,7 +622,7 @@
     }
     return draw();
   }
-  function playedSingles(data, row) {
+  function playedSingles(data, row, model) {
     const results = [];
     for (const group of data.results || []) for (const fixture of group.fixtures || []) {
       for (const rubber of fixture.rubbers || []) {
@@ -634,7 +636,7 @@
         const sets = BRTAScores.parse(rubber.score, format);
         if (!sets.some(set => set.h > 0 || set.a > 0)) continue;
         const otherTeam = home ? fixture.away : fixture.home;
-        const rival = model.inSection(opp, {section_code: row.sectionCode, competition_code: row.competitionCode}, otherTeam, row.seasonKey);
+        const rival = model?.inSection(opp, {section_code: row.sectionCode, competition_code: row.competitionCode}, otherTeam, row.seasonKey);
         const score = BRTAScores.format(sets);
         const id = [row.seasonKey, row.sectionCode, fixture.fixtureId || group.round, rubber.position, opp].join('|');
         results.push({id, opp, otherTeam, entry: row, rival, date: fixture.date || group.date, round: fixture.round || group.round,
@@ -644,6 +646,7 @@
     return results;
   }
   async function loadRecords(rows, version, scope, modelName, task) {
+    const model = scope === 'career' ? await careers(rows[0]?.association).catch(() => null) : null;
     let next = 0, unavailable = 0, completed = 0;
     const log = new Map(), meetings = new Map(), emergencyTies = new Set();
     const powers = [];
@@ -672,10 +675,10 @@
             emergency.forEach(day => emergencyTies.add([row.dataPath, day.id || day.round].join('|')));
           }
           const record = kind => {
-            const matches = L8.matches(data, row.player, kind).filter(match => !row.team || match.team === row.team);
+            const matches = BRTACareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind);
             for (const match of matches) {
               const id = [row.seasonKey, row.sectionCode, match.fixtureId || match.round, kind, match.position, match.opp].join('|');
-              log.set(id, {...match, kind, entry: row});
+              log.set(id, match);
               if (match.emergency && !emergency.length) emergencyTies.add([row.dataPath, match.fixtureId || match.round].join('|'));
             }
             const wins = matches.filter(match => match.won).length;
@@ -685,7 +688,7 @@
           };
           html = '<span>Singles <b>' + record('singles') + '</span><span>Doubles <b>' + record('doublesPlayers') +
             '</span><span class="career-power">Calculating Power…</span>';
-          if (scope === 'career') playedSingles(data, row).forEach(meeting => meetings.set(meeting.id, meeting));
+          if (scope === 'career') playedSingles(data, row, model).forEach(meeting => meetings.set(meeting.id, meeting));
         } catch {
           unavailable++;
           html = '<small>Match record unavailable</small>';
@@ -733,7 +736,7 @@
       (unavailable ? '<p>' + plural(unavailable, 'section record') + ' unavailable. Totals cover loaded matches.</p>' : '');
     if (scope === 'career') {
       BRTACareerTimeline.render(career.querySelector('.career99-content'), matches, BRTACareerTimeline.skillScale);
-      drawRivals(panel, [...meetings.values()], unavailable);
+      drawRivals(panel, [...meetings.values()], unavailable, model);
       return;
     }
     const summary = matches.length ? plural(matches.length, 'completed rated match') : 'No completed rated matches found';
@@ -746,12 +749,12 @@
           (match.won ? 'W' : 'L') + '</span><b>' + esc(match.score) + '</b></div></article>').join('') + '</div></details>' : '');
 
   }
-  function drawRivals(panel, matches, unavailable) {
+  function drawRivals(panel, matches, unavailable, model) {
     const opponents = new Map();
     const nameKey = BRTAPlayerSearch.normalise;
     for (const match of matches) {
       const club = nameKey(clubBaseName(match.otherTeam));
-      const linked = !match.rival?.linked && club ? model.named(match.opp).filter(person =>
+      const linked = !match.rival?.linked && club && model ? model.named(match.opp).filter(person =>
         person.linked && person.rows.some(row => nameKey(clubBaseName(row.team)) === club)) : [];
       const id = match.rival?.linked ? match.rival.id : linked.length === 1 ? linked[0].id :
         JSON.stringify([nameKey(match.opp), club, club && !linked.length ? '' : match.entry.seasonKey]);

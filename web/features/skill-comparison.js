@@ -3,10 +3,10 @@ window.BRTASkillComparison = (() => {
   const storageKey = 'brta-skill-presets-v1';
   const newGraph = () => ({title:'', discipline:'overall', players:[]});
   const music = window.VTDMusic;
-  const groupNames = {'UA/open':'Linked weekend draws', 'AP/women':'Saturday PM women’s draws',
+  const groupNames = {'UA/open':'Weekend competitions', 'AP/women':'Saturday PM women’s draws',
     'HA/open':'Wednesday and Thursday AM'};
   const codeLabel = code => code?.startsWith('music:') ?
-    'Music · ' + (groupNames[code.slice(6)] || music.poolLabel(code.slice(6))) :
+    groupNames[code.slice(6)] || music.poolLabel(code.slice(6)) :
     competitionLabel(code).split(' - ')[0];
   const option = (value, title, selected) => '<option value="' + esc(value) + '"' + (selected ? ' selected' : '') + '>' + esc(title) + '</option>';
   const action = (label,key,extra='') => '<button type="button" class="button secondary" data-skill-action="'+key+'" '+extra+'>'+label+'</button>';
@@ -62,7 +62,7 @@ window.BRTASkillComparison = (() => {
       if (!workspaces.has(key)) workspaces.set(key,{graphs:[newGraph()],scope:'section',preset:'',name:''});
       return workspaces.get(key);
     }
-    const contextCode=()=>section()?.competition_code || competitions()[0];
+    const contextCode=()=>section()?.competition_code || competitions()[0] || '';
     function selectCompetition() { active=override || contextCode(); workspace(); }
     const historyKey=(player,code)=>JSON.stringify([window.VTDData?.currentId(),code,player.id]);
     function ensure(player,code) {
@@ -81,21 +81,39 @@ window.BRTASkillComparison = (() => {
     const titleFor=(graph,i)=>graph.title || (i===0?'Player comparison':'Comparison '+(i+1));
     function graphCard(graph,i) {
       return '<article class="skill-comparison-graph" data-skill-graph="'+i+'"><header><h3>'+esc(titleFor(graph,i))+'</h3><div class="skill-graph-actions">'+
-        action('Expand','expand-graph','aria-label="Expand '+esc(titleFor(graph,i))+'"')+
-        (workspace().graphs.length>1?action('Remove','remove-graph','aria-label="Remove '+esc(titleFor(graph,i))+'"'):'')+'</div></header>'+
-        BRTACareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+
-        '<div class="career99-chart" data-skill-plot></div><div data-skill-legend></div>'+
-        '<label class="skill-player-picker"><span>Add a player</span><input type="search" autocomplete="off" data-skill-search placeholder="Search for a player"></label>'+
-        '<div data-skill-candidates role="region" aria-label="Matching players"></div></article>';
+        action('Full screen','expand-graph','aria-label="Expand '+esc(titleFor(graph,i))+'"')+
+        (workspace().graphs.length>1?action('Remove graph','remove-graph','aria-label="Remove '+esc(titleFor(graph,i))+'"'):'')+'</div></header>'+
+        '<label class="skill-player-picker"><span>Add a player</span><input type="search" autocomplete="off" data-skill-search placeholder="Search by name"></label>'+
+        '<div data-skill-candidates role="region" aria-label="Matching players" aria-live="polite"></div>'+
+        '<div>'+BRTACareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+'</div>'+
+        '<div class="career99-chart" data-skill-plot></div><div data-skill-legend></div></article>';
     }
-    function settings(view) {
-      const here=section()?.competition_code===active;
-      const options=competitions().map(code=>option(code,codeLabel(code),override===code)).join('');
+    function searchControls(view, here) {
+      const codes=competitions();
+      const current=contextCode();
+      const single=codes.filter(code=>code!==current&&!code.startsWith('music:'));
+      const linked=codes.filter(code=>code.startsWith('music:'));
+      const choices=list=>list.map(code=>option(code,codeLabel(code),override===code)).join('');
+      const searchHere=here && view.scope==='section';
+      const description=active.startsWith('music:') ?
+        'Linked competitions share a rating scale where player overlap supports it. Other draws appear in separate charts.' :
+        'Each player’s graph shows their seasons in '+codeLabel(active)+'.';
+      return '<div class="skill-search-controls"><div class="skill-search-fields">'+
+        '<label>Compare in<select data-skill-competition>'+
+        option('','Current competition ('+codeLabel(current)+')',!override || override===current)+
+        '<optgroup label="Individual competitions">'+choices(single)+'</optgroup>'+
+        (linked.length?'<optgroup label="Linked competitions">'+choices(linked)+'</optgroup>':'')+'</select></label>'+
+        '<label>Find players in<select data-skill-scope'+(here?'':' disabled')+'>'+
+        (here?option('section','This section ('+section().section_label+')',searchHere):'')+
+        option('competition',active.startsWith('music:')?'All linked competitions':'Entire competition',!searchHere)+'</select></label></div>'+
+        '<p>'+esc(description)+'</p></div>';
+    }
+    function settings(view, rosters) {
       const saved=Object.values(presets).filter(preset=>preset.competition===associationKey(active)).sort((a,b)=>a.name.localeCompare(b.name));
-      return '<details class="skill-settings"'+(settingsOpen?' open':'')+'><summary>Graph settings</summary>'+
-        '<div class="skill-settings-body"><div class="career99-filters"><label>Competition<select data-skill-competition>'+
-        option('','Follow current section',!override)+options+'</select></label><label>Player search<select data-skill-scope>'+
-        (here?option('section','Current section',view.scope==='section'):'')+option('competition','Whole competition',!here||view.scope==='competition')+'</select></label></div>'+
+      return '<details class="skill-settings"'+(settingsOpen?' open':'')+'><summary>Teams, followed players and saved graphs</summary>'+
+        '<div class="skill-settings-body"><div class="skill-team-preset"><label>Add a group<select data-skill-team>'+option('','Select a team or followed players',true)+
+        rosters.map((team,i)=>option(String(i),team.team,false)).join('')+option('following','Followed players',false)+
+        '</select></label>'+action('Add group to graph','team-preset','disabled')+'<span role="status" data-skill-preset-status></span></div>'+
         '<div class="skill-setting-titles">'+view.graphs.map((graph,i)=>'<label>Graph '+(i+1)+' title <input data-skill-title="'+i+'" value="'+esc(graph.title)+'" maxlength="80"></label>').join('')+'</div>'+
         '<div class="career99-filters"><label>Preset name <input data-skill-preset-name maxlength="80" value="'+esc(view.name)+'"></label>'+action('Save preset','save-preset')+
         '<label>Saved presets<select data-skill-presets>'+option('','Choose preset',!view.preset)+saved.map(p=>option(p.id,p.name,p.id===view.preset)).join('')+'</select></label>'+
@@ -108,13 +126,12 @@ window.BRTASkillComparison = (() => {
       const rosters=here?teams():[];
       const others=competitions().filter(code=>code!==active && workspaces.get(associationKey(code))?.graphs.some(g=>g.players.length));
       revision++;
-      host.innerHTML='<div class="skill-workspace-head"><div><h2>Compare Music skill ratings</h2><span class="skill-competition-pill">'+esc(codeLabel(active))+'</span></div>'+
+      host.innerHTML='<div class="skill-workspace-head"><div><h2>Compare player ratings</h2>'+
+        '<p>Track 4.2 Music career skill ratings season by season.</p></div>'+
         '<div class="skill-workspace-actions">'+action('Add graph','add-graph')+'</div></div>'+
-        '<div class="skill-team-preset"><label>Start from a preset<select data-skill-team>'+option('','Choose a preset',true)+
-          rosters.map((team,i)=>option(String(i),team.team,false)).join('')+option('following','Following',false)+
-          '</select></label>'+action('Add preset graph','team-preset')+'<span role="status" data-skill-preset-status></span></div>'+
-        settings(view)+'<div class="skill-graph-list">'+view.graphs.map(graphCard).join('')+'</div>'+
-        (others.length?'<details class="skill-other-workspaces"><summary>Graphs from other competitions</summary><div>'+
+        searchControls(view,here)+'<div class="skill-graph-list'+(view.graphs.length>1?' skill-graph-list-multiple':'')+'">'+view.graphs.map(graphCard).join('')+'</div>'+
+        settings(view,rosters)+
+        (others.length?'<details class="skill-other-workspaces"><summary>Graphs in other competitions</summary><div>'+
           others.map(code=>action(esc(codeLabel(code)),'other-competition','data-skill-code="'+esc(code)+'"')).join('')+'</div></details>':'');
       host.querySelector('.skill-settings').addEventListener('toggle',event=>{settingsOpen=event.target.open;});
       view.graphs.flatMap(graph=>graph.players).forEach(player=>{void ensure(player,active);});
@@ -163,9 +180,11 @@ window.BRTASkillComparison = (() => {
         searchRequest.people=(matches.length?matches:filter(model.find(query,true))).slice(0,12);
         outlet.innerHTML=searchRequest.people.map((person,i)=>{
           const row=person.rows.find(allowed);
-          return action(esc(row.player)+'<small>'+esc([row.team,row.sectionLabel].filter(Boolean).join(' · '))+'</small>',
+          const detail=[row.team,row.sectionLabel,row.seasonLabel];
+          if(active.startsWith('music:'))detail.unshift(codeLabel(row.competitionCode));
+          return action('<span>'+esc(row.player)+'</span><small>'+esc(detail.filter(Boolean).join(' · '))+'</small>',
             'select-player','data-skill-person="'+i+'"');
-        }).join('') || '<p>No matching players in this search scope.</p>';
+        }).join('') || '<p>No matches here. Try a different name or widen “Find players in”.</p>';
       }catch{if(current())outlet.textContent='Player search is unavailable.';}
     }
     async function fromTeam(team) {
@@ -200,7 +219,16 @@ window.BRTASkillComparison = (() => {
       const field=event.target;
       if(field.matches('[data-skill-competition]')){override=field.value; draw(); host.querySelector('[data-skill-competition]').focus();}
       if(field.matches('[data-skill-scope]')){workspace().scope=field.value;draw();host.querySelector('[data-skill-scope]').focus();}
+      if(field.matches('[data-skill-team]'))host.querySelector('[data-skill-action="team-preset"]').disabled=!field.value;
       if(field.matches('[data-skill-presets]'))workspace().preset=field.value;
+    });
+    host.addEventListener('keydown',event=>{
+      if(event.key!=='Enter' || event.isComposing || !event.target.matches('[data-skill-search]'))return;
+      const matches=event.target.closest('[data-skill-graph]').querySelectorAll('[data-skill-action="select-player"]');
+      if(!matches.length)return;
+      event.preventDefault();
+      if(matches.length===1)matches[0].click();
+      else matches[0].focus();
     });
     host.addEventListener('click',async event=>{
       const discipline=event.target.closest('[data-skill-discipline]');
@@ -226,14 +254,14 @@ window.BRTASkillComparison = (() => {
       }
       if(key==='remove-player'){graph.players.splice(Number(button.dataset.skillPlayer),1);draw();focusSearch(index);}
       if(key==='team-preset'){
-        const choice=host.querySelector('[data-skill-team]').value,team=teams()[Number(choice)],code=active;
+        const choice=host.querySelector('[data-skill-team]').value,team=choice ? teams()[Number(choice)] : null,code=active;
         const status=host.querySelector('[data-skill-preset-status]');
         if(choice!=='following'&&!team)return;
         button.disabled=true;
         status.textContent='Loading preset…';
         try{
           const preset=choice==='following' ? {...newGraph(),title:'Following',players:await followedPlayers(code)} : await fromTeam(team);
-          if(!preset.players.length){status.textContent='No followed players have records in this competition.';return;}
+          if(!preset.players.length){status.textContent='No players in this group have records here.';return;}
           if(view===workspace()){
             const empty=view.graphs.findIndex(graph=>!graph.players.length&&!graph.title);
             if(empty>=0)view.graphs[empty]=preset;else view.graphs.push(preset);
@@ -302,7 +330,7 @@ window.BRTASkillComparison = (() => {
       }catch{if(sheet.isConnected)node.querySelector('[data-skill-plot]').textContent='Match histories could not be loaded.';}
     }
     function openTeam(team,extra) {
-      return openExpanded(team.team+' · Music career skill',contextCode(),()=>fromTeam(team),true,extra);
+      return openExpanded(team.team+' · 4.2 Music career skill',contextCode(),()=>fromTeam(team),true,extra);
     }
     return {
       draw(){if(!host.childElementCount)draw();},

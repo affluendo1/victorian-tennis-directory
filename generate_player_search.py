@@ -8,7 +8,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 from hashlib import blake2s
-from player_identity import appearances, club_key, link, normalized
+from player_identity import appearance_evidence, club_key, link, normalized, transfer_links
 
 INDEX_PATH = Path('data/archive/player-search.json')
 ANALYTICS_TOOL = Path(__file__).with_name('tools') / 'player-analytics.py'
@@ -41,13 +41,11 @@ def section_players(payload: dict) -> dict[str, set[str]]:
     return players
 
 
-def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
+def build_player_search(catalog: dict, root: Path = Path('.'), *, transfers=None) -> dict:
     names, name_ids, sections, entries, unavailable = [], {}, [], [], []
-    occurrences = []
+    occurrences, contacts = [], []
     seen = set()
     for season in catalog.get('seasons', []):
-        if season['competition_code'] not in ('AA', 'AP', 'UA', 'TA', 'TN', 'WA', 'HA'):
-            continue
         for section in season.get('sections', []):
             path = section.get('data_path', '')
             key = (season['id'], section['section_code'])
@@ -68,7 +66,7 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
                 'sectionCode': section['section_code'], 'sectionLabel': section['section_label'],
                 'dataPath': path, 'isCurrent': bool(season.get('is_current')),
             })
-            played = appearances(payload)
+            played, peers = appearance_evidence(payload)
             for name, teams in sorted(section_players(payload).items()):
                 if name not in name_ids:
                     name_ids[name] = len(names)
@@ -76,9 +74,10 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
                 for team in sorted(teams) or ['']:
                     entries.append([name_ids[name], section_id, team])
                     occurrences.append((name, team, played.get((name, team), set())))
+                    contacts.append(peers.get((name,team),set()))
     alias_path = root / 'web/models/player-identity-aliases.json'
     aliases, reviewed = {}, {}
-    if alias_path.is_file():
+    if catalog.get('association', 'brta') == 'brta' and alias_path.is_file():
         for identity, group in json.loads(alias_path.read_text(encoding='utf-8')).items():
             if isinstance(group, dict):
                 for name, team, season, code in group.get('appearances', []):
@@ -86,12 +85,12 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
             else:
                 for name, club in group:
                     aliases[normalized(name), club_key(club)] = identity
-    for group in link(occurrences, aliases):
-        def appearance_key(entry):
-            name, team, days = occurrences[entry]
-            section = sections[entries[entry][1]]
-            return min(days), normalized(name), club_key(team), section['seasonKey'], section['sectionCode'], team
+    def appearance_key(entry):
+        name, team, days = occurrences[entry]
+        section = sections[entries[entry][1]]
+        return min(days), normalized(name), club_key(team), section['seasonKey'], section['sectionCode'], team
 
+    for group in link(occurrences, aliases):
         anchor = min(appearance_key(entry) for entry in group)
         identity = blake2s('|'.join(map(str, anchor)).encode(), digest_size=5).hexdigest()
         for entry in group:
@@ -122,6 +121,29 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
         same_section = neighbours[entry[1], normalized(name), club_key(team)]
         if len(same_section) == 1 and None not in same_section:
             entry.append(next(iter(same_section)))
+    if transfers is not None:
+        club_aliases = {}
+        path = root / 'scraper/club_aliases.json'
+        if catalog.get('association','brta') == 'brta' and path.is_file():
+            club_aliases = {key.replace('-', ' '): value['club_id'].replace('-', ' ')
+                            for key,value in json.loads(path.read_text(encoding='utf-8')).items()}
+        identities = [entry[3] if len(entry)>3 else None for entry in entries]
+        context = [sections[entry[1]] for entry in entries]
+        reviewed_indices = {i for group in anchored.values() for i in group}
+        remap, singletons = {}, {}
+        for group in transfer_links(occurrences, context, contacts, identities, club_aliases):
+            if reviewed_indices.intersection(group):
+                continue
+            anchor = min(group,key=appearance_key)
+            identity = identities[anchor] or blake2s('|'.join(map(str,appearance_key(anchor))).encode(),digest_size=5).hexdigest()
+            for i in group:
+                if identities[i]:
+                    if identities[i] != identity:
+                        remap[identities[i]] = identity
+                else:
+                    singletons.setdefault(identity, []).append(
+                        [occurrences[i][0], occurrences[i][1], context[i]['seasonLabel'], context[i]['sectionCode']])
+        transfers.update(ids=remap, singletons=singletons)
     return {'version': 1, 'players': names, 'sections': sections, 'entries': entries,
             'unavailableSections': unavailable}
 
@@ -129,8 +151,6 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
 def build_rating_search(catalog: dict, root: Path = Path('.')) -> dict:
     result = {view: [] for view in ('singles', 'doublesPlayers', 'pairs', 'overall')}
     for season in catalog.get('seasons', []):
-        if season['competition_code'] not in ('AA', 'AP', 'UA', 'TA', 'TN', 'WA', 'HA'):
-            continue
         for section in season.get('sections', []):
             path = root / section.get('data_path', '__missing__')
             if not path.is_file():
@@ -217,8 +237,10 @@ def compact_complete_rows(rows):
 
 
 def write_player_search(catalog: dict) -> dict:
-    index = build_player_search(catalog)
+    transfers = {}
+    index = build_player_search(catalog, transfers=transfers)
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    (INDEX_PATH.parent / 'player-links.json').write_text(json.dumps(transfers, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     groups=build_rating_search(catalog)
     for view, filename in [('pairs','pair-search.json'),('singles','singles-search.json')]:
         (INDEX_PATH.parent/filename).write_text(json.dumps(compact_complete_rows(groups[view]),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')

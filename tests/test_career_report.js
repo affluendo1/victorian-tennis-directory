@@ -57,6 +57,20 @@ assert(section.matches.some(match => match.status==='Forfeit' && !match.rated));
 assert(section.matches.some(match => match.partner==='Partner' && match.emergency));
 assert.equal(section.ratings.find(series => series.label==='Singles').rounds.length,2);
 
+const undated = structuredClone(data);
+const finals = undated.results[0];
+finals.date = '';
+undated.calendarEvents = [{label:'Semi Final',date:'22 Nov 25'}];
+finals.fixtures[0].stage = 'semi_final';
+const withFinals = Report.extract(undated,entry,data,'RM3');
+assert.equal(withFinals.ties[0].date,'22 Nov 25');
+assert.equal(withFinals.ties[0].dateSource,'Published schedule');
+assert.equal(withFinals.ties[0].winner,'Blue');
+assert.equal(withFinals.ties[0].winnerSource,'From team scores');
+assert.equal(withFinals.matches[0].dateSource,'Published schedule');
+const tiedFinals = structuredClone(undated);
+tiedFinals.results[0].fixtures[0].awayRubbers = 1;
+assert.equal(Report.extract(tiedFinals,entry,data,'RM3').ties[0].winner,'Draw');
 const person = {name: entry.player, names:[entry.player], teams:['Blue'], linked:true};
 const report = Report.compile(person,[section,{...section},{entry:moved,unavailable:true}],scale,'RM3');
 assert.equal(report.seasons.length,2);
@@ -68,6 +82,8 @@ assert.equal(report.history.overall[0].count,1,'The career export rates the regu
 const html = Report.html({...report,name:'Test </script><script>alert(1)</script>'});
 assert(html.includes('Power history') && html.includes('Team fixtures played') && html.includes('Published section record could not be loaded'));
 assert(!html.includes('<script>alert(1)</script>'));
+assert(!html.split('<script type=')[0].includes('UA/open'),'Internal pool identifiers stay out of the document');
+assert(html.includes('Provisional · 1 rated match'));
 const json = /<script type="application\/json" id="brta-career-data">(.*?)<\/script>/.exec(html)[1];
 assert.equal(JSON.parse(json).records[0][1].recorded,4);
 console.log('Career skill, records, Power history, season highlights and standalone HTML export passed');
@@ -93,6 +109,15 @@ assert.equal(Music.scope('AA/open','doubles','brta'), Music.scope('UA/open','dou
 assert.notEqual(Music.scope('UA/green','singles','brta'), Music.scope('UA/open','singles','brta'));
 assert.equal(Music.scope('WA/open','doubles','brta'), Music.scope('HA/open','doubles','brta'));
 assert.equal(Music.offset('AP/men','singles','wdta'), 0);
+const rawMatches = Array.from({length:4}, () => ({...record(entry,true,'20 Nov 25'),team:entry.team}));
+const source = {singles:[{...finalRow,rating:1050}]};
+const withStrength = Career.careerMatches(rawMatches,source,entry,'singles');
+const withFallback = Career.careerMatches(rawMatches,{singles:[{...source.singles[0],matches:5}]},entry,'singles');
+const rawRating = Career.skillHistory(rawMatches)[0].rating;
+assert(Career.skillHistory(withStrength)[0].rating < rawRating, 'The published fit can outweigh strong raw game share');
+assert.equal(Career.skillHistory(withFallback)[0].rating,rawRating,'A fit with a different match count falls back to game share');
+assert.equal(Career.careerMatches(rawMatches,source,{...entry,association:'wdta'},'singles')[0].sectionStrength,null);
+assert.equal(Music.sectionStrength(source,{...entry,team:'Red'},'singles'),null);
 const Careers = require('../web/models/player-careers');
 const reviewed = require('../web/models/player-identity-aliases.json');
 const index = {

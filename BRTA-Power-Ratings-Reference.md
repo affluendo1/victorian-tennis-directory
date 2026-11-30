@@ -373,25 +373,46 @@ Open **Finals Race** in late-season Fixtures or below the Standings table. The i
 
 The address bar follows the season, competition, section, tab, ratings discipline and published fixture. For example, `/victorian-tennis-directory/history/spring-2026/sunday-am/sets-6/fixtures/r14/lauriston-v-kings-park/` opens a specific fixture. Links under `/current/` resolve against the live season, and the short `/current/s6/ratings/` form prefers Sunday AM if more than one competition matches. The Clubs tab also supports links to a particular team and panel. A fixture without a round must identify a unique tie. GitHub Pages' custom 404 bootstraps nested routes on a fresh visit.
 
-## Orchestra Music career skill rating
+## Orchestra 4.2 Music career skill rating
 
-Music estimates the level of a season of play. It combines section strength with
-game share, shrinks short records, and uses independently calibrated singles and
-doubles parameters. Overall is a match-weighted blend. The reference point for
-linked weekend pools is Sunday AM junior open. Other connected pools use
-separate reference points, and unlinked draws keep their own scales. BRTA
-Overview lists the links, distinct shared players and validation gaps.
+4.2 Music estimates the level of a season of play. A division is worth 45 points
+before the performance adjustment. For BRTA, the adjustment uses the published
+section fit when its match count agrees with the player's eligible record. The fit
+accounts for opponents in singles and for opponents and partners in doubles.
+Where a matching fit is unavailable, Music shrinks the observed share of games won
+toward 50% using match count. Both adjustments taper at extreme values. Overall
+weights singles and doubles points by eligible matches.
 
-The calibration uses published BRTA scorecards. It fits crossover offsets on
-2019–2023 appearances, validates offset shrinkage and selects form parameters
-on 2024 through Autumn 2026, then evaluates Spring 2026 onward. Forecasts use
-only previous-season records ending before the target match's actual date.
-Log loss is the selection metric. The generated report also stores Brier scores,
-ten-bin calibration error and per-destination transfer sample sizes. Those
-forecasts evaluate the scale on returning linked players. Music does not replace
-the Prediction Centre's match forecasts. Reproduce the run with
-`python -m validation.calibrate_career_skill`, or add `--write` to refresh the
-checked-in calibration.
+Linked weekend draws use Sunday AM junior open as the common reference point.
+Other connected draws use their own reference points. Independent draws appear
+in separate charts. Green Ball can sit below the main series in the same chart and uses its own vertical scale. BRTA Overview lists the links and their player overlap.
+In Players, **Compare in** picks the competitions to chart and **Find players in**
+narrows the player search. Selecting a section for search still shows each
+selected player's eligible season history in the selected competition.
+
+The calibration compares game-share formulas, blends with published section
+ratings, and several scales for section rating differences. It splits singles and
+doubles and gives equal weight to 2024, 2025 and Autumn 2026 when choosing a
+formula. Backtests forecast returning players using previous-season records that
+end before the target match's actual date. A published section fit is eligible
+only once the section's last recorded match for that discipline has passed.
+Crossover groups and offsets use the
+10&2 fitting method with the updated career links so the comparison measures the change in performance adjustment.
+Spring 2026 onward is a repeated date check. Published fits covered about 57% of
+prior singles profiles and 61% of prior doubles profiles used in the latest
+comparison. The generated configuration records log loss, Brier scores,
+ten-bin calibration error and crossover sample sizes.
+
+Career indexing keeps each association's player IDs separate. Automatic club
+transfer candidates require an exact normalised name, at least three dated
+scorecard days per side, an adjacent playing window in the same competition,
+nearby grades and at least two names in common. Same-day clashes and close
+alternatives block links. The generated player-links file retains prior career
+IDs as redirects when a transfer is linked.
+
+Reproduce the comparison with `python -m validation.calibrate_career_skill`.
+Add `--write` to refresh the checked-in calibration. The test probabilities
+evaluate the career scale and are separate from the Prediction Centre forecasts.
 
 WDTA routes Orchestra selections through RM4.2 pending its own calibration.
 WDTA career ratings use the provisional local scale without BRTA crossover

@@ -2,6 +2,19 @@
 // Retrospective entries use source-commit timestamps; sourceCommit records their provenance.
 window.BRTA_RELEASES = Object.freeze([
 {
+  "version": "10&3",
+  "size": "medium",
+  "title": "Global Directory and 4.2 Music",
+  "committedAt": "2026-11-30T18:05:06+11:00",
+  "changes": [
+    "Browse the Global Directory in Details, List, Small icons or Large icons view, with a folder tree, navigation history, sorting and filtering.",
+    "4.2 Music uses opponent and partner strength in its BRTA career estimates. Green Ball has a separate scale on the same chart.",
+    "Player History uses shared scorecard opponents and partners, dates and section level to link supported club moves.",
+    "Tuesday Night team nicknames can resolve to their parent clubs.",
+    "Career Lab loads rivalry records correctly and career exports label finals dates, inferred winners and provisional ratings."
+  ]
+},
+{
   "version": "10&2",
   "size": "medium",
   "title": "Music and player history",

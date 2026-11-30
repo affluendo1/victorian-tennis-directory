@@ -21,6 +21,29 @@ async function sectionRaces(){
   fits.get('new').resolve(payload('new'));await good;get('#statusStrip').innerHTML='new status';fits.get('old').reject(Error('stale failure'));assert.equal(await bad,false);assert.equal(get('#statusStrip').innerHTML,'new status');
   console.log('Section request races: stale successes and stale errors cannot overwrite the latest view.');
 }
+async function homeHistoryRace(){
+  const history=deferred(),lookup=deferred(),loads=[];
+  const context=vm.createContext({
+    window:{VTDDirectory:{ready:Promise.resolve(),officialRoute:()=>null,isCustom:()=>false}},
+    VTDDirectory:{ready:Promise.resolve(),officialRoute:()=>null,isCustom:()=>false},
+    BRTARouteUI:{start:async()=>{}},location:{hash:''},loadingToken:0,
+    document:{getElementById:()=>({})},viewCatalog:[],activeHistorySeasonId:null,
+    applyProfilePosition(){},setupSelectors(){},showSyncToast(){},associationData:()=>({catalog:[]}),
+    readHistorySelection:()=>({seasonId:'past',sectionCode:'old'}),layoutDefaultCode:()=>null,
+    ensureHistoryCatalog:()=>{lookup.resolve();return history.promise},historySeasonSections:season=>season.sections,
+    loadSection:code=>{loads.push(code);return true}
+  });
+  vm.runInContext(source.slice(source.indexOf('async function startApp()'),source.indexOf("if(document.readyState==='loading')")),context);
+  const startup=context.startApp();
+  await lookup.promise;
+  context.location.hash='#brta';
+  context.loadSection('current');
+  history.resolve({seasons:[{id:'past',sections:[{section_code:'old'}]}]});
+  await startup;
+  assert.deepEqual(loads,['current']);
+  assert.equal(context.activeHistorySeasonId,null);
+  console.log('BRTA navigation supersedes the delayed Home history restore.');
+}
 async function offline(){
   const listeners={};let network,putFails=false,cacheFails=false,lastFetchOptions,precache;const entries=new Map();
   const cache={addAll:async requests=>{precache=requests},match:async key=>entries.get(typeof key==='string'?key:key.url),put:async()=>{if(putFails)throw Error('quota')}};
@@ -39,6 +62,6 @@ async function offline(){
   let reply;listeners.fetch({request:{url:'https://other.test/file.json',method:'GET'},respondWith:p=>reply=p});assert.equal(reply,undefined);
   console.log('Offline: data/audio routing, navigation-only HTML, quota errors and unavailable caches passed.');
 }
-(async()=>{await sectionRaces();await offline()})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await sectionRaces();await homeHistoryRace();await offline()})().catch(e=>{console.error(e);process.exitCode=1});
 
 /* BRTA Power Ratings 9.9g */

@@ -1173,15 +1173,21 @@ async function startApp(){
   setupSelectors();showSyncToast();
   const saved=readHistorySelection();
   const background=document.getElementById('vtdHome')&&!location.hash?{stage(){},paint(){return Promise.resolve()}}:null;
+  const homeLoadToken=loadingToken;
+  const stillAtHome=()=>!location.hash;
   if(!saved||layoutDefaultCode()){
-    await loadSection(choiceValue('sectionSelect'),null,background);ensureHistoryCatalog();return;
+    await loadSection(choiceValue('sectionSelect'),null,background,background?stillAtHome:undefined);
+    ensureHistoryCatalog();
+    return;
   }
   const restore=async task=>{
     const catalog=await ensureHistoryCatalog();
+    // A history lookup started at Home must not replace a section the visitor opened while it was pending.
+    if(background&&(!stillAtHome()||loadingToken!==homeLoadToken))return false;
     const season=catalog?.seasons.find(x=>x.id===saved.seasonId);
     const section=season?.sections.find(x=>x.section_code===saved.sectionCode);
     if(season&&section){activeHistorySeasonId=season.id;viewCatalog=historySeasonSections(season)}
-    return loadSection(section?.section_code||choiceValue('sectionSelect'),null,task);
+    return loadSection(section?.section_code||choiceValue('sectionSelect'),null,task,background?stillAtHome:undefined);
   };
   if(background)await restore(background);
   else await BRTAActivity.run('Restoring your section',restore,{priority:1,message:'Finding the saved season…'});

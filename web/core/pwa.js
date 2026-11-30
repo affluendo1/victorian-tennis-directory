@@ -51,7 +51,32 @@
   window.addEventListener("offline",()=>document.body.classList.add("is-offline"));
   if(!navigator.onLine)document.body.classList.add("is-offline");
   if("serviceWorker" in navigator){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}),{once:true});
+    const workers=navigator.serviceWorker;
+    let controller=workers.controller,updateReady=false,reloading=false;
+    const reloadHome=()=>{
+      const home=$("#vtdHome");
+      if(!updateReady||reloading||!standalone()||!home||home.hidden||
+          document.visibilityState!=="visible"||location.hash)return;
+      reloading=true;
+      location.reload();
+    };
+    workers.addEventListener("controllerchange",()=>{
+      if(controller&&workers.controller&&workers.controller!==controller)updateReady=true;
+      controller=workers.controller;
+      reloadHome();
+    });
+    window.addEventListener("load",()=>{
+      const registration=workers.register("./sw.js",{scope:"./",updateViaCache:"none"});
+      const checkForUpdate=()=>{
+        if(!standalone()||document.visibilityState!=="visible")return;
+        reloadHome();
+        if(!reloading)registration.then(worker=>worker.update()).catch(()=>{});
+      };
+      registration.catch(()=>{});
+      window.addEventListener("pageshow",checkForUpdate);
+      document.addEventListener("visibilitychange",checkForUpdate);
+      window.addEventListener("online",checkForUpdate);
+    },{once:true});
   }
 })();
 /* BRTA Power Ratings 9.9g */

@@ -46,15 +46,24 @@ async function homeHistoryRace(){
 }
 async function offline(){
   const listeners={};let network,putFails=false,cacheFails=false,lastFetchOptions,precache;const entries=new Map();
-  const cache={addAll:async requests=>{precache=requests},match:async key=>entries.get(typeof key==='string'?key:key.url),put:async()=>{if(putFails)throw Error('quota')}};
+  const cache={addAll:async requests=>{precache=requests},match:async (key,{ignoreSearch=false}={})=>{const url=typeof key==='string'?key:key.url;return entries.get(url)||(ignoreSearch?entries.get(url.split('?')[0]):undefined)},put:async()=>{if(putFails)throw Error('quota')}};
   const context=vm.createContext({URL,Response,Request,fetch:async(request,options)=>{lastFetchOptions=options;if(network instanceof Error)throw network;return network},caches:{open:async()=>{if(cacheFails)throw Error('private mode');return cache}},self:{registration:{scope:'https://example.test/brta/'},skipWaiting:async()=>{},addEventListener:(name,fn)=>listeners[name]=fn}});
   vm.runInContext(fs.readFileSync(require.resolve('../sw.js'),'utf8'),context);
   let installed;listeners.install({waitUntil:p=>installed=p});await installed;assert(precache.every(r=>r.cache==='reload'));
+  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+  for(const path of ['web/core/app.js','web/core/pwa.js']){
+    const version=html.match(new RegExp('src="('+path+'[^"]*)"'))[1];
+    assert(precache.some(r=>r.url===new URL(version,'https://example.test/brta/').href),version);
+  }
   const request=(file,mode='cors')=>({url:'https://example.test/brta/'+file,method:'GET',mode});
   network=new Response('<html>current</html>');await context.networkFirst(request('index.html','navigate'));assert.equal(lastFetchOptions.cache,'no-cache');
   putFails=true;network=new Response('fresh');assert.equal(await(await context.networkFirst(request('app.js'))).text(),'fresh');
   cacheFails=true;network=new Response('uncached network');assert.equal(await(await context.networkFirst(request('app.js'))).text(),'uncached network');cacheFails=false;
   entries.set('https://example.test/brta/index.html',new Response('<html>shell</html>'));network=Error('offline');
+  entries.set('https://example.test/brta/old.js',new Response('old script'));
+  entries.set('https://example.test/brta/section.json',new Response('cached section'));
+  assert.equal((await context.networkFirst(request('old.js?v=new'))).status,503);
+  assert.equal(await(await context.networkFirst(request('section.json?v=new'))).text(),'cached section');
   assert.equal((await context.networkFirst(request('missing.js'))).status,503);
   assert.equal((await context.networkFirst(request('missing.json'))).status,503);
   assert.equal(await(await context.networkFirst(request('deep','navigate'))).text(),'<html>shell</html>');
@@ -62,6 +71,33 @@ async function offline(){
   let reply;listeners.fetch({request:{url:'https://other.test/file.json',method:'GET'},respondWith:p=>reply=p});assert.equal(reply,undefined);
   console.log('Offline: data/audio routing, navigation-only HTML, quota errors and unavailable caches passed.');
 }
-(async()=>{await sectionRaces();await homeHistoryRace();await offline()})().catch(e=>{console.error(e);process.exitCode=1});
+async function installedAppUpdates(){
+  const pageEvents={},workerEvents={},documentEvents={};
+  const classList={add(){},remove(){},contains:()=>true};
+  const elements={'#vtdHome':{hidden:false}};
+  const document={querySelector:selector=>elements[selector]||{classList,addEventListener(){}},
+    addEventListener:(event,fn)=>{documentEvents[event]=fn},visibilityState:'visible'};
+  let updates=0,reloads=0;
+  const workers={controller:{},addEventListener:(event,fn)=>{workerEvents[event]=fn},register:async (_url,{updateViaCache})=>{
+    assert.equal(updateViaCache,'none');
+    return {update(){updates++}};
+  }};
+  const navigator={standalone:true,onLine:true,serviceWorker:workers};
+  const location={hash:'#custom/editor',reload(){reloads++}};
+  const window={navigator,addEventListener:(event,fn)=>{pageEvents[event]=fn}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../web/core/pwa.js'),'utf8'),{window,navigator,document,location});
+  pageEvents.load();
+  documentEvents.visibilitychange();
+  await Promise.resolve();
+  assert.equal(updates,1);
+  workers.controller={};
+  workerEvents.controllerchange();
+  assert.equal(reloads,0,'An open editor must stay in place');
+  location.hash='';
+  pageEvents.pageshow();
+  pageEvents.online();
+  assert.equal(reloads,1,'Apply an installed update exactly once at Home');
+}
+(async()=>{await sectionRaces();await homeHistoryRace();await offline();await installedAppUpdates()})().catch(e=>{console.error(e);process.exitCode=1});
 
 /* BRTA Power Ratings 9.9g */

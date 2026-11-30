@@ -829,15 +829,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Craig Jendra",
-          "phone": "0409 434 403 0409 434 403",
-          "email": "craig_jendra@hotmail.com"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "Ian Martin",
           "phone": "0419 366 251",
           "email": "imartin2@bigpond.net.au"
+        },
+        {
+          "role": "Senior Convenor",
+          "name": "Craig Jendra",
+          "phone": "0409 434 403 0409 434 403",
+          "email": "craig_jendra@hotmail.com"
         },
         {
           "role": "Mid-Week Convenor",
@@ -855,6 +855,12 @@
           "role": "Online Entry-Only",
           "name": "Team Manager",
           "phone": "",
+          "email": ""
+        },
+        {
+          "role": "Online Entry-Only",
+          "name": "Hock Oon Tan",
+          "phone": "0487 197 391",
           "email": ""
         }
       ],

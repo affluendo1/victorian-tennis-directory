@@ -129,7 +129,10 @@ def load_reviewed_bundle(bundle: Path, association: str) -> dict[str, dict]:
     return {**indexes, **search_indexes, "archive/clubs.json": clubs}
 
 
-def publish(association: str, bundle: Path, registry: Path = REGISTRY, *, check: bool = False) -> str:
+def publish(
+    association: str, bundle: Path, registry: Path = REGISTRY, *,
+    check: bool = False, require_history: bool = False,
+) -> str:
     bundle = bundle.resolve()
     registry = registry.resolve()
     directory = read_object(registry)
@@ -143,6 +146,13 @@ def publish(association: str, bundle: Path, registry: Path = REGISTRY, *, check:
     if any(path.is_symlink() or (not path.is_dir() and not path.is_file()) for path in files):
         raise ValueError("A reviewed bundle must contain regular files and directories")
     indexes = load_reviewed_bundle(bundle, association)
+    if require_history and not any(
+        round_record.get("fixtures")
+        for season in indexes["archive/catalog.json"]["seasons"]
+        for row in season["sections"]
+        for round_record in read_object(section_path(row, bundle))["results"]
+    ):
+        raise ValueError("Release validation requires at least one past-season fixture")
     if check:
         return "Validated"
 
@@ -202,9 +212,10 @@ def main() -> None:
     parser.add_argument("--association", required=True)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="Validate without writing published data")
+    parser.add_argument("--require-history", action="store_true", help="Reject bundles without past-season fixture results")
     args = parser.parse_args()
     try:
-        print(publish(args.association, args.bundle, check=args.check))
+        print(publish(args.association, args.bundle, check=args.check, require_history=args.require_history))
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
 

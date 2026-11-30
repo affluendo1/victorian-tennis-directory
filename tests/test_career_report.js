@@ -14,9 +14,9 @@ const history = Career.skillHistory([
   ...Array.from({length:5}, (_,i) => record(moved,i<3,'22 Nov 26')),
   record(green,true,'22 Nov 25'),
 ],scale);
-assert.equal(history.length,2);
-assert(history[1].rating > history[0].rating, 'A stronger section can outweigh a lower raw win rate');
-assert.deepEqual(history[0].sections.map(row => row.code),['UA20','UA-GREEN']);
+assert.equal(history.length,3);
+assert(history.find(point=>point.row.sectionCode==='UA6').rating > history.find(point=>point.row.sectionCode==='UA20').rating, 'A stronger section can outweigh a lower raw win rate');
+assert.notEqual(history.find(point=>point.row.sectionCode==='UA-GREEN').comparison,history.find(point=>point.row.sectionCode==='UA20').comparison,'Green Ball has a separate comparison scale');
 assert.equal(scale(green).pool, scale(rubbers).pool, 'Even different formats share their competition series');
 assert.notEqual(scale({...entry,competitionCode:'AA'}).pool, scale(entry).pool, 'Different competitions stay separate');
 assert(scale(rubbers).baseline > scale({...entry,sectionLabel:'Sets 1'}).baseline);
@@ -86,3 +86,22 @@ assert.equal(withEmergency.row.sectionCode,regular.entry.sectionCode);
 const provisional = Career.skillHistory([emergency])[0];
 assert.equal(provisional.emergencyOnly,true);
 assert.equal(provisional.count,1);
+
+const Music = require('../web/models/music');
+assert.equal(Music.scope('AA/open','singles','brta'), Music.scope('AP/men','singles','brta'));
+assert.equal(Music.scope('AA/open','doubles','brta'), Music.scope('UA/open','doubles','brta'));
+assert.notEqual(Music.scope('UA/green','singles','brta'), Music.scope('UA/open','singles','brta'));
+assert.equal(Music.scope('WA/open','doubles','brta'), Music.scope('HA/open','doubles','brta'));
+assert.equal(Music.offset('AP/men','singles','wdta'), 0);
+const Careers = require('../web/models/player-careers');
+const reviewed = require('../web/models/player-identity-aliases.json');
+const index = {
+  sections:[{seasonLabel:'Autumn 2025',sectionCode:'UA36-UA006'},{seasonLabel:'Spring 2026',sectionCode:'UA001'},
+    {seasonLabel:'Spring 2027',sectionCode:'UA001'}],
+  players:['Egor Barabanov'],
+  entries:[[0,0,'Wattle'],[0,1,'Caulfield Rec','ad13377c3c'],[0,2,'Unrelated club']],
+};
+const updated = Careers.applyReviewedLinks(index,reviewed);
+assert.equal(updated.entries[0][3],updated.entries[1][3]);
+assert.equal(updated.entries[2].length,3,'An unreviewed namesake stays separate');
+assert.equal(updated.remapped.get('linked:ad13377c3c'),'linked:4baf115da2');

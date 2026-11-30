@@ -171,6 +171,9 @@
   const distinct = (rows, key) => new Set(rows.map(key)).size;
   const plural = (n, noun) => n + ' ' + noun + (n === 1 ? '' : noun.endsWith('match') ? 'es' : 's');
   const careerIndexes = new Map();
+  let reviewedLinks;
+  const reviewedHistory = () => reviewedLinks ||= fetch('web/models/player-identity-aliases.json?v=music')
+    .then(response => response.ok ? response.json() : {}).catch(() => { reviewedLinks = null; return {}; });
   async function careers(id=window.VTDData?.currentId()) {
     if (!careerIndexes.has(id)) careerIndexes.set(id,(async () => {
       if (id === window.VTDData?.currentId() && playerSearchIndex) return playerSearchIndex;
@@ -182,7 +185,10 @@
       if (index.version !== 1 || !['entries','players','sections'].every(key => Array.isArray(index[key]))) throw Error('The career index is unavailable.');
       if (id === window.VTDData?.currentId()) playerSearchIndex = index;
       return index;
-    })().then(index => BRTACareers.build(index,BRTAPlayerSearch)).catch(error => {
+    })().then(async index => {
+      if (id === 'brta') index = BRTACareers.applyReviewedLinks(index, await reviewedHistory());
+      return BRTACareers.build(index,BRTAPlayerSearch,id);
+    }).catch(error => {
       careerIndexes.delete(id);
       throw error;
     }));
@@ -437,7 +443,7 @@
         ...(clubs > 1 ? [['Clubs', clubs]] : [])
       ].map(([text, n]) => '<div><b>' + n + '</b><span>' + text + '</span></div>').join('') + '</div>' +
       '<div class="career-rollup" role="status">Loading recorded matches…</div>' +
-      (scope === 'career' ? '<section class="profile-section career99"><h3>Career skill rating</h3><div class="career99-content"></div></section><div class="career-progression"></div><section class="career-match-log career-rivals"><h3>Singles rivalries</h3><p>Loading repeat opponents…</p></section>' : '') +
+      (scope === 'career' ? '<section class="profile-section career99"><h3>Music · Career skill rating</h3><div class="career99-content"></div></section><div class="career-progression"></div><section class="career-match-log career-rivals"><h3>Singles rivalries</h3><p>Loading repeat opponents…</p></section>' : '') +
       '<div class="career-timeline">' + [...new Set(rows.map(r => r.seasonLabel))].map(s =>
         '<section class="career-year' + (currentLabels.includes(s) ? ' career-year-current' : '') +
         '"><div class="career-year-head"><h3>' + esc(s) + '</h3>' + (currentLabels.includes(s) ? '<span>Current season</span>' : '') + (scope === 'career' && currentLabels.includes(s) ?
@@ -544,7 +550,7 @@
   }
   async function loadComparison(player, competition) {
     if (player.section && D.meta.section_code===player.section.code && D.meta.competition_code===competition) {
-      const row={competitionCode:competition,sectionCode:D.meta.section_code,sectionLabel:D.meta.section_label,seasonLabel:D.meta.season_label};
+      const row={association:D.meta.is_custom?'custom':D.meta.association,competitionCode:competition,sectionCode:D.meta.section_code,sectionLabel:D.meta.section_label,seasonLabel:D.meta.season_label};
       const matches=['singles','doublesPlayers'].flatMap(kind=>L8.matches(D,player.name,kind)
         .filter(match=>match.team===player.section.team).map(match=>({...match,kind,entry:row})));
       return {matches,unavailable:0};
@@ -553,7 +559,7 @@
     const model = await careers();
     const person = model.get(player.id) || (player.anchor && model.reconcileAppearance(player.anchor));
     if (!person) return {matches: [], unavailable: 1};
-    const rows = person.rows.filter(row => row.competitionCode === competition);
+    const rows = person.rows.filter(row => (window.VTDMusic?.matchesWorkspace(row,competition) ?? row.competitionCode === competition));
     const matches = new Map();
     let next = 0, unavailable = 0;
     await Promise.all(Array.from({length: Math.min(3, rows.length)}, async () => {

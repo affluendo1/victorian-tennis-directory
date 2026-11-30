@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 from hashlib import blake2s
 from player_identity import appearances, club_key, link, normalized
@@ -76,11 +77,15 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
                     entries.append([name_ids[name], section_id, team])
                     occurrences.append((name, team, played.get((name, team), set())))
     alias_path = root / 'web/models/player-identity-aliases.json'
-    aliases = {}
+    aliases, reviewed = {}, {}
     if alias_path.is_file():
-        for identity, names in json.loads(alias_path.read_text(encoding='utf-8')).items():
-            for name, club in names:
-                aliases[normalized(name), club_key(club)] = identity
+        for identity, group in json.loads(alias_path.read_text(encoding='utf-8')).items():
+            if isinstance(group, dict):
+                for name, team, season, code in group.get('appearances', []):
+                    reviewed[name, team, season, code] = identity
+            else:
+                for name, club in group:
+                    aliases[normalized(name), club_key(club)] = identity
     for group in link(occurrences, aliases):
         def appearance_key(entry):
             name, team, days = occurrences[entry]
@@ -91,6 +96,32 @@ def build_player_search(catalog: dict, root: Path = Path('.')) -> dict:
         identity = blake2s('|'.join(map(str, anchor)).encode(), digest_size=5).hexdigest()
         for entry in group:
             entries[entry].append(identity)
+
+    anchored = defaultdict(list)
+    for i, ((name, team, _), entry) in enumerate(zip(occurrences, entries)):
+        row = sections[entry[1]]
+        code = row['sectionCode']
+        identity = reviewed.get((name, team, row['seasonLabel'], code)) or reviewed.get(
+            (name, team, row['seasonLabel'], code.rsplit('-', 1)[-1]))
+        if identity:
+            anchored[identity].append(i)
+    for identity, group in anchored.items():
+        evidence = [day for i in group for day in occurrences[i][2]]
+        if evidence and len(evidence) == len(set(evidence)):
+            for i in group:
+                entries[i][3:] = [identity]
+    # A roster label with no played scorecard can follow an unambiguous account
+    # in the very same draw, without becoming evidence for a wider merge.
+    neighbours = defaultdict(set)
+    for (name, team, days), (_, section, _, *ids) in zip(occurrences, entries):
+        if days:
+            neighbours[section, normalized(name), club_key(team)].add(ids[0] if ids else None)
+    for (name, team, days), entry in zip(occurrences, entries):
+        if days or len(entry) != 3 or not team:
+            continue
+        same_section = neighbours[entry[1], normalized(name), club_key(team)]
+        if len(same_section) == 1 and None not in same_section:
+            entry.append(next(iter(same_section)))
     return {'version': 1, 'players': names, 'sections': sections, 'entries': entries,
             'unavailableSections': unavailable}
 

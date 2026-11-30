@@ -373,6 +373,30 @@ Open **Finals Race** in late-season Fixtures or below the Standings table. The i
 
 The address bar follows the season, competition, section, tab, ratings discipline and published fixture. For example, `/victorian-tennis-directory/history/spring-2026/sunday-am/sets-6/fixtures/r14/lauriston-v-kings-park/` opens a specific fixture. Links under `/current/` resolve against the live season, and the short `/current/s6/ratings/` form prefers Sunday AM if more than one competition matches. The Clubs tab also supports links to a particular team and panel. A fixture without a round must identify a unique tie. GitHub Pages' custom 404 bootstraps nested routes on a fresh visit.
 
+## Orchestra Music career skill rating
+
+Music estimates the level of a season of play. It combines section strength with
+game share, shrinks short records, and uses independently calibrated singles and
+doubles parameters. Overall is a match-weighted blend. The reference point for
+linked weekend pools is Sunday AM junior open. Other connected pools use
+separate reference points, and unlinked draws keep their own scales. BRTA
+Overview lists the links, distinct shared players and validation gaps.
+
+The calibration uses published BRTA scorecards. It fits crossover offsets on
+2019–2023 appearances, validates offset shrinkage and selects form parameters
+on 2024 through Autumn 2026, then evaluates Spring 2026 onward. Forecasts use
+only previous-season records ending before the target match's actual date.
+Log loss is the selection metric. The generated report also stores Brier scores,
+ten-bin calibration error and per-destination transfer sample sizes. Those
+forecasts evaluate the scale on returning linked players. Music does not replace
+the Prediction Centre's match forecasts. Reproduce the run with
+`python -m validation.calibrate_career_skill`, or add `--write` to refresh the
+checked-in calibration.
+
+WDTA routes Orchestra selections through RM4.2 pending its own calibration.
+WDTA career ratings use the provisional local scale without BRTA crossover
+adjustments.
+
 ## Results, standings and BRTA scoring
 
 TROLS is the source for entered fixture results, scorecards, fixture order and current published points. For the current season, the site reconstructs standings from the fixture data, retains published points where available, and applies the 2026 BRTA Weekend Junior By-Laws when a washout or full-team forfeit has no numeric points in the source. Under those rules, Sets and Green Ball use a 4-point team-win / 2-point team-draw base; Rubbers use 2 / 1. Set points are added separately. Current reconstructed ties are ordered by points, then game percentage (games won divided by games lost, multiplied by 100).

@@ -1,5 +1,6 @@
 ((root) => {
   'use strict';
+  const Music = root.VTDMusic || (typeof require === 'function' ? require('../models/music') : null);
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   function matchTime(value) {
     const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
@@ -63,9 +64,7 @@
     });
   }
 
-  // validation/calibrate_career_skill.py selects this bounded form adjustment
-  // on past BRTA junior singles and measures it on Spring 2026.
-  const skillMethod = 'Within a competition, each division step is worth 45 points. Junior Rubbers sit above Sets 1 and Green Ball starts below the yellow-ball draw. Form uses 20% match win rate and 80% game share, shrunk by two neutral matches and capped smoothly. Season estimates weight each section by matches played. Sets 1 anchors the display at 2,100 before the form adjustment. The calibration used junior singles, so other divisions and doubles use the same provisional scale.';
+  const skillMethod = 'Music estimates playing skill using division, game share and match count. Each division step is worth 45 points before form and cross-competition adjustments. Singles and doubles were tuned separately on earlier BRTA seasons using log loss, then checked on later matches. Supported pools share a scale through recorded appearances by the same players. Overall blends the singles and doubles estimates by matches played. Estimates depend on the depth of the archive and the amount of crossover.';
   const greenOffset = {AA:10, UA:22};
   const rubbersOffset = {AA:2, UA:3};
   function skillScale(row) {
@@ -83,10 +82,14 @@
     const regularSeasons = new Set();
     for (const match of matches) {
       if (discipline !== 'overall' && match.kind !== (discipline === 'doubles' ? 'doublesPlayers' : 'singles')) continue;
-      const row = match.entry, tier = scale(row);
-      if (!tier || typeof match.won !== 'boolean') continue;
-      const season = JSON.stringify([row.seasonKey || row.seasonLabel, tier.pool]);
+      const row = match.entry, base = scale(row);
+      if (!base || typeof match.won !== 'boolean') continue;
+      const sourcePool = Music?.pool(row) || base.pool;
+      const association = row.association;
+      const comparison = Music?.scope(sourcePool, discipline, association) || sourcePool;
+      const season = JSON.stringify([row.seasonKey || row.seasonLabel, sourcePool]);
       const id = JSON.stringify([season, row.sectionCode]);
+      const tier = {...base, sourcePool, comparison};
       if (match.emergency !== true) regularSeasons.add(season);
       if (!sections.has(id)) sections.set(id, {season, row, tier, regular: [], emergency: []});
       const sample = sections.get(id);
@@ -100,24 +103,39 @@
       const evidence = emergencyOnly ? emergency : regular;
       const count = evidence.length;
       if (!count) continue;
-      const wins = evidence.filter(match => match.won).length;
-      const gamesFor = evidence.reduce((sum, match) => sum + (match.gf || 0), 0);
-      const gamesAgainst = evidence.reduce((sum, match) => sum + (match.ga || 0), 0);
+      const summarize = list => {
+        const gamesFor = list.reduce((sum, match) => sum + (match.gf || 0), 0);
+        const gamesAgainst = list.reduce((sum, match) => sum + (match.ga || 0), 0);
+        const winRate = list.filter(match => match.won).length / list.length;
+        return {winRate, gameShare: gamesFor + gamesAgainst ? gamesFor / (gamesFor + gamesAgainst) : winRate};
+      };
+      const {winRate, gameShare} = summarize(evidence);
       const dates = evidence.map(match => matchTime(match.date)).filter(Number.isFinite);
       const date = dates.length ? Math.max(...dates) : null;
       if (!point.count) Object.assign(point, {row, ...tier});
-      const winRate = wins / count, gameShare = gamesFor + gamesAgainst ? gamesFor / (gamesFor + gamesAgainst) : winRate;
-      const form = 80 * (.2 * winRate + .8 * gameShare - .5) * count / (count + 2);
-      const display = tier.baseline + 45 * 12 * Math.tanh(form / 12);
-      // Maintain the original point gaps above the floor, and compress its lower tail smoothly.
+      let display = 0, baseline = 0;
+      for (const kind of ['singles','doubles']) {
+        const sample = evidence.filter(match => match.kind === (kind === 'singles' ? 'singles' : 'doublesPlayers'));
+        if (!sample.length) continue;
+        const result = summarize(sample);
+        const canAlign = discipline !== 'overall' || tier.comparison !== tier.sourcePool ||
+          Music?.scope(tier.sourcePool,'singles',row.association) === tier.sourcePool &&
+          Music?.scope(tier.sourcePool,'doubles',row.association) === tier.sourcePool;
+        const shift = canAlign ? Music?.offset(tier.sourcePool,kind,row.association) || 0 : 0;
+        const adjustment = Music ? Music.adjustment(kind,sample.length,result.winRate,result.gameShare,row.association) :
+          45 * 12 * Math.tanh(80 * (.2 * result.winRate + .8 * result.gameShare - .5) * sample.length / (sample.length + 2) / 12);
+        baseline += sample.length * (tier.baseline + shift);
+        display += sample.length * (tier.baseline + shift + adjustment);
+      }
+      display /= count;
       const score = display >= 100 ? display : Math.max(1,100 * Math.exp((display-100)/100));
       if (date != null) point.date = Math.max(point.date ?? date, date);
       point.count += count;
       point.weighted += score * count;
-      point.sections.push({label: row.sectionLabel, code: row.sectionCode, baseline: tier.baseline, count,
+      point.sections.push({label: row.sectionLabel, code: row.sectionCode, baseline: Math.round(baseline / count), count,
         winRate: winRate * 100, gameShare: gameShare * 100, rating: Math.round(score)});
     }
-    return [...seasons.values()].map(({weighted, ...point}) => ({...point, rating: Math.round(weighted / point.count)}))
+    return [...seasons.values()].filter(point=>point.count).map(({weighted, ...point}) => ({...point, rating: Math.round(weighted / point.count)}))
       .sort((a, b) => (a.date ?? Infinity) - (b.date ?? Infinity) || a.pool.localeCompare(b.pool));
   }
 
@@ -141,13 +159,24 @@
   const percent = value => Number.isFinite(value) ? Math.round(value) + '%' : '—';
   const showCompetition = row => row.competitionLabel || competitionLabel(row.competitionCode);
   const label = row => row.seasonLabel + ' · ' + showCompetition(row);
-  const ladderLabel = point => showCompetition(point.row);
+  const ladderLabel = point => Music?.calibration?.poolLabels[point.sourcePool] || showCompetition(point.row);
+  function comparisonCharts(points, options = {}) {
+    const groups = new Map();
+    for (const point of points) {
+      const key = point.comparison || point.sourcePool || point.pool;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(point);
+    }
+    if (groups.size <= 1) return timeline(points, options);
+    return [...groups.values()].map(rows => '<section class="music-scale"><h4>'+
+      esc([...new Set(rows.map(ladderLabel))].join(' / '))+'</h4>'+timeline(rows,options)+'</section>').join('');
+  }
   const disciplines = {singles:'Singles', doubles:'Doubles', overall:'Overall'};
   const disciplineButtons = (value, attribute) => '<div class="skill-disciplines" role="group" aria-label="Discipline">'+
     Object.entries(disciplines).map(([key,text])=>'<button type="button" '+attribute+'="'+key+'" aria-pressed="'+(key===value)+'">'+text+'</button>').join('') + '</div>';
   const slotLabel = slot => ['Aut','Win','Spr','Sum'][slot % 4] + ' ’' + String(Math.floor(slot/4)).slice(-2);
   function timeline(history, {
-    seriesKey = point => point.pool, seriesLabel = ladderLabel, seriesIndex = null,
+    seriesKey = point => point.sourcePool || point.pool, seriesLabel = ladderLabel, seriesIndex = null,
     legend = true, zoom = false, tight = false,
     position = point => seasonSlot(point.row.seasonLabel,point.date), tickLabel = slotLabel,
     axisSlots, description = 'Estimated playing skill by season and competition'
@@ -159,8 +188,15 @@
     for (const point of points) {
       const key = seriesKey(point);
       if (!series.has(key)) series.set(key, new Map());
-      const previous = series.get(key).get(point.slot);
-      if (!previous || point.count>previous.count) series.get(key).set(point.slot, point);
+      const bucket = series.get(key);
+      const previous = bucket.get(point.slot);
+      if (!previous || previous.emergencyOnly && !point.emergencyOnly) bucket.set(point.slot, point);
+      else if (previous.emergencyOnly === point.emergencyOnly) {
+        const count = previous.count + point.count;
+        bucket.set(point.slot, {...previous, count,
+          rating: count ? (previous.rating*previous.count+point.rating*point.count)/count : point.rating,
+          emergencySections: [...previous.emergencySections || [], ...point.emergencySections || []]});
+      }
     }
     const width=axisSlots ? 680 : 560;
     const left=50,right=width-12,top=13,bottom=zoom?195:148;
@@ -221,7 +257,7 @@
 
   function draw(panel, matches, scale) {
     const seasons = seasonRecords(matches.map(match => ({row: match.entry, matches: [match]})));
-    panel.innerHTML = '<p>Each dot estimates playing skill for a season in one competition, including Green Ball and Rubbers. Compare points within the same competition.</p>' +
+    panel.innerHTML = '<p>Each point estimates a season of play. Competition pools share a chart when there is enough crossover to compare their ratings. Separate charts use separate scales.</p>' +
       '<div class="skill-expanded-controls">'+disciplineButtons('overall','data-career-discipline')+
       '<button type="button" class="button secondary" data-career-expand>Expand skill graph</button></div>' +
       '<div data-career-chart class="career99-chart"></div><div data-career-skill-table></div>' +
@@ -236,7 +272,7 @@
     const chart = panel.querySelector('[data-career-chart]');
     const refresh = discipline => {
       const points = skillHistory(matches,scale,discipline);
-      chart.innerHTML = timeline(points);
+      chart.innerHTML = comparisonCharts(points);
       panel.querySelector('[data-career-skill-table]').innerHTML = skillTable(points);
       panel.querySelectorAll('[data-career-discipline]').forEach(button=>
         button.setAttribute('aria-pressed',String(button.dataset.careerDiscipline===discipline)));
@@ -246,12 +282,12 @@
     panel.querySelector('[data-career-expand]').addEventListener('click',()=>{
       let discipline=panel.querySelector('[data-career-discipline][aria-pressed="true"]').dataset.careerDiscipline;
       let tight=false;
-      const sheet=BRTAOverlays.openSheet('Career skill','<div class="skill-expanded-controls">'+
+      const sheet=BRTAOverlays.openSheet('Music · Career skill rating','<div class="skill-expanded-controls">'+
         disciplineButtons(discipline,'data-career-expanded-discipline')+
         '<button type="button" class="button secondary" data-skill-tight aria-pressed="false">Tighter Y-axis</button></div>'+
         '<div class="career99-chart" data-career-expanded-chart></div>',{className:'skill-expanded-dialog'});
       const render=()=>{
-        sheet.querySelector('[data-career-expanded-chart]').innerHTML=timeline(skillHistory(matches,scale,discipline),{zoom:true,tight});
+        sheet.querySelector('[data-career-expanded-chart]').innerHTML=comparisonCharts(skillHistory(matches,scale,discipline),{zoom:true,tight});
         sheet.querySelectorAll('[data-career-expanded-discipline]').forEach(button=>
           button.setAttribute('aria-pressed',String(button.dataset.careerExpandedDiscipline===discipline)));
       };
@@ -270,6 +306,6 @@
     refresh('overall');
   }
 
-  root.BRTACareerTimeline = {...career, chart:timeline, render:draw, colour, disciplineButtons};
+  root.BRTACareerTimeline = {...career, chart:timeline, comparisonCharts, render:draw, colour, disciplineButtons};
 })(typeof window === 'undefined' ? globalThis : window);
 /* BRTA Power Ratings 9.9g */

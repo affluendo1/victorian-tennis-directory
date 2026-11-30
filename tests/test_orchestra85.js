@@ -72,3 +72,15 @@ test('section exports preserve chosen model and displayed rating rows',()=>{
  const d=E.display(result),html=L.report(d,H);assert(html.includes('4.2 Orchestra'));assert(html.includes(d.singles[0].player));assert(html.includes(String(d.singles[0].rating)));
 });
 /* BRTA Power Ratings 9.9g */
+
+test('WDTA delegates every Orchestra choice to the unchanged RM4.2 baseline', () => {
+ const wdta={...data,meta:{...data.meta,association:'wdta'}};
+ for(const model of O.choices)assert.equal(O.effectiveModel(wdta,model),'RM4.2');
+ assert.equal(O.effectiveModel(wdta,'RM3'),'RM3');
+ assert.equal(O.effectiveModel(data,'4melody.2'),'4melody.2');
+ assert.deepEqual(O.recalculate(wdta,'4melody.2',null,f,history),E.recalculate(wdta,'RM4.2',f));
+ const state={...result.orchestra,source:{...result.orchestra.source,meta:wdta.meta}};
+ const forecast=O.forecast(state,target,b,f);
+ assert.equal(forecast.engine,'RM4.2');
+ assert.equal(forecast.fallback,'WDTA calibration pending');
+});

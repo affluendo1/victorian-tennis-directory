@@ -13,12 +13,34 @@
     order(b.seasonLabel) - order(a.seasonLabel) ||
     a.competitionLabel.localeCompare(b.competitionLabel, undefined, {numeric: true}) ||
     a.sectionLabel.localeCompare(b.sectionLabel, undefined, {numeric: true}));
-  function build(index, search) {
+  function applyReviewedLinks(index, reviewed) {
+    const anchors = new Map();
+    for (const [id, group] of Object.entries(reviewed || {})) {
+      for (const [name, team, season, code] of group.appearances || []) {
+        anchors.set(JSON.stringify([name, team, season, code]), id);
+      }
+    }
+    const remapped = new Map();
+    const entries = index.entries.map(entry => {
+      const [nameId, sectionId, team, old] = entry;
+      const row = index.sections[sectionId];
+      if (!row) return entry;
+      const code = row.sectionCode;
+      const key = value => JSON.stringify([index.players[nameId], team, row.seasonLabel, value]);
+      const id = anchors.get(key(code)) || anchors.get(key(code.split('-').at(-1)));
+      if (!id || id === old) return entry;
+      if (old) remapped.set('linked:' + old, 'linked:' + id);
+      remapped.set(appearanceKey({...row, player:index.players[nameId], team}), 'linked:' + id);
+      return [nameId, sectionId, team, id];
+    });
+    return {...index, entries, remapped};
+  }
+  function build(index, search, association) {
     const people = new Map();
     const matches = new Map(), cached = new Map(), byAppearance = new Map();
     for (const [nameId, sectionId, team, identity] of index.entries) {
       if (!index.sections[sectionId] || !index.players[nameId]) continue;
-      const row = {...index.sections[sectionId], player: index.players[nameId], team, identity};
+      const row = {...index.sections[sectionId], player: index.players[nameId], team, identity, association};
       const id = personKey(row);
       if (!people.has(id)) people.set(id, new Map());
       people.get(id).set(appearanceKey(row), row);
@@ -28,6 +50,7 @@
       matches.get(name).push(row);
     }
     function get(id) {
+      id = index.remapped?.get(id) || id;
       if (cached.has(id)) return cached.get(id);
       const rows = sorted(people.get(id)?.values() || []);
       if (!rows.length) return null;
@@ -55,7 +78,7 @@
         if (seen.has(id)) return [];
         seen.add(id);
         const person = get(id);
-        return person ? [{...person, match: row}] : [];
+        return person ? [{...person, match: {...row, association}}] : [];
       });
     }
     function named(name) {
@@ -73,7 +96,7 @@
     }
     return {get, inSection, find, named, reconcileAppearance};
   }
-  const model = {build, appearanceKey, order};
+  const model = {build, applyReviewedLinks, appearanceKey, order};
   root.BRTACareers = model;
   if (typeof module !== 'undefined') module.exports = model;
 })(typeof window === 'undefined' ? globalThis : window);

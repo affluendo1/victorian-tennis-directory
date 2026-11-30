@@ -1,9 +1,8 @@
-"""Compare career formulas on later BRTA singles matches between returning players.
+"""Fit Orchestra Music on BRTA archive scorecards and audit later-season forecasts.
 
-Run from repository root with NumPy installed. Select parameters on 2024–Autumn 2026
-matches and report Spring 2026 once. The inputs to each forecast come from the last
-earlier season in which the player appeared in that same competition.
+Run from the repository root: python -m validation.calibrate_career_skill
 """
+import argparse
 import csv
 import itertools
 import json
@@ -13,14 +12,26 @@ from pathlib import Path
 
 import numpy as np
 
+from player_identity import played_date
+
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = json.loads((ROOT / 'data/archive/player-search.json').read_bytes())
+TRAIN_END = 2024 * 4
+HOLDOUT = 2026 * 4 + 2
+BASELINE = (80, 2, .2, 12)
+POOL_LABELS = {
+    'AA/open': 'Saturday AM · Junior open', 'UA/open': 'Sunday AM · Junior open',
+    'AA/green': 'Saturday AM · Green Ball', 'UA/green': 'Sunday AM · Green Ball',
+    'AA/girls': 'Saturday AM · Girls', 'AP/men': 'Saturday PM · Men’s singles and doubles',
+    'AP/women': 'Saturday PM · Women’s singles and doubles', 'AP/women-rubbers': 'Saturday PM · Women’s Rubbers',
+    'AP/mixed': 'Saturday PM · Mixed Rubbers', 'TN/open': 'Tuesday Night',
+    'TA/open': 'Tuesday AM', 'WA/open': 'Wednesday AM', 'HA/open': 'Thursday AM',
+}
 
 
 def league_round(label):
     match = re.search(r'(autumn|winter|spring|summer)\s+(\d{4}|\d{2})(?!\d)', label, re.I)
     if not match:
-        return None
+        return 0
     year = int(match[2])
     if year < 100:
         year += 2000 if year < 70 else 1900
@@ -28,106 +39,279 @@ def league_round(label):
 
 
 def division(row):
-    label = row['sectionLabel'].lower()
-    number = re.search(r'\b(?:a\s*)?(\d{1,2})\b', label)
-    # Evaluate junior sections where there is an established cross-format order.
-    if not number or row['competitionCode'] not in ('UA', 'AA'):
+    label = row['sectionLabel'].lower().strip()
+    comp = row['competitionCode']
+    number = re.search(r'\d{1,2}(?!\d)', label)
+    if not number or comp not in ('AA', 'UA', 'AP', 'TA', 'WA', 'HA', 'TN'):
         return None
-    if not label.startswith(('sets', 'rubbers', 'section')):
-        return None
-    return ('green' if 'green' in label else 'rubbers' if label.startswith('rubbers') else 'sets', int(number[1]))
+    family = 'open'
+    level = 1 - int(number[0])
+    if 'green' in label:
+        family = 'green'
+        level -= {'AA': 10, 'UA': 22}.get(comp, 10)
+    elif 'girl' in label:
+        family = 'girls'
+    elif re.match(r'^(women|ladies)', label):
+        family = 'women-rubbers' if 'rub' in label else 'women'
+    elif re.match(r'^men', label):
+        family = 'men'
+    elif re.match(r'^(mx|mixed)', label):
+        family = 'mixed'
+    elif label.startswith('rub'):
+        level += {'AA': 2, 'UA': 3}.get(comp, 0)
+    return comp + '/' + family, level
 
 
-def load_examples():
-    sections = INDEX['sections']
-    names = defaultdict(lambda: defaultdict(set))
-    for player, section, team, *ids in INDEX['entries']:
-        if ids and ids[0]:
-            names[section][INDEX['players'][player]].add(ids[0])
-    rounds = defaultdict(list)
-    for i, row in enumerate(sections):
-        season, tier = league_round(row['seasonLabel']), division(row)
-        if season is None or tier is None:
+def snapshots():
+    index = json.loads((ROOT / 'data/archive/player-search.json').read_bytes())
+    reviewed = json.loads((ROOT / 'web/models/player-identity-aliases.json').read_bytes())
+    aliases = {tuple(anchor): key for key, group in reviewed.items() for anchor in group['appearances']}
+    identities = defaultdict(lambda: defaultdict(set))
+    for player, section, team, *ids in index['entries']:
+        name = index['players'][player]
+        row = index['sections'][section]
+        code = row['sectionCode']
+        identity = (aliases.get((name, team, row['seasonLabel'], code)) or
+                    aliases.get((name, team, row['seasonLabel'], code.rsplit('-', 1)[-1])) or
+                    (ids[0] if ids else None))
+        if identity:
+            identities[section][(name, team)].add(identity)
+
+    seasons = defaultdict(list)
+    samples = defaultdict(lambda: defaultdict(lambda: np.zeros(4)))
+    last_days = {}
+    for i, row in enumerate(index['sections']):
+        order = league_round(row['seasonLabel'])
+        tier = division(row)
+        if order < 2018 * 4 or not tier:
             continue
-        comp = row['competitionCode']
-        folder = 'current' if row['isCurrent'] else 'archive'
-        path = ROOT / 'data' / folder / 'sections' / row['sectionCode'] / 'singles.csv'
-        if not path.exists():
+        pool, level = tier
+        zone = 'current' if row['isCurrent'] else 'archive'
+        base = ROOT / 'data' / zone / 'sections' / row['sectionCode']
+        for discipline, column in [('singles', 'player'), ('doubles', 'pair')]:
+            path = base / (discipline + '.csv')
+            if not path.exists():
+                continue
+            with path.open(encoding='utf-8-sig', newline='') as stream:
+                for match in csv.DictReader(stream):
+                    if match.get('valid_for_rating', '').lower() != 'true':
+                        continue
+                    home, away = (match.get(f'{side}_{column}', '') for side in ('home', 'away'))
+                    winner = match.get(f'winning_{column}')
+                    if winner not in (home, away) or not winner or home == away:
+                        continue
+                    try:
+                        gf, ga = int(match['home_games']), int(match['away_games'])
+                    except (ValueError, KeyError):
+                        continue
+                    day = played_date(match.get('date'))
+                    if gf + ga <= 0 or not day:
+                        continue
+                    slots = []
+                    for side, team, won, games in [('home', home, home == winner, gf),
+                                                     ('away', away, away == winner, ga)]:
+                        ids = []
+                        emergency = match.get(f'{side}_emergenc{"y" if column=="player" else "ies"}', '')
+                        flags = emergency.strip('[]').lower().split(',')
+                        for j, name in enumerate(team.split(' / ')):
+                            keys = identities[i].get((name, match[f'{side}_team']), set())
+                            if len(keys) != 1:
+                                continue
+                            key = next(iter(keys))
+                            ids.append(key)
+                            if j >= len(flags) or flags[j].strip() != 'true':
+                                sample = (discipline, order, pool, key)
+                                samples[sample][level] += (1, int(won), games, gf + ga)
+                                last_days[sample] = max(last_days.get(sample, day), day)
+                        slots.append(ids)
+                    combined = slots[0] + slots[1]
+                    if len(set(combined)) == len(combined) == (2 if column == 'player' else 4):
+                        seasons[discipline, order].append((pool, home == winner, day, *slots))
+    compact = {key: tuple((level, int(n), w/n - .5, games/total - .5)
+                           for level, (n, w, games, total) in sorted(rows.items()))
+               for key, rows in samples.items() if sum(row[0] for row in rows.values()) >= 3}
+    return seasons, compact, last_days
+
+
+def score(profile, settings):
+    form, shrink, wins, cap = settings
+    return sum(n * (level + cap * np.tanh(form * (wins*w + (1-wins)*g) * n / (n+shrink) / cap))
+               for level, n, w, g in profile) / sum(row[1] for row in profile)
+
+
+def overlaps(samples, settings, discipline):
+    histories = defaultdict(lambda: defaultdict(dict))
+    for (kind, season, pool, player), profile in samples.items():
+        if kind == discipline and 2019 * 4 <= season < HOLDOUT:
+            histories[player][pool][season] = score(profile, settings)
+    edges = defaultdict(lambda: defaultdict(list))
+    for player, pools in histories.items():
+        for a, b in itertools.combinations(sorted(pools), 2):
+            if 'green' in (a.split('/')[1], b.split('/')[1]) or 'AP/open' in (a,b):
+                continue
+            # Prefer the closest season. A player contributes at most one shift per period.
+            for ta, va in pools[a].items():
+                tb = min(pools[b], key=lambda t: (abs(t-ta), t))
+                if abs(ta-tb) <= 2:
+                    edges[a, b][player].append((max(ta, tb), va - pools[b][tb]))
+    output = []
+    graph = defaultdict(list)
+    for (a, b), players in sorted(edges.items()):
+        fit, validation = [], []
+        for pairs in players.values():
+            before = [x for t, x in pairs if t < TRAIN_END]
+            after = [x for t, x in pairs if t >= TRAIN_END]
+            if before:
+                fit.append(float(np.median(before)))
+            if after:
+                validation.append(float(np.median(after)))
+        if len(fit) < 15 or len(validation) < 15:
             continue
-        with path.open(encoding='utf-8-sig', newline='') as stream:
-            for match in csv.DictReader(stream):
-                if match.get('valid_for_rating', '').lower() != 'true':
-                    continue
-                home, away = match.get('home_player'), match.get('away_player')
-                h, a = names[i].get(home, ()), names[i].get(away, ())
-                if len(h) != 1 or len(a) != 1 or home == away or match.get('winning_player') not in (home, away):
-                    continue
-                try:
-                    gf, ga = int(match['home_games']), int(match['away_games'])
-                except (ValueError, KeyError):
-                    continue
-                if not gf + ga:
-                    continue
-                rounds[comp, season].append((next(iter(h)), next(iter(a)), tier, match['winning_player'] == home, gf, ga))
-    green_base = {'AA': 10, 'UA': 22}
-    rubbers_base = {'AA': 2, 'UA': 3}
-    previous = defaultdict(dict)
-    examples = []
-    for (comp, season), matches in sorted(rounds.items()):
-        stats = defaultdict(lambda: defaultdict(lambda: np.zeros(4)))
-        for home, away, tier, won, gf, ga in matches:
-            h, a = previous[comp].get(home), previous[comp].get(away)
-            if h and a and season // 4 >= 2024 and season - min(h[0], a[0]) <= 8:
-                examples.append((season, won, h[1], a[1]))
-            stats[home][tier] += [1, int(won), gf, ga]
-            stats[away][tier] += [1, 1 - int(won), ga, gf]
-        for player, tiers in stats.items():
-            samples = []
-            for (kind, number), (count, wins, gf, ga) in sorted(tiers.items()):
-                level = 1 - number
-                if kind == 'rubbers':
-                    level += rubbers_base[comp]
-                if kind == 'green':
-                    level -= green_base[comp]
-                samples.append((level, kind == 'green', count, wins / count - .5, gf / (gf + ga) - .5))
-            previous[comp][player] = season, samples
-    return examples
+        full_shift = float(np.median(fit))
+        # Shrink noisy offsets against the later overlap sample.
+        shift = min((fraction*full_shift for fraction in (0,.25,.5,.75,1)),
+                    key=lambda offset: (np.median(np.abs(np.asarray(validation)-offset)),
+                                        np.mean(np.abs(np.asarray(validation)-offset))))
+        error = float(np.median(np.abs(np.asarray(validation)-shift)))
+        raw = float(np.median(np.abs(validation)))
+        if error > min(6.5, raw+.50):
+            continue
+        info = {'pools': [a,b], 'shared': len(players), 'fit': len(fit), 'validation': len(validation),
+                'error': round(error*45), 'unadjustedError': round(raw*45)}
+        output.append(info)
+        graph[a].append((b, -shift, len(fit)))
+        graph[b].append((a, shift, len(fit)))
+    groups, offsets = [], {}
+    for root in sorted(graph, key=lambda x: (x!='UA/open', x)):
+        if root in offsets:
+            continue
+        nodes = [root]
+        offsets[root] = 0
+        for node in nodes:
+            for other, _, _ in graph[node]:
+                if other not in offsets:
+                    offsets[other] = 0
+                    nodes.append(other)
+        for _ in range(100):
+            for node in nodes[1:]:
+                offsets[node] = sum((offsets[other]+shift)*weight for other,shift,weight in graph[node])/sum(w for _,_,w in graph[node])
+        groups.append({'id': root, 'pools': sorted(nodes)})
+    return {'groups': groups, 'offsets': {key: round(value*45, 2) for key,value in offsets.items()}, 'edges': output}
 
 
-def benchmark(examples):
-    profiles = list(dict.fromkeys(tuple(profile) for _, _, a, b in examples for profile in (a, b)))
-    indices = {profile: i for i, profile in enumerate(profiles)}
-    years, winners, left, right = map(np.asarray, zip(*(
-        (year, won, indices[tuple(a)], indices[tuple(b)]) for year, won, a, b in examples
-    )))
-    values = np.zeros((len(profiles), max(map(len, profiles)), 5))
-    for i, profile in enumerate(profiles):
-        values[i, :len(profile)] = profile
-    levels, green, count, win, games = values.transpose(2, 0, 1)
-    weights = count.sum(axis=1)
-    validation, holdout = years < 2026 * 4 + 2, years >= 2026 * 4 + 2
-    best = None
-    green_overlap = np.any(green[left] != green[right], axis=1)
-    print('Green / non-green previous records in validation / holdout:', (green_overlap & validation).sum(), (green_overlap & holdout).sum())
+def examples(seasons, samples, last_days, discipline, bridge):
+    previous = defaultdict(lambda: defaultdict(list))
+    updates = defaultdict(list)
+    for (kind, season, pool, player), profile in samples.items():
+        if kind == discipline:
+            updates[season].append((pool, player, profile))
+    connected = {pool: group['pools'] for group in bridge['groups'] for pool in group['pools']}
+    rows = []
+    for season in sorted(updates.keys() | {order for kind, order in seasons if kind == discipline}):
+        for pool, winner, day, home, away in seasons.get((discipline, season), []):
+            if season < TRAIN_END:
+                continue
+            allowed = connected.get(pool, [pool])
+            sides = []
+            for key in home + away:
+                choices = previous[key]
+                def latest(code):
+                    return next((row for row in reversed(choices.get(code, ())) if row[3] < day), None)
+                own = latest(pool)
+                other = max((row for p in allowed if p!=pool and (row := latest(p))),
+                            key=lambda row: row[0], default=None)
+                best = own if own and (not other or own[0] >= other[0]) else other
+                sides.append((own if own and season-own[0]<=8 else None,
+                               best if best and season-best[0]<=8 else None))
+            if all(best for _,best in sides):
+                rows.append((season, winner, pool, sides))
+        for pool, player, profile in updates[season]:
+            previous[player][pool].append((season, pool, profile, last_days[discipline,season,pool,player]))
+    return rows
 
-    def measure(coeff, shrink, win_weight, cap, temperature):
-        form = coeff * (win_weight * win + (1 - win_weight) * games) * count / (count + shrink)
-        scores = ((levels + (cap * np.tanh(form / cap) if cap else form)) * count).sum(axis=1) / weights
-        margin = (scores[left] - scores[right]) / temperature
-        losses = np.logaddexp(0, np.where(winners, -margin, margin))
-        return float(losses[validation].mean()), float(losses[holdout].mean())
 
-    search = itertools.product((8, 16, 28, 40, 60, 80), (2, 5, 10), (.2, .4, .6, .8, 1), (3, 5, 8, 12), (4, 8, 12, 18, 24, 32))
-    for settings in search:
-        score = measure(*settings)
-        if best is None or score[0] < best[0][0]:
-            best = score, settings
-    baseline = min((measure(3.56, 5, .6, 0, temp) for temp in (4, 8, 12, 18, 24, 32, 48)), key=lambda score: score[0])
-    print('Validation / held-out matches:', validation.sum(), holdout.sum())
-    print('Previous form (with common green scale), log loss:', baseline)
-    print('Calibrated, log loss:', best[0])
-    print('Parameters (form, shrinkage, win weight, form cap, prediction temperature):', best[1])
+def benchmark(rows, grid, offsets):
+    profiles = list(dict.fromkeys(entry[2] for _,_,_, sides in rows for pair in sides for entry in pair if entry))
+    ids = {profile: i for i, profile in enumerate(profiles)}
+    results = np.asarray([r[1] for r in rows], dtype=float)
+    pools = np.asarray([r[2] for r in rows])
+    order = np.asarray([r[0] for r in rows])
+    best = np.asarray([[ids[b[2]] for _,b in sides] for *_,sides in rows])
+    old = np.asarray([[ids[a[2]] if a else -1 for a,_ in sides] for *_,sides in rows])
+    same = np.all(old >= 0, axis=1)
+    transfer = np.asarray([any(b[1]!=pool for _,b in sides) for _,_,pool,sides in rows])
+    shifts = np.asarray([[offsets.get(b[1],0)/45 for _,b in sides] for *_,sides in rows])
+    def diff(s):
+        half = s.shape[1]//2
+        return s[:,:half].mean(axis=1)-s[:,half:].mean(axis=1)
+    train = order < HOLDOUT
+    def stats(margin, population):
+        def measure(use):
+            logits, y = margin[use], results[use]
+            if len(y)==0:
+                return None
+            p = 1/(1+np.exp(-logits))
+            bins = np.minimum(9, np.floor(p * 10).astype(int))
+            ece = sum(abs((p-y)[bins==i].sum()) for i in range(10)) / len(y)
+            return {'n': len(y), 'logLoss': round(float(np.mean(np.logaddexp(0,logits)-y*logits)),5),
+                    'brier': round(float(np.mean((p-y)**2)),5),
+                    'calibrationError': round(float(ece),5)}
+        return {'validation': measure(population & train), 'holdout': measure(population & ~train)}
+    def choose(values, mask):
+        st = values[mask & train]
+        y = results[mask & train]
+        if not len(y):
+            return 6
+        return min((2,3,4,5,6,8,10,12,16,24,32),key=lambda t: np.mean(np.logaddexp(0,st/t)-y*st/t))
+    best_metric, winner = float('inf'), None
+    for settings in grid:
+        scores = np.array([score(profile,settings) for profile in profiles])
+        gap = diff(scores[old])
+        temp = choose(gap,same)
+        metric = np.mean((np.logaddexp(0,gap/temp)-results*gap/temp)[same & train])
+        if metric < best_metric:
+            best_metric, winner = metric, (settings,temp)
+    settings, temperature = winner
+    original = np.array([score(p,BASELINE) for p in profiles])
+    baseline = diff(original[old])
+    baseline /= choose(baseline,same)
+    scores = np.array([score(p,settings) for p in profiles])
+    estimates = diff(scores[old])/temperature
+    calibrated = diff(scores[best]+shifts)
+    unadjusted = diff(scores[best])
+    transfer_temp = choose(calibrated,transfer)
+    raw_temp = choose(unadjusted,transfer)
+    return {'form': list(settings), 'temperature': temperature,
+            'withinPool': {'baseline': stats(baseline,same), 'music': stats(estimates,same)},
+            'crossPool': {'unaligned': stats(unadjusted/raw_temp,transfer),
+                          'music': stats(calibrated/transfer_temp,transfer),
+                          'byDestination': {pool: stats(calibrated/transfer_temp,transfer & (pools==pool))
+                                            for pool in sorted(set(pools[transfer]))}}}
+
+
+def main():
+    seasons, samples, last_days = snapshots()
+    output = {'schema': 1, 'validation': '2024 through Autumn 2026', 'holdout': 'Spring 2026 onward', 'poolLabels': POOL_LABELS, 'disciplines': {}}
+    for discipline in ('singles', 'doubles'):
+        bridge = overlaps(samples, BASELINE, discipline)
+        rows = examples(seasons, samples, last_days, discipline, bridge)
+        grid = itertools.product((24,48,64,80,100), (2,6,12), (0,.2,.5,.8), (6,12))
+        result = benchmark(rows, grid, bridge['offsets'])
+        bridge = overlaps(samples, result['form'], discipline)
+        result = benchmark(examples(seasons,samples,last_days,discipline,bridge), [result['form']], bridge['offsets'])
+        output['disciplines'][discipline] = {**bridge, **result}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--write', action='store_true', help='Refresh the versioned web configuration')
+    if parser.parse_args().write:
+        target = ROOT / 'web/models/music-calibration.js'
+        target.write_text('/* Generated by python -m validation.calibrate_career_skill --write. */\n'
+                          '(function (root) {\n'
+                          '  const calibration = ' + json.dumps(output, ensure_ascii=False, separators=(',', ':')) + ';\n'
+                          '  root.VTDMusicCalibration = calibration;\n'
+                          "  if (typeof module !== 'undefined') module.exports = calibration;\n"
+                          '})(globalThis);\n', encoding='utf-8')
+    print(json.dumps(output, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':
-    benchmark(load_examples())
+    main()

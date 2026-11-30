@@ -53,7 +53,7 @@ w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert(w.document.querySelectorAll('#ratingBody [data-player]').length>20);
 assert.equal(w.BRTA_RELEASES.find(release=>release.version==='10.0').committedAt,'2026-11-29T19:00:00+11:00');
-assert.equal(w.BRTA_RELEASES[0].version,'10&1');
+assert.equal(w.BRTA_RELEASES[0].version,'10&2');
 console.log('Loaded current section and all feature scripts');
 const click=s=>{assert(w.document.querySelector(s),s);w.document.querySelector(s).focus();w.document.querySelector(s).click()};
 const waitForActivity=async()=>{for(let i=0;i<100&&!w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden');i++)await tick()};
@@ -71,6 +71,9 @@ assert(!w.document.querySelector('#vtdBrtaAbout').hidden);
 assert.equal(w.document.querySelectorAll('.main-nav .main-tab').length,5);
 assert.equal(w.document.querySelectorAll('#vtdBrtaAbout [data-vtd-competition]').length,7);
 assert.equal(w.document.querySelectorAll('#vtdBrtaAbout details[open]').length,0);
+assert.match(w.document.querySelector('[data-brta-music]').textContent,/Saturday AM.*Saturday PM.*Sunday AM/);
+assert.match(w.document.querySelector('[data-brta-music]').textContent,/Wednesday AM/);
+
 click('#brtaAwardsOpen');
 assert(w.document.querySelector('#brtaAwardData').closest('.vtd-award-prize'));
 assert.equal(w.document.querySelectorAll('.vtd-award-dialog details').length,0);
@@ -101,7 +104,7 @@ esc();await tick();assert(w.document.querySelector('#layoutOverlay').classList.c
 click('[data-studio="theme"]');await tick();esc();await tick();assert(w.document.querySelector('#themeStudioOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));console.log('Theme creator Escape preserves Settings');
 click('[data-changelog-open]');await tick();
 assert.equal(w.document.querySelector('.release-heading h3').textContent,w.BRTA_RELEASES.find(release=>release.size==='major').version);
-assert.equal(w.BRTAChangelog.version,'10&1');
+assert.equal(w.BRTAChangelog.version,'10&2');
 assert.match(w.document.querySelector('.release-patch').textContent,/Follow-up to 10\.0/);
 assert.equal(w.document.querySelector('.release-heading h3').textContent,'10.0');
 click('#changelog-history-tab');
@@ -257,6 +260,12 @@ careerSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
 for(let i=0;i<100&&!w.document.querySelector('[data-career-result]');i++)await tick();
 assert(w.document.querySelector('#careerSearchResults').textContent.includes('Jayden Bone'));
 assert(w.document.querySelector('#careerSearchStatus').textContent.includes('possible matches'));
+for (const [name,count] of [['Egor Barabanov',7],['Ishaan Nagpal',10],['Linuka Chareen Liyanaarachchi',5],['Jayden Beville',3]]) {
+  const matches=await w.BRTAPlayers.search(name,'brta');
+  assert.equal(matches.length,1,name);
+  assert.equal(matches[0].rows.length,count,name);
+}
+
 careerSearch.value='J';
 careerSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
 for(let i=0;i<30&&w.document.querySelector('[data-career-result]');i++)await tick();

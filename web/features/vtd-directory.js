@@ -76,12 +76,29 @@
     return visits.get(source.id) || '#'+source.id;
   }
 
+  function renderMusicGroups(host) {
+    const calibration = window.VTDMusic?.calibration;
+    if (!host || !calibration) return;
+    const label = pool => esc(window.VTDMusic.poolLabel(pool));
+    host.insertAdjacentHTML('beforeend',
+      '<p>Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
+      Object.entries(calibration.disciplines).map(([discipline, data]) =>
+        '<h3>'+esc(discipline.charAt(0).toUpperCase()+discipline.slice(1))+'</h3><ul>'+
+        data.groups.map(group => '<li>'+group.pools.map(label).join(' / ')+'</li>').join('')+
+        '</ul><div class="table-wrap"><table><thead><tr><th scope="col">Direct comparison</th>'+
+        '<th scope="col">Shared players</th><th scope="col">Typical rating gap after alignment</th></tr></thead><tbody>'+
+        data.edges.map(edge => '<tr><td>'+edge.pools.map(label).join(' ↔ ')+'</td><td>'+edge.shared+
+          '</td><td>'+edge.error+' points</td></tr>').join('')+'</tbody></table></div>'
+      ).join('')+'<p>Draws without a validated connection keep their own scale. Overall pools share a scale only where both singles and doubles support the connection.</p>');
+  }
+
   function renderOverview(source) {
     if (shownOverview !== source.id) {
       shownOverview = source.id;
       const body = overview.querySelector('[data-vtd-overview-body]');
       const template = source.overview_template && document.getElementById(source.overview_template);
       body.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+      renderMusicGroups(body.querySelector('[data-brta-music]'));
       if (source.logo_note) {
         const note = document.createElement('p');
         note.className = 'notice';

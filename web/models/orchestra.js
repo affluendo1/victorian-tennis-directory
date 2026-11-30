@@ -12,6 +12,7 @@
  const nameKey=s=>String(s).normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
  const eligibleName=s=>/^[\p{L}][\p{L}'’-]+(?: [\p{L}][\p{L}'’-]+)+$/u.test(nameKey(s))&&!/unnamed|unknown|emergency|fill.?in/i.test(s);
  const isModel=n=>n==='Automatic'||choices.includes(n);
+ const effectiveModel=(data,model)=>data.meta?.association==='wdta'&&isModel(model)?'RM4.2':model;
  const cache=new WeakMap();
  const brtaJunior=data=>(!data.meta?.association||data.meta.association==='brta')&&!data.meta?.is_custom&&['AA','UA'].includes(data.meta?.competition_code);
  function configured(data,m){
@@ -146,6 +147,10 @@
   if(!n||input.home?.length!==n||input.away?.length!==n||new Set([...input.home,...input.away]).size!==2*n)throw Error('Distinct forecast players required');
   const m=configured(state.source,input),ctx=context(state,m,bundle,frozen),p=profile(state.source,m);
   if(new Set(ctx.past.map(r=>r.round)).size<3)throw Error('Predictions open after three rounds of current-season evidence.');
+  if(effectiveModel(state.source,selected)==='RM4.2'){
+   const baseline=M.forecast(ctx,m,frozen,'RM4.2');
+   return{...baseline,engine:'RM4.2',fallback:'WDTA calibration pending',system:'4.2 Orchestra'};
+  }
   if(m.formatRules){const legacy=M.forecast(ctx,m,frozen,'RM4b');return{...legacy,engine:'RM4b',fallback:'Explicit scoring contract',system:'4.2 Orchestra'}}
   const row=featureRow(ctx,m,bundle,frozen),history=p==='sets.standard'?historyEvidence(state,m,ctx.past):{linked:0,prior:0},decision=route(row,m,p,bundle,selected,history,frozen);
   if(!valid(decision.p))throw Error('Invalid Orchestra probability');
@@ -160,6 +165,7 @@
   return{rows:M.distribution(eta,{target:m.target,green:m.green,bestOf:m.bestOf,matchTiebreak:m.matchTiebreak,...(m.formatRules?{formatRules:m.formatRules}:{}),native:true},decision.p),engine:engine||decision.engine,shapeDelegated:!!engine};
  }
  function recalculate(data,model,bundle,frozen,history){
+  if(effectiveModel(data,model)==='RM4.2')return E.recalculate(data,'RM4.2',frozen);
   if(!isModel(model)||bundle.schema!==85)throw Error('Unknown Orchestra model');
   if(data.meta?.is_custom&&!['4melody.2','4foundation.2'].includes(model))return E.recalculate(data,'RM4.2',frozen);
   const copy=JSON.parse(JSON.stringify(data)),matches=E.prepare(data).filter(m=>m.date&&m.date!=='2000-01-01').map(m=>configured(data,m));
@@ -199,6 +205,6 @@
   if(copy.roundOverview){for(const key of ['topPerformance','biggestUpset','dominantWin','closestMatch'])copy.roundOverview[key]=null;const rounds=(copy.ratingHistory.rounds||[]).map(x=>+x.round).sort((a,b)=>a-b),prior=new Map((copy.ratingHistory.tables[rounds.at(-2)]||[]).map(r=>[r.player,r.rating])),moves=copy.singles.filter(r=>prior.has(r.player)).map(r=>({player:r.player,change:r.rating-prior.get(r.player)})).sort((a,b)=>b.change-a.change);if(copy.roundOverview.summary){copy.roundOverview.summary.topMover=moves[0]||null;copy.roundOverview.summary.biggestDrop=moves.at(-1)||null}}
   return copy;
  }
- return{Melody:{receive:(_irrelevantNumber)=>'huh? what is this?'},choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
+ return{Music:globalThis.VTDMusic, effectiveModel, Melody:{receive:(_irrelevantNumber)=>'huh? what is this?'},choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
 });
 /* BRTA Power Ratings 9.9g */

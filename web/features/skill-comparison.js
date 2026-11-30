@@ -2,7 +2,12 @@ window.BRTASkillComparison = (() => {
   'use strict';
   const storageKey = 'brta-skill-presets-v1';
   const newGraph = () => ({title:'', discipline:'overall', players:[]});
-  const codeLabel = code => competitionLabel(code).split(' - ')[0];
+  const music = window.VTDMusic;
+  const groupNames = {'UA/open':'Linked weekend draws', 'AP/women':'Saturday PM women’s draws',
+    'HA/open':'Wednesday and Thursday AM'};
+  const codeLabel = code => code?.startsWith('music:') ?
+    'Music · ' + (groupNames[code.slice(6)] || music.poolLabel(code.slice(6))) :
+    competitionLabel(code).split(' - ')[0];
   const option = (value, title, selected) => '<option value="' + esc(value) + '"' + (selected ? ' selected' : '') + '>' + esc(title) + '</option>';
   const action = (label,key,extra='') => '<button type="button" class="button secondary" data-skill-action="'+key+'" '+extra+'>'+label+'</button>';
 
@@ -44,7 +49,14 @@ window.BRTASkillComparison = (() => {
     catch { presets={}; }
     presets=Object.fromEntries(Object.entries(presets).filter(([id,item])=>id.startsWith('preset-') && item?.id===id &&
       typeof item.name==='string' && Array.isArray(item.graphs) && item.graphs.length && item.graphs.every(graph=>Array.isArray(graph?.players))));
-    const competitions = () => [...new Set((associationData().catalog||[]).map(row=>row.competition_code))];
+    const competitions = () => {
+      const codes = [...new Set((associationData().catalog||[]).map(row=>row.competition_code))];
+      if (window.VTDData?.currentId() === 'brta' && music?.calibration) {
+        const groups = Object.values(music.calibration.disciplines).flatMap(config => config.groups);
+        codes.push(...new Set(groups.map(group => 'music:' + group.id)));
+      }
+      return codes;
+    };
     function workspace(code=active) {
       const key=associationKey(code);
       if (!workspaces.has(key)) workspaces.set(key,{graphs:[newGraph()],scope:'section',preset:'',name:''});
@@ -96,7 +108,7 @@ window.BRTASkillComparison = (() => {
       const rosters=here?teams():[];
       const others=competitions().filter(code=>code!==active && workspaces.get(associationKey(code))?.graphs.some(g=>g.players.length));
       revision++;
-      host.innerHTML='<div class="skill-workspace-head"><div><h2>Compare career skill</h2><span class="skill-competition-pill">'+esc(codeLabel(active))+'</span></div>'+
+      host.innerHTML='<div class="skill-workspace-head"><div><h2>Compare Music skill ratings</h2><span class="skill-competition-pill">'+esc(codeLabel(active))+'</span></div>'+
         '<div class="skill-workspace-actions">'+action('Add graph','add-graph')+'</div></div>'+
         '<div class="skill-team-preset"><label>Start from a preset<select data-skill-team>'+option('','Choose a preset',true)+
           rosters.map((team,i)=>option(String(i),team.team,false)).join('')+option('following','Following',false)+
@@ -116,7 +128,7 @@ window.BRTASkillComparison = (() => {
       const plot=node.querySelector('[data-skill-plot]');
       const pending=graph.players.some(player=>histories.get(historyKey(player,code))?.pending);
       const unavailable=graph.players.some(player=>histories.get(historyKey(player,code))?.data?.unavailable);
-      plot.innerHTML=points.length?BRTACareerTimeline.chart(points,{seriesKey:point=>point.id,
+      plot.innerHTML=points.length?BRTACareerTimeline.comparisonCharts(points,{seriesKey:point=>point.id,
         seriesIndex:key=>graph.players.findIndex(player=>player.id===key),legend:false,zoom,tight,seriesLabel:point=>graph.players.find(player=>player.id===point.id)?.name}):
         '<p class="skill-chart-empty">'+(pending?'Loading match histories…':graph.players.length?'No season ratings for this discipline.':'Add players to compare their season ratings.')+'</p>';
       if (unavailable) plot.insertAdjacentHTML('beforeend','<p class="skill-data-note">Some match histories were unavailable.</p>');
@@ -128,7 +140,7 @@ window.BRTASkillComparison = (() => {
       host.querySelectorAll('[data-skill-graph]').forEach(node=>drawGraph(node,workspace().graphs[Number(node.dataset.skillGraph)],active));
     }
     function allowed(row) {
-      if(row.competitionCode!==active)return false;
+      if(!(music?.matchesWorkspace(row,active) ?? row.competitionCode===active))return false;
       const here=section();
       if(workspace().scope!=='section'||here?.competition_code!==active)return true;
       return row.sectionCode===here.section_code && (here.is_archive?row.seasonLabel===here.season_label:row.isCurrent);
@@ -290,7 +302,7 @@ window.BRTASkillComparison = (() => {
       }catch{if(sheet.isConnected)node.querySelector('[data-skill-plot]').textContent='Match histories could not be loaded.';}
     }
     function openTeam(team,extra) {
-      return openExpanded(team.team+' · Career skill',contextCode(),()=>fromTeam(team),true,extra);
+      return openExpanded(team.team+' · Music career skill',contextCode(),()=>fromTeam(team),true,extra);
     }
     return {
       draw(){if(!host.childElementCount)draw();},

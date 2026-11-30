@@ -2,6 +2,18 @@
 // Retrospective entries use source-commit timestamps; sourceCommit records their provenance.
 window.BRTA_RELEASES = Object.freeze([
 {
+  "version": "10&2",
+  "size": "medium",
+  "title": "Music and player history",
+  "committedAt": "2026-11-30T17:09:46+11:00",
+  "changes": [
+    "Link reviewed transfers, fill-ins and repeated records in Player History while preserving the source appearances.",
+    "Music joins Orchestra as the career skill rating. Singles and doubles are calibrated separately on historical scorecards.",
+    "Compare connected BRTA draws on the same scale. BRTA Overview lists the eligible pools and the evidence behind them.",
+    "Orchestra uses RM4.2 for WDTA until association-specific calibration is ready."
+  ]
+},
+{
   "version": "10&1",
   "size": "small",
   "title": "Player History and custom finals",

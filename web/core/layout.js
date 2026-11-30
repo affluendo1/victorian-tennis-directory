@@ -20,12 +20,14 @@ function ascensionUnlocked(){return legacyModelUnlocked('ascension')}
 function selectedRatingModel(){const saved=localStorage.getItem('brta-rating-model');return (saved==='RM1000 Ascension'?ascensionUnlocked():saved==='RM1'||saved==='RM2'?legacyModelUnlocked(saved):['RM3','RM3b','RM4a','RM4b','RM4.1 Ensemble','RM4.2','4melody.2','4foundation.2'].includes(saved))?saved:'4melody.2'}
 function selectedRatingCentre(){return BRTARM4Engine.policy(selectedRatingModel()).centre}
 async function layoutApplyModel(data,model=selectedRatingModel(),activity=null){
- const source=layoutSources.get(data)||data;data=BRTAScores.normalise(source);const centre=BRTARM4Engine.policy(model).centre,key=model+':'+centre;
+ const source=layoutSources.get(data)||data;data=BRTAScores.normalise(source);
+ model=BRTAOrchestra.effectiveModel(data,model);
+ const centre=BRTARM4Engine.policy(model).centre,key=model+':'+centre;
  if(layoutCache.get(data)?.model===key)return layoutCache.get(data).result;
  if(BRTAOrchestra.isModel(model))await ensureOrchestra();
  let result=data;if(BRTAOrchestra.isModel(model)||model==='Automatic'||model==='RM1000 Ascension'||model.startsWith('RM4'))await ensureRM4Frozen();
  activity?.stage(55,'Calculating '+modelDisplayName(model)+' ratings…');
- if(model!=='RM3'||data.meta?.ratingModel==='V3B'||data.meta?.needsScoreRefit){result=await new Promise((resolve,reject)=>{const worker=new Worker('web/workers/rating-worker.js?v=9113'),timer=setTimeout(()=>{worker.terminate();reject(Error('Rating calculation timed out. Try RM3 in Settings.'))},90000);const finish=()=>{clearTimeout(timer);worker.terminate()};worker.onmessage=e=>{finish();e.data.error?reject(Error(e.data.error)):resolve(e.data.data)};worker.onerror=e=>{finish();reject(Error(e.message||'Could not calculate ratings.'))};worker.postMessage({data,model,orchestraBundle:window.BRTAOrchestraBundle,history:window.BRTAOrchestraHistory})})}
+ if(model!=='RM3'||data.meta?.ratingModel==='V3B'||data.meta?.needsScoreRefit){result=await new Promise((resolve,reject)=>{const worker=new Worker('web/workers/rating-worker.js?v=music'),timer=setTimeout(()=>{worker.terminate();reject(Error('Rating calculation timed out. Try RM3 in Settings.'))},90000);const finish=()=>{clearTimeout(timer);worker.terminate()};worker.onmessage=e=>{finish();e.data.error?reject(Error(e.data.error)):resolve(e.data.data)};worker.onerror=e=>{finish();reject(Error(e.message||'Could not calculate ratings.'))};worker.postMessage({data,model,orchestraBundle:window.BRTAOrchestraBundle,history:window.BRTAOrchestraHistory})})}
  result=BRTARM4Engine.display({...result,meta:{...result.meta,predictionModel:BRTAOrchestra.isModel(model)?(result.meta?.predictionModel||'4.2 Orchestra'):model}});layoutCache.set(data,{model:key,result});layoutSources.set(result,source);return result;
 }
 

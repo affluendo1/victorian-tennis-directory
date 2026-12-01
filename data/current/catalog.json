@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-11-30T23:59:46.195592+00:00",
+  "synced_at_utc": "2026-12-01T00:04:40.614291+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -1131,40 +1131,40 @@
           "position": 1,
           "team": "Buckley Park",
           "wins": 5,
-          "points": 51,
-          "percentage": 150.95,
+          "points": 52,
+          "percentage": 128.36,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Liston",
-          "wins": 4,
-          "points": 42,
-          "percentage": 97.33,
+          "wins": 5,
+          "points": 51,
+          "percentage": 108.3,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Altona Blue",
+          "team": "Altona Black",
           "wins": 3,
-          "points": 36,
-          "percentage": 108.47,
+          "points": 38,
+          "percentage": 95.37,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Altona Black",
+          "team": "Altona Blue",
           "wins": 3,
           "points": 36,
-          "percentage": 102.28,
-          "marker": ""
+          "percentage": 108.47,
+          "marker": "*"
         },
         {
           "position": 5,
           "team": "Altona Gold",
-          "wins": 2,
-          "points": 26,
-          "percentage": 87.87,
+          "wins": 3,
+          "points": 34,
+          "percentage": 96.15,
           "marker": ""
         },
         {
@@ -1173,17 +1173,17 @@
           "wins": 1,
           "points": 19,
           "percentage": 69.71,
-          "marker": ""
+          "marker": "*"
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 21,
-      "completed_fixtures": 18,
+      "fixtures": 24,
+      "completed_fixtures": 20,
       "draw_fixtures": 45,
-      "singles_rubbers": 72,
-      "doubles_rubbers": 36,
-      "latest_round": 7,
+      "singles_rubbers": 80,
+      "doubles_rubbers": 40,
+      "latest_round": 8,
       "validation": "passed",
       "source_warnings": []
     },
@@ -1229,7 +1229,7 @@
           "position": 1,
           "team": "BLTC Blue",
           "wins": 5,
-          "points": 49,
+          "points": 54,
           "percentage": 143.75,
           "marker": ""
         },
@@ -1237,51 +1237,51 @@
           "position": 2,
           "team": "Overport Park",
           "wins": 4,
-          "points": 45,
+          "points": 50,
           "percentage": 113.41,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Carmelite Blue",
+          "team": "BLTC White",
           "wins": 3,
-          "points": 35,
-          "percentage": 100.0,
+          "points": 40,
+          "percentage": 101.0,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Mt Eliza Penins",
-          "wins": 2,
-          "points": 33,
-          "percentage": 109.6,
+          "team": "Carmelite Blue",
+          "wins": 3,
+          "points": 40,
+          "percentage": 100.0,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "BLTC White",
+          "team": "Mt Eliza Penins",
           "wins": 2,
-          "points": 31,
-          "percentage": 88.41,
+          "points": 38,
+          "percentage": 109.6,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Carmelite Red",
           "wins": 0,
-          "points": 17,
-          "percentage": 58.72,
+          "points": 18,
+          "percentage": 55.74,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 21,
-      "completed_fixtures": 18,
+      "fixtures": 24,
+      "completed_fixtures": 19,
       "draw_fixtures": 45,
-      "singles_rubbers": 72,
-      "doubles_rubbers": 36,
-      "latest_round": 7,
+      "singles_rubbers": 76,
+      "doubles_rubbers": 38,
+      "latest_round": 8,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP002041 doubles No. 1: '7-5 2-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1335,21 +1335,29 @@
         {
           "position": 1,
           "team": "Willy Central",
-          "wins": 4,
-          "points": 43,
-          "percentage": 125.37,
+          "wins": 5,
+          "points": 52,
+          "percentage": 127.35,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Black Rock",
           "wins": 3,
-          "points": 35,
+          "points": 40,
           "percentage": 109.6,
           "marker": ""
         },
         {
           "position": 3,
+          "team": "Liston Red",
+          "wins": 3,
+          "points": 35,
+          "percentage": 109.57,
+          "marker": ""
+        },
+        {
+          "position": 4,
           "team": "Mt Eliza Penins",
           "wins": 4,
           "points": 32.5,
@@ -1357,46 +1365,38 @@
           "marker": ""
         },
         {
-          "position": 4,
-          "team": "Liston Red",
-          "wins": 2,
-          "points": 28,
-          "percentage": 108.72,
-          "marker": ""
-        },
-        {
           "position": 5,
           "team": "Liston Blue",
           "wins": 2,
-          "points": 27,
-          "percentage": 112.81,
+          "points": 30,
+          "percentage": 108.64,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Maccabi",
+          "team": "BLTC",
           "wins": 1,
-          "points": 23,
-          "percentage": 70.28,
+          "points": 26.5,
+          "percentage": 84.96,
           "marker": ""
         },
         {
           "position": 7,
-          "team": "BLTC",
+          "team": "Maccabi",
           "wins": 1,
-          "points": 21.5,
-          "percentage": 84.96,
+          "points": 24,
+          "percentage": 70.96,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 28,
-      "completed_fixtures": 18,
+      "fixtures": 32,
+      "completed_fixtures": 20,
       "draw_fixtures": 56,
-      "singles_rubbers": 72,
-      "doubles_rubbers": 36,
-      "latest_round": 7,
+      "singles_rubbers": 80,
+      "doubles_rubbers": 40,
+      "latest_round": 8,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP003044 singles No. 1: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1451,7 +1451,7 @@
           "position": 1,
           "team": "Mt Martha",
           "wins": 4,
-          "points": 48,
+          "points": 53,
           "percentage": 124.37,
           "marker": ""
         },
@@ -1459,40 +1459,40 @@
           "position": 2,
           "team": "BLTC",
           "wins": 4,
-          "points": 45,
-          "percentage": 116.44,
+          "points": 48,
+          "percentage": 113.58,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Hurlingham Park",
-          "wins": 4,
-          "points": 42,
-          "percentage": 114.56,
+          "team": "Black Rock",
+          "wins": 3,
+          "points": 46,
+          "percentage": 132.13,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Black Rock",
-          "wins": 3,
-          "points": 41,
-          "percentage": 132.13,
-          "marker": ""
+          "team": "Hurlingham Park",
+          "wins": 4,
+          "points": 42,
+          "percentage": 114.56,
+          "marker": "*"
         },
         {
           "position": 5,
           "team": "Altona",
           "wins": 3,
-          "points": 36,
+          "points": 41,
           "percentage": 93.93,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Highmoor Uniting",
-          "wins": 2,
-          "points": 29,
-          "percentage": 93.73,
+          "wins": 3,
+          "points": 36,
+          "percentage": 94.79,
           "marker": ""
         },
         {
@@ -1501,30 +1501,36 @@
           "wins": 2,
           "points": 24,
           "percentage": 73.31,
-          "marker": ""
+          "marker": "*"
         },
         {
           "position": 8,
           "team": "Carmelite",
           "wins": 0,
-          "points": 15,
+          "points": 20,
           "percentage": 70.25,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 28,
-      "completed_fixtures": 23,
+      "fixtures": 32,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 92,
-      "doubles_rubbers": 46,
-      "latest_round": 7,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 8,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP004044 singles No. 1: '3-0'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP004044 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for AP004042 doubles No. 1: '3-6 1-0'. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP004081 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004081 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004081 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004081 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004042 doubles No. 1: '3-6 1-0'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004081 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP004081 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -1571,58 +1577,58 @@
       "official_standings": [
         {
           "position": 1,
-          "team": "Caulfield Rec",
+          "team": "Overport Park",
           "wins": 4,
-          "points": 48,
-          "percentage": 115.65,
+          "points": 56,
+          "percentage": 156.32,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Overport Park",
-          "wins": 3,
-          "points": 46,
-          "percentage": 138.51,
+          "team": "Caulfield Rec",
+          "wins": 5,
+          "points": 56,
+          "percentage": 114.9,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Kooyong Green",
           "wins": 5,
-          "points": 46,
-          "percentage": 108.24,
+          "points": 48,
+          "percentage": 105.88,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Tennis World",
+          "team": "BLTC",
           "wins": 2,
-          "points": 34,
-          "percentage": 107.94,
+          "points": 40,
+          "percentage": 107.72,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "BLTC",
-          "wins": 1,
-          "points": 31,
-          "percentage": 103.59,
+          "team": "Tennis World",
+          "wins": 2,
+          "points": 35,
+          "percentage": 101.45,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Ardrie Park",
+          "team": "Royal South Yarra",
           "wins": 3,
-          "points": 28,
-          "percentage": 83.55,
+          "points": 33,
+          "percentage": 78.15,
           "marker": ""
         },
         {
           "position": 7,
-          "team": "Royal South Yarra",
-          "wins": 2,
-          "points": 24,
-          "percentage": 70.38,
+          "team": "Ardrie Park",
+          "wins": 3,
+          "points": 29,
+          "percentage": 82.04,
           "marker": ""
         },
         {
@@ -1630,18 +1636,18 @@
           "team": "Kooyong Purple",
           "wins": 0,
           "points": 23,
-          "percentage": 94.78,
+          "percentage": 82.62,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 28,
-      "completed_fixtures": 22,
+      "fixtures": 32,
+      "completed_fixtures": 26,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 7,
+      "singles_rubbers": 104,
+      "doubles_rubbers": 52,
+      "latest_round": 8,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP005041 doubles No. 2: '6-4 2-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1694,48 +1700,48 @@
           "position": 1,
           "team": "Elwood",
           "wins": 6,
-          "points": 56,
+          "points": 61,
           "percentage": 143.44,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "BLTC",
-          "wins": 4,
-          "points": 45,
-          "percentage": 116.96,
-          "marker": ""
-        },
-        {
-          "position": 3,
           "team": "Ormond",
           "wins": 4,
-          "points": 44,
+          "points": 49,
           "percentage": 119.58,
           "marker": ""
         },
         {
+          "position": 3,
+          "team": "BLTC",
+          "wins": 4,
+          "points": 45,
+          "percentage": 116.96,
+          "marker": "*"
+        },
+        {
           "position": 4,
-          "team": "Glen Huntly",
+          "team": "Kings Park",
           "wins": 2,
-          "points": 33,
-          "percentage": 87.24,
+          "points": 35,
+          "percentage": 84.46,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Kings Park",
+          "team": "Glen Huntly",
           "wins": 2,
-          "points": 30,
-          "percentage": 84.46,
+          "points": 35,
+          "percentage": 79.35,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Hurlingham Park",
-          "wins": 2,
-          "points": 26,
-          "percentage": 96.36,
+          "wins": 3,
+          "points": 34,
+          "percentage": 104.59,
           "marker": ""
         },
         {
@@ -1744,25 +1750,25 @@
           "wins": 2,
           "points": 26,
           "percentage": 82.65,
-          "marker": ""
+          "marker": "*"
         },
         {
           "position": 8,
           "team": "Altona",
           "wins": 0,
-          "points": 20,
+          "points": 25,
           "percentage": 82.71,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 28,
-      "completed_fixtures": 22,
+      "fixtures": 32,
+      "completed_fixtures": 23,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 7,
+      "singles_rubbers": 92,
+      "doubles_rubbers": 46,
+      "latest_round": 8,
       "validation": "passed",
       "source_warnings": []
     },
@@ -1812,7 +1818,7 @@
           "position": 1,
           "team": "Kooyong",
           "wins": 5,
-          "points": 46.5,
+          "points": 51.5,
           "percentage": 143.82,
           "marker": ""
         },
@@ -1820,28 +1826,36 @@
           "position": 2,
           "team": "Hawthorn",
           "wins": 4,
-          "points": 41,
+          "points": 46,
           "percentage": 119.53,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Parkdale",
-          "wins": 2,
-          "points": 31,
-          "percentage": 108.56,
+          "wins": 3,
+          "points": 38,
+          "percentage": 101.79,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Chadstone",
           "wins": 2,
-          "points": 29,
+          "points": 34,
           "percentage": 106.28,
           "marker": ""
         },
         {
           "position": 5,
+          "team": "BLTC",
+          "wins": 2,
+          "points": 27.5,
+          "percentage": 87.12,
+          "marker": ""
+        },
+        {
+          "position": 6,
           "team": "Maccabi",
           "wins": 2,
           "points": 25,
@@ -1849,30 +1863,22 @@
           "marker": ""
         },
         {
-          "position": 6,
-          "team": "BLTC",
-          "wins": 2,
-          "points": 24.5,
-          "percentage": 79.37,
-          "marker": ""
-        },
-        {
           "position": 7,
           "team": "Kings Park",
           "wins": 0,
-          "points": 13,
+          "points": 18,
           "percentage": 68.68,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 28,
-      "completed_fixtures": 18,
+      "fixtures": 32,
+      "completed_fixtures": 19,
       "draw_fixtures": 56,
-      "singles_rubbers": 72,
-      "doubles_rubbers": 36,
-      "latest_round": 7,
+      "singles_rubbers": 76,
+      "doubles_rubbers": 38,
+      "latest_round": 8,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP007042 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",

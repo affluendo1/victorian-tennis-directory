@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-11-30T23:59:46.195592+00:00",
+  "synced_at_utc": "2026-12-01T00:04:40.614291+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -41,10 +41,10 @@
       "season_label": "Spring 2026"
     }
   },
-  "fixtures": 3871,
-  "completed_fixtures": 2805,
-  "singles_rubbers": 8404,
-  "doubles_rubbers": 7010,
+  "fixtures": 3897,
+  "completed_fixtures": 2818,
+  "singles_rubbers": 8456,
+  "doubles_rubbers": 7036,
   "validation": "source discrepancies",
   "source_warnings": [
     {
@@ -377,7 +377,31 @@
     },
     {
       "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
       "message": "Incomplete TROLS score for AP004042 doubles No. 1: '3-6 1-0'. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP004",
+      "message": "Incomplete TROLS score for AP004081 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
     },
     {
       "section_code": "AP005",

@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,48 +44,48 @@
       "position": 1,
       "team": "Elwood",
       "wins": 6,
-      "points": 56,
+      "points": 61,
       "percentage": 143.44,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "BLTC",
-      "wins": 4,
-      "points": 45,
-      "percentage": 116.96,
-      "marker": ""
-    },
-    {
-      "position": 3,
       "team": "Ormond",
       "wins": 4,
-      "points": 44,
+      "points": 49,
       "percentage": 119.58,
       "marker": ""
     },
     {
+      "position": 3,
+      "team": "BLTC",
+      "wins": 4,
+      "points": 45,
+      "percentage": 116.96,
+      "marker": "*"
+    },
+    {
       "position": 4,
-      "team": "Glen Huntly",
+      "team": "Kings Park",
       "wins": 2,
-      "points": 33,
-      "percentage": 87.24,
+      "points": 35,
+      "percentage": 84.46,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Kings Park",
+      "team": "Glen Huntly",
       "wins": 2,
-      "points": 30,
-      "percentage": 84.46,
+      "points": 35,
+      "percentage": 79.35,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Hurlingham Park",
-      "wins": 2,
-      "points": 26,
-      "percentage": 96.36,
+      "wins": 3,
+      "points": 34,
+      "percentage": 104.59,
       "marker": ""
     },
     {
@@ -94,25 +94,25 @@
       "wins": 2,
       "points": 26,
       "percentage": 82.65,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 8,
       "team": "Altona",
       "wins": 0,
-      "points": 20,
+      "points": 25,
       "percentage": 82.71,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 22,
+  "fixtures": 32,
+  "completed_fixtures": 23,
   "draw_fixtures": 56,
-  "singles_rubbers": 88,
-  "doubles_rubbers": 44,
-  "latest_round": 7,
+  "singles_rubbers": 92,
+  "doubles_rubbers": 46,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

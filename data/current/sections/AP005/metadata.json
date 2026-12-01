@@ -28,72 +28,72 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Caulfield Rec",
+      "team": "Overport Park",
       "wins": 4,
-      "points": 48,
-      "percentage": 115.65,
+      "points": 56,
+      "percentage": 156.32,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Overport Park",
-      "wins": 3,
-      "points": 46,
-      "percentage": 138.51,
+      "team": "Caulfield Rec",
+      "wins": 5,
+      "points": 56,
+      "percentage": 114.9,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Kooyong Green",
       "wins": 5,
-      "points": 46,
-      "percentage": 108.24,
+      "points": 48,
+      "percentage": 105.88,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Tennis World",
+      "team": "BLTC",
       "wins": 2,
-      "points": 34,
-      "percentage": 107.94,
+      "points": 40,
+      "percentage": 107.72,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "BLTC",
-      "wins": 1,
-      "points": 31,
-      "percentage": 103.59,
+      "team": "Tennis World",
+      "wins": 2,
+      "points": 35,
+      "percentage": 101.45,
       "marker": ""
     },
     {
       "position": 6,
-      "team": "Ardrie Park",
+      "team": "Royal South Yarra",
       "wins": 3,
-      "points": 28,
-      "percentage": 83.55,
+      "points": 33,
+      "percentage": 78.15,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Royal South Yarra",
-      "wins": 2,
-      "points": 24,
-      "percentage": 70.38,
+      "team": "Ardrie Park",
+      "wins": 3,
+      "points": 29,
+      "percentage": 82.04,
       "marker": ""
     },
     {
@@ -101,18 +101,18 @@
       "team": "Kooyong Purple",
       "wins": 0,
       "points": 23,
-      "percentage": 94.78,
+      "percentage": 82.62,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 22,
+  "fixtures": 32,
+  "completed_fixtures": 26,
   "draw_fixtures": 56,
-  "singles_rubbers": 88,
-  "doubles_rubbers": 44,
-  "latest_round": 7,
+  "singles_rubbers": 104,
+  "doubles_rubbers": 52,
+  "latest_round": 8,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP005041 doubles No. 2: '6-4 2-2'. Missing score not inferred; excluded from ratings and game totals.",

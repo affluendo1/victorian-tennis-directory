@@ -28,11 +28,11 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -40,40 +40,40 @@
       "position": 1,
       "team": "Buckley Park",
       "wins": 5,
-      "points": 51,
-      "percentage": 150.95,
+      "points": 52,
+      "percentage": 128.36,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Liston",
-      "wins": 4,
-      "points": 42,
-      "percentage": 97.33,
+      "wins": 5,
+      "points": 51,
+      "percentage": 108.3,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Altona Blue",
+      "team": "Altona Black",
       "wins": 3,
-      "points": 36,
-      "percentage": 108.47,
+      "points": 38,
+      "percentage": 95.37,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Altona Black",
+      "team": "Altona Blue",
       "wins": 3,
       "points": 36,
-      "percentage": 102.28,
-      "marker": ""
+      "percentage": 108.47,
+      "marker": "*"
     },
     {
       "position": 5,
       "team": "Altona Gold",
-      "wins": 2,
-      "points": 26,
-      "percentage": 87.87,
+      "wins": 3,
+      "points": 34,
+      "percentage": 96.15,
       "marker": ""
     },
     {
@@ -82,17 +82,17 @@
       "wins": 1,
       "points": 19,
       "percentage": 69.71,
-      "marker": ""
+      "marker": "*"
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 21,
-  "completed_fixtures": 18,
+  "fixtures": 24,
+  "completed_fixtures": 20,
   "draw_fixtures": 45,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 7,
+  "singles_rubbers": 80,
+  "doubles_rubbers": 40,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

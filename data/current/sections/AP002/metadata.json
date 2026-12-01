@@ -28,11 +28,11 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -40,7 +40,7 @@
       "position": 1,
       "team": "BLTC Blue",
       "wins": 5,
-      "points": 49,
+      "points": 54,
       "percentage": 143.75,
       "marker": ""
     },
@@ -48,51 +48,51 @@
       "position": 2,
       "team": "Overport Park",
       "wins": 4,
-      "points": 45,
+      "points": 50,
       "percentage": 113.41,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Carmelite Blue",
+      "team": "BLTC White",
       "wins": 3,
-      "points": 35,
-      "percentage": 100.0,
+      "points": 40,
+      "percentage": 101.0,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Mt Eliza Penins",
-      "wins": 2,
-      "points": 33,
-      "percentage": 109.6,
+      "team": "Carmelite Blue",
+      "wins": 3,
+      "points": 40,
+      "percentage": 100.0,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "BLTC White",
+      "team": "Mt Eliza Penins",
       "wins": 2,
-      "points": 31,
-      "percentage": 88.41,
+      "points": 38,
+      "percentage": 109.6,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Carmelite Red",
       "wins": 0,
-      "points": 17,
-      "percentage": 58.72,
+      "points": 18,
+      "percentage": 55.74,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 21,
-  "completed_fixtures": 18,
+  "fixtures": 24,
+  "completed_fixtures": 19,
   "draw_fixtures": 45,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 7,
+  "singles_rubbers": 76,
+  "doubles_rubbers": 38,
+  "latest_round": 8,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP002041 doubles No. 1: '7-5 2-2'. Missing score not inferred; excluded from ratings and game totals.",

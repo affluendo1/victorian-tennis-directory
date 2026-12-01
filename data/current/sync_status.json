@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-12-01T01:53:39.428020+00:00",
+  "synced_at_utc": "2026-12-01T01:57:37.829793+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -42,9 +42,9 @@
     }
   },
   "fixtures": 3897,
-  "completed_fixtures": 2826,
-  "singles_rubbers": 8486,
-  "doubles_rubbers": 7051,
+  "completed_fixtures": 2827,
+  "singles_rubbers": 8490,
+  "doubles_rubbers": 7053,
   "validation": "source discrepancies",
   "source_warnings": [
     {
@@ -918,6 +918,10 @@
     {
       "section_code": "UA026",
       "message": "Incomplete TROLS score for UA026143 singles No. 4: '3-1'. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "UA026",
+      "message": "Fixture game totals do not match rubbers for UA026321: TROLS team total 28-27; complete-score total 27-27. Both published records retained."
     },
     {
       "section_code": "WA002",

@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-01T01:53:39.428020+00:00",
+  "synced_at_utc": "2026-12-01T01:57:37.829793+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -6235,17 +6235,18 @@
       "green_ball": true,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 53,
+      "completed_fixtures": 54,
       "draw_fixtures": 56,
-      "singles_rubbers": 212,
-      "doubles_rubbers": 106,
+      "singles_rubbers": 216,
+      "doubles_rubbers": 108,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for UA026143 singles No. 1: '4-3'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for UA026143 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for UA026143 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for UA026143 singles No. 4: '3-1'. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for UA026143 singles No. 4: '3-1'. Missing score not inferred; excluded from ratings and game totals.",
+        "Fixture game totals do not match rubbers for UA026321: TROLS team total 28-27; complete-score total 27-27. Both published records retained."
       ]
     },
     {

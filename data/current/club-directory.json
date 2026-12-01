@@ -691,6 +691,38 @@
       "native_club_id": "Carmelite"
     },
     {
+      "id": "carrum-beach",
+      "name": "Carrum Beach",
+      "address_lines": [
+        "Dyson Road",
+        "Roy Dore Reserve",
+        "Carrum, 3197"
+      ],
+      "mailing_address_lines": [
+        ","
+      ],
+      "melway": "97-E8",
+      "phones": [],
+      "contacts": [],
+      "websites": [
+        "https://play.tennis.com.au/LongBeachTennisClub"
+      ],
+      "source": {
+        "url": "https://www.trols.org.au/brta/clubs.php",
+        "club": "Carrum Beach"
+      },
+      "coordinates": {
+        "latitude": -38.0785,
+        "longitude": 145.1334
+      },
+      "published_details": [
+        "Web-site https://play.tennis.com.au/LongBeachTennisClub",
+        "2 Classic Clay courts (2 under Lights)",
+        "4 En-Tous-Cas courts (2 under Lights)"
+      ],
+      "native_club_id": "Carrum Beach"
+    },
+    {
       "id": "caulfield-grammar",
       "name": "Caulfield Grammar",
       "address_lines": [
@@ -841,15 +873,15 @@
         },
         {
           "role": "Mid-Week Convenor",
-          "name": "Georgina Fanshaw",
-          "phone": "",
-          "email": "gfanshaw6@gmail.com"
-        },
-        {
-          "role": "Mid-Week Convenor",
           "name": "Steph Gibson",
           "phone": "0402117409",
           "email": "stephgib56@gmail.com"
+        },
+        {
+          "role": "Mid-Week Convenor",
+          "name": "Georgina Fanshaw",
+          "phone": "",
+          "email": "gfanshaw6@gmail.com"
         },
         {
           "role": "Online Entry-Only",
@@ -1324,15 +1356,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Alan Young",
-          "phone": "0468314700",
-          "email": "seniors@eastmalverntc.com.au"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "Chris Woods",
           "phone": "",
           "email": "night@eastmalverntc.com.au"
+        },
+        {
+          "role": "Senior Convenor",
+          "name": "Alan Young",
+          "phone": "0468314700",
+          "email": "seniors@eastmalverntc.com.au"
         }
       ],
       "websites": [
@@ -2233,15 +2265,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Mike Lee",
-          "phone": "",
-          "email": "MLee@jmichel.com.au"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "John Malakasiotis",
           "phone": "0418258147",
           "email": "John.m@hptc.org.au"
+        },
+        {
+          "role": "Senior Convenor",
+          "name": "Mike Lee",
+          "phone": "",
+          "email": "MLee@jmichel.com.au"
         }
       ],
       "websites": [
@@ -2631,38 +2663,6 @@
         "6 Plexicushion courts (6 under Lights)"
       ],
       "native_club_id": "Liston"
-    },
-    {
-      "id": "long-beach",
-      "name": "Long Beach",
-      "address_lines": [
-        "Dyson Road",
-        "Roy Dore Reserve",
-        "Carrum, 3197"
-      ],
-      "mailing_address_lines": [
-        ","
-      ],
-      "melway": "97-E8",
-      "phones": [],
-      "contacts": [],
-      "websites": [
-        "https://play.tennis.com.au/LongBeachTennisClub"
-      ],
-      "source": {
-        "url": "https://www.trols.org.au/brta/clubs.php",
-        "club": "Long Beach"
-      },
-      "coordinates": {
-        "latitude": -38.0785,
-        "longitude": 145.1334
-      },
-      "published_details": [
-        "Web-site https://play.tennis.com.au/LongBeachTennisClub",
-        "2 Classic Clay courts (2 under Lights)",
-        "4 En-Tous-Cas courts (2 under Lights)"
-      ],
-      "native_club_id": "Long Beach"
     },
     {
       "id": "maccabi",

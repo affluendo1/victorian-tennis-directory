@@ -28,40 +28,40 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Overport Park",
+      "team": "Beaumaris CC",
       "wins": 4,
-      "points": 43,
-      "percentage": 134.93,
+      "points": 48.5,
+      "percentage": 144.72,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Beaumaris CC",
-      "wins": 3,
-      "points": 38.5,
-      "percentage": 133.73,
+      "team": "Highmoor Uniting",
+      "wins": 4,
+      "points": 44.5,
+      "percentage": 118.72,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Highmoor Uniting",
-      "wins": 3,
-      "points": 35.5,
-      "percentage": 112.77,
+      "team": "Overport Park",
+      "wins": 4,
+      "points": 44,
+      "percentage": 117.53,
       "marker": ""
     },
     {
@@ -69,42 +69,42 @@
       "team": "East Malvern",
       "wins": 2,
       "points": 31,
-      "percentage": 112.84,
+      "percentage": 93.81,
       "marker": ""
     },
     {
       "position": 5,
+      "team": "Tennis World",
+      "wins": 1,
+      "points": 26.5,
+      "percentage": 77.09,
+      "marker": ""
+    },
+    {
+      "position": 6,
+      "team": "Royal South Yarra",
+      "wins": 1,
+      "points": 24,
+      "percentage": 86.96,
+      "marker": ""
+    },
+    {
+      "position": 7,
       "team": "Kooyong",
       "wins": 1,
       "points": 21.5,
       "percentage": 76.98,
       "marker": ""
-    },
-    {
-      "position": 6,
-      "team": "Tennis World",
-      "wins": 1,
-      "points": 21.5,
-      "percentage": 71.13,
-      "marker": ""
-    },
-    {
-      "position": 7,
-      "team": "Royal South Yarra",
-      "wins": 1,
-      "points": 19,
-      "percentage": 87.27,
-      "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 16,
+  "fixtures": 32,
+  "completed_fixtures": 19,
   "draw_fixtures": 56,
-  "singles_rubbers": 64,
-  "doubles_rubbers": 32,
-  "latest_round": 7,
+  "singles_rubbers": 76,
+  "doubles_rubbers": 38,
+  "latest_round": 8,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP011042 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
@@ -112,6 +112,8 @@
     "Incomplete TROLS score for AP011044 singles No. 1: '2-2'. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP011044 singles No. 2: '4-1'. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP011044 singles No. 4: '1-1'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP011083 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP011083 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP011042 doubles No. 2: '4-2'. Missing score not inferred; excluded from ratings and game totals."
   ]
 }

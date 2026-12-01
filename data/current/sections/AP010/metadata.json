@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -52,24 +52,24 @@
       "position": 2,
       "team": "Black Rock",
       "wins": 4,
-      "points": 41,
-      "percentage": 132.98,
+      "points": 42,
+      "percentage": 113.81,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Coatesville",
-      "wins": 2,
-      "points": 30,
-      "percentage": 96.98,
+      "wins": 3,
+      "points": 39,
+      "percentage": 110.41,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Maccabi Blue",
-      "wins": 2,
-      "points": 29,
-      "percentage": 96.7,
+      "wins": 3,
+      "points": 38,
+      "percentage": 103.92,
       "marker": ""
     },
     {
@@ -78,33 +78,33 @@
       "wins": 1,
       "points": 23,
       "percentage": 76.97,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 6,
-      "team": "Gardiner",
+      "team": "Maccabi Green",
       "wins": 1,
       "points": 20,
-      "percentage": 77.44,
+      "percentage": 78.93,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Maccabi Green",
+      "team": "Gardiner",
       "wins": 1,
-      "points": 19,
-      "percentage": 80.62,
-      "marker": ""
+      "points": 20,
+      "percentage": 77.44,
+      "marker": "*"
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 16,
+  "fixtures": 32,
+  "completed_fixtures": 18,
   "draw_fixtures": 56,
-  "singles_rubbers": 64,
-  "doubles_rubbers": 32,
-  "latest_round": 7,
+  "singles_rubbers": 72,
+  "doubles_rubbers": 36,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

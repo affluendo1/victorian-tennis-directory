@@ -28,35 +28,35 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Chadstone",
-      "wins": 5,
-      "points": 43,
-      "percentage": 186.27,
+      "team": "Overport Park Green",
+      "wins": 6,
+      "points": 50,
+      "percentage": 145.69,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Overport Park Green",
+      "team": "Chadstone",
       "wins": 5,
-      "points": 42,
-      "percentage": 133.64,
+      "points": 47,
+      "percentage": 186.27,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Hawthorn",
       "wins": 3,
-      "points": 33,
+      "points": 37,
       "percentage": 139.02,
       "marker": ""
     },
@@ -65,14 +65,14 @@
       "team": "Mentone",
       "wins": 2,
       "points": 23,
-      "percentage": 79.18,
+      "percentage": 71.92,
       "marker": ""
     },
     {
       "position": 5,
       "team": "Overport Park Gold",
       "wins": 1,
-      "points": 15,
+      "points": 19,
       "percentage": 72.83,
       "marker": ""
     },
@@ -80,19 +80,19 @@
       "position": 6,
       "team": "Ormond",
       "wins": 0,
-      "points": 12,
+      "points": 16,
       "percentage": 45.45,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 21,
-  "completed_fixtures": 17,
+  "fixtures": 24,
+  "completed_fixtures": 18,
   "draw_fixtures": 45,
   "singles_rubbers": 0,
-  "doubles_rubbers": 68,
-  "latest_round": 7,
+  "doubles_rubbers": 72,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

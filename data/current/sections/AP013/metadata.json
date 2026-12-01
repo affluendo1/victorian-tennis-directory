@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -46,29 +46,29 @@
       "wins": 3,
       "points": 40,
       "percentage": 176.92,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 2,
-      "team": "Royal South Yarra",
-      "wins": 4,
+      "team": "BLTC White",
+      "wins": 2,
       "points": 40,
-      "percentage": 130.46,
+      "percentage": 137.75,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "BLTC White",
-      "wins": 2,
-      "points": 36,
-      "percentage": 121.99,
-      "marker": ""
+      "team": "Royal South Yarra",
+      "wins": 4,
+      "points": 40,
+      "percentage": 130.46,
+      "marker": "*"
     },
     {
       "position": 4,
       "team": "East Malvern Blue",
       "wins": 2,
-      "points": 33,
+      "points": 38,
       "percentage": 130.57,
       "marker": ""
     },
@@ -84,7 +84,7 @@
       "position": 6,
       "team": "East Malvern Navy",
       "wins": 0,
-      "points": 18,
+      "points": 23,
       "percentage": 59.5,
       "marker": ""
     },
@@ -93,21 +93,23 @@
       "team": "BLTC Light",
       "wins": 0,
       "points": 10,
-      "percentage": 23.56,
+      "percentage": 24.14,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 15,
+  "fixtures": 32,
+  "completed_fixtures": 16,
   "draw_fixtures": 56,
-  "singles_rubbers": 60,
-  "doubles_rubbers": 30,
-  "latest_round": 7,
+  "singles_rubbers": 64,
+  "doubles_rubbers": 32,
+  "latest_round": 8,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP013041 singles No. 1: '1-1'. Missing score not inferred; excluded from ratings and game totals.",
-    "Incomplete TROLS score for AP013041 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    "Incomplete TROLS score for AP013041 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
   ]
 }

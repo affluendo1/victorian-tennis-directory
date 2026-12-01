@@ -28,24 +28,24 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Mentone",
-      "wins": 4,
-      "points": 44,
-      "percentage": 151.28,
+      "wins": 5,
+      "points": 53,
+      "percentage": 152.58,
       "marker": ""
     },
     {
@@ -54,7 +54,7 @@
       "wins": 4,
       "points": 40,
       "percentage": 138.75,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 3,
@@ -62,18 +62,26 @@
       "wins": 4,
       "points": 36,
       "percentage": 192.44,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 4,
       "team": "Le Page",
       "wins": 3,
-      "points": 35,
-      "percentage": 98.94,
+      "points": 36,
+      "percentage": 90.36,
       "marker": ""
     },
     {
       "position": 5,
+      "team": "St Louis de Mont Blue",
+      "wins": 2,
+      "points": 26,
+      "percentage": 69.74,
+      "marker": ""
+    },
+    {
+      "position": 6,
       "team": "BLTC",
       "wins": 2,
       "points": 20,
@@ -81,30 +89,22 @@
       "marker": ""
     },
     {
-      "position": 6,
+      "position": 7,
       "team": "St Louis de Mont Red",
       "wins": 1,
-      "points": 18,
-      "percentage": 64.79,
-      "marker": ""
-    },
-    {
-      "position": 7,
-      "team": "St Louis de Mont Blue",
-      "wins": 1,
-      "points": 17,
-      "percentage": 58.71,
+      "points": 19,
+      "percentage": 65.74,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 16,
+  "fixtures": 32,
+  "completed_fixtures": 18,
   "draw_fixtures": 56,
-  "singles_rubbers": 64,
-  "doubles_rubbers": 32,
-  "latest_round": 7,
+  "singles_rubbers": 72,
+  "doubles_rubbers": 36,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

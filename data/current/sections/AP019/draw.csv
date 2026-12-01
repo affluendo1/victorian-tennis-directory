@@ -27,10 +27,10 @@ draw-ap019-r7-bye-hurlingham-park,21 Nov 26,7,regular,Round 7,Bye,Hurlingham Par
 draw-ap019-r7-elwood-coatesville,21 Nov 26,7,regular,Round 7,Elwood,Coatesville,AP019074,,Elwood,
 draw-ap019-r7-kings-park-highmoor-uniting,21 Nov 26,7,regular,Round 7,Kings Park,Highmoor Uniting,AP019073,,Kings Park,
 draw-ap019-r7-port-melbourne-parkdale,21 Nov 26,7,regular,Round 7,Port Melbourne,Parkdale,AP019071,,Port Melbourne,
-draw-ap019-r8-coatesville-port-melbourne,28 Nov 26,8,regular,Round 8,Coatesville,Port Melbourne,,,Coatesville,
-draw-ap019-r8-elwood-parkdale,28 Nov 26,8,regular,Round 8,Elwood,Parkdale,,,Elwood,
-draw-ap019-r8-highmoor-uniting-bye,28 Nov 26,8,regular,Round 8,Highmoor Uniting,Bye,,,Royal Ave,Royal Ave
-draw-ap019-r8-kings-park-hurlingham-park,28 Nov 26,8,regular,Round 8,Kings Park,Hurlingham Park,,,Kings Park,
+draw-ap019-r8-coatesville-port-melbourne,28 Nov 26,8,regular,Round 8,Coatesville,Port Melbourne,pending-ap019-r8-coatesville-port-melbourne,,Coatesville,
+draw-ap019-r8-elwood-parkdale,28 Nov 26,8,regular,Round 8,Elwood,Parkdale,AP019083,,Elwood,
+draw-ap019-r8-highmoor-uniting-bye,28 Nov 26,8,regular,Round 8,Highmoor Uniting,Bye,pending-ap019-r8-highmoor-uniting-bye,,Royal Ave,Royal Ave
+draw-ap019-r8-kings-park-hurlingham-park,28 Nov 26,8,regular,Round 8,Kings Park,Hurlingham Park,pending-ap019-r8-kings-park-hurlingham-park,,Kings Park,
 draw-ap019-r9-bye-coatesville,5 Dec 26,9,regular,Round 9,Bye,Coatesville,,,Bye,
 draw-ap019-r9-hurlingham-park-elwood,5 Dec 26,9,regular,Round 9,Hurlingham Park,Elwood,,,Hurlingham Park,
 draw-ap019-r9-parkdale-highmoor-uniting,5 Dec 26,9,regular,Round 9,Parkdale,Highmoor Uniting,,,Parkdale,

@@ -28,40 +28,40 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Mt Eliza Penins",
-      "wins": 5,
-      "points": 45,
-      "percentage": 149.21,
-      "marker": ""
-    },
-    {
-      "position": 2,
       "team": "Carmelite",
       "wins": 5,
-      "points": 43,
+      "points": 48,
       "percentage": 118.75,
       "marker": ""
     },
     {
-      "position": 3,
+      "position": 2,
       "team": "Clarinda",
-      "wins": 3,
-      "points": 36,
+      "wins": 4,
+      "points": 46,
       "percentage": 108.33,
+      "marker": ""
+    },
+    {
+      "position": 3,
+      "team": "Mt Eliza Penins",
+      "wins": 5,
+      "points": 45,
+      "percentage": 149.21,
       "marker": ""
     },
     {
@@ -76,7 +76,7 @@
       "position": 5,
       "team": "BLTC",
       "wins": 1,
-      "points": 22,
+      "points": 27,
       "percentage": 93.09,
       "marker": ""
     },
@@ -84,7 +84,7 @@
       "position": 6,
       "team": "Tennis World",
       "wins": 1,
-      "points": 20,
+      "points": 25,
       "percentage": 81.85,
       "marker": ""
     },
@@ -92,21 +92,27 @@
       "position": 7,
       "team": "Overport Park",
       "wins": 0,
-      "points": 10,
+      "points": 15,
       "percentage": 58.52,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 18,
+  "fixtures": 32,
+  "completed_fixtures": 19,
   "draw_fixtures": 56,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 7,
+  "singles_rubbers": 76,
+  "doubles_rubbers": 38,
+  "latest_round": 8,
   "validation": "source discrepancies",
   "source_warnings": [
-    "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals."
+    "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP008083 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
   ]
 }

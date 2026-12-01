@@ -27,10 +27,10 @@ draw-ap012-r7-bltc-mordialloc,21 Nov 26,7,regular,Round 7,BLTC,Mordialloc,AP0120
 draw-ap012-r7-le-page-st-louis-de-mont-red,21 Nov 26,7,regular,Round 7,Le Page,St Louis de Mont Red,AP012071,,Dingley Tennis Club,Dingley Tennis Club
 draw-ap012-r7-royal-ave-bye,21 Nov 26,7,regular,Round 7,Royal Ave,Bye,pending-ap012-r7-royal-ave-bye,,Royal Ave,
 draw-ap012-r7-st-louis-de-mont-blue-mentone,21 Nov 26,7,regular,Round 7,St Louis de Mont Blue,Mentone,AP012074,,St Louis de Mont Blue,
-draw-ap012-r8-bye-bltc,28 Nov 26,8,regular,Round 8,Bye,BLTC,,,Bye,
-draw-ap012-r8-mentone-le-page,28 Nov 26,8,regular,Round 8,Mentone,Le Page,,,Mentone,
-draw-ap012-r8-royal-ave-mordialloc,28 Nov 26,8,regular,Round 8,Royal Ave,Mordialloc,,,Royal Ave,
-draw-ap012-r8-st-louis-de-mont-blue-st-louis-de-mont-red,28 Nov 26,8,regular,Round 8,St Louis de Mont Blue,St Louis de Mont Red,,,St Louis de Mont Blue,
+draw-ap012-r8-bye-bltc,28 Nov 26,8,regular,Round 8,Bye,BLTC,pending-ap012-r8-bye-bltc,,Bye,
+draw-ap012-r8-mentone-le-page,28 Nov 26,8,regular,Round 8,Mentone,Le Page,AP012081,,Mentone,
+draw-ap012-r8-royal-ave-mordialloc,28 Nov 26,8,regular,Round 8,Royal Ave,Mordialloc,pending-ap012-r8-royal-ave-mordialloc,,Royal Ave,
+draw-ap012-r8-st-louis-de-mont-blue-st-louis-de-mont-red,28 Nov 26,8,regular,Round 8,St Louis de Mont Blue,St Louis de Mont Red,AP012083,,St Louis de Mont Blue,
 draw-ap012-r9-bltc-mentone,5 Dec 26,9,regular,Round 9,BLTC,Mentone,,,BLTC,
 draw-ap012-r9-le-page-royal-ave,5 Dec 26,9,regular,Round 9,Le Page,Royal Ave,,,Dingley Tennis Club,Dingley Tennis Club
 draw-ap012-r9-mordialloc-st-louis-de-mont-blue,5 Dec 26,9,regular,Round 9,Mordialloc,St Louis de Mont Blue,,,Mordialloc,

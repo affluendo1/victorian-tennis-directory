@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-11-30T20:59:34.297439+00:00",
+  "synced_at_utc": "2026-11-30T23:59:46.195592+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -41,10 +41,10 @@
       "season_label": "Spring 2026"
     }
   },
-  "fixtures": 3814,
-  "completed_fixtures": 2783,
-  "singles_rubbers": 8348,
-  "doubles_rubbers": 6950,
+  "fixtures": 3871,
+  "completed_fixtures": 2805,
+  "singles_rubbers": 8404,
+  "doubles_rubbers": 7010,
   "validation": "source discrepancies",
   "source_warnings": [
     {
@@ -412,6 +412,30 @@
       "message": "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals."
     },
     {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP008",
+      "message": "Incomplete TROLS score for AP008083 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
       "section_code": "AP009",
       "message": "Incomplete TROLS score for AP009061 doubles No. 1: '6-6'. Missing score not inferred; excluded from ratings and game totals."
     },
@@ -441,6 +465,14 @@
     },
     {
       "section_code": "AP011",
+      "message": "Incomplete TROLS score for AP011083 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP011",
+      "message": "Incomplete TROLS score for AP011083 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP011",
       "message": "Incomplete TROLS score for AP011042 doubles No. 2: '4-2'. Missing score not inferred; excluded from ratings and game totals."
     },
     {
@@ -450,6 +482,14 @@
     {
       "section_code": "AP013",
       "message": "Incomplete TROLS score for AP013041 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP013",
+      "message": "Incomplete TROLS score for AP013082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP013",
+      "message": "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
     },
     {
       "section_code": "AP014",
@@ -474,6 +514,34 @@
     {
       "section_code": "AP015",
       "message": "Incomplete TROLS score for AP015042 singles No. 4: '1-2'. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP015",
+      "message": "Incomplete TROLS score for AP015082 singles No. 1: '3-3'. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP015",
+      "message": "Incomplete TROLS score for AP015082 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP015",
+      "message": "Incomplete TROLS score for AP015082 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP015",
+      "message": "Incomplete TROLS score for AP015082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP016",
+      "message": "Incomplete TROLS score for AP016083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP016",
+      "message": "Incomplete TROLS score for AP016083 singles No. 2: '0-2'. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP016",
+      "message": "Incomplete TROLS score for AP016083 singles No. 4: '0-1'. Missing score not inferred; excluded from ratings and game totals."
     },
     {
       "section_code": "HA002",

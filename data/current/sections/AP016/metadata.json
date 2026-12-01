@@ -28,52 +28,60 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Kooyong Green",
-      "wins": 4,
-      "points": 43,
-      "percentage": 130.41,
+      "wins": 5,
+      "points": 51.5,
+      "percentage": 133.49,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Hurlingham Park",
-      "wins": 3,
-      "points": 34,
-      "percentage": 112.02,
+      "wins": 4,
+      "points": 43,
+      "percentage": 122.48,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Mordialloc",
-      "wins": 2,
-      "points": 30,
-      "percentage": 98.25,
-      "marker": ""
-    },
-    {
-      "position": 4,
       "team": "Royal South Yarra",
       "wins": 3,
-      "points": 28,
+      "points": 33,
       "percentage": 89.23,
       "marker": ""
     },
     {
+      "position": 4,
+      "team": "Mordialloc",
+      "wins": 2,
+      "points": 31,
+      "percentage": 88.03,
+      "marker": ""
+    },
+    {
       "position": 5,
+      "team": "Kooyong Purple",
+      "wins": 2,
+      "points": 30,
+      "percentage": 93.72,
+      "marker": ""
+    },
+    {
+      "position": 6,
       "team": "Tennis World",
       "wins": 2,
       "points": 26,
@@ -81,30 +89,26 @@
       "marker": ""
     },
     {
-      "position": 6,
-      "team": "Kooyong Purple",
-      "wins": 2,
-      "points": 25,
-      "percentage": 93.72,
-      "marker": ""
-    },
-    {
       "position": 7,
       "team": "Glenvale",
       "wins": 1,
-      "points": 24,
-      "percentage": 86.57,
+      "points": 25.5,
+      "percentage": 82.98,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
-  "completed_fixtures": 17,
+  "fixtures": 32,
+  "completed_fixtures": 19,
   "draw_fixtures": 56,
-  "singles_rubbers": 68,
-  "doubles_rubbers": 34,
-  "latest_round": 7,
-  "validation": "passed",
-  "source_warnings": []
+  "singles_rubbers": 76,
+  "doubles_rubbers": 38,
+  "latest_round": 8,
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP016083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP016083 singles No. 2: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP016083 singles No. 4: '0-1'. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

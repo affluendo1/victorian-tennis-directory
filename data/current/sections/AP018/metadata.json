@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -46,7 +46,7 @@
       "wins": 5,
       "points": 42,
       "percentage": 135.29,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 2,
@@ -54,13 +54,13 @@
       "wins": 4,
       "points": 40,
       "percentage": 113.71,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 3,
       "team": "Elwood Green",
       "wins": 3,
-      "points": 34,
+      "points": 38,
       "percentage": 126.49,
       "marker": ""
     },
@@ -68,7 +68,7 @@
       "position": 4,
       "team": "Elwood Yellow",
       "wins": 3,
-      "points": 30,
+      "points": 34,
       "percentage": 117.65,
       "marker": ""
     },
@@ -78,41 +78,41 @@
       "wins": 3,
       "points": 30,
       "percentage": 97.91,
-      "marker": ""
+      "marker": "*"
     },
     {
       "position": 6,
-      "team": "Tally Ho",
+      "team": "Ormond",
       "wins": 2,
-      "points": 20,
-      "percentage": 93.0,
+      "points": 23,
+      "percentage": 80.58,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Ormond",
+      "team": "Tally Ho",
       "wins": 2,
-      "points": 19,
-      "percentage": 80.58,
-      "marker": ""
+      "points": 20,
+      "percentage": 93.0,
+      "marker": "*"
     },
     {
       "position": 8,
       "team": "Parkdale",
       "wins": 0,
-      "points": 9,
+      "points": 13,
       "percentage": 66.67,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 28,
+  "fixtures": 32,
   "completed_fixtures": 22,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
   "doubles_rubbers": 88,
-  "latest_round": 7,
+  "latest_round": 8,
   "validation": "passed",
   "source_warnings": []
 }

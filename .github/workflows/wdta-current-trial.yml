@@ -26,14 +26,30 @@ jobs:
       - name: Collect the current WDTA UA006 result and scorecards
         shell: bash
         run: |
-          python -m scraper.trols_collect --associations wdta --history current \
-            --section-codes UA006 --limit-clubs 0 --card-workers 2 --out "$RUNNER_TEMP/wdta-trial"
-          python - "$RUNNER_TEMP/wdta-trial/wdta/manifest.json" <<'PY'
-          import json
+          python - "$RUNNER_TEMP/wdta-trial" <<'PY'
           import sys
           from pathlib import Path
+          from scraper.trols_collect import Collector, options
 
-          manifest = json.loads(Path(sys.argv[1]).read_text())
+          def select(rows, predicate):
+              item, = (row for row in rows if predicate(row))
+              return item
+
+          collector = Collector('wdta', Path(sys.argv[1]), history='current', limit_sections=1)
+          form = {'which': '0', 'style': '', 'daytime': 'UA'}
+          try:
+              comp = select(options(collector.read('p_results.php')[0], 'daytime'),
+                            lambda row: row['value'] == 'UA')
+              season = select(options(collector.read('p_results.php', controls=form)[0], 'season'),
+                              lambda row: row['label'].casefold() in {'current', 'current season'})
+              page, _ = collector.read('p_results.php', controls={**form, 'season': season['value']})
+              section = select(options(page, 'section'), lambda row: row['value'] == 'UA006')
+              collector.section(comp, season, section)
+              collector.checkpoint(finished=True)
+          finally:
+              collector.client.close()
+
+          manifest = collector.report
           assert manifest['finished'] and not manifest['errors']
           grade, = manifest['sections']
           assert grade['id'].endswith(':UA006')

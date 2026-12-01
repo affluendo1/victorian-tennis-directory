@@ -2,6 +2,9 @@ name: WDTA current data trial
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/wdta-current-trial.yml]
 
 permissions:
   contents: read

@@ -219,7 +219,7 @@ def compact_rating_candidates(candidates):
                 key = (row['seasonKey'], row['sectionCode'])
                 if key not in section_ids:
                     section_ids[key] = len(sections)
-                    sections.append({k: row.get(k) for k in ('seasonKey', 'sectionCode', 'sectionLabel', 'competitionLabel', 'seasonLabel')})
+                    sections.append({k: row.get(k) for k in ('seasonKey', 'sectionCode', 'sectionLabel', 'competitionCode', 'competitionLabel', 'seasonId', 'seasonLabel', 'isCurrent', 'dataPath')})
                 output.append([section_ids[key]] + [row.get(k) for k in ('player','team','rating','wins','losses','gf','ga','qualified')])
             result[cohort][view] = output
     return result

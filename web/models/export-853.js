@@ -1,9 +1,10 @@
 (function(root,factory){
 'use strict';
-const api=factory(root.CustomSectionModel||(typeof require==='function'?require('./custom-section-model.js'):null));
+const api=factory(root.CustomSectionModel||(typeof require==='function'?require('./custom-section-model.js'):null),
+ root.BRTAPlayerDisplay||(typeof require==='function'?require('./player-display.js'):null));
 root.BRTAExport853=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
-})(typeof window!=='undefined'?window:globalThis,function(Model){
+})(typeof window!=='undefined'?window:globalThis,function(Model,PlayerDisplay){
 'use strict';
 const clean=s=>String(s??'').trim(),clone=x=>JSON.parse(JSON.stringify(x));
 const slug=s=>clean(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'section';
@@ -65,9 +66,15 @@ function toBackup(source,now=new Date().toISOString()){
  if(!['sets','rubbers'].includes(rawFormat))throw Error('This section uses a scoring format the Section Creator does not yet support.');
  const fmt=rawFormat,evidence=source.teamOrderEvidence||{};
  const teams=[],ids=new Map(),roster=[],named=new Map(),orders=new Map(),identityKey=(name,tid)=>String(tid||'unassigned')+'|'+clean(name).toLowerCase();
- const uniqueDisplay=(original,tid)=>{
-  const safe=String(original).replace(/\[(?:Unnamed|Unlisted)\s+player[^\]]*\]/gi,'Unidentified player').replace(/\bTROLS\s+No[\s-]?Code\b/gi,'Unidentified player');let display=safe,n=1;
-  const club=teams.find(t=>t.id===tid)?.name||'Unassigned';
+ const uniqueDisplay=(original,tid,noCode)=>{
+  const club=(teams.find(t=>t.id===tid)?.name||'Unassigned').replace(/\//g,' ').replace(/\s+/g,' ').trim();
+  if(noCode){
+   const label='Unidentified player ('+club.slice(0,105);
+   let display=label+')',n=2;
+   while(roster.some(p=>p.name.toLowerCase()===display.toLowerCase()))display=label+' '+(n++)+')';
+   return display;
+  }
+  const safe=String(original);let display=safe,n=1;
   while(roster.some(p=>p.name.toLowerCase()===display.toLowerCase()))display=safe+' ('+club+(n++>1?' '+(n-1):'')+')';
   return display;
  };
@@ -81,9 +88,21 @@ function toBackup(source,now=new Date().toISOString()){
  for(const row of source.teams||[])teamId(row.team||row.name);
  const schedule=new Map();
  const add=(r,f,fromResults=false)=>{
-  if(!f?.home)return;if(/^byes?$/i.test(clean(f.home))&&clean(f.away))f={...f,home:f.away,away:'Bye',status:'Bye'};const n=roundNo(r),day=date(f.date||r.date);if(!n||!day)return;
+  if(!f?.home)return;
+  if(/^byes?$/i.test(clean(f.home))){
+   if(!clean(f.away)||/^byes?$/i.test(clean(f.away)))return;
+   f={...f,home:f.away,away:'Bye',status:'Bye'};
+  }
+  const n=roundNo(r),stage=Model.roundStage({...r,stage:f.stage||r.stage});
+  const event=source.meta.association==='wdta'&&stage!=='regular'&&
+   source.calendarEvents?.find(entry=>Model.roundStage(entry)===stage||stage==='semi_final'&&/^semi final\b/i.test(entry.label)||stage==='grand_final'&&/^grand final\b/i.test(entry.label));
+  const day=date(f.date||r.date||event?.date);
+  const recordedArchive=source.meta.association==='wdta'&&source.meta.is_archive&&fromResults&&
+   f.fixtureId&&['Completed','Forfeited To','Forfeited By','Wash Out','Bye'].includes(f.status);
+  if(!n||!day&&!recordedArchive)return;
   const key=n+'|'+clean(f.home).toLowerCase()+'|'+clean(f.away||'Bye').toLowerCase();
   let gr=schedule.get(n);if(!gr){gr={number:n,date:day,label:Model.roundLabel(r),stage:Model.roundStage({...r,stage:f.stage||r.stage}),fixtures:new Map()};schedule.set(n,gr)}
+  if(!gr.date&&day)gr.date=day;
   if(gr.stage==='regular'&&Model.roundStage(f)!=='regular')gr.stage=Model.roundStage(f);
   let item=gr.fixtures.get(key);
   if(!item){item={...clone(f),_round:n,_date:day,_results:!!fromResults};gr.fixtures.set(key,item);}
@@ -98,11 +117,11 @@ function toBackup(source,now=new Date().toISOString()){
  for(const [team,entry] of Object.entries(evidence)){
   const tid=teamId(team);
   for(const [index,p] of (entry.players||[]).entries()){
-   const name=clean(p.player||p.name);if(!name)continue;
+   const name=clean(p.player||p.name);if(!name||/^No Player$/i.test(name)||PlayerDisplay.isUnknown(name))continue;
    const key=identityKey(name,tid);
    if(named.has(key))continue;
    const order=index+1;const id='player-'+(roster.length+1);
-   const row={id,name:uniqueDisplay(name,tid),teamId:tid,order,emergency:!!p.emergencyOnly,noCode:/^(?:\[Unnamed |\[Unlisted |No Player\b|TROLS\s*No.?Code\b|No.?Code\b)/i.test(name)};
+   const row={id,name:uniqueDisplay(name,tid,false),teamId:tid,order,emergency:!!p.emergencyOnly,noCode:false};
    roster.push(row);named.set(key,row);
   }
  }
@@ -110,26 +129,41 @@ function toBackup(source,now=new Date().toISOString()){
   name=clean(name);if(!name)return '';
   if(/^No Player$/i.test(name))return Model.NO_PLAYER;
   if(name.includes('/'))throw Error('Cannot transfer a player name containing a slash: '+name);
-  const noCode=/^(?:\[Unnamed |\[Unlisted |No Player\b|TROLS\s*No.?Code\b|No.?Code\b)/i.test(name);if(noCode&&scope&&!name.startsWith('['))name=name+' · '+scope;const key=identityKey(name,tid);let p=named.get(key);
+  const noCode=PlayerDisplay.isUnknown(name);
+  const key=identityKey(noCode&&!name.startsWith('[')?name+' · '+scope:name,tid);let p=named.get(key);
   if(!p){const order=orders.get(tid)||roster.filter(p=>p.teamId===tid).length;orders.set(tid,order+1);
-   p={id:'player-'+(roster.length+1),name:uniqueDisplay(name,tid),teamId:tid,order:order+1,emergency:!tid,noCode};
+   p={id:'player-'+(roster.length+1),name:uniqueDisplay(name,tid,noCode),teamId:tid,order:order+1,emergency:!tid,noCode};
    roster.push(p);named.set(key,p);}
   return p.id;
  };
  // derive a format contract before writing match scorecards.
  const rubbers=[...schedule.values()].flatMap(r=>[...r.fixtures.values()]).flatMap(f=>f.rubbers||[]);
  const maxType=kind=>Math.max(0,...rubbers.filter(m=>m.type===kind).map(m=>pos(m.position)));
- const slotsS=source.meta.customRules?.singlesSlots??(maxType('Singles')||(fmt==='sets'?4:2));
- const slotsD=source.meta.customRules?.doublesSlots??(maxType('Doubles')||(fmt==='sets'?2:1));
+ const officialWDTA=source.meta.association==='wdta';
+ if(officialWDTA&&source.meta.is_archive&&!schedule.size)throw Error('This grade has a published ladder but no archived fixtures to copy.');
+ const rules=source.meta.competition_rules;
+ const wdtaKey=officialWDTA&&Object.keys(Model.wdtaPresets).find(key=>{
+  const preset=Model.wdtaPreset(key), format=Model.wdtaFormat(preset);
+  return ['singlesSlots','doublesSlots','setTarget','doublesTarget','singlesBestOf','doublesBestOf'].every(k=>rules?.[k]===preset[k])&&
+   ['playersPerTeam','maxPlayersPerTeam','matchTiebreak'].every(k=>rules?.[k]===format[k])&&
+   ['singlesFormat','doublesFormat'].every(k=>['target','winBy','tiebreakAt'].every(field=>
+    rules[k]?.regular?.[field]===format[k].regular[field]));
+ });
+ if(officialWDTA&&!wdtaKey)throw Error('This WDTA grade needs a matching scoring preset for an editable copy.');
+ const wdta=wdtaKey?Model.wdtaPreset(wdtaKey):null;
+ const slotsS=wdta?.singlesSlots??source.meta.customRules?.singlesSlots??(maxType('Singles')||(fmt==='sets'?4:2));
+ const slotsD=wdta?.doublesSlots??source.meta.customRules?.doublesSlots??(maxType('Doubles')||(fmt==='sets'?2:1));
  if(slotsS>8||slotsD>8)throw Error('The Section Creator can store at most eight matches of each type.');
  const bo=kind=>rubbers.some(m=>m.type===kind&&sets(m.score).length>1)?3:1;
- const singlesBestOf=source.meta.customRules?.singlesBestOf??Math.max(bo('Singles'),fmt==='rubbers'?3:1),doublesBestOf=source.meta.customRules?.doublesBestOf??bo('Doubles');
- const setTarget=source.meta.customRules?.setTarget||6;
- const doublesTarget=source.meta.customRules?.doublesTarget||(fmt==='rubbers'?8:6);
+ const singlesBestOf=wdta?.singlesBestOf??source.meta.customRules?.singlesBestOf??Math.max(bo('Singles'),fmt==='rubbers'?3:1),doublesBestOf=wdta?.doublesBestOf??source.meta.customRules?.doublesBestOf??bo('Doubles');
+ const setTarget=wdta?.setTarget||source.meta.customRules?.setTarget||6;
+ const doublesTarget=wdta?.doublesTarget||source.meta.customRules?.doublesTarget||(fmt==='rubbers'?8:6);
  const nowSafe=/^\d{4}-\d\d-\d\d/.test(now)?now:new Date().toISOString();
  const section={id:'local-'+slug(source.meta.section_code||'import')+'-'+nowSafe.replace(/\D/g,'').slice(0,14),
   name:clean(source.meta.section_label)||'Imported section',season:clean(source.meta.season_label)||'Imported season',
   sourceSectionCode:source.meta.section_code,sourceCompetition:source.meta.competition_label,
+  ...(wdta?{wdtaPreset:wdtaKey,sourceAssociation:source.meta.association,competition:clean(source.meta.competition_label).split(' - ')[0]}:{}),
+  ...(officialWDTA&&source.meta.is_archive?{sourceArchive:true}:{}),
   doublesSurnames:false,ratingModel:'RM4.2',format:fmt,
   setTarget:Number(setTarget),doublesTarget:Number(doublesTarget),singlesBestOf,doublesBestOf,
   singlesSlots:slotsS,doublesSlots:slotsD,semifinalPlaces:Math.min(32,Number(source.meta.semifinalPlaces??4)),
@@ -138,9 +172,12 @@ function toBackup(source,now=new Date().toISOString()){
   const type=m.type==='Doubles'?'Doubles':'Singles',size=type==='Doubles'?2:1;
   const homeNames=players(m.home),awayNames=players(m.away);
   if(homeNames.length!==size||awayNames.length!==size)return null;
-  const home=homeNames.map(name=>register(name,f.homeTeamId,f.sourceFixtureId||f.id));
-  const away=awayNames.map(name=>register(name,f.awayTeamId,f.sourceFixtureId||f.id));
+  const scope=(f.sourceFixtureId||f.id)+':'+type+':'+pos(m.position);
+  const home=homeNames.map((name,i)=>register(name,f.homeTeamId,scope+':home:'+i));
+  const away=awayNames.map((name,i)=>register(name,f.awayTeamId,scope+':away:'+i));
   const hs=sets(m.score),status=clean(m.status)||'Completed';
+  const decider=wdta&&String(m.score).match(/\[TB ([WL])\]/);
+  if(decider)hs.push({h:'',a:'',mt:true,tbWinner:decider[1]==='W'?'home':'away'});
   let stage=['Completed','Unfinished','Retired','Forfeit','No Contest','Scheduled'].includes(status)?status:'Completed';
   const missingHome=home.includes(Model.NO_PLAYER),missingAway=away.includes(Model.NO_PLAYER);
   if(missingHome||missingAway)stage=missingHome&&missingAway?'No Contest':'Forfeit';
@@ -148,7 +185,7 @@ function toBackup(source,now=new Date().toISOString()){
   // nonstandard incomplete scores are retained without claiming a completed match.
   if(stage==='Completed'){
    const best=type==='Doubles'?doublesBestOf:singlesBestOf;
-   const hw=hs.filter(x=>x.h>x.a).length,aw=hs.filter(x=>x.a>x.h).length;
+   const hw=hs.filter(x=>x.tbWinner==='home'||x.h>x.a).length,aw=hs.filter(x=>x.tbWinner==='away'||x.a>x.h).length;
    if(best===3?Math.max(hw,aw)!==2:hs.length!==1)stage='Unfinished';
   }
   const flag=(list,names,side)=>list.map((id,i)=>{
@@ -161,7 +198,7 @@ function toBackup(source,now=new Date().toISOString()){
   const converted={id:'rubber-'+f.rubbers.length+'-'+type.toLowerCase(),type,position:pos(m.position),
    home,away,homeEmergencies:flag(home,homeNames,'home'),awayEmergencies:flag(away,awayNames,'away'),
    sets:hs.length?hs:[{h:'',a:'',mt:false}],status:stage,winner:stage==='Retired'||stage==='Forfeit'?winner:'',
-   sourceScore:clean(m.score),sourceStatus:status};
+   sourceScore:clean(wdta?m.sourceScore||m.score:m.score),sourceStatus:status};
   if(converted.status==='Completed'){
    try{Model.score(converted,section)}catch{converted.status='Unfinished'}
   }
@@ -175,6 +212,9 @@ function toBackup(source,now=new Date().toISOString()){
    const f={id:'fixture-'+r.number+'-'+(round.fixtures.length+1),sourceFixtureId:sourceFixture.fixtureId||'',
     homeTeamId:home,awayTeamId:away,status:!away?'Bye':['Scheduled','Completed','Wash Out','Forfeited To','Forfeited By'].includes(status)?status:'Scheduled',
     sourceStatus:status,homeLineup:[],awayLineup:[],rubbers:[],autoStatus:false};
+   if(wdta&&Number.isFinite(sourceFixture.homePoints)&&Number.isFinite(sourceFixture.awayPoints)){
+    f.homePointsOverride=sourceFixture.homePoints;f.awayPointsOverride=sourceFixture.awayPoints;
+   }
    for(const m of sourceFixture.rubbers||[]){
     const converted=finishMatch(m,f);if(!converted)continue;
     f.rubbers.push(converted);

@@ -1,13 +1,15 @@
-name: WDTA current data trial
+name: Validate and refresh current WDTA data
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [.github/workflows/wdta-current-trial.yml]
+  repository_dispatch:
+    types: [wdta_current_trial]
+  schedule:
+    - cron: '27 17 * * *'
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
 
 concurrency:
   group: wdta-current-trial
@@ -16,51 +18,52 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - name: Collect the current WDTA UA006 result and scorecards
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements.txt
+      - name: Validate all advertised competitions, grades and scorecards
+        id: validate
         shell: bash
         run: |
-          python - "$RUNNER_TEMP/wdta-trial" <<'PY'
-          import sys
-          from pathlib import Path
-          from scraper.trols_collect import Collector, options
-
-          def select(rows, predicate):
-              item, = (row for row in rows if predicate(row))
-              return item
-
-          collector = Collector('wdta', Path(sys.argv[1]), history='current', limit_sections=1)
-          form = {'which': '0', 'style': '', 'daytime': 'UA'}
-          try:
-              comp = select(options(collector.read('p_results.php')[0], 'daytime'),
-                            lambda row: row['value'] == 'UA')
-              season = select(options(collector.read('p_results.php', controls=form)[0], 'season'),
-                              lambda row: row['label'].casefold() in {'current', 'current season'})
-              page, _ = collector.read('p_results.php', controls={**form, 'season': season['value']})
-              section = select(options(page, 'section'), lambda row: row['value'] == 'UA006')
-              collector.section(comp, season, section)
-              collector.checkpoint(finished=True)
-          finally:
-              collector.client.close()
-
-          manifest = collector.report
-          assert manifest['finished'] and not manifest['errors']
-          grade, = manifest['sections']
-          assert grade['id'].endswith(':UA006')
-          assert grade['matches_available'] > 0
-          assert grade['matches_collected'] == grade['matches_available']
-          print(f"WDTA UA006: {grade['matches_collected']} TROLS scorecards verified")
-          PY
-      - name: Upload the validation manifest
+          mode=()
+          if python -c 'import json, sys; sys.exit(not any(s["id"] == "wdta" and s["status"] == "published" for s in json.load(open("data/associations.json"))["associations"]))'; then
+            mode=(--refresh-published)
+            echo 'can_publish=true' >> "$GITHUB_OUTPUT"
+          fi
+          bash scripts/check-wdta-current.sh "$RUNNER_TEMP/wdta-trial" "${mode[@]}" --refresh
+      - name: Publish the validated snapshot and refresh the Pages build
+        if: github.ref_name == 'main' && vars.WDTA_PUBLISH_ENABLED == '1' && steps.validate.outputs.can_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python -m scraper.wdta_deploy --bundle "$RUNNER_TEMP/wdta-trial/bundle" --minimum-history 1500
+          git config user.name wdta-results-bot
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/associations.json data/published/wdta data/site/wdta-trols-watch.json
+          git commit -m 'Refresh validated WDTA results'
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          python -m scraper.wdta_deploy --verify 'https://affluendo1.github.io/victorian-tennis-directory/'
+      - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wdta-live-canary
+          name: wdta-current-validation
           if-no-files-found: warn
-          path: ${{ runner.temp }}/wdta-trial/wdta/manifest.json
+          path: |
+            ${{ runner.temp }}/wdta-trial/coverage.json
+            ${{ runner.temp }}/wdta-trial/calibration.json
+            ${{ runner.temp }}/wdta-trial/bundle/current/trols-watch.json

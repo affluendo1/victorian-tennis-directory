@@ -400,7 +400,7 @@ def team_rows(single_rows, fixtures, rules):
 def reconstructed_standings(fixtures, rules, regular_rounds=14):
     if "stage" in fixtures.columns:
         stages = fixtures["stage"].fillna("").astype(str).str.casefold()
-        fixtures = fixtures[~stages.isin({"semi_final", "grand_final", "semi-final", "grand-final"})].copy()
+        fixtures = fixtures[~stages.isin({"semi_final", "grand_final", "semi-final", "grand-final", "preliminary_final"})].copy()
     if "round" in fixtures.columns and not rules.get("published_only"):
         fixtures = fixtures[pd.to_numeric(fixtures["round"], errors="coerce").fillna(0).astype(int).le(regular_rounds)].copy()
     teams = sorted((set(fixtures.home_team) | set(fixtures.away_team))-{"Bye"})
@@ -638,7 +638,7 @@ def draw_fixtures(draw, fixtures, rules):
         label=str(r.get("round_label", "") or "")
         if label.casefold() in {"nan", "none"}: label=""
         if not label:
-            label={"semi_final":"Semi-final", "grand_final":"Grand final"}.get(stage.casefold(), f"Round {int(r['round'])}")
+            label={"semi_final":"Semi-final", "grand_final":"Grand final", "preliminary_final":"Preliminary final"}.get(stage.casefold(), f"Round {int(r['round'])}")
         draw_date="" if pd.isna(r.get("date")) else str(r.get("date", ""))
         result_date="" if result is None or pd.isna(result.get("date")) else str(result.get("date", ""))
         item={"home":str(r.home_team),"away":str(r.away_team),"fixtureId":fid,
@@ -1412,7 +1412,7 @@ def result_rounds(fixtures, singles, doubles, rules):
         label=str(r.get("round_label", "") or "")
         if label.casefold() in {"nan", "none"}: label=""
         if not label:
-            label={"semi_final":"Semi-final", "grand_final":"Grand final"}.get(stage.casefold(), f"Round {int(r['round'])}")
+            label={"semi_final":"Semi-final", "grand_final":"Grand final", "preliminary_final":"Preliminary final"}.get(stage.casefold(), f"Round {int(r['round'])}")
         date="" if pd.isna(r.get("date")) else str(r.get("date", ""))
         match={"fixtureId":str(r.fixture_id),"date":date,"round":int(r["round"]),"label":label,"stage":stage,
                "home":str(r.home_team),"away":str(r.away_team),"status":str(r.status),
@@ -1450,7 +1450,7 @@ def build_section(meta, *, sections_dir=None):
         playoff_rows=[]
         for _,row in fixtures.iterrows():
             stage=str(row.get("stage", "regular") or "regular").casefold()
-            if stage not in {"semi_final","semi-final","grand_final","grand-final"}:
+            if stage not in {"semi_final","semi-final","grand_final","grand-final","preliminary_final"}:
                 continue
             key=(int(row["round"]),str(row["home_team"]),str(row["away_team"]))
             if key in draw_keys: continue

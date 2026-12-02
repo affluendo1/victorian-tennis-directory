@@ -17,6 +17,33 @@
   const pair=names=>names.slice().sort((a,b)=>a.localeCompare(b)).join(' / ');
   function fail(message){throw Error(message)}
   // one eligibility contract for editor, validation, and fitting.
+  const wdtaPresets = Object.freeze({
+    juniorRubbers:{label:'WDTA Junior S/D Rubbers',singles:2,doubles:1,players:2,max:4,bestOf:3,decider:true},
+    seniorRubbers:{label:'WDTA Senior S/D Rubbers',singles:2,doubles:1,players:2,max:4,bestOf:3},
+    openRubbers:{label:'WDTA Open Doubles Rubbers',singles:0,doubles:4,players:4,max:6,bestOf:3,decider:true},
+    gSeries:{label:'WDTA G Series',singles:3,doubles:3,players:3,max:4,bestOf:1},
+    triples:{label:'WDTA Triples',singles:3,doubles:3,players:3,max:3,bestOf:1},
+    greenTriples:{label:'WDTA Green Ball Triples',singles:3,doubles:3,players:3,max:3,bestOf:1,green:true},
+    midweekDoubles:{label:'WDTA Midweek Doubles',singles:0,doubles:6,players:4,max:6,bestOf:1,doublesTarget:8},
+    nightDoubles:{label:'WDTA Night Doubles',singles:0,doubles:6,players:4,max:4,bestOf:1},
+    archivedSinglesDoubles:{label:'WDTA Archive · Four singles and four doubles sets',singles:4,doubles:4,players:4,max:4,bestOf:1},
+    archivedDoublesRubbers:{label:'WDTA Archive · Four doubles rubbers with full third sets',singles:0,doubles:4,players:4,max:6,bestOf:3}
+  });
+  function wdtaPreset(key){
+    const preset=Object.hasOwn(wdtaPresets,key)?wdtaPresets[key]:null;
+    if(!preset)return null;
+    return {wdtaPreset:key,format:preset.bestOf===3?'rubbers':'sets',setTarget:6,doublesTarget:preset.doublesTarget||6,
+      singlesSlots:preset.singles,doublesSlots:preset.doubles,singlesBestOf:preset.bestOf,doublesBestOf:preset.bestOf,ratingModel:'RM4.2'};
+  }
+  function wdtaFormat(section){
+    const p=Object.hasOwn(wdtaPresets,section.wdtaPreset)?wdtaPresets[section.wdtaPreset]:null;
+    if(!p)return null;
+    const contract={mode:'bestOf',sets:p.bestOf,regular:{target:6,winBy:p.green?1:2,tiebreakAt:p.green?null:6}};
+    if(p.decider)contract.decider={kind:'matchTiebreak',target:10};
+    return {playersPerTeam:p.players,maxPlayersPerTeam:p.max,singlesFormat:contract,doublesFormat:p.doublesTarget?{...contract,regular:{target:8,winBy:2,tiebreakAt:7}}:contract,
+      fixtureOrder:p.bestOf===3?(p.singles?['rubbers']:['rubbers','sets','games']):['sets','games'],
+      matchTiebreak:!!p.decider,teamBonus:2,pairRotation:true};
+  }
   function specialistCompatible(s){
     const fmt=s?.format,st=Number(s?.setTarget),dt=Number(s?.doublesTarget??s?.setTarget),
       sb=Number(s?.singlesBestOf??(fmt==='rubbers'?3:1)),db=Number(s?.doublesBestOf??1);
@@ -30,12 +57,14 @@
   }
   function roundStage(round){
     const value=String(round?.stage??round?.label??'').trim().toLowerCase().replace(/[_–—-]+/g,' ').replace(/\s+/g,' ');
+    if(/^prelim(?:inary)? ?finals?\b/.test(value))return 'preliminary_final';
     if(/^(?:semi ?finals?|s\.?f\.?)(?:\s+\d+)?$/.test(value))return 'semi_final';
     if(/^(?:grand ?finals?|finals?|g\.?f\.?|f)(?:\s+\d+)?$/.test(value))return 'grand_final';
     return 'regular';
   }
   function roundLabel(round,short=false){
     const stage=roundStage(round);
+    if(stage==='preliminary_final')return short?'PF':'Preliminary final';
     if(stage==='semi_final')return short?'SF':'Semifinals';
     if(stage==='grand_final')return short?'GF':'Grand final';
     const number=round.round??round.number;
@@ -71,15 +100,29 @@
         score:Array.from({length:setsWon},()=>side==='home'?targetGames+'-0':'0-'+targetGames).join(' ')+' Forfeit'};
     }
     if(r.status==='No Contest')fail('No Contest requires No Player on both sides.');
-    const sets=(r.sets||[]).filter(s=>s.h!==''&&s.a!=='');let hg=0,ag=0,hs=0,as=0;
+    const wdta=wdtaFormat(section);
+    const sets=(r.sets||[]).filter(s=>s.tbWinner||s.h!==''&&s.a!=='');let hg=0,ag=0,hs=0,as=0;
     const text=[];
     for(const [i,s] of sets.entries()){
       const h=Number(s.h),a=Number(s.a),mt=!!s.mt;
+      if(s.tbWinner){
+        if(!wdta?.matchTiebreak||!mt||i!==2||i!==sets.length-1||hs!==1||as!==1||
+          s.h!==''||s.a!==''||!['home','away'].includes(s.tbWinner))fail('The imported match tiebreak needs a valid deciding outcome.');
+        hs+=Number(s.tbWinner==='home');as+=Number(s.tbWinner==='away');
+        text.push(s.tbWinner==='home'?'[TB W]':'[TB L]');
+        continue;
+      }
       if(!Number.isInteger(h)||!Number.isInteger(a)||h<0||a<0||h>99||a>99)fail('Scores must be whole numbers from 0 to 99.');
       if(mt&&(!(hs===1&&as===1)||i!==sets.length-1||bestOf!==3))fail('A match tiebreak must be the deciding third set at one set all.');
       if(r.status==='Completed'){
         const target=mt?10:targetGames,hi=Math.max(h,a),lo=Math.min(h,a);
-        if(h===a||hi<target||!((hi-lo>=2)||(hi===target+1&&lo===target&&!mt)))fail('A completed set needs a winning score (for example 6–4, 7–5 or 7–6).');
+        const regular=wdta?.[r.type==='Doubles'?'doublesFormat':'singlesFormat'].regular;
+        const valid=regular ? (mt ? wdta.matchTiebreak&&(hi===10&&lo<=8||hi>10&&hi-lo===2) :
+          !(i===2&&wdta.matchTiebreak)&&(regular.winBy===1?hi===target&&lo<target:
+            hi===target&&lo<=target-2||lo===regular.tiebreakAt&&hi===lo+1||
+            hi>target&&hi-lo===2&&(regular.tiebreakAt==null||lo<regular.tiebreakAt))) :
+          h!==a&&hi>=target&&(hi-lo>=2||hi===target+1&&lo===target&&!mt);
+        if(!valid)fail('A completed set needs a winning score (for example 6–4, 7–5 or 7–6).');
         if(hs===2||as===2)fail('Remove sets entered after the match was already won.');
       }
       if(!mt){hg+=h;ag+=a}hs+=h>a?1:0;as+=a>h?1:0;text.push(mt?'['+h+'-'+a+']':h+'-'+a);
@@ -93,6 +136,10 @@
   }
   function validate(section){
     if(!section||typeof section!=='object'||!section.id?.startsWith('local-'))fail('This is not a custom-section backup.');
+    if(section.wdtaPreset!=null){
+      const preset=wdtaPreset(section.wdtaPreset);
+      if(!preset||['format','setTarget','doublesTarget','singlesSlots','doublesSlots','singlesBestOf','doublesBestOf'].some(key=>section[key]!==preset[key]))fail('Choose a valid WDTA scoring preset.');
+    }
     if(!String(section.name||'').trim())fail('Give the section a name.');
     if(!['sets','rubbers'].includes(section.format)||![4,6].includes(Number(section.setTarget)))fail('Choose a valid scoring format.');
     if(section.doublesTarget!=null&&![4,6,8].includes(Number(section.doublesTarget)))fail('Choose a doubles set length of 4, 6 or 8 games.');
@@ -105,15 +152,17 @@
     if(!Array.isArray(section.teams)||!Array.isArray(section.players)||!Array.isArray(section.rounds))fail('The section is missing its teams, players or rounds.');
     if(section.players.length>256||section.teams.length>64||section.rounds.length>200)fail('This browser editor supports up to 256 players, 64 teams and 200 rounds per section.');
     if(!/^[a-zA-Z0-9-]+$/.test(section.id))fail('Invalid section ID.');
-    const unique=(rows,label)=>{const ids=new Set(),names=new Set();for(const r of rows){if(typeof r.id!=='string'||!/^[a-zA-Z0-9-]+$/.test(r.id)||ids.has(r.id))fail('Invalid or duplicate '+label+' ID.');ids.add(r.id);if(label==='player'||label==='team'){const name=String(r.name||'').trim();if(!name||name.length>150||['__proto__','constructor','prototype'].includes(name.toLowerCase())||name.includes('/')||names.has(name.toLowerCase()))fail('Each '+label+' needs a unique name without a slash (maximum 150 characters).');names.add(name.toLowerCase())}}};
+    const unique=(rows,label)=>{const ids=new Set(),names=new Set();for(const r of rows){if(typeof r.id!=='string'||!/^[a-zA-Z0-9-]+$/.test(r.id)||ids.has(r.id))fail('Invalid or duplicate '+label+' ID.');ids.add(r.id);if(label==='player'||label==='team'){const name=String(r.name||'').trim();if(!name||name.length>150||['__proto__','constructor','prototype'].includes(name.toLowerCase())||(label==='player'||!section.wdtaPreset)&&name.includes('/')||names.has(name.toLowerCase()))fail('Each '+label+' needs a valid unique name (maximum 150 characters).');names.add(name.toLowerCase())}}};
     unique(section.teams,'team');unique(section.players,'player');unique(section.rounds,'round');
     const teams=new Set(section.teams.map(t=>t.id)),players=new Map(section.players.map(p=>[p.id,p]));
     for(const p of section.players){if(p.teamId&&!teams.has(p.teamId))fail('A player references a team that no longer exists.');if(!Number.isInteger(Number(p.order))||Number(p.order)<1)fail('Every player needs a positive registered order.');}
     const roundNumbers=new Set(),fixtureIds=new Set();
     for(const round of section.rounds){
       if(!Number.isInteger(Number(round.number))||Number(round.number)<1||roundNumbers.has(Number(round.number)))fail('Round numbers must be unique positive integers.');roundNumbers.add(Number(round.number));
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(round.date)||!Number.isFinite(Date.parse(round.date))||new Date(round.date).toISOString().slice(0,10)!==round.date)fail('Give every round a valid date.');
-      if(round.stage!=null&&!['regular','semi_final','grand_final'].includes(round.stage))fail('Choose a valid round stage.');
+      const undatedArchive=section.sourceAssociation==='wdta'&&section.sourceArchive===true&&round.date===''&&
+        round.fixtures?.length&&round.fixtures.every(f=>f.sourceFixtureId&&(f.status!=='Scheduled'||f.sourceStatus==='Completed'));
+      if(!undatedArchive&&(!/^\d{4}-\d{2}-\d{2}$/.test(round.date)||!Number.isFinite(Date.parse(round.date))||new Date(round.date).toISOString().slice(0,10)!==round.date))fail('Give every round a valid date.');
+      if(round.stage!=null&&!['regular','semi_final','preliminary_final','grand_final'].includes(round.stage))fail('Choose a valid round stage.');
       const stage=roundStage(round);
       if(stage==='grand_final'&&(round.fixtures||[]).length>1)fail('A grand final round can contain only one tie.');
       const scheduled=new Set();
@@ -183,7 +232,7 @@
     if(!matches.length)return [];
     const labels=m=>individual?m.home.concat(m.away):[pair(m.home),pair(m.away)],names=[...new Set(matches.flatMap(labels))].sort(),ix=new Map(names.map((p,i)=>[p,i])),n=names.length;
     const legacy=ratingModel==='V2',regularisation=original?2:legacy?.75:5,gameScale=original?1:.75,displayScale=original?400/Math.log(10):legacy?250:600,latestRound=Math.max(...matches.map(m=>Number(m.round)||0));
-    const ref=Math.max(...matches.map(m=>Date.parse(m.date))),design=matches.map(m=>{const d=Array(n).fill(0);if(individual){m.home.forEach(p=>d[ix.get(p)]+=.5);m.away.forEach(p=>d[ix.get(p)]-=.5)}else{d[ix.get(pair(m.home))]=1;d[ix.get(pair(m.away))]=-1}return d}),weights=matches.map(m=>original?1:legacy?.9**(latestRound-(Number(m.round)||0)):2**(-Math.max(0,(ref-Date.parse(m.date))/86400000)/365));
+    const ref=Math.max(...matches.map(m=>Date.parse(m.date)).filter(Number.isFinite)),design=matches.map(m=>{const d=Array(n).fill(0);if(individual){m.home.forEach(p=>d[ix.get(p)]+=.5);m.away.forEach(p=>d[ix.get(p)]-=.5)}else{d[ix.get(pair(m.home))]=1;d[ix.get(pair(m.away))]=-1}return d}),weights=matches.map(m=>original?1:legacy?.9**(latestRound-(Number(m.round)||0)):Number.isFinite(Date.parse(m.date))?2**(-Math.max(0,(ref-Date.parse(m.date))/86400000)/365):1);
     const counts=matches.map(m=>original||legacy?{home:m.hg,away:m.ag}:ratingEvidence(m,ratingModel,parameters));
     let theta=Array(n).fill(0),H;
     for(let iter=0;iter<100;iter++){
@@ -209,17 +258,18 @@
     return output;
   }
   function build(section,{standingsOnly=false,fixturesOnly=false}={}){
-    validate(section);const ratingModel=ratingModelFor(section),tm=new Map(section.teams.map(t=>[t.id,t.name])),pm=new Map(section.players.map(p=>[p.id,p.name])),singles=[],doubles=[],results=[],upcomingFixtures=[],standings=new Map(section.teams.map(t=>[t.name,{team:t.name,played:0,wins:0,draws:0,losses:0,rubbersFor:0,rubbersAgainst:0,gamesFor:0,gamesAgainst:0,points:0}]));
-    const dateLabel=date=>new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'}).replace(/ /g,' '),calendar=section.rounds.slice().sort((a,b)=>a.number-b.number);
+    validate(section);const wdta=wdtaFormat(section),ratingModel=ratingModelFor(section),tm=new Map(section.teams.map(t=>[t.id,t.name])),pm=new Map(section.players.map(p=>[p.id,p.name])),singles=[],doubles=[],results=[],upcomingFixtures=[],standings=new Map(section.teams.map(t=>[t.name,{team:t.name,played:0,wins:0,draws:0,losses:0,rubbersFor:0,rubbersAgainst:0,gamesFor:0,gamesAgainst:0,points:0}]));
+    const dateLabel=date=>date?new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'}):'',calendar=section.rounds.slice().sort((a,b)=>a.number-b.number);
     for(const round of calendar){const group={round:Number(round.number),date:dateLabel(round.date),label:roundLabel(round),stage:roundStage(round),fixtures:[]};
       for(const fixture of round.fixtures){const f={fixtureId:fixture.id,round:group.round,date:group.date,label:group.label,stage:group.stage,home:tm.get(fixture.homeTeamId),away:tm.get(fixture.awayTeamId)||'Bye',status:fixture.status,rubbers:[],homeRubbers:0,awayRubbers:0,homeGames:0,awayGames:0,homeSets:section.format==='rubbers'?0:null,awaySets:section.format==='rubbers'?0:null};
         for(const [order,r] of (fixture.rubbers||[]).entries()){if(r.status==='Scheduled')continue;const x=score(r,section),home=r.home.map(id=>id===NO_PLAYER?'No Player':pm.get(id)),away=r.away.map(id=>id===NO_PLAYER?'No Player':pm.get(id));const rb={type:r.type,position:'No. '+r.position,order,status:r.status,forfeit:r.status==='Forfeit',noPlayer:(r.home||[]).includes(NO_PLAYER)||(r.away||[]).includes(NO_PLAYER),home:r.type==='Singles'?home[0]:home.join(' / '),away:r.type==='Singles'?away[0]:away.join(' / '),winner:x.winner?(x.winner==='home'?(r.type==='Singles'?home[0]:home.join(' / ')):(r.type==='Singles'?away[0]:away.join(' / '))):'',winnerSide:x.winner||'',score:x.score,homeEmergency:!!r.homeEmergencies?.some(Boolean),awayEmergency:!!r.awayEmergencies?.some(Boolean),homeEmergencies:r.homeEmergencies||[],awayEmergencies:r.awayEmergencies||[],valid_for_rating:r.status==='Completed'&&!r.home.concat(r.away).some(pid=>section.players.find(p=>p.id===pid)?.noCode)};f.rubbers.push(rb);f.homeGames+=x.hg;f.awayGames+=x.ag;f.homeRubbers+=Number(x.winner==='home');f.awayRubbers+=Number(x.winner==='away');if(section.format==='rubbers'){f.homeSets+=x.hs;f.awaySets+=x.as}
           if(r.status==='Completed'&&!r.home.concat(r.away).some(pid=>section.players.find(p=>p.id===pid)?.noCode)&&fixture.status!=='Scheduled'&&fixture.status!=='Bye'&&fixture.status!=='Forfeited To'&&fixture.status!=='Forfeited By'){
-            const evidence={home,away,hg:x.hg,ag:x.ag,hs:x.hs,as:x.as,matchTiebreaks:(r.sets||[]).filter(s=>s.mt&&s.h!==''&&s.a!=='').map(s=>({h:Number(s.h),a:Number(s.a)})),winner:x.winner,homeTeam:f.home,awayTeam:f.away,date:round.date,round:group.round,dateLabel:group.date,fixtureId:f.fixtureId,position:r.position,score:x.score,homeEmergencies:rb.homeEmergencies,awayEmergencies:rb.awayEmergencies};(r.type==='Singles'?singles:doubles).push(evidence);
+            const evidence={home,away,hg:x.hg,ag:x.ag,hs:x.hs,as:x.as,matchTiebreaks:(r.sets||[]).filter(s=>s.mt&&(s.tbWinner||s.h!==''&&s.a!=='')).map(s=>s.tbWinner?{unknown:true,winner:s.tbWinner}:{h:Number(s.h),a:Number(s.a)}),winner:x.winner,homeTeam:f.home,awayTeam:f.away,date:round.date,round:group.round,dateLabel:group.date,fixtureId:f.fixtureId,position:r.position,score:x.score,homeEmergencies:rb.homeEmergencies,awayEmergencies:rb.awayEmergencies};(r.type==='Singles'?singles:doubles).push(evidence);
           }
         }
-        const scheduledSets=Number(section.singlesSlots)*(Number(section.singlesBestOf|| (section.format==='rubbers'?3:1))===3?2:1)+Number(section.doublesSlots)*(Number(section.doublesBestOf||1)===3?2:1),teamBonus=section.format==='rubbers'?1:4,drawBonus=teamBonus/2;
-        let winner='';if(f.status==='Completed'){const h=section.format==='rubbers'?f.homeSets:f.homeRubbers,a=section.format==='rubbers'?f.awaySets:f.awayRubbers;winner=h!==a?(h>a?'home':'away'):f.homeGames!==f.awayGames?(f.homeGames>f.awayGames?'home':'away'):'';
+        const scheduledSets=Number(section.singlesSlots)*(Number(section.singlesBestOf|| (section.format==='rubbers'?3:1))===3?2:1)+Number(section.doublesSlots)*(Number(section.doublesBestOf||1)===3?2:1),teamBonus=wdta?.teamBonus??(section.format==='rubbers'?1:4),drawBonus=teamBonus/2;
+        let winner='';if(f.status==='Completed'){const h=section.format==='rubbers'?f.homeSets:f.homeRubbers,a=section.format==='rubbers'?f.awaySets:f.awayRubbers;const margins={rubbers:f.homeRubbers-f.awayRubbers,sets:h-a,games:f.homeGames-f.awayGames}, result=wdta?wdta.fixtureOrder.map(key=>margins[key]).find(Boolean):h-a||margins.games;
+          winner=result>0?'home':result<0?'away':'';
           // BRTA Junior By-Laws 5.10: a three-player sets team cannot win the tie.
           if(section.format==='sets'&&Number(section.singlesSlots)===4&&Number(section.doublesSlots)===2){
             const present=side=>attendance(fixture,side).filter(id=>pm.has(id)).length;
@@ -242,14 +292,14 @@
     for(const round of calendar.filter(r=>Number(r.number)<=latest)){
       const rnd=Number(round.number),sm=singles.filter(m=>m.round<=rnd),dm=doubles.filter(m=>m.round<=rnd);sr=fit(sm,false,false,ratingModel);dr=fit(dm,true,section.format==='rubbers',ratingModel);pr=fit(dm,false,false,ratingModel);const powers=new Map(dr.map(x=>[x.player,x.rating]));pr.forEach(p=>{p.individualAverage=Math.round(mean(p.player.split(' / ').map(n=>powers.get(n)||1500)));p.pairEffect=p.rating-p.individualAverage});ratingHistory.tables[rnd]=sr;doublesRatingHistory.tables[rnd]={pairs:pr,doublesPlayers:dr};ratingHistory.rounds.push({round:rnd,date:dateLabel(round.date),players:sr.length});sr.forEach(p=>(ratingHistory.players[p.player]??=[]).push([rnd,p.rating,p.se,p.matches,p.team]));
     }
-    const meta={semifinalPlaces:section.semifinalPlaces??4,section_code:section.id,section_label:section.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(section.season||'Custom season'),season_id:section.id,season_label:section.season||'Custom season',competition_name:(typeof section.competition==='string'&&section.competition.trim())||section.season||'Custom Competition',format:section.format,customRules:{singlesSlots:Number(section.singlesSlots),doublesSlots:Number(section.doublesSlots),singlesBestOf:Number(section.singlesBestOf||(section.format==='rubbers'?3:1)),doublesBestOf:Number(section.doublesBestOf||1),setTarget:Number(section.setTarget),doublesTarget:Number(section.doublesTarget||section.setTarget)},ratingModel,ratingWeights:ratingModel==='V3B'?{...V3B_WEIGHTS}:{game:1,setWin:0,matchWin:0,matchTiebreak:RM3_MATCH_TIEBREAK_WEIGHT},doublesSurnames:!!section.doublesSurnames,is_custom:true,latest_round:latest};
+    const meta={semifinalPlaces:section.semifinalPlaces??4,section_code:section.id,section_label:section.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(section.season||'Custom season'),season_id:section.id,season_label:section.season||'Custom season',competition_name:(typeof section.competition==='string'&&section.competition.trim())||section.season||'Custom Competition',format:section.format,customRules:{...wdta,singlesSlots:Number(section.singlesSlots),doublesSlots:Number(section.doublesSlots),singlesBestOf:Number(section.singlesBestOf||(section.format==='rubbers'?3:1)),doublesBestOf:Number(section.doublesBestOf||1),setTarget:Number(section.setTarget),doublesTarget:Number(section.doublesTarget||section.setTarget)},ratingModel,ratingWeights:ratingModel==='V3B'?{...V3B_WEIGHTS}:{game:1,setWin:0,matchWin:0,matchTiebreak:RM3_MATCH_TIEBREAK_WEIGHT},doublesSurnames:!!section.doublesSurnames,is_custom:true,latest_round:latest};
     const customRoster=section.players.filter(p=>!p.archived).map(p=>({...p,team:tm.get(p.teamId)||'',rating:sr.find(x=>x.player===p.name)?.rating??dr.find(x=>x.player===p.name)?.rating??1500}));
     const teamRows=section.teams.map(t=>{const registered=new Set(customRoster.filter(p=>p.teamId===t.id).map(p=>p.name)),players=sr.filter(x=>registered.has(x.player)),four=players.slice(0,4);return {team:t.name,avg:mean(players.map(x=>x.rating))||1500,best4:mean(four.map(x=>x.rating))||1500,modelled:players.length,ladder:standings.get(t.name).points}});
     const orderEvidence={};section.teams.forEach(t=>orderEvidence[t.name]={players:section.players.filter(p=>p.teamId===t.id&&!p.archived).sort((a,b)=>a.order-b.order).map(p=>({player:p.name,rating:sr.find(x=>x.player===p.name)?.rating||1500,appearances:singles.filter(m=>m.home.includes(p.name)||m.away.includes(p.name)).length,averagePosition:p.order,emergencyOnly:!!p.emergency})),precedence:[]});
     const last=results[0],roundOverview=last?{round:last.round,label:last.label,stage:last.stage,date:last.date,fixtures:last.fixtures,summary:{completedFixtures:last.fixtures.filter(f=>f.status==='Completed').length,singlesRubbers:singles.filter(m=>m.round===last.round).length,doublesRubbers:doubles.filter(m=>m.round===last.round).length,averageSinglesMargin:Math.round(mean(singles.filter(m=>m.round===last.round).map(m=>Math.abs(m.hg-m.ag)))*10)/10}}:null;
-    return {meta,singles:sr,doubles:pr,doublesIndividuals:dr,singlesMatches:singles.map(m=>[m.round,m.dateLabel,m.home[0],m.away[0],m.hg,m.ag,m.winner==='home'?m.home[0]:m.away[0],m.score,m.fixtureId]),ratingHistory,doublesRatingHistory,teams:teamRows,standings:rows,results,upcomingFixtures,format:section.format,greenBall:false,knockout:knockout(upcomingFixtures,rows),sync:{checkedAt:section.updatedAt,latestRound:latest,validation:'passed',missingFixtures:0},note:'Custom section saved on this device. Ratings use '+ratingModel+(ratingModel==='V3B'?' composite game, set, match and match-tiebreak evidence':' game and deciding-tiebreak outcome evidence')+' on completed played matches.',teamOrderEvidence:orderEvidence,customRoster,teamInsights:teamInsights(section,results),playerInsights:{},strengthOfSchedule:[],resultsExpectation:{players:[],matches:[]},roundOverview};
+    return {meta,singles:sr,doubles:pr,doublesIndividuals:dr,singlesMatches:singles.map(m=>[m.round,m.dateLabel,m.home[0],m.away[0],m.hg,m.ag,m.winner==='home'?m.home[0]:m.away[0],m.score,m.fixtureId]),ratingHistory,doublesRatingHistory,teams:teamRows,standings:rows,results,upcomingFixtures,format:section.format,greenBall:!!wdta&&wdta.singlesFormat.regular.winBy===1,knockout:knockout(upcomingFixtures,rows),sync:{checkedAt:section.updatedAt,latestRound:latest,validation:'passed',missingFixtures:0},note:'Custom section saved on this device. Ratings use '+ratingModel+(ratingModel==='V3B'?' composite game, set, match and match-tiebreak evidence':' game and deciding-tiebreak outcome evidence')+' on completed played matches.',teamOrderEvidence:orderEvidence,customRoster,teamInsights:teamInsights(section,results),playerInsights:{},strengthOfSchedule:[],resultsExpectation:{players:[],matches:[]},roundOverview};
   }
-  const api={validate,score,roundStage,roundLabel,fit,build,clone,specialistCompatible,ratingModelFor,attendance,ratingEvidence,V3B_WEIGHTS,RM3_MATCH_TIEBREAK_WEIGHT,NO_PLAYER};root.CustomSectionModel=api;if(typeof module!=='undefined')module.exports=api;
+  const api={wdtaPresets,wdtaPreset,wdtaFormat,validate,score,roundStage,roundLabel,fit,build,clone,specialistCompatible,ratingModelFor,attendance,ratingEvidence,V3B_WEIGHTS,RM3_MATCH_TIEBREAK_WEIGHT,NO_PLAYER};root.CustomSectionModel=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 
 /* BRTA Power Ratings 9.9g */

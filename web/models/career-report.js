@@ -48,6 +48,13 @@
       const home = fixture['home'+field], away = fixture['away'+field];
       return Number.isFinite(home) && Number.isFinite(away) ? home-away : null;
     };
+    const order = fixture.competitionRules?.fixtureOrder;
+    if (order) {
+      const differences=order.map(item=>margin(item[0].toUpperCase()+item.slice(1)));
+      const diff=differences.find(Boolean);
+      if(diff)return {winner:diff>0?fixture.home:fixture.away,winnerSource:'From team scores'};
+      if(differences.every(Number.isFinite))return {winner:'Draw',winnerSource:'From team scores'};
+    }
     const counts = [margin('Sets') ?? margin('Rubbers'), margin('Games')].filter(value=>value != null);
     const priorities = stage === 'regular' ? [margin('Points'), ...counts] : counts;
     const decided = priorities.find(value=>value);
@@ -134,7 +141,7 @@
           beforeRound: pre ?? null, preOwn: known ? prePower(view, own, pre) : null, preOpponent: known ? prePower(view, opponent, pre) : null});
         const key = JSON.stringify([section, fixtureId || round, fixture.home, fixture.away, side]);
         if (!ties.has(key)) ties.set(key, {fixtureId, round: Number.isFinite(round) ? round : null, date, dateSource, stage, side,
-          home: fixture.home, away: fixture.away, status: fixture.status, ...fixtureOutcome(fixture,stage),
+          home: fixture.home, away: fixture.away, status: fixture.status, ...fixtureOutcome({...fixture,competitionRules:data.meta?.competition_rules},stage),
           homeRubbers: fixture.homeRubbers ?? null, awayRubbers: fixture.awayRubbers ?? null,
           homeSets: fixture.homeSets ?? null, awaySets: fixture.awaySets ?? null,
           homeGames: fixture.homeGames ?? null, awayGames: fixture.awayGames ?? null,

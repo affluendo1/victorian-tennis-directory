@@ -24,9 +24,9 @@
     }
     return groupFor(key, discipline)?.id ?? key;
   }
-  function adjustment(kind, count, winRate, gameShare, association, strength) {
+  function adjustment(kind, count, winRate, gameShare, association, strength, wdtaForm) {
     const [coefficient, shrink, wins, cap, blend = 0, curve = 0, strengthWeight = 0] = calibrated(association) ?
-      calibration?.disciplines[kind]?.form || legacyForm : legacyForm;
+      calibration?.disciplines[kind]?.form || legacyForm : association==='wdta'&&wdtaForm||legacyForm;
     const share = gameShare - .5;
     const raw = coefficient * (wins * (winRate - .5) + (1 - wins) * (share + curve * share ** 3)) * count / (count + shrink);
     const form = blend && strength?.matches === count ?

@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-02T03:37:38.920895+00:00",
+  "synced_at_utc": "2026-12-02T03:40:40.922688+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -3062,18 +3062,18 @@
         {
           "position": 1,
           "team": "Mordialloc",
-          "wins": 5,
-          "points": 42,
-          "percentage": 135.29,
-          "marker": "*"
+          "wins": 6,
+          "points": 49,
+          "percentage": 134.02,
+          "marker": ""
         },
         {
           "position": 2,
           "team": "BLTC",
           "wins": 4,
-          "points": 40,
-          "percentage": 113.71,
-          "marker": "*"
+          "points": 41,
+          "percentage": 106.31,
+          "marker": ""
         },
         {
           "position": 3,
@@ -3127,10 +3127,10 @@
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 32,
-      "completed_fixtures": 22,
+      "completed_fixtures": 23,
       "draw_fixtures": 56,
       "singles_rubbers": 0,
-      "doubles_rubbers": 88,
+      "doubles_rubbers": 92,
       "latest_round": 8,
       "validation": "passed",
       "source_warnings": []

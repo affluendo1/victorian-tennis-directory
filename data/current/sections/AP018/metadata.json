@@ -28,33 +28,33 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Mordialloc",
-      "wins": 5,
-      "points": 42,
-      "percentage": 135.29,
-      "marker": "*"
+      "wins": 6,
+      "points": 49,
+      "percentage": 134.02,
+      "marker": ""
     },
     {
       "position": 2,
       "team": "BLTC",
       "wins": 4,
-      "points": 40,
-      "percentage": 113.71,
-      "marker": "*"
+      "points": 41,
+      "percentage": 106.31,
+      "marker": ""
     },
     {
       "position": 3,
@@ -108,10 +108,10 @@
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 32,
-  "completed_fixtures": 22,
+  "completed_fixtures": 23,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 88,
+  "doubles_rubbers": 92,
   "latest_round": 8,
   "validation": "passed",
   "source_warnings": []

@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-12-02T03:37:38.920895+00:00",
+  "synced_at_utc": "2026-12-02T03:40:40.922688+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -42,9 +42,9 @@
     }
   },
   "fixtures": 3897,
-  "completed_fixtures": 2827,
+  "completed_fixtures": 2828,
   "singles_rubbers": 8490,
-  "doubles_rubbers": 7053,
+  "doubles_rubbers": 7057,
   "validation": "source discrepancies",
   "source_warnings": [
     {

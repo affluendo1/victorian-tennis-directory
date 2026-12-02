@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -58,19 +58,19 @@
     },
     {
       "position": 3,
+      "team": "Kooyong",
+      "wins": 3,
+      "points": 39,
+      "percentage": 98.54,
+      "marker": ""
+    },
+    {
+      "position": 4,
       "team": "Hawthorn",
       "wins": 4,
       "points": 38,
       "percentage": 113.5,
       "marker": ""
-    },
-    {
-      "position": 4,
-      "team": "Kooyong",
-      "wins": 3,
-      "points": 34,
-      "percentage": 98.54,
-      "marker": "*"
     },
     {
       "position": 5,
@@ -82,19 +82,19 @@
     },
     {
       "position": 6,
+      "team": "Royal South Yarra",
+      "wins": 0,
+      "points": 22,
+      "percentage": 60.0,
+      "marker": ""
+    },
+    {
+      "position": 7,
       "team": "Overport Park",
       "wins": 1,
       "points": 19,
       "percentage": 65.77,
       "marker": ""
-    },
-    {
-      "position": 7,
-      "team": "Royal South Yarra",
-      "wins": 0,
-      "points": 17,
-      "percentage": 60.0,
-      "marker": "*"
     }
   ],
   "green_ball": false,

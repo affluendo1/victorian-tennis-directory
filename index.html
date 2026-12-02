@@ -1,32 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme="dark" data-interface="future" data-accent="black">
 <head>
-<meta name="robots" content="noindex">
-<script>
-// Reuse the public BRTA archive in the private WDTA rehearsal. The WDTA dataset is bundled separately.
-(() => {
-  const fetchLocal = window.fetch.bind(window);
-  const archived = 'https://affluendo1.github.io/victorian-tennis-directory/';
-  const packedGrade = /^\/data\/published\/wdta\/[a-f\d]+\/sections\/(?:[A-Z]{2}\d+-)?[A-Z]{2}\d+\.json$/;
-  window.fetch = (input, options) => {
-    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, document.baseURI);
-    if (url.origin === location.origin && url.pathname.startsWith('/data/archive/')) {
-      return fetchLocal(new URL(url.pathname.slice(1) + url.search, archived), options);
-    }
-    if (url.origin === location.origin && packedGrade.test(url.pathname)) {
-      url.pathname += '.gz';
-      return fetchLocal(input instanceof Request ? new Request(url, input) : url, options).then(response => {
-        if (!response.ok) return response;
-        return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {
-          status: response.status,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      });
-    }
-    return fetchLocal(input, options);
-  };
-})();
-</script>
   <meta charset="utf-8">
   <script>
     window.BRTAFirstVisit = !localStorage.getItem('brta-onboarding-v1') &&

@@ -589,7 +589,7 @@
   let introduced = false;
   function ready() {
     update();
-    if (introduced || !firstVisit || linkedVisit) return;
+    if (introduced || !firstVisit || linkedVisit || localStorage.getItem('brta-onboarding-v1')) return;
     if (document.querySelector('.overlay:not(.hidden)')) { setTimeout(ready, 300); return; }
     introduced = true;
     openNavigation();

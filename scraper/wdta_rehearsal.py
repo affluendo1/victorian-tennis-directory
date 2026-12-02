@@ -44,9 +44,6 @@ TEAM_ABBREVIATIONS = next(profile['team_abbreviations'] for profile in read_json
 ARCHIVED_PROFILES = {
     ('AA11', 'AA018'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
     ('AA11', 'AA019'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
-    ('AP27', 'AP058'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
-    ('AP27', 'AP059'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
-    ('AP27', 'AP060'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
     ('AP28', 'AP036'): (0, 4, 4, 6, 'full', FIXTURE_SOURCE),
     ('MN28', 'MN007'): (2, 1, 2, 4, 'night-mixed', FIXTURE_SOURCE),
     ('TN27', 'TN004'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
@@ -62,7 +59,7 @@ def profile_for(code, competition, label, *, archived_season=None):
     if verified:
         return verified
     name = label.casefold().replace('’', "'")
-    if archived_season == 'AP28' and re.match(r'^(mixed|mens) rubbers\b', name):
+    if archived_season in {'AP27', 'AP28'} and re.match(r'^(mixed|mens) rubbers\b', name):
         return (0, 4, 4, 6, 'decider', FIXTURE_SOURCE)
     if competition in {'AA','UA'} and 'triples' in name:
         return (3,3,3,3,'green' if 'green ball' in name else 'sets',WEEKEND)

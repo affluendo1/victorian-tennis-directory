@@ -79,7 +79,13 @@ assert.equal(Object.keys(store.get('wdta-state').digests).length, grades.size);
 assert.deepEqual((await observe(ticks + 5)).changed, []);
 
 const [changedKey, [changedGrade]] = [...grades].at(-1);
-tables.set(changedKey, tables.get(changedKey).replace('Home Team', 'Home Team updated'));
+const before = tables.get(changedKey);
+const updated = before.replace(
+  /(<\/form>\s*(?:<(?:br|hr)\b[^>]*>\s*)*<table\b[^>]*>)/i,
+  '$1<!-- source result change for the replay -->',
+);
+assert.notEqual(await fingerprint(before), await fingerprint(updated));
+tables.set(changedKey, updated);
 let update;
 for (let i = 0; i < ticks + 4 && !update?.dispatched; i++) update = await observe(ticks + 6 + i);
 assert.equal(update.dispatched, 3);

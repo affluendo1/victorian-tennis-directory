@@ -27,6 +27,7 @@
     midweekDoubles:{label:'WDTA Midweek Doubles',singles:0,doubles:6,players:4,max:6,bestOf:1,doublesTarget:8},
     nightDoubles:{label:'WDTA Night Doubles',singles:0,doubles:6,players:4,max:4,bestOf:1},
     archivedNightMixed:{label:'WDTA Archive · Night singles rubbers and eight-game doubles',singles:2,doubles:1,players:2,max:4,bestOf:3,doublesBestOf:1,doublesTarget:8,decider:true},
+    archivedNightMixedSix:{label:'WDTA Archive · Night singles rubbers and six-game doubles',singles:2,doubles:1,players:2,max:4,bestOf:3,doublesBestOf:1,doublesTarget:6,decider:true},
     archivedSinglesDoubles:{label:'WDTA Archive · Four singles and four doubles sets',singles:4,doubles:4,players:4,max:4,bestOf:1},
     archivedDoublesRubbers:{label:'WDTA Archive · Four doubles rubbers with full third sets',singles:0,doubles:4,players:4,max:6,bestOf:3}
   });
@@ -41,7 +42,7 @@
     if(!p)return null;
     const contract={mode:'bestOf',sets:p.bestOf,regular:{target:6,winBy:p.green?1:2,tiebreakAt:p.green?null:6}};
     if(p.decider)contract.decider={kind:'matchTiebreak',target:10};
-    const doublesFormat=p.doublesTarget?{mode:'bestOf',sets:p.doublesBestOf??p.bestOf,regular:{target:p.doublesTarget,winBy:2,tiebreakAt:7}}:contract;
+    const doublesFormat=p.doublesTarget?{mode:'bestOf',sets:p.doublesBestOf??p.bestOf,regular:{target:p.doublesTarget,winBy:2,tiebreakAt:p.doublesTarget===8?7:6}}:contract;
     return {playersPerTeam:p.players,maxPlayersPerTeam:p.max,singlesFormat:contract,doublesFormat,
       fixtureOrder:p.bestOf===3?(p.singles?['rubbers']:['rubbers','sets','games']):['sets','games'],
       matchTiebreak:!!p.decider,teamBonus:2,pairRotation:true};

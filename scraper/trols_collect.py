@@ -127,7 +127,7 @@ def parse_scorecard(html):
     for row in nested[1].select('tr'):
         cells = row.find_all(['td', 'th'], recursive=False)
         values = [text(c) for c in cells]
-        if row.select_one('.separate'):
+        if any('separate' in cell.get('class', []) for cell in cells):
             totals.append(values);continue
         if len(cells) != 3:
             if any(values):other.append(values)

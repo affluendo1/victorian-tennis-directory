@@ -46,6 +46,7 @@ ARCHIVED_PROFILES = {
     ('AA11', 'AA019'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
     ('AP28', 'AP036'): (0, 4, 4, 6, 'full', FIXTURE_SOURCE),
     ('MN28', 'MN007'): (2, 1, 2, 4, 'night-mixed', FIXTURE_SOURCE),
+    ('TN23', 'TN007'): (2, 1, 2, 4, 'night-mixed-six', FIXTURE_SOURCE),
     ('TN27', 'TN004'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
     ('TN27', 'TN005'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
     ('TN27', 'TN006'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
@@ -59,7 +60,7 @@ def profile_for(code, competition, label, *, archived_season=None):
     if verified:
         return verified
     name = label.casefold().replace('’', "'")
-    if archived_season in {'AP27', 'AP28'} and re.match(r'^(mixed|mens) rubbers\b', name):
+    if archived_season in {'AP22', 'AP23', 'AP24', 'AP27', 'AP28'} and re.match(r'^(mixed|mens) rubbers\b', name):
         return (0, 4, 4, 6, 'decider', FIXTURE_SOURCE)
     if competition in {'AA','UA'} and 'triples' in name:
         return (3,3,3,3,'green' if 'green ball' in name else 'sets',WEEKEND)
@@ -74,7 +75,8 @@ def profile_for(code, competition, label, *, archived_season=None):
         return (0,6,4,6,'eight',f'https://www.waverleytennis.asn.au/{page}.html')
     if competition in {'MN','TN'} and re.search(r'\b(?:open|ladies|mens) doubles\b',name):
         return (0,6,4,4,'sets',NIGHT)
-    if competition=='TN' and 'open triples' in name:
+    if competition=='TN' and ('open triples' in name or
+                              archived_season in {'TN23', 'TN24', 'TN25', 'TN26'} and 'open singles/doubles' in name):
         return (3,3,3,3,'sets',NIGHT)
     if competition=='UP' and re.search(r'\bg[ -]series\b',name):
         return (3,3,3,4,'sets','https://www.waverleytennis.asn.au/g-series.html')
@@ -83,17 +85,19 @@ def profile_for(code, competition, label, *, archived_season=None):
 
 def rules(profile):
     singles, doubles, players, maximum, mode, source = profile
-    best_of = 3 if mode in {'decider','full','night-mixed'} else 1
+    mixed = mode in {'night-mixed', 'night-mixed-six'}
+    best_of = 3 if mixed or mode in {'decider', 'full'} else 1
     contract = {'mode':'bestOf', 'sets':best_of,
                 'regular':{'target':6, 'winBy':1 if mode=='green' else 2, 'tiebreakAt':None if mode=='green' else 6}}
     doubles_contract = {**contract,'regular':{'target':8,'winBy':2,'tiebreakAt':7}} if mode=='eight' else contract
-    if mode == 'night-mixed':
+    if mixed:
+        target, tiebreak = (8, 7) if mode == 'night-mixed' else (6, 6)
         doubles_contract = {'mode':'bestOf', 'sets':1,
-                            'regular':{'target':8,'winBy':2,'tiebreakAt':7}}
+                            'regular':{'target':target,'winBy':2,'tiebreakAt':tiebreak}}
     if mode == 'possum':
         doubles_contract = {'mode':'fixedSets', 'sets':1,
                             'regular':{'target':8, 'winBy':1, 'tiebreakAt':None, 'fixedGames':True}}
-    if mode in {'decider', 'night-mixed'}:
+    if mixed or mode == 'decider':
         contract['decider'] = {'kind':'matchTiebreak','target':10,'recordedLoserGames':6}
     return {'source':source, 'teamPoints':'published only',
             **({'simulationTeamBonus':2} if source in {WEEKEND,NIGHT} or source.endswith('mid-week-ladies.html') else {}), 'singlesSlots':singles, 'doublesSlots':doubles,
@@ -369,6 +373,11 @@ def build(captures, output, *, extend_published=None, refresh_published=None):
                     raise ValueError('Published updates require a complete current-season capture')
                 if grade_key in prior_grades:
                     continue
+                fixtures,_ = parse_results_page((root/section['results']['raw_path']).read_text(),code,preliminary=True)
+                official_standings = ladder((root/section['ladder']['raw_path']).read_text(), required=current)
+                if not current and not (fixtures or official_standings or section['team_draws'] or section['matches']):
+                    warnings.warn(f'{season}/{code} has no published fixtures, scorecards or ladder', stacklevel=2)
+                    continue
                 label = labels[comp] if current else option['label']
                 season_key = f'{comp}:current' if current else f'{comp}:{season}'
                 competition_label = section['competition_label'].split(' - ',1)[0]
@@ -383,11 +392,6 @@ def build(captures, output, *, extend_published=None, refresh_published=None):
                             competition_rules=rules(profile), data_path=f'sections/{asset}.json')
                 meta['format'] = 'rubbers' if meta['competition_rules']['singlesBestOf']==3 else 'sets'
                 meta['green_ball'] = profile[4] in {'green','possum'}
-                fixtures,_ = parse_results_page((root/section['results']['raw_path']).read_text(),code,preliminary=True)
-                official_standings = ladder((root/section['ladder']['raw_path']).read_text(), required=current)
-                if not current and not (fixtures or official_standings or section['team_draws'] or section['matches']):
-                    warnings.warn(f'{season}/{code} has no published fixtures, scorecards or ladder', stacklevel=2)
-                    continue
                 if profile[4]=='possum' and section['matches']:
                     raise ValueError('Possum Play match cards require fixed-game drawn-set import review')
                 for fixture in fixtures:

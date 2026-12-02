@@ -58,6 +58,8 @@ def verify(url, registry=REGISTRY, *, wait_seconds=600, run_sleep=time.sleep):
     profile = wdta_profile(read_object(registry))
     root = registry.parent.parent
     catalogue = read_object(root / profile['catalog'])
+    archive_path = profile['archive_base'] + 'catalog.json'
+    archive = read_object(root / archive_path)
     heartbeat_path = profile['current_base'] + 'last_check.json'
     heartbeat = read_object(root / heartbeat_path)
     watch_path = 'data/site/wdta-trols-watch.json'
@@ -78,9 +80,11 @@ def verify(url, registry=REGISTRY, *, wait_seconds=600, run_sleep=time.sleep):
                     raise ValueError('Published WDTA catalogue or check timestamp differs from the validated refresh')
                 if public_json(watch_path) != watch:
                     raise ValueError('Published WDTA watch list differs from the validated refresh')
-                for rel_path in {row['competition_code']: row['data_path']
-                                 for row in catalogue['catalog']}.values():
-                    packed = profile.get('grade_encoding') == 'gzip'
+                if public_json(archive_path) != archive:
+                    raise ValueError('Published WDTA archive catalogue differs from the validated refresh')
+                packed = profile.get('grade_encoding') == 'gzip'
+                for row in catalogue['catalog']:
+                    rel_path = row['data_path']
                     if public_json(rel_path + ('.gz' if packed else ''), packed=packed) != read_object(root / rel_path):
                         raise ValueError(f'Published WDTA grade differs from the validated refresh: {rel_path}')
                 return len(catalogue['catalog'])

@@ -62,3 +62,4 @@ jobs:
             ${{ runner.temp }}/wdta-trial/coverage.json
             ${{ runner.temp }}/wdta-trial/calibration.json
             ${{ runner.temp }}/wdta-trial/bundle/current/trols-watch.json
+            ${{ runner.temp }}/wdta-trial/bundle/current/last_check.json

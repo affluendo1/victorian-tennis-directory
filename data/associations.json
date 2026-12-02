@@ -35,7 +35,20 @@
       "section_term": "Grade",
       "logo": "assets/associations/wdta/logo.png",
       "status": "staging",
-      "release_logo": "assets/associations/wdta/logo-vtd.png"
+      "release_logo": "assets/associations/wdta/logo-vtd.png",
+      "team_abbreviations": {
+        "N'hill P'wood": "Notting Hill Pinewood",
+        "W'Lane Mulgrave": "Whites Lane Mulgrave",
+        "Upper B'field": "Upper Beaconsfield",
+        "E'Croydon Kilsyth": "East Croydon Kilsyth",
+        "G. Waverley U/C": "Glen Waverley Uniting Church",
+        "Gladeswood Res.": "Gladeswood Reserve",
+        "Narre Warren Nth": "Narre Warren North",
+        "Springvale Nth": "Springvale North",
+        "Glendearg All Sts": "Glendearg All Saints",
+        "Monash Uni": "Monash University",
+        "Caulfield Rec.": "Caulfield Recreation"
+      }
     },
     {
       "id": "erta",

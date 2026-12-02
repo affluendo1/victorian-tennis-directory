@@ -44,7 +44,11 @@ TEAM_ABBREVIATIONS = next(profile['team_abbreviations'] for profile in read_json
 ARCHIVED_PROFILES = {
     ('AA11', 'AA018'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
     ('AA11', 'AA019'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
+    ('AP27', 'AP058'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
+    ('AP27', 'AP059'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
+    ('AP27', 'AP060'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
     ('AP28', 'AP036'): (0, 4, 4, 6, 'full', FIXTURE_SOURCE),
+    ('MN28', 'MN007'): (2, 1, 2, 4, 'night-mixed', FIXTURE_SOURCE),
     ('TN27', 'TN004'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
     ('TN27', 'TN005'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
     ('TN27', 'TN006'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
@@ -82,19 +86,22 @@ def profile_for(code, competition, label, *, archived_season=None):
 
 def rules(profile):
     singles, doubles, players, maximum, mode, source = profile
-    best_of = 3 if mode in {'decider','full'} else 1
+    best_of = 3 if mode in {'decider','full','night-mixed'} else 1
     contract = {'mode':'bestOf', 'sets':best_of,
                 'regular':{'target':6, 'winBy':1 if mode=='green' else 2, 'tiebreakAt':None if mode=='green' else 6}}
     doubles_contract = {**contract,'regular':{'target':8,'winBy':2,'tiebreakAt':7}} if mode=='eight' else contract
+    if mode == 'night-mixed':
+        doubles_contract = {'mode':'bestOf', 'sets':1,
+                            'regular':{'target':8,'winBy':2,'tiebreakAt':7}}
     if mode == 'possum':
         doubles_contract = {'mode':'fixedSets', 'sets':1,
                             'regular':{'target':8, 'winBy':1, 'tiebreakAt':None, 'fixedGames':True}}
-    if mode == 'decider':
+    if mode in {'decider', 'night-mixed'}:
         contract['decider'] = {'kind':'matchTiebreak','target':10,'recordedLoserGames':6}
     return {'source':source, 'teamPoints':'published only',
             **({'simulationTeamBonus':2} if source in {WEEKEND,NIGHT} or source.endswith('mid-week-ladies.html') else {}), 'singlesSlots':singles, 'doublesSlots':doubles,
-            'playersPerTeam':players, 'maxPlayersPerTeam':maximum, 'singlesBestOf':best_of, 'doublesBestOf':best_of,
-            'setTarget':6, 'doublesTarget':doubles_contract['regular']['target'], 'matchTiebreak':mode=='decider', 'fixtureOrder':
+            'playersPerTeam':players, 'maxPlayersPerTeam':maximum, 'singlesBestOf':best_of, 'doublesBestOf':doubles_contract['sets'],
+            'setTarget':6, 'doublesTarget':doubles_contract['regular']['target'], 'matchTiebreak':'decider' in contract, 'fixtureOrder':
             ['rubbers'] if best_of==3 and singles else ['rubbers','sets','games'] if best_of==3 else ['sets','games'],
             'singlesFormat':contract, 'doublesFormat':doubles_contract}
 
@@ -477,6 +484,11 @@ def build(captures, output, *, extend_published=None, refresh_published=None):
                 for group in payload['upcomingFixtures']:
                     group['fixtures'] = [{**fixture,**published[fixture['fixtureId']]}
                                          if fixture['fixtureId'] in published else fixture for fixture in group['fixtures']]
+                imported_cards = set(published) | {fixture['fixtureId']
+                    for group in payload['upcomingFixtures'] for fixture in group['fixtures']}
+                missing_cards = {card['native_id'] for card in section['matches']} - imported_cards
+                if missing_cards:
+                    raise ValueError(f'{season}/{code} lost scorecards: {sorted(missing_cards)}')
                 for fixture in (payload.get('roundOverview') or {}).get('fixtures',[]):
                     if fixture['fixtureId'] in published:
                         fixture['winner'] = published[fixture['fixtureId']].get('winner')

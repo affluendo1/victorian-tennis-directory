@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
+import time
 
 from .trols_collect import Collector, write_json
 from .vtd_stage import read_json
@@ -33,7 +34,7 @@ def plan(inventory, target, since):
     return selected
 
 
-def collect(season, output):
+def collect(season, output, card_workers):
     identifier = season['id']
     directory = output / identifier
     saved = directory / 'wdta/manifest.json'
@@ -44,8 +45,14 @@ def collect(season, output):
         if report['finished'] and not report['errors'] and expected <= collected:
             return {'season': identifier, 'grades': len(report['sections']), 'errors': []}
 
-    report = Collector('wdta', directory, history='past', limit_clubs=0, card_workers=3,
-                       competition_codes=[season['competition']], season_ids=[identifier]).run()
+    def capture(workers):
+        return Collector('wdta', directory, history='past', limit_clubs=0, card_workers=workers,
+                         competition_codes=[season['competition']], season_ids=[identifier]).run()
+
+    report = capture(card_workers)
+    if report['errors'] and all('429' in error['error'] for error in report['errors']):
+        time.sleep(90)
+        report = capture(1)
     return {'season': identifier, 'grades': len(report['sections']), 'errors': report['errors']}
 
 
@@ -56,6 +63,7 @@ def main():
     parser.add_argument('--target', type=int, default=1500)
     parser.add_argument('--since', type=int, default=2022)
     parser.add_argument('--workers', type=int, choices=range(1, 6), default=3)
+    parser.add_argument('--card-workers', type=int, choices=range(1, 5), default=2)
     parser.add_argument('--max-seasons', type=int)
     parser.add_argument('--plan-only', action='store_true')
     args = parser.parse_args()
@@ -65,7 +73,7 @@ def main():
         return
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         reports = []
-        for result in pool.map(lambda season: collect(season, args.out), pending[:args.max_seasons]):
+        for result in pool.map(lambda season: collect(season, args.out, args.card_workers), pending[:args.max_seasons]):
             reports.append(result)
             write_json(args.out / 'batch-status.json', reports)
             print(result['season'], result['grades'], 'grades', len(result['errors']), 'errors', flush=True)

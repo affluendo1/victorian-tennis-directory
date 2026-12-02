@@ -16,7 +16,25 @@ while (( $# )); do
     esac
 done
 if [[ "$capture_dir" == "$trial_dir/capture" ]]; then
-    python -m scraper.trols_collect --associations wdta --history current --out "$capture_dir" --card-workers 4 "$@"
+    collector=(python -m scraper.trols_collect --associations wdta --history current --out "$capture_dir")
+    if ! "${collector[@]}" --card-workers 4 "$@"; then
+        if ! python - "$capture_dir/wdta/manifest.json" <<'PYTHON'
+import json
+import sys
+
+with open(sys.argv[1]) as handle:
+    errors = json.load(handle)['errors']
+sys.exit(not errors or not all('429' in row['error'] for row in errors))
+PYTHON
+        then exit 1; fi
+        echo 'TROLS rate limited some pages. Reusing verified captures and retrying after a cooldown.'
+        sleep 90
+        retry=()
+        for option in "$@"; do
+            if [[ "$option" != --refresh ]]; then retry+=("$option"); fi
+        done
+        "${collector[@]}" --card-workers 1 "${retry[@]}"
+    fi
 elif (( $# )); then
     echo "Collector options are only available for a fresh capture." >&2
     exit 2
@@ -37,6 +55,10 @@ expected = {(s['competition_code'], s['value'], grade['value'])
 collected = {tuple(s['id'].split(':')[i] for i in (1, 3)) for s in manifest['sections']}
 missing = sorted(f'{comp}/{season}/{grade}' for comp, season, grade in expected
                  if (quote(f'{comp}/{season}', safe=''), grade) not in collected)
+unexpected = sorted(collected - {(quote(f'{comp}/{season}', safe=''), grade)
+                                for comp, season, grade in expected})
+missing_competitions = sorted({row['value'] for row in manifest['competition_options']} -
+                              {row['competition_code'] for row in manifest['seasons']})
 mismatches = [s['id'] for s in manifest['sections'] if s['matches_available'] != s['matches_collected']]
 club_expected = {value for _, value in club_options((capture / manifest['club_directory']['raw_path']).read_text())}
 club_collected = {club['native_id'] for club in manifest['clubs']}
@@ -44,9 +66,11 @@ missing_clubs = sorted(club_expected - club_collected)
 summary = dict(competitions=len(manifest['seasons']), grades=len(manifest['sections']),
                fixture_cards=sum(s['matches_collected'] for s in manifest['sections']),
                clubs=len(club_collected), missing_clubs=missing_clubs, finished=manifest['finished'],
-               errors=manifest['errors'], missing=missing, mismatches=mismatches)
+               errors=manifest['errors'], missing=missing, unexpected=unexpected,
+               missing_competitions=missing_competitions, mismatches=mismatches)
 (root / 'coverage.json').write_text(json.dumps(summary, indent=2) + '\n')
-if not manifest['complete'] or missing or mismatches or missing_clubs:
+if (not manifest['complete'] or missing or unexpected or missing_competitions or
+        len(collected) != len(manifest['sections']) or mismatches or missing_clubs):
     sys.exit('WDTA current-season grade, fixture-card or club coverage validation failed')
 PY
 if (( ${#publication_mode[@]} && !${#archive_captures[@]} )); then

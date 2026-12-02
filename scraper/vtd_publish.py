@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -17,7 +18,9 @@ SECTION_ARRAYS = ("results", "upcomingFixtures", "standings", "singles", "double
 
 
 def read_object(path: Path) -> dict:
-    with path.open(encoding="utf-8") as handle:
+    packed = path.with_suffix(path.suffix + ".gz")
+    source = gzip.open(packed, "rt", encoding="utf-8") if not path.is_file() and packed.is_file() else path.open(encoding="utf-8")
+    with source as handle:
         value = json.load(handle)
     if not isinstance(value, dict):
         raise ValueError(f"{path.name} must be a JSON object")

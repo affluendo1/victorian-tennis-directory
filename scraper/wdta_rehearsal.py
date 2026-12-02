@@ -26,7 +26,7 @@ from .trols_collect import options, text, write_json
 from .trols_sources import REGISTRY
 from scripts.build_scoreline_index import build as build_scoreline_index
 
-from .vtd_publish import section_path
+from .vtd_publish import read_object, section_path
 from .vtd_stage import entity_file, read_json, stage
 from .watch_manifest import watch_section
 
@@ -263,9 +263,13 @@ def copy_published_snapshot(registry, output, *, keep_current=True):
             raise ValueError(f'Two published grades use the filename {source.name}')
         if relative not in copied:
             if row.get('is_archive'):
-                shutil.copyfile(source, output / relative)
+                if source.is_file():
+                    shutil.copyfile(source, output / relative)
+                else:
+                    with gzip.open(source.with_suffix('.json.gz'), 'rb') as packed, (output / relative).open('wb') as raw:
+                        shutil.copyfileobj(packed, raw)
             else:
-                grade = read_json(source)
+                grade = read_object(source)
                 apply_finals_race_rules(grade)
                 (output / relative).write_text(json.dumps(grade, ensure_ascii=False, separators=(',', ':')) + '\n')
             copied[relative] = source

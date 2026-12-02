@@ -13,7 +13,7 @@
     return value;
   }).catch(error => { registry = null; throw error; });
   const profile = async id => (await ready()).associations.find(row => row.id === (id || active));
-  const currentProfile = () => definition?.associations.find(row => row.id === active);
+  const currentProfile = (id = active) => definition?.associations.find(row => row.id === id);
   const published = async () => (await ready()).associations.filter(row => row.status === 'published');
   const currentId = () => active || null;
   const data = () => bundles.get(active)?.value || DATA;
@@ -55,13 +55,29 @@
     });
   }
 
+  function readPackedGrade(input, options) {
+    const source = currentProfile('wdta');
+    if (source?.grade_encoding !== 'gzip') return null;
+    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, document.baseURI);
+    const sections = new URL('sections/', new URL(source.catalog, document.baseURI));
+    if (url.origin !== sections.origin || !url.pathname.startsWith(sections.pathname) || !url.pathname.endsWith('.json')) return null;
+    url.pathname += '.gz';
+    return request(input instanceof Request ? new Request(url, input) : url, options).then(response => {
+      if (!response.ok) return response;
+      return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {
+        status: response.status,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+  }
+
   async function scopedFetch(input, options, id) {
     const match = typeof input === 'string' && /^data\/(archive|current)\/(.+)$/.exec(input);
     // Explicit association paths and requests outside the data namespace pass through.
     // Reject traversals before URL resolution can leave the association directory.
     if (match && /(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i.test(match[2].split(/[?#]/)[0]))
       throw Error('Invalid association data path.');
-    if (!match) return request(input,options);
+    if (!match) return readPackedGrade(input, options) || request(input, options);
     let source;
     try { source = await profile(id); }
     catch (error) { if (id) throw error; }

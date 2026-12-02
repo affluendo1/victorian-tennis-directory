@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -19,7 +20,7 @@ def wdta_profile(registry):
     return next(row for row in registry['associations'] if row['id'] == 'wdta')
 
 
-def install(bundle, registry=REGISTRY, *, minimum_history=0):
+def install(bundle, registry=REGISTRY, *, minimum_history=0, pack_grades=False):
     reviewed = load_reviewed_bundle(bundle, 'wdta')
     archive = reviewed['archive/catalog.json']['seasons']
     past_grades = sum(len(season['sections']) for season in archive if not season.get('is_current'))
@@ -37,6 +38,17 @@ def install(bundle, registry=REGISTRY, *, minimum_history=0):
     base = publish('wdta', bundle, registry, require_history=True)
     write_json(registry.parent / 'site/wdta-trols-watch.json', watch)
     active_snapshot = (root / base).resolve()
+    directory = read_object(registry)
+    profile = wdta_profile(directory)
+    if pack_grades:
+        for path in (active_snapshot / 'sections').glob('*.json'):
+            payload = gzip.compress(path.read_bytes(), compresslevel=6, mtime=0)
+            path.with_suffix('.json.gz').write_bytes(payload)
+            path.unlink()
+        profile['grade_encoding'] = 'gzip'
+    else:
+        profile.pop('grade_encoding', None)
+    write_json(registry, directory)
     if previous_snapshot != active_snapshot and previous_snapshot.parent == active_snapshot.parent:
         shutil.rmtree(previous_snapshot)
     return base
@@ -53,10 +65,10 @@ def verify(url, registry=REGISTRY, *, wait_seconds=600, run_sleep=time.sleep):
     deadline = time.monotonic() + wait_seconds
 
     with requests.Session() as session:
-        def public_json(path):
+        def public_json(path, *, packed=False):
             response = session.get(urljoin(url, path), params={'v': profile['catalog']}, timeout=20)
             response.raise_for_status()
-            return response.json()
+            return json.loads(gzip.decompress(response.content)) if packed else response.json()
 
         while True:
             try:
@@ -68,7 +80,8 @@ def verify(url, registry=REGISTRY, *, wait_seconds=600, run_sleep=time.sleep):
                     raise ValueError('Published WDTA watch list differs from the validated refresh')
                 for rel_path in {row['competition_code']: row['data_path']
                                  for row in catalogue['catalog']}.values():
-                    if public_json(rel_path) != read_object(root / rel_path):
+                    packed = profile.get('grade_encoding') == 'gzip'
+                    if public_json(rel_path + ('.gz' if packed else ''), packed=packed) != read_object(root / rel_path):
                         raise ValueError(f'Published WDTA grade differs from the validated refresh: {rel_path}')
                 return len(catalogue['catalog'])
             except (ValueError, requests.RequestException) as error:
@@ -84,9 +97,11 @@ def main():
     action.add_argument('--verify')
     parser.add_argument('--registry', type=Path, default=REGISTRY)
     parser.add_argument('--minimum-history', type=int, default=0)
+    parser.add_argument('--pack-grades', action='store_true')
     args = parser.parse_args()
     if args.bundle:
-        print(install(args.bundle.resolve(), args.registry.resolve(), minimum_history=args.minimum_history))
+        print(install(args.bundle.resolve(), args.registry.resolve(), minimum_history=args.minimum_history,
+                      pack_grades=args.pack_grades))
     else:
         print(f'Verified WDTA publication with {verify(args.verify, args.registry.resolve())} current grades')
 

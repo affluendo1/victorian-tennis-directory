@@ -4,7 +4,7 @@ set -euo pipefail
 bundle="$1"
 message="$2"
 source_capture="${3:-}"
-python -m scraper.wdta_deploy --bundle "$bundle" --minimum-history 1500
+python -m scraper.wdta_deploy --bundle "$bundle" --minimum-history 1500 --pack-grades
 if [[ -n "$source_capture" ]]; then
     python -m scraper.wdta_archive_inventory --source-capture "$source_capture"
 fi

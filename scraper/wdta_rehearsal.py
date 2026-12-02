@@ -571,10 +571,26 @@ def build(captures, output, *, extend_published=None, refresh_published=None):
         clubs[comp] = dict(path=path,label=label,clubs=[dict(name=name) for name in names],sections=sections)
         (output/f'archive/club-participation/{comp}.json.gz').write_bytes(gzip.compress(json.dumps(rows).encode(),mtime=0))
     write_json(output/'archive/clubs.json',dict(competitions=clubs))
+    if refresh_published is not None:
+        current_scopes = {(row['season_id'], row['section_code'])
+                          for row in previous_catalog['catalog'] + catalogue}
+
+        def keep_historical(row):
+            source = row.get('source') or row
+            return (source.get('season_id'), source.get('section_code')) not in current_scopes
+
+        for key in ('teams', 'venue_assignments', 'review_queue'):
+            foundation_base[key] = [row for row in foundation_base[key] if keep_historical(row)]
+        for group, key in (('clubs', 'observations'), ('venues', 'sources')):
+            for row in foundation_base[group]:
+                row[key] = [entry for entry in row[key] if keep_historical(entry)]
     foundation = build_foundation(
         {'clubs':list(club_details.values())},
         {'fixture_url':FIXTURE_SOURCE,'clubs':[{'observations':list(observations.values())}]},
         club_draws,checked_at=max(checked),aliases=aliases,association='wdta',base=foundation_base)
+    if refresh_published is not None:
+        for club in foundation['clubs']:
+            club['in_current_directory'] = club['legacy_id'] in club_details
     write_json(output/'current/club-foundation.json',foundation)
     return catalogue
 

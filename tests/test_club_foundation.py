@@ -4,6 +4,21 @@ from scraper.club_information import parse_club_information
 from generate_player_search import compact_complete_rows
 
 class ClubFoundationTests(unittest.TestCase):
+    def test_refresh_updates_the_directory_and_keeps_archived_ground(self):
+        original = {'clubs': [{'id': 'alpha', 'name': 'Alpha', 'address_lines': ['1 Main Street']}]}
+        archived = {'clubs': [{'observations': [{
+            'team': 'Alpha', 'team_number': 1, 'venue_lines': ['9 Alternate Road'],
+            'source': {'section_code': 'AA23-AA001', 'season_id': 'AA23'},
+        }]}]}
+        previous = build_foundation(original, archived, association='wdta')
+        latest = {'clubs': [{'id': 'alpha', 'name': 'Alpha', 'address_lines': ['2 Main Street']}]}
+        refreshed = build_foundation(latest, {}, association='wdta', base=previous)
+        venues = {venue['id']: venue for venue in refreshed['venues']}
+        self.assertEqual(venues['wdta:club:alpha:venue:main']['address_lines'], ['2 Main Street'])
+        team = refreshed['teams'][0]
+        self.assertEqual(venues[team['venue_id']]['address_lines'], ['9 Alternate Road'])
+        self.assertIn(team['venue_id'], refreshed['clubs'][0]['venue_ids'])
+
     def test_native_club_identity_survives_a_directory_name_change(self):
         def make(key,name):
             return build_foundation({'clubs':[{'id':key,'name':name,'native_club_id':'C42','address_lines':['1 Road']}]},{},aliases={})

@@ -103,11 +103,15 @@
     matches.forEach(el=>{const details=el.querySelector('.ca-match-details');if(details)details.open=open.has(el.dataset.caMatchId)});
     body.querySelectorAll('details:not(.ca-match-details)').forEach((el,i)=>{if(view.openOthers)el.open=!!view.openOthers[i]});
     const scroller=editorScroller(body);
+    const scrollTo=top=>{
+      if(typeof scroller.scrollTo==='function')scroller.scrollTo({top,behavior:'instant'});
+      else scroller.scrollTop=top;
+    };
     const locate=()=>{
-      scroller.scrollTop=Number(view.scroll)||0;
+      scrollTo(Number(view.scroll)||0);
       const nav=body.querySelector('.ca-round-nav');if(nav)nav.scrollTop=Number(view.navScroll)||0;
       const anchor=matches.find(el=>el.dataset.caMatchId===view.anchor?.matchId);
-      if(anchor){const diff=anchor.getBoundingClientRect().top-editorViewport(body,scroller).top-Number(view.anchor.top);scroller.scrollTop+=diff}
+      if(anchor){const diff=anchor.getBoundingClientRect().top-editorViewport(body,scroller).top-Number(view.anchor.top);scrollTo(scroller.scrollTop+diff)}
     };
     locate();
     const f=view.focus;

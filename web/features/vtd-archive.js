@@ -66,7 +66,7 @@
       if (!response.ok) return response;
       const bytes = new Uint8Array(await response.arrayBuffer());
       const body = bytes[0] === 0x1f && bytes[1] === 0x8b
-        ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+        ? new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
         : bytes;
       return new Response(body, {
         status: response.status,

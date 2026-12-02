@@ -70,7 +70,7 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
     raw_clubs={c['id']:c for c in directory.get('clubs',[])}
     clubs={};venues={};teams={};assignments=[];review=[]
     if base is not None:
-        if base['association'] != association or raw_clubs:
+        if base['association'] != association:
             raise ValueError('Extend a club foundation with observations from the same association')
         prior = deepcopy(base)
         clubs = {club['legacy_id']: club for club in prior['clubs']}
@@ -98,6 +98,8 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
                     if not a and coords:venue['coordinates']=coords
                     venue['sources'].append(provenance(source));return venue['id']
         vid=primary_id if primary else cid+':venue:'+hashlib.sha256(((signature+conflict_suffix) if signature else json.dumps(coords,sort_keys=True)).encode()).hexdigest()[:14]
+        if primary:
+            venues.pop(vid, None)
         venues.setdefault(vid,{'id':vid,'club_id':cid,'primary':primary,'address_lines':lines,'coordinates':coords or None,'sources':[],'status':'directory' if primary else 'observed_alternate'})['sources'].append(provenance(source))
         return vid
     for key,c in raw_clubs.items():
@@ -105,15 +107,18 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
         identity='trols:'+str(native) if association=='brta' and native is not None else key
         cid=association+':club:'+identity
         vid=add_venue(cid,c.get('address_lines',[]),c.get('coordinates'),c.get('source',{}),True)
+        prior_club = clubs.get(key, {})
         if c.get('melway'):
             venues[vid]['melway']=c['melway']
         lines=c.get('published_details',[])
-        clubs[key]={'id':cid,'legacy_id':key,'native_club_id':native,'name':c['name'],'venue_ids':[vid],'main_venue_id':vid,
+        clubs[key]={'id':cid,'legacy_id':key,'native_club_id':native,'name':c['name'],
+                    'venue_ids':list(dict.fromkeys([vid, *prior_club.get('venue_ids', [])])),'main_venue_id':vid,
                     'contacts':c.get('contacts',[]),'phones':c.get('phones',[]),'websites':c.get('websites',[]),
                     'mailing_address_lines':c.get('mailing_address_lines',[]),
                     'facts':facts([*lines, *(line for line in c.get('address_lines', []) if PARKING.search(line) or ACCESS.search(line))]),
                     'additional_details':list(dict.fromkeys(lines)),
-                    'sources':[provenance(c.get('source',{}))],'observations':[],'review_required':False}
+                    'sources':[provenance(c.get('source',{}))],'observations':prior_club.get('observations', []),
+                    'review_required':False}
     def resolve(label):
         key=club_key(label)
         if key in clubs:return clubs[key]

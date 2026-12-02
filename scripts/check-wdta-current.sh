@@ -107,7 +107,8 @@ bundle = root / 'bundle'
 manifest = json.loads((capture / 'manifest.json').read_text())
 catalogue = json.loads((bundle / 'catalog.json').read_text())
 clubs = json.loads((bundle / 'current/club-foundation.json').read_text())
-if {club['native_club_id'] for club in clubs['clubs']} != {club['native_id'] for club in manifest['clubs']}:
+if ({club['native_club_id'] for club in clubs['clubs'] if club.get('in_current_directory', True)}
+        != {club['native_id'] for club in manifest['clubs']}):
     sys.exit('WDTA club directory did not round-trip through the club builder')
 paths = {row['section_code']: row['data_path'] for row in catalogue['catalog']}
 archive = json.loads((bundle / 'archive/catalog.json').read_text())

@@ -70,7 +70,9 @@ def verify(url, registry=REGISTRY, *, wait_seconds=600, run_sleep=time.sleep):
         def public_json(path, *, packed=False):
             response = session.get(urljoin(url, path), params={'v': profile['catalog']}, timeout=20)
             response.raise_for_status()
-            return json.loads(gzip.decompress(response.content)) if packed else response.json()
+            if packed and response.content.startswith(b'\x1f\x8b'):
+                return json.loads(gzip.decompress(response.content))
+            return response.json()
 
         while True:
             try:

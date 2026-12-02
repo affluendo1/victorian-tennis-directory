@@ -26,6 +26,7 @@
     greenTriples:{label:'WDTA Green Ball Triples',singles:3,doubles:3,players:3,max:3,bestOf:1,green:true},
     midweekDoubles:{label:'WDTA Midweek Doubles',singles:0,doubles:6,players:4,max:6,bestOf:1,doublesTarget:8},
     nightDoubles:{label:'WDTA Night Doubles',singles:0,doubles:6,players:4,max:4,bestOf:1},
+    archivedNightMixed:{label:'WDTA Archive · Night singles rubbers and eight-game doubles',singles:2,doubles:1,players:2,max:4,bestOf:3,doublesBestOf:1,doublesTarget:8,decider:true},
     archivedSinglesDoubles:{label:'WDTA Archive · Four singles and four doubles sets',singles:4,doubles:4,players:4,max:4,bestOf:1},
     archivedDoublesRubbers:{label:'WDTA Archive · Four doubles rubbers with full third sets',singles:0,doubles:4,players:4,max:6,bestOf:3}
   });
@@ -33,14 +34,15 @@
     const preset=Object.hasOwn(wdtaPresets,key)?wdtaPresets[key]:null;
     if(!preset)return null;
     return {wdtaPreset:key,format:preset.bestOf===3?'rubbers':'sets',setTarget:6,doublesTarget:preset.doublesTarget||6,
-      singlesSlots:preset.singles,doublesSlots:preset.doubles,singlesBestOf:preset.bestOf,doublesBestOf:preset.bestOf,ratingModel:'RM4.2'};
+      singlesSlots:preset.singles,doublesSlots:preset.doubles,singlesBestOf:preset.bestOf,doublesBestOf:preset.doublesBestOf??preset.bestOf,ratingModel:'RM4.2'};
   }
   function wdtaFormat(section){
     const p=Object.hasOwn(wdtaPresets,section.wdtaPreset)?wdtaPresets[section.wdtaPreset]:null;
     if(!p)return null;
     const contract={mode:'bestOf',sets:p.bestOf,regular:{target:6,winBy:p.green?1:2,tiebreakAt:p.green?null:6}};
     if(p.decider)contract.decider={kind:'matchTiebreak',target:10};
-    return {playersPerTeam:p.players,maxPlayersPerTeam:p.max,singlesFormat:contract,doublesFormat:p.doublesTarget?{...contract,regular:{target:8,winBy:2,tiebreakAt:7}}:contract,
+    const doublesFormat=p.doublesTarget?{mode:'bestOf',sets:p.doublesBestOf??p.bestOf,regular:{target:p.doublesTarget,winBy:2,tiebreakAt:7}}:contract;
+    return {playersPerTeam:p.players,maxPlayersPerTeam:p.max,singlesFormat:contract,doublesFormat,
       fixtureOrder:p.bestOf===3?(p.singles?['rubbers']:['rubbers','sets','games']):['sets','games'],
       matchTiebreak:!!p.decider,teamBonus:2,pairRotation:true};
   }

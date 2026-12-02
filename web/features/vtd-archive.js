@@ -62,9 +62,13 @@
     const sections = new URL('sections/', new URL(source.catalog, document.baseURI));
     if (url.origin !== sections.origin || !url.pathname.startsWith(sections.pathname) || !url.pathname.endsWith('.json')) return null;
     url.pathname += '.gz';
-    return request(input instanceof Request ? new Request(url, input) : url, options).then(response => {
+    return request(input instanceof Request ? new Request(url, input) : url, options).then(async response => {
       if (!response.ok) return response;
-      return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const body = bytes[0] === 0x1f && bytes[1] === 0x8b
+        ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+        : bytes;
+      return new Response(body, {
         status: response.status,
         headers: { 'content-type': 'application/json' },
       });

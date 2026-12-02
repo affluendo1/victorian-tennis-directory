@@ -8,6 +8,7 @@ python -m scraper.wdta_deploy --bundle "$bundle" --minimum-history 1500 --pack-g
 if [[ -n "$source_capture" ]]; then
     python -m scraper.wdta_archive_inventory --source-capture "$source_capture"
 fi
+python -m scraper.wdta_archive_inventory --check-recent 2023
 git config user.name wdta-results-bot
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git add -- data/associations.json data/published/wdta data/site/wdta-trols-watch.json data/wdta

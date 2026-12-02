@@ -9,13 +9,12 @@ import time
 
 from .trols_collect import Collector, write_json
 from .vtd_stage import read_json
+from .wdta_archive_inventory import SOURCE_EMPTY_GRADES, season_year
 
 
 def priority(season):
-    label = season['label']
-    year = re.search(r'\b20(\d\d)\b', label) or re.search(r'\b\d\d/(\d\d)\b', label)
     native_order = int(re.search(r'\d+$', season['id'])[0])
-    return int(year[1]) if year else 0, native_order
+    return season_year(season['label']), native_order
 
 
 def plan(inventory, target, since):
@@ -24,12 +23,12 @@ def plan(inventory, target, since):
     imported = sum(season['importedGrades'] for _, season in seasons)
     selected = []
     for code, season in sorted(seasons, key=lambda entry: priority(entry[1]), reverse=True):
-        missing = season['missingGrades']
-        if not missing or (season['id'] == 'AP28' and missing == ['AP033']):
-            continue  # TROLS exposes AP033 as a grade with no ladder or fixtures.
-        if imported >= target and priority(season)[0] < since % 100:
+        missing = sorted(set(season['missingGrades']) - SOURCE_EMPTY_GRADES.get(season['id'], set()))
+        if not missing:
+            continue
+        if imported >= target and priority(season)[0] < since:
             break
-        selected.append({'competition': code, **season})
+        selected.append({'competition': code, **season, 'missingGrades': missing})
         imported += len(missing)
     return selected
 

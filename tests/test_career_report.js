@@ -109,6 +109,22 @@ assert.equal(Music.scope('AA/open','doubles','brta'), Music.scope('UA/open','dou
 assert.notEqual(Music.scope('UA/green','singles','brta'), Music.scope('UA/open','singles','brta'));
 assert.equal(Music.scope('WA/open','doubles','brta'), Music.scope('HA/open','doubles','brta'));
 assert.equal(Music.offset('AP/men','singles','wdta'), 0);
+const wdtaRow = (sectionLabel, competitionCode = 'UA') => ({...entry, association:'wdta', competitionCode, sectionLabel});
+const wdtaBaseline = (label, code) => Career.skillScale(wdtaRow(label, code))?.baseline;
+const sundayGrades = ["Sunday President's Cup A", 'S/D Open Rubbers A 1', 'S/D Open Rubbers A 6',
+  'S/D Open Rubbers A Reserve 1', 'S/D Open Rubbers B Special 1', 'S/D Open Rubbers B 1',
+  'Open Triples C Special 1', 'Open Triples C 1', 'Open Triples D Special 1', 'Open Triples D 1', 'Open Triples Green Ball 1'];
+assert(sundayGrades.every((grade, i) => !i || wdtaBaseline(sundayGrades[i-1]) > wdtaBaseline(grade)));
+assert(wdtaBaseline('Open Singles/Doubles A 16','AP') > wdtaBaseline('Open Singles/Doubles A Reserve 1','AP'));
+assert.equal(wdtaBaseline('Mid Week Ladies Sect 2A','HA'),wdtaBaseline('Mid Week Ladies Sect 2B','HA'));
+assert.notEqual(Music.pool(wdtaRow('Girls S/D Rubbers Section 1','AA')),Music.pool(wdtaRow('Girls Triples Section 1','AA')));
+assert.equal(Career.skillScale(wdtaRow('Possum Play RingTail')),null);
+const wdtaScores = sundayGrades.slice(1,6).map(grade =>
+  Career.skillHistory([record(wdtaRow(grade),true,'20 Nov 26')])[0].rating
+);
+assert(wdtaScores.every((score, i) => !i || wdtaScores[i-1] > score),'Equal match performance preserves the WDTA grade order');
+assert.equal(Music.wdtaBaseline(wdtaRow('S/D Open Rubbers A Reserve 1'),'singles'),1945.72);
+assert.equal(Music.wdtaBaseline(wdtaRow('S/D Open Rubbers A Reserve 1'),'doubles'),1984.42);
 const rawMatches = Array.from({length:4}, () => ({...record(entry,true,'20 Nov 25'),team:entry.team}));
 const source = {singles:[{...finalRow,rating:1050}]};
 const withStrength = Career.careerMatches(rawMatches,source,entry,'singles');
@@ -116,17 +132,19 @@ const withFallback = Career.careerMatches(rawMatches,{singles:[{...source.single
 const rawRating = Career.skillHistory(rawMatches)[0].rating;
 assert(Career.skillHistory(withStrength)[0].rating < rawRating, 'The published fit can outweigh strong raw game share');
 assert.equal(Career.skillHistory(withFallback)[0].rating,rawRating,'A fit with a different match count falls back to game share');
-assert.equal(Career.careerMatches(rawMatches,source,{...entry,association:'wdta'},'singles')[0].sectionStrength,null);
+const wdtaEntry = wdtaRow('S/D Open Rubbers A Reserve 1');
+const wdtaWithStrength = Career.careerMatches(rawMatches,source,wdtaEntry,'singles');
+assert.deepEqual(wdtaWithStrength[0].sectionStrength,{rating:1050,matches:4});
+assert.equal(Career.skillHistory(wdtaWithStrength,undefined,'singles')[0].rating,1496);
 assert.equal(Music.sectionStrength(source,{...entry,team:'Red'},'singles'),null);
 const Careers = require('../web/models/player-careers');
-const reviewed = require('../web/models/player-identity-aliases.json');
 const index = {
   sections:[{seasonLabel:'Autumn 2025',sectionCode:'UA36-UA006'},{seasonLabel:'Spring 2026',sectionCode:'UA001'},
     {seasonLabel:'Spring 2027',sectionCode:'UA001'}],
   players:['Egor Barabanov'],
   entries:[[0,0,'Wattle'],[0,1,'Caulfield Rec','ad13377c3c'],[0,2,'Unrelated club']],
 };
-const updated = Careers.applyReviewedLinks(index,reviewed);
+const updated = Careers.applyTransferLinks(index,{ids:{ad13377c3c:'earlier'},singletons:{earlier:[['Egor Barabanov','Wattle','Autumn 2025','UA36-UA006']]}});
 assert.equal(updated.entries[0][3],updated.entries[1][3]);
 assert.equal(updated.entries[2].length,3,'An unreviewed namesake stays separate');
-assert.equal(updated.remapped.get('linked:ad13377c3c'),'linked:4baf115da2');
+assert.equal(updated.remapped.get('linked:ad13377c3c'),'linked:earlier');

@@ -38,6 +38,8 @@
   border-top: 0; border-radius: 0 0 12px 12px; margin-bottom: 16px;
 }
 .clubs9-tabs button { min-width: 0; white-space: normal; min-height: 42px; }
+.clubs9-tabs button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.clubs9-tabs #clubs9StatsNote { grid-column: 1 / -1; font-size: .875rem; margin: 2px 4px 4px; }
 .clubs9-overview { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; }
 .clubs9-card, .clubs9-search, .clubs9-season {
   background: var(--surface-raised); border: 1px solid var(--border-color); border-radius: 12px; min-width: 0;
@@ -92,6 +94,10 @@
 .clubs9-entry small { font-size: 11px; color: var(--muted-color); }
 .clubs9-entry-result { flex: none; max-width: 44%; text-align: right; }
 .clubs9-entry-result strong { font-size: 21px; line-height: 1; }
+.clubs9-entry-premier > span > b,
+.clubs9-entry-premier .clubs9-entry-result > :is(strong, small:first-of-type) {
+  color: light-dark(#7d5408, #f6cb6d);
+}
 .clubs9-best {
   display: grid; align-content: start; gap: 6px; padding: 8px 0 8px 14px;
   margin-left: 14px; border-left: 1px solid var(--border-color);

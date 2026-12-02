@@ -14,4 +14,18 @@ const P=require('../web/models/prediction.js');for(const targetGames of [6,8,10]
 console.log('Fixture records: calendar, DST, source gaps, identity, corrections and competition projections passed');
 
 assert.equal(M.iso('2026-02-31'),'');assert.equal(M.iso('2026-02-29'),'');assert.equal(M.iso('2028-02-29'),'2028-02-29');assert.equal(M.iso('2026-13-01'),'');
+
+const found = {fixtureId:'r4', home:'Kings Park', away:'Coatesville', homeRubbers:4, awayRubbers:2,
+  homePoints:8, awayPoints:2, homeGames:33, awayGames:27, homeOnly:true, winner:'Kings Park',
+  rubbers:[{home:'Home player', away:'Away player', score:'6–3 7–6 [TB W]', winnerSide:'home', winner:'Home player'}]};
+const first = M.orient(found,'Coatesville');
+assert.deepEqual([first.home,first.away,first.homeRubbers,first.awayRubbers],['Coatesville','Kings Park',2,4]);
+assert.deepEqual([first.homePoints,first.awayPoints,first.homeGames,first.awayGames],[2,8,27,33]);
+assert.equal(first.winner,'Kings Park');
+assert.equal(first.homeOnly,undefined);
+assert.equal(first.awayOnly,true);
+assert.deepEqual(first.rubbers,[{home:'Away player', away:'Home player', score:'3–6 6–7 [TB L]', winnerSide:'away', winner:'Home player'}]);
+assert.equal(M.orient(found,'Kings Park'),found);
+assert.equal(M.orient({...found,status:'Forfeited By'},'Coatesville').status,'Forfeited To');
+assert.deepEqual(M.orient(first,'Kings Park'),found);
 /* BRTA Power Ratings 9.9g */

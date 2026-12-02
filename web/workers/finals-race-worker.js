@@ -1,4 +1,4 @@
-importScripts('../models/standings.js?v=91', '../models/prediction.js?v=8521', '../models/finals-race.js?v=9121');
+importScripts('../models/standings.js?v=91', '../models/prediction.js?v=8521', '../models/finals-race.js?v=10a-wdta');
 
 function randomWithSeed(seed) {
   return () => {
@@ -9,7 +9,7 @@ function randomWithSeed(seed) {
 
 self.onmessage = ({ data }) => {
   try {
-    const { rows, places, fixtures, runs, options, sampleSize, seed } = data;
+    const { rows, places, fixtures, runs, options = {}, sampleSize, seed } = data;
     const rng = randomWithSeed(seed);
     const sampled = fixtures.map((fixture, index) => {
       const odds = [0, 0, 0];
@@ -22,8 +22,10 @@ self.onmessage = ({ data }) => {
         while (pairing < cumulative.length - 1 && draw >= cumulative[pairing]) pairing++;
         const combination = fixture.combinations[pairing];
         const result = BRTAPrediction.simulateTie(combination.rubbers, { ...options, rng });
-        odds[result.homePoints > result.awayPoints ? 0 : result.homePoints < result.awayPoints ? 1 : 2]++;
-        samples.push({ hp: result.homePoints, ap: result.awayPoints, hg: result.homeGames, ag: result.awayGames,
+        const score = { hp: result.homePoints, ap: result.awayPoints, hg: result.homeGames, ag: result.awayGames,
+          ...(options.order ? { winner: result.winner } : {}) };
+        odds[BRTAFinalsMath.outcomeIndex(score)]++;
+        samples.push({ ...score,
           h: combination.home, a: combination.away, rubberWinners: result.results.map(row => Number(row.homeWon)) });
       }
       self.postMessage({ prepared: index + 1, total: fixtures.length });

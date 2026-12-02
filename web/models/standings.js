@@ -4,11 +4,12 @@
  function blank(team){return{team,played:0,wins:0,draws:0,losses:0,gamesFor:0,gamesAgainst:0,rubbersFor:0,rubbersAgainst:0,points:0}}
  function add(rows,f){if(!f||['Scheduled','Bye','Missing Result'].includes(f.status))return;const scored=Number.isFinite(f.homePoints)&&Number.isFinite(f.awayPoints);if(!scored&&f.status!=='Completed')return;const result=scored?f.homePoints-f.awayPoints:(Number(f.homeSets??f.homeRubbers)||0)-(Number(f.awaySets??f.awayRubbers)||0)||(Number(f.homeGames)||0)-(Number(f.awayGames)||0);for(const side of ['home','away']){const r=rows.get(f[side]);if(!r)continue;const other=side==='home'?'away':'home',outcome=side==='home'?result:-result;r.played++;r.wins+=Number(outcome>0);r.losses+=Number(outcome<0);r.draws+=Number(outcome===0);r.points+=scored?f[side+'Points']:0;r.gamesFor+=Number(f[side+'Games'])||0;r.gamesAgainst+=Number(f[other+'Games'])||0;r.rubbersFor+=Number(f[side+'Rubbers'])||0;r.rubbersAgainst+=Number(f[other+'Rubbers'])||0}}
 
- const pending=f=>['Scheduled','Missing Result','Pending'].includes(f.status);
+ const pending=f=>['Scheduled','Missing Result','Pending','Awaiting continuation'].includes(f.status);
  const bye=f=>f.status==='Bye'||[f.home,f.away].some(team=>/^byes?$/i.test(String(team).trim()));
  const usesLegacySchedule=data=>!data.meta?.association||data.meta.legacy_schedule_defaults===true;
  function stage(data,g){
   const named=[g.stage,g.label].map(value=>String(value||'').replace(/[_–—-]+/g,' '));
+  if(named.some(value=>/^prelim(?:inary)? ?finals?\b/i.test(value)))return 'preliminary_final';
   if(named.some(value=>/^(?:semi ?finals?|s\.?f\.?)(?:\b|$)/i.test(value)))return 'semi_final';
   if(named.some(value=>/^(?:grand ?finals?|finals?|g\.?f\.?)(?:\b|$)/i.test(value)))return 'grand_final';
   if(usesLegacySchedule(data)&&!data.meta?.is_custom&&!data.meta?.competition_rules&&Number(g.round)>(Number(data.meta?.regular_season_rounds)||14))
@@ -43,18 +44,20 @@
   const day=86400000,dates=[...days].sort((a,b)=>a[0]-b[0]);
   const intervals=dates.slice(1).map(([round,date],i)=>Math.round((date-dates[i][1])/day/(round-dates[i][0]))).filter(n=>n>0).sort((a,b)=>a-b);
   const last=dates.at(-1),interval=intervals[Math.floor((intervals.length-1)/2)]||7;
-  const estimate=phase=>last&&!data.meta?.is_custom?new Date(last[1]+day*interval*(lastRound-last[0]+(phase==='semi_final'?1:2))).toISOString().slice(0,10):'';
+  const archivedWDTA=data.meta?.association==='wdta'&&data.meta.is_archive;
+  const estimate=phase=>last&&!data.meta?.is_custom&&!archivedWDTA?new Date(last[1]+day*interval*(lastRound-last[0]+(phase==='semi_final'?1:2))).toISOString().slice(0,10):'';
   const phaseDates=new Map(playoffFixtures.filter(f=>iso(f.date)).map(f=>[stage(data,f),f.date]));
   for(const event of data.calendarEvents||[]){
    const phase=stage(data,event);
    if(phase!=='regular'&&iso(event.date)&&!phaseDates.has(phase))phaseDates.set(phase,event.date);
   }
-  const posted=new Set(playoffFixtures.filter(f=>!pending(f)).map(f=>stage(data,f)));
+  const continuation=f=>data.meta?.association==='wdta'&&['Wash Out','Unfinished','Awaiting continuation'].includes(f.status);
+  const posted=new Set(playoffFixtures.filter(f=>!pending(f)&&!continuation(f)).map(f=>stage(data,f)));
   function playoff(f,phase=stage(data,f)){
    if(phase==='regular')return f;
    const date=f.date||phaseDates.get(phase)||estimate(phase);
    return {...f,stage:phase,date,dateEstimated:f.dateEstimated??(!!date&&!f.date&&!phaseDates.has(phase)),
-    status:pending(f)?(posted.has(phase)?'Missing Result':'Scheduled'):f.status};
+    status:continuation(f)?'Awaiting continuation':pending(f)?(posted.has(phase)?'Missing Result':'Scheduled'):f.status};
   }
   function normalize(groups,preferResults=false){
    return groups.map(g=>{
@@ -68,7 +71,9 @@
     return {...g,stage:stage(data,g),date:g.date||dated?.date,dateEstimated:!g.date&&dated?.dateEstimated,fixtures};
    });
   }
-  const info={complete:Boolean(complete),lastRound,missing:new Set(missing.map(fixtureKey)).size,playoff,results:normalize(results),fixtures:normalize(draw,true)};
+  const latestRecorded = Math.max(0,...regularResults.filter(f=>!pending(f)&&!bye(f)).map(f=>Number(f.round)||0));
+  const missingResults = missing.filter(f=>Number(f.round)<=latestRecorded||f.status==='Missing Result');
+  const info={complete:Boolean(complete),lastRound,missing:new Set(missingResults.map(fixtureKey)).size,playoff,results:normalize(results),fixtures:normalize(draw,true)};
   cache.set(data,info);
   return info;
  }

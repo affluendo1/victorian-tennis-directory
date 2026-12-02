@@ -6,6 +6,7 @@
   const statsView = BRTATeamLabUI.open;
   const tabs = [['overview', 'Overview'], ['stats', 'Team Stats'], ['participation', 'Participation']];
   const requests = new Map();
+  const careerDirectories = new Map();
   const competitionRecords = new Map();
   const recordScopes = new Map();
   const trail = [];
@@ -45,6 +46,22 @@
     catalog = archive;
   }
 
+  async function careerClubName(source) {
+    if (!careerDirectories.has(source)) {
+      careerDirectories.set(source, json('data/current/club-foundation.json', source)
+        .then(Model.directory).catch(error => { careerDirectories.delete(source); throw error; }));
+    }
+    const lookup = await careerDirectories.get(source);
+    return row => {
+      const base = clubBaseName(row.team);
+      if (base === 'Murrumbeena' && base !== row.team) return base;
+      const club = lookup.resolve(row.team, {
+        season_id: row.seasonId, section_code: row.sectionCode, competition_code: row.competitionCode
+      }, base);
+      return lookup.clubs.get(club)?.name || base;
+    };
+  }
+
   function resolve(name, meta = data.meta, baseName = clubBaseName(name)) {
     return directory?.resolve(name, meta, baseName) || 'observed:' + Model.key(baseName);
   }
@@ -80,11 +97,11 @@
   function toolbar() {
     const list = sectionClubs.map(club => {
       const name = club.teams[0].name;
-      return button(escape(name) + (Number.isFinite(club.rank) ? ' <small>#' + club.rank + '</small>' : ''),
+      return button(escape(teamLabel(name,data.meta.association)) + (Number.isFinite(club.rank) ? ' <small>#' + club.rank + '</small>' : ''),
         'club', name, 'aria-pressed="' + (team === name) + '"');
     }).join('');
     return '<div class="clubs9-toolbar"><div>' +
-      '<h2>' + (data.meta.is_custom ? 'Local clubs' : 'Clubs in this section') + '</h2></div>' +
+      '<h2>' + (data.meta.is_custom ? 'Local clubs' : data.meta.section_code ? 'Clubs in this section' : 'Club directory') + '</h2></div>' +
       (data.meta.is_custom ? '' : button(searchOpen ? 'Close club search' : 'Find a club', 'search', '', 'aria-expanded="' + searchOpen + '"')) +
       '</div><div class="clubs9-picker" aria-label="Clubs in this section">' + list + '</div>' +
       (searchOpen ? searchHTML() : '');
@@ -146,7 +163,7 @@
 
   function searchControls() {
     bindChoice('clubScope', [
-      ['section', 'This section'], ['all-clubs', 'All association clubs'], ...competitionChoices(),
+      ...(data.meta.section_code ? [['section', 'This section']] : []), ['all-clubs', 'All association clubs'], ...competitionChoices(),
       ['club-archive', 'Historical clubs']
     ], scope, value => { scope = value; searchControls(); refreshRecords(); });
     bindChoice('clubSort', [
@@ -208,8 +225,11 @@
     const detail = team ? data.meta.season_label + ' · ' + competitionLabel(data.meta.competition_code) + ' · ' +
       data.meta.section_label : 'Association club directory';
     const record = s ? [s.officialWins ?? s.wins, s.officialDraws ?? s.draws, s.officialLosses ?? s.losses] : [];
+    const statsNote = team ? '' : data.meta.section_code ?
+      'This club has no team in the selected section. Open a team from Participation to see its stats.' :
+      'Choose a section or open a team from Participation to see Team Stats.';
     return '<header class="clubs9-hero"><div><span class="kicker">' + escape(detail) + '</span><h2>' +
-      escape(team && Model.key(team) !== Model.key(selected.name) ? team : selected.name) + '</h2>' +
+      escape(team && Model.key(team) !== Model.key(selected.name) ? teamLabel(team,data.meta.association) : selected.name) + '</h2>' +
       (selected.provisional ? '<span class="clubs9-badge">Provisional club listing</span>' : '') +
       '</div>' + (s ? '<div class="clubs9-standing"><strong>#' + s.rank + '</strong><b>' +
         (s.points == null ? 'Points unavailable' : escape(s.points) + ' pts') + '</b>' +
@@ -218,8 +238,8 @@
             escape(n ?? '—') + '</span>').join('<span aria-hidden="true">–</span>') + '</span>' : '') + '</div>' : '') + '</header>' +
       (data.meta.is_custom ? '' : '<nav class="clubs9-tabs" aria-label="Club views">' + tabs.map(([id, label]) =>
         button(label, 'panel', id, 'aria-pressed="' + (panel === id) + '"' +
-          (id === 'stats' && !team ? ' disabled title="Choose a team from Participation"' : ''))
-      ).join('') + '</nav>');
+          (id === 'stats' && statsNote ? ' disabled aria-describedby="clubs9StatsNote" title="' + escape(statsNote) + '"' : ''))
+      ).join('') + (statsNote ? '<p class="clubs9-note" id="clubs9StatsNote">' + escape(statsNote) + '</p>' : '') + '</nav>');
   }
 
   function link(url, label) {
@@ -310,7 +330,7 @@
     mapAbort?.abort();
     mountedMap = null;
     const inSection = new Set(sectionClubs.map(club => club.id));
-    const inCompetition = new Set(network.teams.filter(row => row.source?.competition_code === data.meta.competition_code)
+    const inCompetition = new Set(network.teams.filter(row => !data.meta.section_code || row.source?.competition_code === data.meta.competition_code)
       .map(row => row.club_id));
     if (recordIndex) for (const [clubId, rows] of recordIndex.clubs) {
       if (rows.some(row => row.current && row.competition === data.meta.competition_code)) inCompetition.add(clubId);
@@ -520,10 +540,10 @@
   function card(row, index) {
     const rank = Model.position(row);
     const available = row.current || !!row.historyKey;
-    return '<button type="button" class="clubs9-entry" data-clubs-action="entry" data-value="' + index + '"' +
+    return '<button type="button" class="clubs9-entry' + (row.champion ? ' clubs9-entry-premier' : '') + '" data-clubs-action="entry" data-value="' + index + '"' +
       (available ? '' : ' disabled title="Historical section file not published"') + '>' +
       '<span><small>' + escape(catalog.competitions[row.competition]?.label || row.competition) + '</small><b>' +
-      escape(row.section_label) + '</b><small>' + escape(row.team) + ' · ' + escape(row.season_label) + '</small></span>' +
+      escape(row.section_label) + '</b><small>' + escape(teamLabel(row.team,data.meta.association)) + ' · ' + escape(row.season_label) + '</small></span>' +
       '<span class="clubs9-entry-result"><strong>' + (Number.isFinite(rank) ? '#' + rank : '—') + '</strong><small>' +
       escape(row.champion ? 'Premiers' : row.points == null ? 'Points unavailable' : row.points + ' pts') +
       '</small><small>' + escape(Model.record(row)) + '</small></span></button>';
@@ -755,7 +775,8 @@
         $('#teamCards').innerHTML = toolbar();
         shell.innerHTML = (trail.length ? '<div class="clubs9-return">' + button('← Back to Participation', 'return') +
           '<span class="clubs9-return-status" role="status"></span></div>' : '') +
-          (selected ? header() + '<div id="clubs9Panel"></div>' : '<div class="clubs9-card"><p>No clubs are recorded in this section.</p></div>');
+          (selected ? header() + '<div id="clubs9Panel"></div>' : '<div class="clubs9-card"><p>' +
+            (data.meta.section_code ? 'No clubs are recorded in this section.' : 'Search the association directory to find a club.') + '</p></div>');
         const dest = $('#clubs9Panel');
         if (searchOpen) { searchControls(); searchResults(); }
         if (selected && panel === 'stats') {
@@ -769,7 +790,7 @@
           '<p role="status">Loading club participation…</p>';
         if (selected && panel === 'overview') {
           dest.innerHTML = overview();
-          bindChoice('clubMap', mapScopes, mapScope, value => { mapScope = value; render(); });
+          bindChoice('clubMap', data.meta.section_code ? mapScopes : mapScopes.slice(2), mapScope, value => { mapScope = value; render(); });
           const filters = [['', 'All association competitions'], ...competitionChoices()];
           const changeHistory = value => {
             historyCompetition = value;
@@ -793,7 +814,11 @@
   }
 
   function mount(section) {
-    if (!section) return;
+    if (!section) {
+      const source = root.VTDData?.currentProfile();
+      if (!source?.choose_section_on_open) return;
+      section = {meta:{association:source.id,competition_code:''},teams:[],standings:[],results:[],upcomingFixtures:[]};
+    }
     const changed = !data || data.meta.association !== section.meta.association || data.meta.section_code !== section.meta.section_code || data.meta.season_id !== section.meta.season_id;
     data = section;
     if (changed) {
@@ -805,7 +830,8 @@
       const defaultCompetition = (associationData().catalog || []).some(row => row.competition_code === configured) ? configured : section.meta.competition_code;
       competition = defaultCompetition;
       historyCompetition = defaultCompetition;
-      mapScope = 'section';
+      if (!section.meta.section_code && scope === 'section') scope = 'all-clubs';
+      mapScope = section.meta.section_code ? 'section' : 'history';
       if (!destinationView) trail.length = 0;
     }
     sectionClubs = sectionTeams();
@@ -813,7 +839,7 @@
       selected = sectionClubs[0];
       team = selected.teams[0].name;
     }
-    if (destinationView?.code === section.meta.section_code) {
+    if (destinationView && destinationView.code === section.meta.section_code) {
       const target = destinationView;
       destinationView = null;
       if (target.restore) {
@@ -913,7 +939,7 @@
     trail.length = 0;
     mapAbort?.abort();
   });
-  root.BRTAClubs = { mount, openTeam, openSearch, searchDirectory, openDirectoryClub, ready: () => pendingView,
+  root.BRTAClubs = { mount, openTeam, openSearch, searchDirectory, openDirectoryClub, careerClubName, ready: () => pendingView,
     leave: () => { navigation++; revision++; destinationView = null; mapAbort?.abort(); } };
   BRTATeamLabUI.open = name => openTeam(name);
   if (new URLSearchParams(location.search).get('view') === 'clubs') {

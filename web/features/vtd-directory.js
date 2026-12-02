@@ -81,7 +81,7 @@
     if (!host || !calibration) return;
     const label = pool => esc(window.VTDMusic.poolLabel(pool));
     host.insertAdjacentHTML('beforeend',
-      '<p>4.2 Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
+      '<div class="brta-details brta-music-details"><p>4.2 Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
       Object.entries(calibration.disciplines).map(([discipline, data]) =>
         '<h3>'+esc(discipline.charAt(0).toUpperCase()+discipline.slice(1))+'</h3><ul>'+
         data.groups.map(group => '<li>'+group.pools.map(label).join(' / ')+'</li>').join('')+
@@ -89,7 +89,7 @@
         '<th scope="col">Shared players</th><th scope="col">Typical rating gap after alignment</th></tr></thead><tbody>'+
         data.edges.map(edge => '<tr><td>'+edge.pools.map(label).join(' ↔ ')+'</td><td>'+edge.shared+
           '</td><td>'+edge.error+' points</td></tr>').join('')+'</tbody></table></div>'
-      ).join('')+'<p>Draws without a validated connection keep their own scale. Overall pools share a scale only where both singles and doubles support the connection.</p>');
+      ).join('')+'<p>Draws without a validated connection keep their own scale. Overall pools share a scale only where both singles and doubles support the connection.</p></div>');
   }
 
   function renderOverview(source) {
@@ -98,6 +98,16 @@
       const body = overview.querySelector('[data-vtd-overview-body]');
       const template = source.overview_template && document.getElementById(source.overview_template);
       body.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+      if(source.id==='wdta')directory.bundle(source).then(bundle=>{
+        for (const link of body.querySelectorAll('[data-wdta-competition]')) {
+          if (!bundle.catalog.some(row=>row.competition_code===link.dataset.wdtaCompetition)) {
+            link.href = 'https://www.trols.org.au/wdta/results.php';
+            link.removeAttribute('data-vtd-competition');
+            link.insertAdjacentHTML('beforeend','<small>Official results</small>');
+          }
+        }
+      }).catch(()=>{});
+      if (associations.get('wdta')?.status!=='published')body.querySelector('[href="#wdta/about"]')?.closest('li')?.remove();
       renderMusicGroups(body.querySelector('[data-brta-music]'));
       if (source.logo_note) {
         const note = document.createElement('p');
@@ -143,7 +153,11 @@
       label.querySelector('strong').firstChild.nodeValue = abbreviation+' ';
       label.querySelector('strong span').textContent = '('+source.name+')';
     }
-    document.getElementById('vtdSectionTerm').textContent = source?.section_term || 'Section';
+    const term = source?.section_term || 'Section';
+    document.getElementById('vtdSectionTerm').textContent = term;
+    document.getElementById('exportSectionBtn').textContent = 'Export '+term.toLowerCase();
+    const defaultButton = document.getElementById('navigationDefault');
+    if(defaultButton)defaultButton.textContent = 'Default '+term;
     document.getElementById('customHeaderEditorBtn').hidden = route !== 'custom';
     document.getElementById('customEditorBtn').hidden = !custom;
     document.getElementById('customEditorBtn').classList.remove('hidden');
@@ -321,6 +335,12 @@
     go(route);
     if (!bare && await window.BRTARouteUI?.restoreCurrent(current)) return current();
     if (!current()) return false;
+    if (source.choose_section_on_open && !layoutDefaultCode()) {
+      viewCatalog = directory.data().catalog;
+      chooseCurrentSection();
+      switchPage('results');
+      return true;
+    }
     if (!D || D.meta?.is_custom || (D.meta?.association || defaultSource) !== source.id || !viewCatalog.length || viewCatalog.every(row => row.is_custom)) {
       activeHistorySeasonId = null;
       viewCatalog = directory.data().catalog;
@@ -385,6 +405,10 @@
       activeHistorySeasonId = null;
       viewCatalog = directory.data().catalog;
       const current = D?.meta?.competition_code === link.dataset.vtdCompetition && !D.meta.is_archive ? D.meta.section_code : null;
+      if (directory.currentProfile()?.choose_section_on_open && !current) {
+        chooseCurrentSection(link.dataset.vtdCompetition);
+        return;
+      }
       const code = fillSections(link.dataset.vtdCompetition, current);
       if (code && await loadSection(code) && !workspace.hidden) switchPage('results');
     }

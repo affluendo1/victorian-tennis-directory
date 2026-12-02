@@ -20,7 +20,7 @@ const canvas={clearRect(){},fillRect(){},scale(){},stroke(){},beginPath(){},move
 w.HTMLCanvasElement.prototype.getContext=()=>canvas;w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=function(){};w.HTMLMediaElement.prototype.load=function(){};
 w.confirm=()=>true;
 w.localStorage.setItem('brta-following-v1',JSON.stringify({pins:[null,{},false],pending:[null,{}]}));
-w.DecompressionStream=global.DecompressionStream;w.Response=global.Response;
+w.DecompressionStream=global.DecompressionStream;w.Response=global.Response;w.Request=global.Request;
 // Exercise a second publication with deliberately overlapping BRTA codes.
 const secondSection=JSON.parse(fs.readFileSync(ROOT+'/data/site/sections/UA006.json','utf8'));
 Object.assign(secondSection.meta,{
@@ -34,7 +34,7 @@ w.fetch=async url=>{
   if(relative==='data/associations.json'){
     const registry=JSON.parse(fs.readFileSync(file,'utf8'));
     Object.assign(registry.associations.find(source=>source.id==='wdta'),{
-      status:'published',catalog:'data/published/wdta/catalog.json',
+      status:'published',catalog:'data/published/wdta/catalog.json',grade_encoding:null,
     });
     return json(registry);
   }
@@ -51,9 +51,9 @@ const ctx=dom.getInternalVMContext();
 for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/victorian-tennis-directory/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
 w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
-(async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert(w.document.querySelectorAll('#ratingBody [data-player]').length>20);
+(async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert.equal(w.document.querySelectorAll('#ratingBody [data-player]').length,0);
 assert.equal(w.BRTA_RELEASES.find(release=>release.version==='10.0').committedAt,'2026-11-29T19:00:00+11:00');
-assert.equal(w.BRTA_RELEASES[0].version,'10&3');
+assert.equal(w.BRTA_RELEASES[0].version,'10a');
 console.log('Loaded current section and all feature scripts');
 const click=s=>{assert(w.document.querySelector(s),s);w.document.querySelector(s).focus();w.document.querySelector(s).click()};
 const waitForActivity=async()=>{for(let i=0;i<100&&!w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden');i++)await tick()};
@@ -104,7 +104,7 @@ esc();await tick();assert(w.document.querySelector('#layoutOverlay').classList.c
 click('[data-studio="theme"]');await tick();esc();await tick();assert(w.document.querySelector('#themeStudioOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));console.log('Theme creator Escape preserves Settings');
 click('[data-changelog-open]');await tick();
 assert.equal(w.document.querySelector('.release-heading h3').textContent,w.BRTA_RELEASES.find(release=>release.size==='major').version);
-assert.equal(w.BRTAChangelog.version,'10&3');
+assert.equal(w.BRTAChangelog.version,'10a');
 assert.match(w.document.querySelector('.release-patch').textContent,/Follow-up to 10\.0/);
 assert.equal(w.document.querySelector('.release-heading h3').textContent,'10.0');
 click('#changelog-history-tab');
@@ -121,6 +121,7 @@ assert(!w.document.querySelector('#predictionOverlay').classList.contains('hidde
 esc();await tick();
 console.log('Quick Navigation exposes common destinations without typing');
 
+assert(await vm.runInContext("loadSection('UA009')",ctx));
 const liveCode=vm.runInContext('D.meta.section_code',ctx);
 assert(await vm.runInContext(`(async()=>{
   const catalog=await ensureHistoryCatalog();
@@ -382,7 +383,7 @@ assert(followedStandings.querySelector('h2').textContent.includes('Sets 6'));
 assert(followedStandings.querySelector('tr.followed-standing'));
 assert(followedStandings.querySelector('.knockout-summary .bracket-grid'));
 assert(followedStandings.querySelector('.playoff-cut .sf-wave'));
-assert(followedStandings.querySelectorAll('.finals-qualified').length>=4);
+assert(followedStandings.querySelectorAll('.finals-status').length>=4);
 esc();await tick();
 assert(w.document.querySelector('#resultOverlay[data-following-results]'));
 esc();await tick();
@@ -534,8 +535,9 @@ click('[data-ca-action="view"]');
 for(let i=0;i<120&&vm.runInContext('D?.meta?.section_code',ctx)===savedCode;i++)await tick();
 click('#customEditorBtn');
 click('[data-ca-action="delete"]');
-for(let i=0;i<160&&!vm.runInContext('D&&!D.meta.is_custom',ctx);i++)await tick();
-assert(vm.runInContext('D&&!D.meta.is_custom',ctx),'Deleting the viewed copy loads a real published section');
+for(let i=0;i<160&&vm.runInContext('D?.meta?.is_custom',ctx);i++)await tick();
+assert(!vm.runInContext('D?.meta?.is_custom',ctx),'Deleting a viewed copy returns to the official association');
+if(!vm.runInContext('D',ctx))assert(await vm.runInContext("loadSection('UA009')",ctx));
 assert(!w.document.querySelector('#exportSectionBtn').disabled);
 assert(w.document.querySelector('#vtdCustomEditor').hidden);
 const totalsDoc=new w.DOMParser().parseFromString(vm.runInContext("resultDetailHTML({status:'Completed',home:'A',away:'B',homeRubbers:2,awayRubbers:4,homeGames:24,awayGames:33,homePoints:2,awayPoints:8,rubbers:[]})",ctx),'text/html');

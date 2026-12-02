@@ -4,6 +4,7 @@ Club identity is not a team nickname, and a match venue is not necessarily its
 club's main address. Unknown facts stay null; observations are never averaged.
 """
 from __future__ import annotations
+from copy import deepcopy
 import hashlib,json,re
 from pathlib import Path
 if __package__:
@@ -63,10 +64,20 @@ def facts(lines):
     return result
 
 
-def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=None):
-    aliases=aliases if aliases is not None else json.loads(ALIASES.read_text())
+def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=None,association='brta',base=None):
+    if aliases is None:
+        aliases=json.loads(ALIASES.read_text()) if association=='brta' else {}
     raw_clubs={c['id']:c for c in directory.get('clubs',[])}
     clubs={};venues={};teams={};assignments=[];review=[]
+    if base is not None:
+        if base['association'] != association:
+            raise ValueError('Extend a club foundation with observations from the same association')
+        prior = deepcopy(base)
+        clubs = {club['legacy_id']: club for club in prior['clubs']}
+        venues = {venue['id']: venue for venue in prior['venues']}
+        teams = {team['id']: team for team in prior['teams']}
+        assignments = prior['venue_assignments']
+        review = prior['review_queue']
     def provenance(source):return {**source,'checked_at':checked_at}
     def add_venue(cid,lines,coords,source,primary=False):
         lines=list(dict.fromkeys(clean(x) for x in lines if clean(x)))
@@ -87,21 +98,27 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
                     if not a and coords:venue['coordinates']=coords
                     venue['sources'].append(provenance(source));return venue['id']
         vid=primary_id if primary else cid+':venue:'+hashlib.sha256(((signature+conflict_suffix) if signature else json.dumps(coords,sort_keys=True)).encode()).hexdigest()[:14]
+        if primary:
+            venues.pop(vid, None)
         venues.setdefault(vid,{'id':vid,'club_id':cid,'primary':primary,'address_lines':lines,'coordinates':coords or None,'sources':[],'status':'directory' if primary else 'observed_alternate'})['sources'].append(provenance(source))
         return vid
     for key,c in raw_clubs.items():
         native=c.get('native_club_id')
-        cid='brta:club:'+('trols:'+str(native) if native is not None else key)
+        identity='trols:'+str(native) if association=='brta' and native is not None else key
+        cid=association+':club:'+identity
         vid=add_venue(cid,c.get('address_lines',[]),c.get('coordinates'),c.get('source',{}),True)
+        prior_club = clubs.get(key, {})
         if c.get('melway'):
             venues[vid]['melway']=c['melway']
         lines=c.get('published_details',[])
-        clubs[key]={'id':cid,'legacy_id':key,'native_club_id':native,'name':c['name'],'venue_ids':[vid],'main_venue_id':vid,
+        clubs[key]={'id':cid,'legacy_id':key,'native_club_id':native,'name':c['name'],
+                    'venue_ids':list(dict.fromkeys([vid, *prior_club.get('venue_ids', [])])),'main_venue_id':vid,
                     'contacts':c.get('contacts',[]),'phones':c.get('phones',[]),'websites':c.get('websites',[]),
                     'mailing_address_lines':c.get('mailing_address_lines',[]),
                     'facts':facts([*lines, *(line for line in c.get('address_lines', []) if PARKING.search(line) or ACCESS.search(line))]),
                     'additional_details':list(dict.fromkeys(lines)),
-                    'sources':[provenance(c.get('source',{}))],'observations':[],'review_required':False}
+                    'sources':[provenance(c.get('source',{}))],'observations':prior_club.get('observations', []),
+                    'review_required':False}
     def resolve(label):
         key=club_key(label)
         if key in clubs:return clubs[key]
@@ -117,7 +134,7 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
             source=obs.get('source',{});club['observations'].append(obs)
             for field,value in facts(obs.get('venue_lines',[])).items():
                 if value is not None and club['facts'][field] is None:club['facts'][field]=value
-            key='brta:team:'+':'.join(str(source.get(k,'')) for k in ('season_id','section_code'))+':'+str(obs.get('team_number',club_key(obs['team'])))
+            key=association+':team:'+':'.join(str(source.get(k,'')) for k in ('season_id','section_code'))+':'+str(obs.get('team_number',club_key(obs['team'])))
             explicit=obs.get('playing_at') or next((assignment(x) for x in obs.get('venue_lines',[]) if assignment(x)),None)
             lines=[x for x in obs.get('venue_lines',[]) if not assignment(x)]
             vid=add_venue(club['id'],lines,obs.get('coordinates'),source)
@@ -142,12 +159,12 @@ def build_foundation(directory,network,sections=(),*,checked_at=None,aliases=Non
             venue_club=clubs.get(aliases.get(club_key(target),{}).get('club_id',club_key(target)))
             if not venue and venue_club:venue=venues[venue_club['main_venue_id']]
             if not venue:review.append({'kind':'unresolved_venue','label':target,'team_id':team['id'] if team else None,'section_code':code,'season_id':season})
-            assignments.append({'team_id':team['id'] if team else None,'home_team':home,'scope':'fixture','fixture_id':draw.get('fixture_id') or draw.get('draw_id'),'round':draw.get('round'),'date':draw.get('date'),'label':target,'resolved_venue_id':venue['id'] if venue else None,'source':provenance({'url':network.get('fixture_url','https://www.trols.org.au/brta/fixture.php'),'section_code':code,'season_id':season})})
+            assignments.append({'team_id':team['id'] if team else None,'home_team':home,'scope':'fixture','fixture_id':draw.get('fixture_id') or draw.get('draw_id'),'round':draw.get('round'),'date':draw.get('date'),'label':target,'resolved_venue_id':venue['id'] if venue else None,'source':provenance({'url':network.get('fixture_url',f'https://www.trols.org.au/{association}/fixture.php'),'section_code':code,'season_id':season})})
     for club in clubs.values():
         club['review_required']=len(club['venue_ids'])>1
         if club['review_required']:review.append({'kind':'multiple_venues','club_id':club['id'],'venue_ids':club['venue_ids']})
     review=list({json.dumps(item,sort_keys=True):item for item in review}.values())
-    return {'version':1,'association':'brta','checked_at':checked_at,'clubs':list(clubs.values()),'teams':list(teams.values()),'venues':list(venues.values()),'venue_assignments':assignments,'review_queue':review,'aliases':aliases}
+    return {'version':1,'association':association,'checked_at':checked_at,'clubs':list(clubs.values()),'teams':list(teams.values()),'venues':list(venues.values()),'venue_assignments':assignments,'review_queue':review,'aliases':aliases}
 
 
 def resolve_venue(network,team_id,fixture_id=None,*,round_no=None,date=None):

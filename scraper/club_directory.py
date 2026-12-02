@@ -17,7 +17,7 @@ def club_options(html):
         raise RuntimeError('TROLS club selector is missing')
     return [(clean(o.get_text()), o['value']) for o in select.find_all('option') if o.get('value')]
 
-def parse_club(html, name):
+def parse_club(html, name, *, source_url=URL):
     soup = BeautifulSoup(html, 'html.parser')
     tables = soup.find_all('table')
     heading = soup.find('th', string=lambda text: text and clean(text) == 'Address')
@@ -31,7 +31,7 @@ def parse_club(html, name):
     record = {'id': club_key(name), 'name': name, 'address_lines': [clean(x) for x in cells[0].stripped_strings],
               'mailing_address_lines': [clean(x) for x in cells[1].stripped_strings], 'melway': clean(cells[2].get_text(' ')),
               'phones': phone_numbers('Ph: '+cells[3].get_text(' ')), 'contacts': [], 'websites': [],
-              'source': {'url': URL, 'club': name}}
+              'source': {'url': source_url, 'club': name}}
     for link in cells[2].find_all('a'):
         match = re.search(r"pop_map\(.*?,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)", link.get('onclick',''))
         if match:

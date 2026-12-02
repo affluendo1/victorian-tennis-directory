@@ -5,6 +5,7 @@
  const scheduled = entry => entry.fixtures.filter(fixture => canPredictFixture(fixture, entry.round));
  const byeTeams = entry => entry.fixtures.filter(isBye).map(fixture => fixture.home === 'Bye' ? fixture.away : fixture.home).filter(Boolean);
  const options = () => ({ format: D.format, greenBall: !!D.greenBall, custom: !!D.meta.is_custom,
+   order:(D.meta.customRules||D.meta.competition_rules)?.fixtureOrder,teamBonus:D.meta.customRules?.teamBonus??D.meta.competition_rules?.simulationTeamBonus,
    setWinsDecideTies: !!D.meta.competition_rules });
  function build(round) {
    const entry = fixturesFor(round);
@@ -22,11 +23,11 @@
        sim = BRTAPrediction.simulateTie(BRTAPrediction.orderRubbers(prediction.rubbers, 'singles-first'), options());
      }
      return { ...f, ...sim, fixtureId: 'sim84:' + f.fixtureId, sourceFixtureId: f.fixtureId,
-       label: entry.label || 'Round ' + entry.round, status: 'Completed', simulated: true, locked: !!lock,
-       ...(D.meta.competition_rules?.teamPoints === 'published only' ? { homePoints: null, awayPoints: null } : {}),
+       label: entry.label || 'Round ' + entry.round, status: 'Completed', winner:sim.winner>0?f.home:sim.winner<0?f.away:'', simulated: true, locked: !!lock,
+       ...(D.meta.competition_rules?.teamPoints === 'published only' && !D.meta.competition_rules.simulationTeamBonus ? { homePoints: null, awayPoints: null } : {}),
        rubbers: sim.results.map((row, i) => ({ type: /^Singles/.test(row.label) ? 'Singles' : 'Doubles',
          position: 'No. ' + (row.label.match(/\d+/)?.[0] || 1), order: i, home: row.home, away: row.away,
-         score: row.score, winner: row.homeWon ? row.home : row.away, status: 'Completed' })) };
+         score: row.score, winner: row.draw ? '' : row.homeWon ? row.home : row.away, status: 'Completed' })) };
    });
    return fixtures.length ? { round: entry.round, index: 0, fixtures, byes: byeTeams(entry) } : null;
  }
@@ -38,7 +39,9 @@
    const names = [['homePoints', 'Home points'], ['awayPoints', 'Away points'], ['homeGames', 'Home games'],
      ['awayGames', 'Away games'], ['homeRubbers', 'Home rubbers'], ['awayRubbers', 'Away rubbers']];
    const byes=byeTeams(entry);
-   const form = '<form class="round-scenario-form"><p>Edit either team’s lineup below or lock totals for any fixture. Remaining fixtures are simulated.</p>' +
+   const instruction=D.meta.competition_rules?.teamPoints==='published only'?
+     'Edit either team’s lineup before simulating the round.':'Edit either team’s lineup below or lock totals for any fixture. Remaining fixtures are simulated.';
+   const form = '<form class="round-scenario-form"><p>'+instruction+'</p>' +
      (byes.length?'<div class="round-bye-note"><span>BYE</span><div><b>'+byes.map(teamName).join(' · ')+'</b><small>No fixture, no points and no lineup required this round.</small></div></div>':'')+
      scheduled(entry).map(fixture => {
        const lock = setup.locks[fixture.fixtureId];

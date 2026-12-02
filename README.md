@@ -64,11 +64,114 @@ preserves that evidence for scoring and importer review.
    deploying. Each section declares its association, competition rules and
    schedule, including finals stages where applicable.
 
-The scheduled BRTA jobs still refresh the established BRTA feed. The independent
+The scheduled BRTA jobs refresh the established BRTA feed. The independent
 publisher can install or refresh reviewed bundles for other associations. WDTA
-still needs its reviewed scoring rules, normalized data and live verification
-before it can be scheduled for automatic refresh.
+has its own current-season validation workflow and an explicit publishing step.
 
 The BRTA overview includes the official Saturday junior club award snapshot.
 Refresh it with `python -m scraper.brta_awards` before rebuilding. The importer
 preserves source order, ties and points precision from TROLS.
+
+
+### WDTA current-season collection
+
+```sh
+bash scripts/check-wdta-current.sh debug/wdta-trial
+```
+
+The full trial verifies all advertised grades and fixture cards before model
+calibration, then validates the resulting catalogue for publication. Reuse the
+output directory to resume an interrupted capture. Pass `--refresh` for a fresh
+source check. The WDTA workflow validates all current competition selectors,
+grades, linked scorecards and clubs. It runs on a daily schedule and can be
+dispatched by the Worker. The `wdta-10a-proof` branch runs validation only.
+Production publication requires an active published WDTA bundle on `main`,
+`WDTA_PUBLISH_ENABLED=1`, at least 1,500 archived grades, and complete coverage
+of published historical grades from 2023 onward. The workflow verifies the live
+Pages catalogues, timestamp and every current grade before reporting success.
+
+The model check tunes confidence on earlier rounds, picks Baton routing on the
+penultimate eligible round per grade, and reports log loss on the last eligible
+round. It checks completed scorecards against editable section backups. From the
+private preview checkout, install the reviewed data with
+`python -m scraper.vtd_publish --association wdta --bundle /path/to/wdta-trial/bundle`.
+
+For a bounded current-season collection, request native grade codes with
+`--section-codes`. The rehearsal normalizer validates each cohort against its
+declared WDTA score contract and preserves published ladder and fixture totals.
+
+```sh
+python -m scraper.trols_collect --associations wdta --history current \
+  --section-codes UA006 UA025 UA037 AA001 AP003 AP034 UP002 MN001 TN003 \
+  --limit-clubs 4 --out debug/wdta-capture
+python -m scraper.wdta_rehearsal --capture debug/wdta-capture --out debug/reviewed-wdta
+python -m scraper.vtd_publish --association wdta --bundle debug/reviewed-wdta --check
+```
+
+The supported grade families are based on the
+[WDTA weekend by-laws](https://www.waverleytennis.asn.au/weekend-by-laws.html),
+[night rules](https://www.waverleytennis.asn.au/night-tennis-rules.html), and
+[Wednesday](https://www.waverleytennis.asn.au/mid-week-mens.html) and
+[Thursday](https://www.waverleytennis.asn.au/mid-week-ladies.html) formats.
+
+### WDTA archive
+
+Run `python -m scraper.wdta_archive_inventory` to compare the TROLS season
+selectors with the published WDTA catalogue. Its JSON report includes missing
+grade codes by season. The collection plan gives priority to recent seasons
+across every competition. The inventory identifies the Summer 22/23 Saturday PM
+grade AP033 as source-empty because TROLS lists it but provides no results,
+ladder or draw.
+
+```sh
+python -m scraper.wdta_archive_backfill --out debug/wdta-archive-captures --target 1500 --since 2022
+```
+
+Reuse the output path after an interruption or source rate limit. The weekly
+archive workflow collects two past seasons per batch after production publishing
+is enabled. It uses `--all-history` to continue through every season still
+listed on TROLS after the 1,500-grade launch target. Each run uploads its
+inventory, remaining-season plan and batch results. It preserves all
+previously published grades and checks new scorecards and model output before
+updating the site.
+
+Collect past seasons separately from the current refresh. Use `--season-ids`
+to resume or review a specific batch. Pass the finished past and current captures
+together to the normalizer so the player career and club indexes include both.
+
+```sh
+python -m scraper.trols_collect --associations wdta --history past \
+  --competition-codes UA --season-ids UA36 --limit-clubs 0 --card-workers 4 \
+  --out debug/wdta-history-ua36
+python -m scraper.wdta_rehearsal --capture debug/wdta-history-ua36 debug/wdta-trial/capture \
+  --out debug/reviewed-wdta-history
+node validation/check_wdta_rehearsal.js debug/reviewed-wdta-history --write
+python -m scraper.vtd_publish --association wdta --bundle debug/reviewed-wdta-history \
+  --check --require-history
+```
+
+For subsequent backfill batches, reuse the published snapshot so a new import
+preserves existing grades, current check dates and venue data. Keep each capture
+in the same output directory when retrying an interrupted scrape. Omit
+`--refresh` to reuse verified TROLS responses.
+
+```sh
+python -m scraper.wdta_rehearsal --capture debug/wdta-history-ua36 \
+  --extend-published --out debug/wdta-extended-history
+node validation/check_wdta_rehearsal.js debug/wdta-extended-history --archive-only
+python -m scraper.vtd_publish --association wdta --bundle debug/wdta-extended-history \
+  --check --require-history
+```
+
+Historical grades preserve the original scorecard IDs and use a season-qualified
+grade key. If TROLS returns a different or unverified draw, the archive uses the
+recorded fixtures from Results. Missing venues and dates stay blank. The history
+gate requires archived fixtures and preserves every already published past grade.
+History shows the number imported when a season capture covers only some grades.
+The scheduled current-only trial checks data without publishing it.
+
+To audit a release with existing captures, run the trial with `--replay-capture`
+for the reviewed current capture and one `--archive-capture` per past capture.
+This exercises the watcher against captured results and validates the combined
+bundle. For deployment of the optional watcher, see the
+[TROLS watcher setup](cloudflare/trols-watch/README.md#wdta-trial).

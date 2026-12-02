@@ -33,8 +33,8 @@
         if (!matches.length) return;
         results.innerHTML = '<div class="vtd-search-table"><table><thead><tr><th>Assoc.</th><th>Name</th><th>'+
           (players ? 'Clubs' : 'Venue')+'</th></tr></thead><tbody>' + matches.map(({source,record},i) => {
-            const name = players ? record.match.player : record.name;
-            const detail = players ? record.teams.slice(0,2).join(', ') : record.locationLabel || '—';
+            const name = players ? record.preferredName || record.match.player : record.name;
+            const detail = players ? record.clubs.slice(0,2).join(', ') : record.locationLabel || '—';
             return '<tr><td class="vtd-association-code">'+esc(source.abbreviation || source.id.toUpperCase())+'</td><td><button type="button" class="person" data-vtd-search-row="'+i+'">'+esc(name)+'</button></td><td>'+esc(detail)+'</td></tr>';
           }).join('')+'</tbody></table></div>';
       }, 200);
@@ -76,7 +76,10 @@
     else {
       const result = findFixtureResult(fixture,fixture.round);
       if (result) openMatch(result.fixtureId,options);
-      else BRTAOverlays.openSheet('Fixture details','<p>'+esc(fixture.home+' v '+fixture.away)+'</p><p>'+esc(fixture.status||'No scorecard published')+'</p>');
+      else {
+        const display = BRTAFixtureRecords.orient(fixture,options?.firstTeam);
+        BRTAOverlays.openSheet('Fixture details','<p>'+teamName(display.home)+' v '+teamName(display.away)+'</p><p>'+esc(display.status||'No scorecard published')+'</p>');
+      }
     }
   }
 
@@ -89,34 +92,37 @@
     const sheet = BRTAOverlays.openSheet('Fixture finder', '<form class="vtd-fixture-finder"><div class="vtd-versus">'+
       '<label>First team<input name="first" type="search" list="vtdFixtureTeams" required autocomplete="off"></label><strong aria-hidden="true">vs</strong>'+
       '<label>Second team<input name="second" type="search" list="vtdFixtureTeams" required autocomplete="off"></label></div>'+
-      '<datalist id="vtdFixtureTeams">'+teams.map(team=>'<option value="'+esc(team)+'"></option>').join('')+'</datalist>'+
+      '<datalist id="vtdFixtureTeams">'+teams.map(team=>'<option value="'+esc(teamLabel(team))+'"></option>').join('')+'</datalist>'+
       '<button class="button primary" type="submit">Find</button></form><p role="status"></p><div data-vtd-matches></div>', { keepOpen:true });
     const form = sheet.querySelector('form'), output = sheet.querySelector('[data-vtd-matches]');
     const status = sheet.querySelector('[role=status]');
-    let found = [];
+    let found = [], firstTeam = '';
     form.elements.first.focus();
     form.addEventListener('submit', event => {
       event.preventDefault();
       const find = value => {
         const text = value.trim().toLowerCase();
-        const exact = teams.find(team => team.toLowerCase() === text);
-        const options = teams.filter(team => team.toLowerCase().includes(text));
+        const labels = team => [team,teamLabel(team,section.meta?.association,true)].map(label=>label.toLowerCase());
+        const exact = teams.find(team => labels(team).includes(text));
+        const options = teams.filter(team => labels(team).some(label=>label.includes(text)));
         return exact || (options.length === 1 ? options[0] : '');
       };
       const first = find(form.elements.first.value), second = find(form.elements.second.value);
+      firstTeam = first;
       found = first && second && first !== second ? matches.filter(row =>
         row.home === first && row.away === second || row.home === second && row.away === first) : [];
       status.textContent = !first || !second || first===second ? 'Select two different teams from the suggestions.' :
         found.length ? found.length+(found.length===1?' fixture':' fixtures') : 'No meetings found in this section.';
       output.innerHTML = found.map((row,i) => {
-        const card = matchCard(row).replace(/data-(?:match|predict)-id="[^"]*"/, 'data-vtd-fixture="'+i+'"');
+        const card = matchCard(BRTAFixtureRecords.orient(row,first),{firstTeam:first,originalHome:row.home})
+          .replace(/data-(?:match|predict)-id="[^"]*"/, 'data-vtd-fixture="'+i+'"');
         const round = rounds.find(group=>String(group.round)===String(row.round));
         return '<article><p class="small-note">'+esc(roundHeading(round||row)+' · '+roundDate(row.date))+'</p>'+card+'</article>';
       }).join('');
     });
     output.addEventListener('click',e => {
       const button = e.target.closest('[data-vtd-fixture]');
-      if (button && D === section) showFixture(found[Number(button.dataset.vtdFixture)]);
+      if (button && D === section) showFixture(found[Number(button.dataset.vtdFixture)],{firstTeam,showFixtureDetails:false});
     });
   });
 
@@ -162,18 +168,22 @@
       for (const row of fixtureRounds(data)) for (const match of row.matches.values()) {
         for (const name of [match.home,match.away]) if (name && !teams.includes(name)) teams.push(name);
       }
+      const displayTeam = team => teamLabel(team,source.id);
       const roundEntries = fixtureRounds(data).filter(row=>row.matches.size).map(round =>
         folder(roundHeading(round),()=>[...round.matches.values()].map(match=>
-          file(match.home+' v '+match.away,'Fixture',()=>openFile(selection,data, 'fixtures', () => showFixture(match,{showFixtureDetails:false}))))));
+          file(displayTeam(match.home)+' v '+displayTeam(match.away),'Fixture',()=>openFile(selection,data, 'fixtures', () => showFixture(match,{showFixtureDetails:false}))))));
+      const ratingFiles=[['singles-ratings','singles'],['doubles-ratings','doublesPlayers'],['pair-ratings','pairs'],['overall-ratings','overall']];
+      const visibleRatings=data.meta.association==='wdta'&&BRTAScores.doublesOnly(data)
+        ? ratingFiles.filter(([,view])=>view==='doublesPlayers'||view==='pairs') : ratingFiles;
       return [
         folder('Ratings', () => [
-          folder('team-ratings',()=>teams.map(team => file(team,'Rating graph',()=>openFile(selection,data,'ratings',()=>{
+          folder('team-ratings',()=>teams.map(team => file(displayTeam(team),'Rating graph',()=>openFile(selection,data,'ratings',()=>{
             return BRTAPlayers.teamGraph(team, mountTeamPowerGraph);
           })))),
-          ...[['singles-ratings','singles'],['doubles-ratings','doublesPlayers'],['pair-ratings','pairs'],['overall-ratings','overall']].map(([name,view]) =>
+          ...visibleRatings.map(([name,view]) =>
             file(name,'Rating table',()=>openFile(selection,data,'ratings',()=>showRatingView(view)))),
         ]),
-        folder('Teams',()=>teams.map(team=>file(team,'Team record',()=>openFile(selection,data,'teams',()=>showTeamView(team))))),
+        folder('Teams',()=>teams.map(team=>file(displayTeam(team),'Team record',()=>openFile(selection,data,'teams',()=>showTeamView(team))))),
         folder('Fixtures',()=>roundEntries)
       ];
     }));
@@ -227,7 +237,7 @@
   async function showTeamView(team) {
     await BRTAClubs.ready();
     await BRTAClubs.openTeam(team);
-    sectionSheet('teams',team);
+    sectionSheet('teams',teamLabel(team));
   }
 
   function mountTeamPowerGraph(sheet, roster) {

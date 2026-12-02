@@ -5,12 +5,12 @@
  --panel-radius:7px;
  --control-radius:4px;
  --brand:#d9eb00;
- --chrome-color:color-mix(in srgb,var(--brand) 24%,#101207);
- --header-bg:color-mix(in srgb,var(--brand) 11%,#080a08);
+ --chrome-color:color-mix(in srgb,var(--surface-brand) 24%,#101207);
+ --header-bg:color-mix(in srgb,var(--surface-brand) 11%,#080a08);
  --header-ink:#f5f5e9;
  --header-muted:#b3b69d;
- --header-border:color-mix(in srgb,var(--brand) 32%,#383a34);
- --header-hover:color-mix(in srgb,var(--brand) 20%,#20221a);
+ --header-border:color-mix(in srgb,var(--surface-brand) 32%,#383a34);
+ --header-hover:color-mix(in srgb,var(--surface-brand) 20%,#20221a);
  --good-color:#25814e;
  --warn-color:#9a6c16;
  --bad-color:#b73d4c;
@@ -30,72 +30,72 @@ html[data-accent="purple"]{--brand:#a47ae5;--light-primary:#805bc4;--dark-primar
 html[data-accent="black"]{--brand:#737e89;--light-primary:#424c55;--dark-primary:#bac4ce;--brand-ink:#12171c}
 html[data-accent="white"]{--brand:#e0e5e8;--light-primary:#9ca8b0;--dark-primary:#f4f7f9;--brand-ink:#17212a}
 html{
- --page-bg:color-mix(in srgb,var(--brand) 12%,#f3f2e9);
- --surface:color-mix(in srgb,var(--brand) 7%,#fff);
- --surface-raised:color-mix(in srgb,var(--brand) 4%,#fff);
- --surface-muted:color-mix(in srgb,var(--brand) 15%,#fff);
- --border-color:color-mix(in srgb,var(--brand) 24%,#8b8c7d);
+ --page-bg:color-mix(in srgb,var(--surface-brand) 12%,#f3f2e9);
+ --surface:color-mix(in srgb,var(--surface-brand) 7%,#fff);
+ --surface-raised:color-mix(in srgb,var(--surface-brand) 4%,#fff);
+ --surface-muted:color-mix(in srgb,var(--surface-brand) 15%,#fff);
+ --border-color:color-mix(in srgb,var(--surface-brand) 24%,#8b8c7d);
  --muted-color:#65675b;
  --text-color:#1c1e16;
  --primary:var(--light-primary,var(--brand));
  --primary-ink:var(--brand-ink,#171900);
- --nav-bg:color-mix(in srgb,var(--brand) 12%,#e9e8dd);
- --nav-hover:color-mix(in srgb,var(--brand) 12%,#fff);
+ --nav-bg:color-mix(in srgb,var(--surface-brand) 12%,#e9e8dd);
+ --nav-hover:color-mix(in srgb,var(--surface-brand) 12%,#fff);
  --nav-active:var(--primary);
  --nav-active-border:var(--primary);
  --nav-active-ink:var(--brand-ink);
- --table-head:color-mix(in srgb,var(--brand) 17%,#dedfd5);
+ --table-head:color-mix(in srgb,var(--surface-brand) 17%,#dedfd5);
  --table-head-ink:#23251c;
- --table-row-alt:color-mix(in srgb,var(--brand) 4%,#f7f7f2);
- --table-hover:color-mix(in srgb,var(--brand) 14%,#fff);
+ --table-row-alt:color-mix(in srgb,var(--surface-brand) 4%,#f7f7f2);
+ --table-hover:color-mix(in srgb,var(--surface-brand) 14%,#fff);
  --provisional-bg:#eeefeb;
  --provisional-ink:#777a72;
  --link-color:var(--primary);
- --chrome-color:color-mix(in srgb,var(--brand) 20%,#f3f2e9);
+ --chrome-color:color-mix(in srgb,var(--surface-brand) 20%,#f3f2e9);
  --good-color:#247548;
  --warn-color:#946515;
  --bad-color:#ad3d46;
 }
 html[data-theme="dark"]{
  color-scheme:dark;
- --page-bg:color-mix(in srgb,var(--brand) 12%,#10110d);
- --surface:color-mix(in srgb,var(--brand) 10%,#171914);
- --surface-raised:color-mix(in srgb,var(--brand) 7%,#1e2019);
- --surface-muted:color-mix(in srgb,var(--brand) 18%,#22241d);
- --border-color:color-mix(in srgb,var(--brand) 30%,#46483f);
+ --page-bg:color-mix(in srgb,var(--surface-brand) 12%,#10110d);
+ --surface:color-mix(in srgb,var(--surface-brand) 10%,#171914);
+ --surface-raised:color-mix(in srgb,var(--surface-brand) 7%,#1e2019);
+ --surface-muted:color-mix(in srgb,var(--surface-brand) 18%,#22241d);
+ --border-color:color-mix(in srgb,var(--surface-brand) 30%,#46483f);
  --muted-color:#a9ab9d;
  --text-color:#f0f0e7;
  --primary:var(--dark-primary,var(--brand));
- --nav-bg:color-mix(in srgb,var(--brand) 13%,#171914);
- --nav-hover:color-mix(in srgb,var(--brand) 16%,#292b23);
- --table-head:color-mix(in srgb,var(--brand) 14%,#22241d);
+ --nav-bg:color-mix(in srgb,var(--surface-brand) 13%,#171914);
+ --nav-hover:color-mix(in srgb,var(--surface-brand) 16%,#292b23);
+ --table-head:color-mix(in srgb,var(--surface-brand) 14%,#22241d);
  --table-head-ink:#f2f2e9;
- --table-row-alt:color-mix(in srgb,var(--brand) 5%,#1b1d17);
- --table-hover:color-mix(in srgb,var(--brand) 16%,#25271f);
- --provisional-bg:color-mix(in srgb,var(--brand) 5%,#24251f);
+ --table-row-alt:color-mix(in srgb,var(--surface-brand) 5%,#1b1d17);
+ --table-hover:color-mix(in srgb,var(--surface-brand) 16%,#25271f);
+ --provisional-bg:color-mix(in srgb,var(--surface-brand) 5%,#24251f);
  --provisional-ink:#a2a398;
  --good-color:#74d39b;
  --warn-color:#e6bd69;
  --bad-color:#ff858d;
- --chrome-color:color-mix(in srgb,var(--brand) 23%,#101109);
+ --chrome-color:color-mix(in srgb,var(--surface-brand) 23%,#101109);
 }
 @media(prefers-color-scheme:dark){
  html[data-theme="auto"]{
   color-scheme:dark;
-  --page-bg:color-mix(in srgb,var(--brand) 12%,#10110d);
-  --surface:color-mix(in srgb,var(--brand) 10%,#171914);
-  --surface-raised:color-mix(in srgb,var(--brand) 7%,#1e2019);
-  --surface-muted:color-mix(in srgb,var(--brand) 18%,#22241d);
-  --border-color:color-mix(in srgb,var(--brand) 30%,#46483f);
+  --page-bg:color-mix(in srgb,var(--surface-brand) 12%,#10110d);
+  --surface:color-mix(in srgb,var(--surface-brand) 10%,#171914);
+  --surface-raised:color-mix(in srgb,var(--surface-brand) 7%,#1e2019);
+  --surface-muted:color-mix(in srgb,var(--surface-brand) 18%,#22241d);
+  --border-color:color-mix(in srgb,var(--surface-brand) 30%,#46483f);
   --muted-color:#a9ab9d;--text-color:#f0f0e7;--primary:var(--dark-primary,var(--brand));
-  --nav-bg:color-mix(in srgb,var(--brand) 13%,#171914);
-  --nav-hover:color-mix(in srgb,var(--brand) 16%,#292b23);
-  --table-head:color-mix(in srgb,var(--brand) 14%,#22241d);--table-head-ink:#f2f2e9;
-  --table-row-alt:color-mix(in srgb,var(--brand) 5%,#1b1d17);
-  --table-hover:color-mix(in srgb,var(--brand) 16%,#25271f);
-  --provisional-bg:color-mix(in srgb,var(--brand) 5%,#24251f);--provisional-ink:#a2a398;
+  --nav-bg:color-mix(in srgb,var(--surface-brand) 13%,#171914);
+  --nav-hover:color-mix(in srgb,var(--surface-brand) 16%,#292b23);
+  --table-head:color-mix(in srgb,var(--surface-brand) 14%,#22241d);--table-head-ink:#f2f2e9;
+  --table-row-alt:color-mix(in srgb,var(--surface-brand) 5%,#1b1d17);
+  --table-hover:color-mix(in srgb,var(--surface-brand) 16%,#25271f);
+  --provisional-bg:color-mix(in srgb,var(--surface-brand) 5%,#24251f);--provisional-ink:#a2a398;
   --good-color:#74d39b;--warn-color:#e6bd69;--bad-color:#ff858d;
-  --chrome-color:color-mix(in srgb,var(--brand) 23%,#101109);
+  --chrome-color:color-mix(in srgb,var(--surface-brand) 23%,#101109);
  }
 }
 .site-header{box-shadow:0 2px 0 color-mix(in srgb,var(--brand) 12%,transparent)}
@@ -146,3 +146,49 @@ html[data-theme="dark"]{
 
 
 /* BRTA Power Ratings 9.9g */
+
+
+html { --surface-brand: #737e89; }
+html[data-palette-mode="colour"] { --surface-brand: var(--brand); }
+html[data-palette-mode="colour"][data-higher-contrast="true"] {
+ --page-bg: color-mix(in srgb, var(--brand) 12%, #f0eeea);
+ --surface: #fff;
+ --surface-raised: color-mix(in srgb, var(--brand) 11%, #fff);
+ --surface-muted: color-mix(in srgb, var(--brand) 24%, #fff);
+ --border-color: color-mix(in srgb, var(--brand) 25%, #61666a);
+ --muted-color: #46494d;
+ --table-head: color-mix(in srgb, var(--brand) 30%, #fff);
+}
+html[data-palette-mode="colour"][data-higher-contrast="true"][data-resolved-theme="dark"] {
+ --page-bg: color-mix(in srgb, var(--brand) 9%, #090b0d);
+ --surface: color-mix(in srgb, var(--brand) 13%, #13171b);
+ --surface-raised: color-mix(in srgb, var(--brand) 20%, #23282c);
+ --surface-muted: color-mix(in srgb, var(--brand) 27%, #272c31);
+ --border-color: color-mix(in srgb, var(--brand) 42%, #575d62);
+ --muted-color: #c6ccd0;
+ --text-color: #fff;
+ --table-head: color-mix(in srgb, var(--brand) 26%, #24292e);
+ --table-row-alt: color-mix(in srgb, var(--brand) 17%, #161a1d);
+}
+html[data-palette-mode="colour"][data-resolved-theme="light"][data-higher-contrast="false"] {
+ --page-bg: color-mix(in srgb, var(--brand) 20%, #f3f2e9);
+ --surface: color-mix(in srgb, var(--brand) 11%, #fff);
+ --surface-raised: color-mix(in srgb, var(--brand) 6%, #fff);
+ --surface-muted: color-mix(in srgb, var(--brand) 27%, #fff);
+ --table-head: color-mix(in srgb, var(--brand) 29%, #dedfd5);
+}
+
+html:is([data-theme="dark"],[data-theme="auto"][data-resolved-theme="dark"]):not([data-palette-mode="colour"]) {
+ --page-bg: #08090a;
+ --surface: #101113;
+ --surface-raised: #17181b;
+ --surface-muted: #202126;
+ --header-bg: #090a0c;
+ --header-border: #34363d;
+ --nav-bg: #111215;
+ --nav-hover: #22242a;
+ --table-head: #1f2126;
+ --table-row-alt: #141518;
+ --table-hover: #25272d;
+ --chrome-color: #08090a;
+}

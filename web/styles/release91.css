@@ -547,7 +547,24 @@ tr:not(.band-divider):is(.b18,.b19) > td:first-child { box-shadow:inset 3px 0 va
 #standingsBody .standing-qualifier td:first-child { box-shadow: inset 3px 0 var(--good-color); }
 .finals-qualified { display: inline-block; color: var(--good-color); font-size: .72rem; margin-inline-start: .4em; }
 #standingsNote { font-weight: 700; }
-#knockoutSummary:not(:empty) {
+.finals-status {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  gap: .25em; margin-inline-start: .4em; line-height: 1.25; font-weight: 700;
+  font-size: .72rem; color: var(--finals-color, var(--muted-color)); white-space: nowrap;
+}
+.finals-qualified { --finals-color: var(--good-color); }
+.finals-semifinal, .standing-semifinal { --finals-color: var(--muted-color); }
+.finals-final, .standing-final { --finals-color: light-dark(#345cb1,#9db9ff); }
+.finals-finalist, .standing-finalist { --finals-color: light-dark(#725097,#c9a6ec); }
+.finals-champion, .standing-champion { --finals-color: light-dark(#7d5408,#f6cb6d); }
+#standingsBody :is(.standing-semifinal,.standing-final,.standing-finalist,.standing-champion) td:first-child {
+  box-shadow: inset 3px 0 var(--finals-color);
+}
+#standingsBody :is(.standing-out,.standing-semifinal) { background: var(--surface-muted); }
+#standingsBody :is(.standing-out,.standing-semifinal) :is(td,td button,td b) { color: var(--muted-color); }
+.finals-status .finals-trophy { inline-size: 1em; block-size: 1em; }
+.finals-trophy { color: light-dark(#966308,#f6cb6d); flex-shrink: 0; vertical-align: middle; }
+:is(#knockoutSummary,#resultKnockoutSummary):not(:empty) {
   --bracket-line: color-mix(in srgb, var(--primary) 62%, var(--border-color));
   padding: clamp(16px, 4vw, 32px);
   border-color: var(--bracket-line);
@@ -557,6 +574,16 @@ tr:not(.band-divider):is(.b18,.b19) > td:first-child { box-shadow:inset 3px 0 va
 .knockout-head h2 { font-size: clamp(1.55rem, 5vw, 2.55rem); }
 .knockout-head p { margin: 4px 0 12px; color: var(--muted-color); }
 .knockout-crown { color: var(--primary); }
+.knockout-champion {
+  display: flex; gap: 12px; align-items: center; margin-bottom: 18px; padding: 12px;
+  border: 1px solid light-dark(#9b6f20,#b58c40); border-radius: var(--panel-radius);
+  background: color-mix(in srgb, #bf8c33 15%, var(--surface));
+}
+.knockout-champion > .finals-trophy { width: 26px; height: 26px; }
+.knockout-champion :is(span,strong,small) { display: block; }
+.knockout-champion strong { font-size: 1.2rem; }
+.knockout-champion small { color: var(--muted-color); margin-top: 4px; }
+.bracket-prelims { margin-bottom: 16px; }
 .bracket-grid { --bracket-gap: clamp(30px, 6vw, 72px); display: grid; gap: var(--bracket-gap); }
 .bracket-grid:has(.bracket-semis):has(.bracket-finals) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
 .bracket-grid h3 { margin: 0 0 10px; }
@@ -698,3 +725,28 @@ html[data-theme="neon-plus"] #profileOverlay:has(#profileContent:not([hidden]) .
   color: var(--rare-accent);
 }
 /* BRTA Power Ratings 9.9g */
+
+#page-standings .standing-champion {
+ --champion-border: #ba8a28;
+ background: color-mix(in srgb, #d9a836 14%, var(--surface));
+}
+#page-standings .standing-champion > td {
+ box-shadow: inset 0 2px var(--champion-border), inset 0 -2px var(--champion-border);
+}
+#page-standings .standing-champion > td:first-child { border-inline-start: 2px solid var(--champion-border); }
+#page-standings .standing-champion > td:last-child { border-inline-end: 2px solid var(--champion-border); }
+@media (prefers-reduced-motion: no-preference) {
+ #page-standings .standing-champion > td { animation: champion-border 2.8s ease-out 1; }
+ @keyframes champion-border {
+  0%, 100% { box-shadow: inset 0 2px #ba8a28, inset 0 -2px #ba8a28; }
+  45% { box-shadow: inset 0 2px #ffe191, inset 0 -2px #ffe191; }
+ }
+}
+.knockout-champion { display: grid; gap: 1rem; margin-block: .75rem 1rem; padding: clamp(.85rem, 3vw, 1.35rem); }
+.knockout-champion-title { display: flex; align-items: center; gap: .75rem; }
+.knockout-champion-title > .finals-trophy { width: 32px; height: 32px; flex: none; }
+.knockout-champion-title strong { font-size: clamp(1.3rem, 4vw, 1.8rem); }
+.knockout-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); gap: .65rem; margin: 0; }
+.knockout-metrics > div { background: var(--surface-raised); padding: .65rem; border-radius: .35rem; }
+.knockout-metrics dt { color: var(--muted-color); font-size: .8rem; }
+.knockout-metrics dd { margin: .15rem 0 0; font-size: 1rem; font-weight: 700; color: var(--text-color); }

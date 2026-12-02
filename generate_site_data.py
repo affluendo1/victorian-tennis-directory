@@ -12,6 +12,7 @@ from scipy.special import expit
 
 from scraper.score_formats import normalise_frame, rating_counts, parse_score
 from scraper.watch_manifest import write_manifest
+from scraper.wdta_adjudication import allocation as wdta_allocation
 
 from model import (
     GAME_SCALE, HALF_LIFE_DAYS, L2, DISPLAY_CENTRE, DISPLAY_SCALE,
@@ -325,6 +326,7 @@ def brta_scoring_rules(meta):
     return {
         "format": "rubbers" if rubbers else "sets",
         "published_only": bool(meta.get("competition_rules")),
+        **({"wdta_meta": meta} if meta.get("association") == "wdta" else {}),
         "green_ball": green_ball,
         "team_win": 2.0 if rubbers else 4.0,
         "team_draw": 1.0 if rubbers else 2.0,
@@ -354,6 +356,10 @@ def fixture_points(r, rules):
     home, away = _number(r.get("home_points", "")), _number(r.get("away_points", ""))
     if home is not None and away is not None:
         return home, away
+    if "wdta_meta" in rules:
+        if home is not None or away is not None:
+            return None, None
+        return wdta_allocation(rules["wdta_meta"], status, r.get("stage")) or (None, None)
     if rules.get("published_only"):
         return None, None
     if status == "Wash Out":
@@ -400,7 +406,7 @@ def team_rows(single_rows, fixtures, rules):
 def reconstructed_standings(fixtures, rules, regular_rounds=14):
     if "stage" in fixtures.columns:
         stages = fixtures["stage"].fillna("").astype(str).str.casefold()
-        fixtures = fixtures[~stages.isin({"semi_final", "grand_final", "semi-final", "grand-final"})].copy()
+        fixtures = fixtures[~stages.isin({"semi_final", "grand_final", "semi-final", "grand-final", "preliminary_final"})].copy()
     if "round" in fixtures.columns and not rules.get("published_only"):
         fixtures = fixtures[pd.to_numeric(fixtures["round"], errors="coerce").fillna(0).astype(int).le(regular_rounds)].copy()
     teams = sorted((set(fixtures.home_team) | set(fixtures.away_team))-{"Bye"})
@@ -638,7 +644,7 @@ def draw_fixtures(draw, fixtures, rules):
         label=str(r.get("round_label", "") or "")
         if label.casefold() in {"nan", "none"}: label=""
         if not label:
-            label={"semi_final":"Semi-final", "grand_final":"Grand final"}.get(stage.casefold(), f"Round {int(r['round'])}")
+            label={"semi_final":"Semi-final", "grand_final":"Grand final", "preliminary_final":"Preliminary final"}.get(stage.casefold(), f"Round {int(r['round'])}")
         draw_date="" if pd.isna(r.get("date")) else str(r.get("date", ""))
         result_date="" if result is None or pd.isna(result.get("date")) else str(result.get("date", ""))
         item={"home":str(r.home_team),"away":str(r.away_team),"fixtureId":fid,
@@ -1412,7 +1418,7 @@ def result_rounds(fixtures, singles, doubles, rules):
         label=str(r.get("round_label", "") or "")
         if label.casefold() in {"nan", "none"}: label=""
         if not label:
-            label={"semi_final":"Semi-final", "grand_final":"Grand final"}.get(stage.casefold(), f"Round {int(r['round'])}")
+            label={"semi_final":"Semi-final", "grand_final":"Grand final", "preliminary_final":"Preliminary final"}.get(stage.casefold(), f"Round {int(r['round'])}")
         date="" if pd.isna(r.get("date")) else str(r.get("date", ""))
         match={"fixtureId":str(r.fixture_id),"date":date,"round":int(r["round"]),"label":label,"stage":stage,
                "home":str(r.home_team),"away":str(r.away_team),"status":str(r.status),
@@ -1420,6 +1426,9 @@ def result_rounds(fixtures, singles, doubles, rules):
         home_points, away_points=fixture_points(r, rules)
         if home_points is not None and away_points is not None:
             match.update({"homePoints":home_points,"awayPoints":away_points})
+        if ("wdta_meta" in rules and home_points is not None
+                and _number(r.get("home_points")) is None):
+            match["pointsSource"] = "by-laws"
         if str(r.status)=="Completed":
             match.update({"homeRubbers":int(r.home_rubbers),"awayRubbers":int(r.away_rubbers),
                           "homeSets":_number(r.home_sets),"awaySets":_number(r.away_sets),
@@ -1450,7 +1459,7 @@ def build_section(meta, *, sections_dir=None):
         playoff_rows=[]
         for _,row in fixtures.iterrows():
             stage=str(row.get("stage", "regular") or "regular").casefold()
-            if stage not in {"semi_final","semi-final","grand_final","grand-final"}:
+            if stage not in {"semi_final","semi-final","grand_final","grand-final","preliminary_final"}:
                 continue
             key=(int(row["round"]),str(row["home_team"]),str(row["away_team"]))
             if key in draw_keys: continue

@@ -12,3 +12,31 @@ const points=F.fixturePoints([win,loss],{order:['sets','games'],points:{winBonus
 assert.throws(()=>F.rules({...r,decider:{kind:'timed',target:6,winBy:2}}));assert.throws(()=>F.rules({...mt,decider:{kind:'matchTiebreak',target:10,timed:true}}));
 assert.throws(()=>I.fitBaseline(M,[{...past,hg:99}],cutoff));assert.throws(()=>I.forecast(M,{skills:{}},{type:'Singles',home:['A'],away:['B'],winner:'home'},r));
 /* BRTA Power Ratings 9.9g */
+
+const exact = M.distribution(0,{formatRules:mt,native:false});
+assert.equal(new Set(exact.map(row=>row.score)).size,exact.length);
+const scoreMass = new Map(exact.map(row=>[row.score,row.probability]));
+assert(scoreMass.has('6-1 1-6 [TB W]')&&scoreMass.has('1-6 6-1 [TB W]'));
+assert(Math.abs(scoreMass.get('6-1 1-6 [TB W]')-scoreMass.get('1-6 6-1 [TB W]'))<1e-12);
+assert(Math.abs(exact.reduce((sum,row)=>sum+row.probability,0)-1)<1e-10);
+const adjusted=M.scaleOutcome(.2,.3,1.4);
+const drawnScores=M.distribution(0,{formatRules:eightTotal},adjusted);
+assert(Math.abs(drawnScores.find(row=>row.score==='4-4').probability-.3)<1e-12);
+assert(Math.abs(drawnScores.filter(row=>row.homeWin).reduce((sum,row)=>sum+row.probability,0)-adjusted.homeWin)<1e-12);
+console.log('Exact scoreline order and calibrated fixed-game draws passed.');
+
+const wdtaTiebreakFormat = {
+  mode: 'bestOf', sets: 3, regular: { target: 6, winBy: 2, tiebreakAt: 6 },
+  decider: { kind: 'matchTiebreak', target: 10 },
+};
+const wdtaSignals = { gameProbability: 0.5, setTiebreakProbability: 0.5, matchTiebreakProbability: 0.5 };
+const wdtaRows = F.matchDistribution(wdtaTiebreakFormat, wdtaSignals, { exactScorelines: true });
+const wdtaWithRecordedGames = F.matchDistribution({
+  ...wdtaTiebreakFormat, decider: { ...wdtaTiebreakFormat.decider, recordedLoserGames: 6 },
+}, wdtaSignals, { exactScorelines: true });
+for (const [index, row] of wdtaRows.entries()) {
+  const recorded = wdtaWithRecordedGames[index];
+  assert.equal(recorded.probability, row.probability);
+  assert.equal(recorded.homeGames - row.homeGames, row.score.endsWith('[TB W]') ? 7 : row.score.endsWith('[TB L]') ? 6 : 0);
+  assert.equal(recorded.awayGames - row.awayGames, row.score.endsWith('[TB L]') ? 7 : row.score.endsWith('[TB W]') ? 6 : 0);
+}

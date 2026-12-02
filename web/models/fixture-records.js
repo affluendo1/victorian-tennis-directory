@@ -6,6 +6,26 @@ function scope(data){
  return parts.join('|');
 }
 function key(pin){return [pin.scope,pin.kind,pin.name].join('|')}
+function orient(match,firstTeam){
+ if(!firstTeam||match.home===firstTeam||match.away!==firstTeam)return match;
+ const other={home:'away',away:'home'};
+ function sides(row){
+  const result=Object.fromEntries(Object.entries(row).map(([key,value])=>{
+   const side=/^(home|away)(?=$|[A-Z_])/.exec(key)?.[0];
+   return [side?other[side]+key.slice(side.length):key,value];
+  }));
+  for(const key of ['winnerSide','winner_side']){
+   if(other[row[key]])result[key]=other[row[key]];
+  }
+  return result;
+ }
+ const display=sides(match);
+ if(match.status==='Forfeited To')display.status='Forfeited By';
+ if(match.status==='Forfeited By')display.status='Forfeited To';
+ const Scores=globalThis.BRTAScores||(typeof require==='function'?require('./score-formats'):null);
+ if(match.rubbers)display.rubbers=match.rubbers.map(r=>({...sides(r),score:Scores.flip(r.score)}));
+ return display;
+}
 function teams(data){return [...new Set([...(data.standings||[]).map(t=>t.team),...(data.teams||[]).map(t=>t.team),...(data.upcomingFixtures||[]).flatMap(r=>r.fixtures.flatMap(f=>[f.home,f.away])),...(data.results||[]).flatMap(r=>r.fixtures.flatMap(f=>[f.home,f.away]))])].filter(t=>t&&t!=='Bye').sort((a,b)=>a.localeCompare(b))}
 function calendar(data,team){const entries=new Map();for(const group of data.upcomingFixtures||[])for(const fixture of group.fixtures||[]){if(fixture.home!==team&&fixture.away!==team)continue;const date=iso(fixture.date||group.date),f={...fixture,date,round:group.round,label:fixture.label||group.label||'Round '+group.round};if(!date)continue;entries.set(date+'|'+f.fixtureId,{...f,kind:fixture.home==='Bye'||fixture.away==='Bye'?'bye':'fixture',isHome:fixture.home===team,opponent:fixture.home===team?fixture.away:fixture.home,venue:fixture.venue||fixture.home})}for(const group of data.results||[])for(const f of group.fixtures||[]){if(f.home!==team&&f.away!==team)continue;const date=iso(f.date||group.date);if(date&&![...entries.values()].some(x=>x.fixtureId===f.fixtureId))entries.set(date+'|'+f.fixtureId,{...f,date,round:group.round,label:f.label||group.label||'Round '+group.round,kind:'fixture',isHome:f.home===team,opponent:f.home===team?f.away:f.home,venue:f.venue||f.home})}for(const b of data.calendarBreaks||[]){const date=iso(b.date);if(date)entries.set(date+'|break',{date,label:b.label||'No play',kind:'break'})}for(const event of data.calendarEvents||[]){const date=iso(event.date);if(date&&![...entries.values()].some(f=>f.date===date&&f.kind==='fixture'))entries.set(date+'|event',{date,label:event.label,kind:'event'})}return [...entries.values()].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.round)-Number(b.round))}
 function time(raw,competition,association){const m=String(raw||'').match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);if(!m)return'';let h=Number(m[1]);const min=Number(m[2]),mer=m[3]?.toLowerCase();if(min>59||h>23)return'';if(mer){if(h<1||h>12)return'';h=h%12+(mer==='pm'?12:0)}else if((!association||association==='brta')&&['AP','TN'].includes(competition)&&h<12)h+=12;return String(h).padStart(2,'0')+String(min).padStart(2,'0')+'00'}
@@ -15,5 +35,5 @@ function ics(data,team,entries,{url='https://affluendo1.github.io/victorian-tenn
 function observations(data,pin){return(data.results||[]).flatMap(g=>(g.fixtures||[]).filter(f=>pin.kind==='team'?(f.home===pin.name||f.away===pin.name):(f.rubbers||[]).some(r=>[r.home,r.away].some(s=>String(s).split('/').map(x=>x.trim()).includes(pin.name)))).filter(f=>f.status!=='Scheduled'&&f.status!=='Bye').map(f=>({id:f.fixtureId,round:g.round,label:g.label||'Round '+g.round,date:f.date||g.date,signature:JSON.stringify([f.status,f.homePoints,f.awayPoints,f.homeGames,f.awayGames,(f.rubbers||[]).map(r=>[r.type,r.position,r.home,r.away,r.score,r.winner])])}))).sort((a,b)=>a.round-b.round||a.id.localeCompare(b.id))}
 function changes(previous,current){if(!previous)return[];const old=new Map(previous.map(r=>[r.id,r.signature]));return current.filter(r=>old.get(r.id)!==r.signature).map(r=>({...r,corrected:old.has(r.id)}))}
 function overview(data,round){const group=(data.results||[]).find(r=>String(r.round)===String(round))||(data.results||[]).slice().sort((a,b)=>Number(b.round)-Number(a.round)).find(r=>(r.fixtures||[]).some(f=>!['Scheduled','Bye','Missing Result','Pending'].includes(f.status)));if(!group)return null;const fixtures=group.fixtures||[],done=fixtures.filter(f=>f.status==='Completed'),matches=done.flatMap(f=>f.rubbers||[]),singles=matches.filter(r=>r.type==='Singles'),doubles=matches.filter(r=>r.type==='Doubles');return {...group,completed:done.length,pending:fixtures.filter(f=>f.status==='Missing Result'||f.status==='Scheduled').length,singles:singles.length,doubles:doubles.length,games:done.reduce((n,f)=>n+(Number(f.homeGames)||0)+(Number(f.awayGames)||0),0),closest:done.slice().sort((a,b)=>Math.abs(a.homeGames-a.awayGames)-Math.abs(b.homeGames-b.awayGames))[0]}}
-return{iso,scope,key,teams,calendar,time,ics,observations,changes,overview};});
+return{iso,scope,key,orient,teams,calendar,time,ics,observations,changes,overview};});
 /* BRTA Power Ratings 9.9g */

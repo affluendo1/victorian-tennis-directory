@@ -142,21 +142,33 @@
     const rank=row=>/^Doubles/.test(row.label)?(order==='singles-first'?1:0):(order==='singles-first'?0:1);
     return rubbers.slice().sort((a,b)=>rank(a)-rank(b));
   }
-  function simulateTie(rubbers,{format='sets',greenBall=false,custom=false,setWinsDecideTies=false,rng=Math.random}={}){
+  function simulateTie(rubbers,{format='sets',greenBall=false,custom=false,setWinsDecideTies=false,order,teamBonus,rng=Math.random}={}){
     const results=rubbers.map(r=>sampleRubber(r,{format,greenBall,rng}));
-    const homeRubbers=results.filter(r=>r.homeWon).length,awayRubbers=results.length-homeRubbers;
+    const homeRubbers=results.filter(r=>r.homeWon).length,awayRubbers=results.filter(r=>!r.homeWon&&!r.draw).length;
     const homeGames=results.reduce((n,r)=>n+r.homeGames,0),awayGames=results.reduce((n,r)=>n+r.awayGames,0);
     const homeSets=results.reduce((n,r)=>n+r.homeSets,0),awaySets=results.reduce((n,r)=>n+r.awaySets,0);
     // sets ties use rubber wins, then games. rubbers has three rubbers.
     const bySets=setWinsDecideTies||format==='rubbers',decidingHome=bySets?homeSets:homeRubbers,decidingAway=bySets?awaySets:awayRubbers;
-    const winner=decidingHome>decidingAway?1:decidingAway>decidingHome?-1:
-      homeGames>awayGames?1:awayGames>homeGames?-1:0;
-    const base=format==='rubbers'?(custom?1:2):4,drawBase=base/2,homeScore=custom&&format!=='rubbers'?homeRubbers:homeSets,awayScore=custom&&format!=='rubbers'?awayRubbers:awaySets;
+    const deltas = {rubbers:homeRubbers-awayRubbers,sets:homeSets-awaySets,games:homeGames-awayGames};
+    const winner=Math.sign(order ? order.map(key=>deltas[key]).find(Boolean)||0 :
+      decidingHome-decidingAway || homeGames-awayGames);
+    const base=teamBonus??(format==='rubbers'?(custom?1:2):4),drawBase=base/2;
+    const homeScore=custom&&format!=='rubbers'?homeRubbers:homeSets,awayScore=custom&&format!=='rubbers'?awayRubbers:awaySets;
     return{results,homeRubbers,awayRubbers,homeGames,awayGames,homeSets,awaySets,winner,
       homePoints:(winner===1?base:winner===0?drawBase:0)+homeScore,
       awayPoints:(winner===-1?base:winner===0?drawBase:0)+awayScore};
   }
-  function teamOutcome(rubbers,{gamesDecideTies=false,setWinsDecideTies=false}={}){
+  function teamOutcome(rubbers,{gamesDecideTies=false,setWinsDecideTies=false,order}={}){
+    if(order){
+      const fixtures=rubbers.map(row=>row.scoreDistribution||row.forecastDistribution);
+      if(fixtures.every(list=>list?.length)){
+        const formats=globalThis.BRTACompetitionFormats;
+        const outcomes=fixtures.map(list=>list.map(item=>({...item,
+          homeSets:item.homeSets??Number(item.homeWin),awaySets:item.awaySets??Number(!item.homeWin),
+          homeGames:item.homeGames??Math.max(0,item.margin||0),awayGames:item.awayGames??Math.max(0,-(item.margin||0))})));
+        if(formats)return{...formats.fixtureOutcome(outcomes,order),expectedRubbers:rubbers.reduce((sum,row)=>sum+row.p,0)};
+      }
+    }
     let states=new Map([['0:0',1]]);
     let expectedRubbers=0;
     for(const rubber of rubbers){

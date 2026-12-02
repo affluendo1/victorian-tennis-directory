@@ -10,7 +10,19 @@ const TEAM_COLOURS={
   turquoise:'turquoise',violet:'violet',white:'white',yellow:'yellow'
 };
 const TEAM_COLOUR_WORDS=new RegExp('\\b('+Object.keys(TEAM_COLOURS).join('|')+')\\b','gi');
-function teamName(name){return esc(name).replace(TEAM_COLOUR_WORDS,(word,_group,offset,text)=>word.toLowerCase()==='black'&&/^\s+Rock\b/i.test(text.slice(offset+word.length))?word:'<span class="team-colour team-colour-'+TEAM_COLOURS[word.toLowerCase()]+'">'+word+'</span>')}
+const wdtaTeamAbbreviationKey='vtd:wdta:abbreviate-teams';
+const abbreviateWDTATeams=()=>localStorage.getItem(wdtaTeamAbbreviationKey)==='1';
+function teamLabel(name,association=D?.meta?.association,abbreviated=abbreviateWDTATeams()){
+  if(association!=='wdta'||!abbreviated||typeof name!=='string')return name;
+  const aliases=window.VTDData?.currentProfile('wdta')?.team_abbreviations||{};
+  const lower=name.toLowerCase();
+  for(const [short,full] of Object.entries(aliases)){
+    const prefix=full.toLowerCase();
+    if(lower===prefix||lower.startsWith(prefix+' '))return short+name.slice(full.length);
+  }
+  return name;
+}
+function teamName(name,association){return esc(teamLabel(name,association)).replace(TEAM_COLOUR_WORDS,(word,_group,offset,text)=>word.toLowerCase()==='black'&&/^\s+Rock\b/i.test(text.slice(offset+word.length))?word:'<span class="team-colour team-colour-'+TEAM_COLOURS[word.toLowerCase()]+'">'+word+'</span>')}
 function normaliseTeamLabels(value){if(Array.isArray(value)){value.forEach(normaliseTeamLabels);return value}if(!value||typeof value!=='object')return value;for(const [key,item] of Object.entries(value)){if(['team','home','away','home_team','away_team','winner'].includes(key)&&typeof item==='string')value[key]=item.replace(/\s+\d+\.\d{2}\s*$/,'');else normaliseTeamLabels(item)}return value}
 const associationData = () => window.VTDData?.data() || DATA;
 const associationKey = key => {
@@ -36,6 +48,11 @@ const ratingInfo={
   overall:['Overall ratings','Singles and Individual Doubles, equally weighted.']
 };
 
+let paletteMode=localStorage.getItem('vtd-palette-mode');
+if(!['default','colour','accent'].includes(paletteMode))
+  paletteMode=localStorage.getItem('brta-accent')?(resolvedDark()?'colour':'accent'):'default';
+let higherContrast=localStorage.getItem('vtd-higher-contrast')==='1';
+
 function resolvedDark(){return theme==='dark'||theme==='black-plus'||theme==='neon-plus'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function competitionLabel(code){
   if(code==='LOCAL')return 'Custom Competitions';
@@ -44,10 +61,15 @@ function competitionLabel(code){
 }
 function sectionCompetitionLabel(section){return section?.competition_label||competitionLabel(section?.competition_code)}
 function historySeasonSections(season){return(season?.sections||[]).map(section=>({...section,competition_code:section.competition_code||season.competition_code,competition_label:section.competition_label||season.competition_label||competitionLabel(section.competition_code||season.competition_code),season_id:section.season_id||season.season_id,season_label:section.season_label||season.season_label}))}
-function applyTheme(){const root=document.documentElement;root.dataset.theme=theme;root.dataset.accent=accent;root.dataset.interface=interfaceMode;const dark=resolvedDark();root.style.backgroundColor='';root.style.colorScheme=dark?'dark':'light';const color=getComputedStyle(root).getPropertyValue('--chrome-color').trim(),chrome=window.CSS?.supports('color',color)?color:(interfaceMode==='future'?(dark?'#101109':'#f3f2e9'):'#173f63');$('#themeColor').content=chrome}
+function applyTheme(){const root=document.documentElement;root.dataset.theme=theme;root.dataset.accent=accent;root.dataset.interface=interfaceMode;const dark=resolvedDark();root.dataset.paletteMode=paletteMode;root.dataset.higherContrast=String(paletteMode==='colour'&&higherContrast);root.dataset.resolvedTheme=dark?'dark':'light';root.style.backgroundColor='';root.style.colorScheme=dark?'dark':'light';const color=getComputedStyle(root).getPropertyValue('--chrome-color').trim(),chrome=window.CSS?.supports('color',color)?color:(interfaceMode==='future'?(dark?'#101109':'#f3f2e9'):'#173f63');$('#themeColor').content=chrome}
 applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(theme==='auto')applyTheme()});
 function fmtTime(iso){if(!iso)return'Not available';return new Date(iso).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
-function publicPlayerName(name){return window.BRTAPlayerDisplay?.display(name)??String(name??'')}
+function drawTerm(data=D){return data?.meta?.is_custom?'Section':data?.meta?.section_term||window.VTDData?.currentProfile()?.section_term||'Section'}
+function publicPlayerName(name){
+  const names=D?.meta?.playerDisplayNames;
+  const label=names&&Object.hasOwn(names,name)?names[name]:name;
+  return window.BRTAPlayerDisplay?.display(label)??String(label??'');
+}
 function personButton(name){return '<button class="person" data-player="'+esc(name)+'">'+esc(publicPlayerName(name))+'</button>'}
 function globalPersonButton(row){return '<button class="person" data-global-player="'+esc(row.player)+'" data-section-code="'+esc(row.sectionCode)+'" data-season-key="'+esc(row.seasonKey||activeHistorySeasonId||'')+'">'+esc(publicPlayerName(row.player))+'</button>'}
 function emergencyPlayerMark(){return '<abbr class="emergency-marker" title="Emergency" aria-label="Emergency">E</abbr>'}
@@ -138,10 +160,10 @@ function exportModelAudit(){
 
 function choiceValue(id){return $('#'+id).dataset.value||''}
 function closeChoices(except){$$('.section-choice.open').forEach(x=>{if(x.id!==except){x.classList.remove('open');x.querySelector('.choice-trigger').setAttribute('aria-expanded','false')}})}
-function renderChoice(id, options, selected){
+function renderChoice(id, options, selected, placeholder){
   const trigger=$('#'+id),menu=$('#'+id.replace('Select','Options')),choice=trigger.closest('.section-choice');
-  const chosen=options.find(x=>x[0]===selected)||options[0];
-  trigger.dataset.value=chosen?.[0]||'';trigger.querySelector('span').textContent=chosen?.[1]||'No options';
+  const chosen=options.find(x=>x[0]===selected)||(!placeholder?options[0]:null);
+  trigger.dataset.value=chosen?.[0]||'';trigger.querySelector('span').textContent=chosen?.[1]||placeholder||'No options';
   menu.innerHTML=options.map(([value,label])=>'<button type="button" role="option" class="choice-option '+(value===trigger.dataset.value?'selected':'')+'" aria-selected="'+(value===trigger.dataset.value)+'" data-choice-id="'+id+'" data-choice-value="'+esc(value)+'"><i aria-hidden="true">✓</i><span>'+esc(label)+'</span></button>').join('');
   trigger.onclick=()=>{const open=!choice.classList.contains('open');closeChoices(choice.id);choice.classList.toggle('open',open);trigger.setAttribute('aria-expanded',String(open))};
 }
@@ -156,9 +178,31 @@ function competitionChoices(catalog){
   return [...options].sort(([a],[b])=>rank(a)-rank(b));
 }
 function currentCatalog(){return [...(associationData().catalog||[]),...(window.CustomSections?.catalog()||[])]}
+function chooseCurrentSection(competition=''){
+  loadingToken++;
+  D=committedCatalog=null;
+  activeHistorySeasonId=committedHistorySeason=null;
+  selectedMatch=selectedPrediction=activePredictionMatch=null;
+  document.body.classList.remove('section-loading','custom-section');
+  document.body.classList.add('vtd-section-unavailable');
+  $('#sectionSubtitle').textContent='';
+  $('#statusStrip').replaceChildren();
+  $('#archiveSeasonLabel').hidden=true;
+  $('#exportSectionBtn').disabled=true;
+  window.CustomSections?.bindHeader(null);
+  const choices=competitionChoices(viewCatalog);
+  renderChoice('competitionSelect',choices,competition,'Choose a Competition');
+  $('#competitionSelect').disabled=!choices.length;
+  fillSections(competition,null,true);
+  updateArchiveReturn();
+}
 function setupSelectors(){
   const custom=window.VTDDirectory?.isCustom();
   const comps=competitionChoices(viewCatalog);
+  if(!custom&&!D&&!activeHistorySeasonId&&window.VTDData?.currentProfile()?.choose_section_on_open&&!layoutDefaultCode()){
+    chooseCurrentSection(choiceValue('competitionSelect'));
+    return;
+  }
   const saved=custom?(D?.meta?.is_custom?D.meta.section_code:localStorage.getItem('vtd-custom-section')):activeHistorySeasonId?historySectionCode():(layoutDefaultCode()||localStorage.getItem(associationKey('brta-section'))),available=viewCatalog.some(x=>x.section_code===saved);
   const code=available?saved:(activeHistorySeasonId?viewCatalog[0]?.section_code:associationData().defaultSectionCode);
   const rows=viewCatalog.filter(x=>!!x.is_custom===!!custom);
@@ -174,7 +218,8 @@ function setupSelectors(){
   updateArchiveReturn();
 }
 function defaultSectionMeta(){
-  const catalog=associationData().catalog,preferred=layoutDefaultCode()||localStorage.getItem(associationKey('brta-section'))||associationData().defaultSectionCode;
+  const catalog=associationData().catalog,preferred=layoutDefaultCode()||localStorage.getItem(associationKey('brta-section'));
+  if(window.VTDData?.currentProfile()?.choose_section_on_open)return catalog.find(row=>row.section_code===preferred);
   return catalog.find(row=>row.section_code===preferred)||catalog.find(row=>row.section_code===associationData().defaultSectionCode)||catalog[0];
 }
 function updateArchiveReturn(){
@@ -182,10 +227,11 @@ function updateArchiveReturn(){
   button.hidden=!activeHistorySeasonId;
   if(activeHistorySeasonId){const target=defaultSectionMeta();button.querySelector('small').textContent=target?'Open '+sectionCompetitionLabel(target)+' · '+target.section_label:'Leave this past season and reopen the live competition';}
 }
-function fillSections(comp,selected){
+function fillSections(comp,selected,choose=false){
   const list=viewCatalog.filter(x=>competitionChoiceKey(x)===comp);
-  const code=list.some(x=>x.section_code===selected)?selected:list[0]?.section_code;
-  renderChoice('sectionSelect',list.map(x=>[x.section_code,x.section_label]),code);
+  const code=list.some(x=>x.section_code===selected)?selected:choose?null:list[0]?.section_code;
+  renderChoice('sectionSelect',list.map(x=>[x.section_code,x.section_label]),code,choose?'Choose a '+drawTerm():null);
+  $('#sectionSelect').disabled=!list.length;
   return code;
 }
 function loadSection(code,preloadedPayload=null,activity=null,isCurrent=()=>true){
@@ -216,7 +262,10 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
   const stale=()=>token!==loadingToken||!isCurrent();
   let committed=false;
   function restore(){
-    if(!D)return;
+    if(!D){
+      if(window.VTDData?.currentProfile()?.choose_section_on_open)chooseCurrentSection(competitionChoiceKey(meta));
+      return;
+    }
     if(committedCatalog){viewCatalog=committedCatalog;activeHistorySeasonId=committedHistorySeason}
     $('#sectionSubtitle').textContent=D.meta.competition_label.replace(' - ',' · ')+' · '+D.meta.section_label;
     renderChoice('competitionSelect',competitionChoices(viewCatalog),competitionChoiceKey(D.meta));
@@ -240,7 +289,7 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
     if(stale())return false;
     task.stage(45,'Reading section settings…');
     const customChoice=meta?.is_custom?(payload.meta?.ratingModel==='V3'?'RM3':payload.meta?.ratingModel==='V3B'?'RM3b':payload.meta?.ratingModel||'RM4.2'):null;
-    const next=await layoutApplyModel(meta?.is_custom||sourceProfile&&!sourceProfile.bundled?payload:normaliseTeamLabels(payload),customChoice||selectedRatingModel(),task);
+    const next=await layoutApplyModel(meta?.is_custom||sourceProfile&&!sourceProfile.bundled?payload:normaliseTeamLabels(payload),customChoice||selectedRatingModel(payload),task);
     if(stale())return false;
     task.stage(78,'Preparing the rated section…');
     task.stage(84,'Drawing results, standings and fixtures…');
@@ -287,13 +336,13 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
   }
 }
 
-function statusStrip(){const sync=D.sync||{},version=window.BRTAChangelog?.version||'8.2';$('#statusStrip').innerHTML='<button type="button" class="status-check-853" data-check-schedule aria-label="When does the site check for new results?"><b>Last checked</b><span>'+esc(fmtTime(sync.checkedAt))+'</span></button><button type="button" class="status-history-853" data-layout-open="history"><b>History</b><span>Browse seasons</span></button><button type="button" data-changelog-open><b>Version</b><span>'+esc(version)+'</span></button><button type="button" data-layout-open="model"><b>Rating model</b><span>'+modelDisplayName(D.meta?.ratingChoice||D.meta?.predictionModel||selectedRatingModel())+'</span></button>';}
+function statusStrip(){const sync=D.sync||{},version=window.BRTAChangelog?.version||'8.2';$('#statusStrip').innerHTML='<button type="button" class="status-check-853" data-check-schedule aria-label="When does the site check for new results?"><b>'+(sync.source==='wdta'?'Snapshot checked':'Last checked')+'</b><span>'+esc(fmtTime(sync.checkedAt))+'</span></button><button type="button" class="status-history-853" data-layout-open="history"><b>History</b><span>Browse seasons</span></button><button type="button" data-changelog-open><b>Version</b><span>'+esc(version)+'</span></button><button type="button" data-layout-open="model"><b>Rating model</b><span>'+modelDisplayName(D.meta?.ratingChoice||D.meta?.predictionModel||selectedRatingModel())+'</span></button>';}
 
 function showSyncToast(){const s=associationData().globalSync||{},check=s.checkedAt;if(!check||localStorage.getItem(associationKey('brta-sync-toast-seen'))===check)return;localStorage.setItem(associationKey('brta-sync-toast-seen'),check);const fresh=!!s.newResultsLastCheck,title=fresh?'Results refreshed':'Results checked',message=fresh?'Official results changed, so the ratings and match pages have been refreshed across this association’s competitions.':'The latest check found no new official results. Everything already published remains up to date.';const toast=document.createElement('div');toast.className='sync-toast '+(fresh?'updated':'checked');toast.innerHTML='<div class="sync-toast-icon">'+(fresh?'✓':'i')+'</div><div><b>'+title+'</b><p>'+message+'</p></div><button class="sync-toast-close" aria-label="Close update">×</button>';const end=()=>{toast.classList.add('leaving');setTimeout(()=>toast.remove(),220)};toast.querySelector('button').onclick=end;$('#syncToastHost').appendChild(toast);setTimeout(end,10000)}
 function teamOptions(){
   const selected=$('#teamFilter').value,names=[...new Set([...singles,...dinds,...pairs].map(x=>x.team).filter(Boolean))].sort();
   if(auxiliaryEnabled()&&auxiliarySectionEligible())names.splice(0,names.length,...window.AuxiliaryModule.teamChoices(names,true));
-  $('#teamFilter').innerHTML='<option value="">All teams</option>'+names.map(t=>'<option>'+esc(t)+'</option>').join('');
+  $('#teamFilter').innerHTML='<option value="">All teams</option>'+names.map(t=>'<option value="'+esc(t)+'">'+esc(teamLabel(t))+'</option>').join('');
   if(names.includes(selected))$('#teamFilter').value=selected;
 }
 function overallData(){if(D.meta?.singlesOnly)return [];const sm=new Map(singles.map(x=>[x.player,x])),dm=new Map(dinds.map(x=>[x.player,x]));return[...new Set([...sm.keys(),...dm.keys()])].map(player=>{const s=sm.get(player),d=dm.get(player),both=s&&d;return{player,team:s?.team||d?.team||'',rating:both?Math.round((s.rating+d.rating)/2):(s?.rating||d?.rating||1500),se:both?Math.round(Math.hypot(s.se,d.se)/2):(s?.se||d?.se||0),s,d,qualified:!!(s&&s.matches>=BRTAHistory.minimum(D)&&d&&d.qualified)}}).sort((a,b)=>b.rating-a.rating)}
@@ -435,11 +484,12 @@ function renderGlobalRatings(){
 function uncertaintyCell(se){return D.meta?.hasUncertainty===false?'':'<td>'+(Number.isFinite(se)?'±'+se:'—')+'</td>'}
 function uncertaintyHead(){return D.meta?.hasUncertainty===false?'':'<th>Uncertainty</th>'}
 function renderRatings(){
+  if(!D)return;
   const original=D.meta?.predictionModel==='RM1';$$('[data-rating]').forEach(b=>{b.disabled=original&&b.dataset.rating!=='singles';b.title=b.disabled?'RM1 supports singles only':''});if(original&&ratingView!=='singles'){ratingView='singles';$$('[data-rating]').forEach(b=>b.classList.toggle('active',b.dataset.rating==='singles'))}
   if(D.meta?.is_archive)ratingRound=null;
   renderRatingRoundNotice();if(ratingScope==='history'){cancelAuxiliaryReveal();renderHistoryPlayerSearch();return}if(ratingScope==='all'){cancelAuxiliaryReveal();renderGlobalRatings();return}
   $('#teamFilter').disabled=false;
-  const [title,desc]=ratingInfo[ratingView],hasFinals=(D.results||[]).some(row=>/final|playoff|knockout/i.test([row.stage,row.label].join(' '))&&(row.fixtures||[]).some(f=>f.rubbers?.length));$('#ratingsTitle').textContent=title;$('#ratingsDesc').textContent=(ratingView==='singles'?'Singles Power · '+BRTAHistory.minimum(D)+' matches to rank.':desc)+(ratingRound==null?(hasFinals?' Includes published semifinal and grand-final matches.':''):' '+ratingRoundLabel(ratingRound)+'.');
+  const [title,desc]=ratingInfo[ratingView];$('#ratingsTitle').textContent=title;$('#ratingsDesc').textContent=(ratingView==='singles'?'Singles Power · '+BRTAHistory.minimum(D)+' matches to rank.':desc)+(ratingRound==null?'':' '+ratingRoundLabel(ratingRound)+'.');
   $('#ratingFilters').classList.remove('hidden');$('#ratingsHint').textContent='';
   const {rows,min,type}=currentRows(),q=$('#search').value.trim(),tf=$('#teamFilter').value,band=bandModel(rows,min,type),derived=ratingRound==null?auxiliaryVisibleContext():null;
   const showMovement=!D.meta?.is_archive;
@@ -487,16 +537,15 @@ function knockoutMatchHTML(match,label,seeds,{data=D,matchLink=null,teamLink=tea
   }).join('');
   const detail=[match.status==='Completed'?match.score||'Result':match.status,match.date?roundDate(match.date,match.dateEstimated):''].filter(Boolean).join(' · ');
   const result=match.fixtureId&&findMatch(match.fixtureId,data);
-  const link=result&&!BRTAStandings.pending(result)?(matchLink?matchLink(result):'<button type="button" class="export-link" data-match-id="'+esc(result.fixtureId)+'">View result</button>'):'';
+  const link=result&&!BRTAStandings.pending(result)?(matchLink?matchLink(result):'<button type="button" class="export-link" data-match-id="'+esc(result.fixtureId)+'">View scorecard</button>'):'';
   return '<article class="bracket-match"><header><h4>'+esc(label)+'</h4><small>'+esc(detail)+'</small></header>'+sides+link+'</article>';
 }
-function knockoutHTML(data, options={}){
+function knockoutDraw(data){
   const season=BRTAStandings.season(data),k=data.knockout||{};
-  const context={data,...options};
   const matches=phase=>{
     const pairs=new Map();
     const recorded=phase==='semi_final'?(k.semifinalHistory?.length?k.semifinalHistory:k.semifinals||[]):
-      (k.grandFinalHistory?.length?k.grandFinalHistory:k.grandFinal?[k.grandFinal]:[]);
+      phase==='grand_final'?(k.grandFinalHistory?.length?k.grandFinalHistory:k.grandFinal?[k.grandFinal]:[]):[];
     const actual=[...season.fixtures,...season.results].flatMap(g=>g.fixtures||[]).filter(f=>f.stage===phase&&!fixtureIsBye(f));
     for(const f of [...recorded,...actual]){
       const id=JSON.stringify([f.home,f.away].sort()),previous=pairs.get(id),match=season.playoff(f,phase);
@@ -505,15 +554,50 @@ function knockoutHTML(data, options={}){
     }
     return [...pairs.values()].filter(f=>!actual.length||!['Projected','Awaiting TROLS result'].includes(f.status));
   };
-  const semis=matches('semi_final'),finals=matches('grand_final');
-  if(!semis.length&&!finals.length)return '';
-  const seeds=new Map((data.standings||[]).map((row,i)=>[row.team,row.officialPosition||i+1]));
+  const prelims=matches('preliminary_final'),semis=matches('semi_final'),finals=matches('grand_final');
+  const statuses=new Map();
+  const played=[...prelims,...semis,...finals].some(f=>f.winner);
+  const teams=new Set((data.standings||[]).map(x=>x.team));
+  const qualifiers=new Set((k.qualifiers||[]).map(row=>row.team).filter(team=>teams.has(team)));
+  for(const f of [...prelims,...semis,...finals])for(const team of [f.home,f.away])if(teams.has(team))qualifiers.add(team);
+  if(season.complete||played)for(const team of qualifiers)statuses.set(team,'qualified');
+  for(const f of semis.filter(f=>f.winner)){
+    statuses.set(f.winner,'final');
+    statuses.set(f.home===f.winner?f.away:f.home,'semifinal');
+  }
+  const decidingFinal=finals.length===1&&finals[0].winner?finals[0]:
+    k.champion&&finals.find(f=>f.winner===k.champion);
+  const champion=decidingFinal?.winner;
+  if(champion){
+    statuses.set(champion,'champion');
+    statuses.set(decidingFinal.home===champion?decidingFinal.away:decidingFinal.home,'finalist');
+  }
   if(!finals.length&&semis.length===2)finals.push(season.playoff({
     home:semis[0].winner||'Winner of semifinal 1',away:semis[1].winner||'Winner of semifinal 2',status:'Scheduled'
   },'grand_final'));
-  const champion=finals.find(f=>f.winner)?.winner;
-  return '<header class="knockout-head"><div><h2>Knockout draw</h2><p>'+(season.complete?'Finals series':'Season playoffs')+'</p></div>'+
-    (champion?'<strong class="knockout-crown">Champion · '+(options.teamLink||teamName)(champion)+'</strong>':'')+'</header>'+
+  return {season,prelims,semis,finals,champion,qualifiers,statuses,played};
+}
+const trophyIcon='<svg class="finals-trophy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-7-3h6l1 3H8l1-3Z"/></svg>';
+function knockoutHTML(data, options={}){
+  const {season,prelims,semis,finals,champion}=options.draw||knockoutDraw(data);
+  if(!prelims.length&&!semis.length&&!finals.length)return '';
+  const context={data,...options};
+  const rows=data.standings||[];
+  const seeds=new Map(rows.map((row,i)=>[row.team,row.officialPosition||i+1]));
+  const title=rows.find(row=>row.team===champion);
+  const record=title&&[title.officialWins??title.wins,title.officialDraws??title.draws,title.officialLosses??title.losses];
+  const stats=title?[
+    ['Ladder position','#'+seeds.get(champion)],
+    ['Ladder points',title.points],
+    ['Wins · Draws · Losses',record.every(Number.isFinite)?record.join('–'):null],
+    ['Games won · lost',[title.gamesFor,title.gamesAgainst].every(Number.isFinite)?title.gamesFor+'–'+title.gamesAgainst:null]
+  ].filter(([,value])=>value!=null):[];
+  const remaining=[...prelims,...semis,...finals].filter(BRTAStandings.pending).length;
+  return '<header class="knockout-head"><div><h2>Knockout draw</h2><p>'+(champion?'Finals complete':remaining?'Upcoming matches and published results':'Published finals results')+'</p></div></header>'+
+    (champion?'<div class="knockout-champion"><div class="knockout-champion-title">'+trophyIcon+'<div><span>Champion</span><strong>'+(options.teamLink||teamName)(champion)+'</strong></div></div>'+
+      (stats.length?'<dl class="knockout-metrics">'+stats.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>':'')+'</div>':'')+
+    (prelims.length?'<section class="bracket-prelims"><h3>Preliminary finals</h3><div class="bracket-entries">'+
+      prelims.map((f,i)=>knockoutMatchHTML(f,'Preliminary final '+(i+1),seeds,context)).join('')+'</div></section>':'')+
     '<div class="bracket-grid">'+(semis.length?'<section class="bracket-semis"><h3>Semifinals</h3><div class="bracket-entries">'+
     semis.map((f,i)=>knockoutMatchHTML(f,'Semifinal '+(i+1),seeds,context)).join('')+'</div></section>':'')+
     (finals.length?'<section class="bracket-finals"><h3>Grand final</h3><div class="bracket-entries">'+
@@ -528,17 +612,28 @@ function matchWinner(match,data=D){
   if(match.status==='Forfeited To')return match.away;
   if(match.status==='Forfeited By')return match.home;
   if(match.status!=='Completed')return'';
+  if(data?.meta?.association==='wdta'&&Object.hasOwn(match,'winner'))return match.winner||'';
   if(data?.meta?.is_custom&&typeof match.winner==='string')return match.winner;
+  const order=data?.meta?.competition_rules?.fixtureOrder;
+  if(order){
+    if([match.home,match.away].includes(match.winner))return match.winner;
+    for(const item of order){
+      const key=item[0].toUpperCase()+item.slice(1),diff=match['home'+key]-match['away'+key];
+      if(diff)return diff>0?match.home:match.away;
+    }
+    return '';
+  }
   const hs=match.homeSets??match.homeRubbers,as=match.awaySets??match.awayRubbers;
   if(hs!==as)return hs>as?match.home:match.away;
   if(match.homeGames!==match.awayGames)return match.homeGames>match.awayGames?match.home:match.away;
   return'';
 }
-function matchCard(match){
+function matchCard(match,{firstTeam,originalHome}={}){
   if(fixtureIsBye(match))return byeCard(match);
   const complete=match.status==='Completed',scored=match.homePoints!=null&&match.awayPoints!=null,winner=matchWinner(match),homeWon=winner===match.home,awayWon=winner===match.away;
-  const homeMeta=complete?(homeWon?'Won · ':'')+match.homePoints+' pts · '+match.homeGames+' games':scored?(homeWon?'Awarded · ':'')+match.homePoints+' pts':'Home';
-  const awayMeta=complete?(awayWon?'Won · ':'')+match.awayPoints+' pts · '+match.awayGames+' games':scored?(awayWon?'Awarded · ':'')+match.awayPoints+' pts':'Away';
+  const swapped=firstTeam&&firstTeam!==originalHome;
+  const homeMeta=complete?(homeWon?'Won · ':'')+(scored?match.homePoints+' pts · ':'')+match.homeGames+' games':scored?(homeWon?'Awarded · ':'')+match.homePoints+' pts':swapped?'Away':'Home';
+  const awayMeta=complete?(awayWon?'Won · ':'')+(scored?match.awayPoints+' pts · ':'')+match.awayGames+' games':scored?(awayWon?'Awarded · ':'')+match.awayPoints+' pts':swapped?'Home':'Away';
   const central=complete?match.homeRubbers+'–'+match.awayRubbers:match.status==='Wash Out'?'Washout':match.status==='Forfeited To'||match.status==='Forfeited By'?'Forfeit':match.status;
   const preview=isPlayoff(match)&&BRTAStandings.pending(match)&&fixtureById(match.fixtureId);
   return'<button class="result-match" '+(preview?'data-predict-id':'data-match-id')+'="'+esc(match.fixtureId)+'"><span class="result-team '+(homeWon?'won':'')+'"><b>'+teamName(match.home)+'</b><small>'+homeMeta+'</small></span><span class="result-score"><b>'+esc(central)+'</b><small>'+ (complete?'Rubbers':scored?'Team points':'')+'</small></span><span class="result-team '+(awayWon?'won':'')+'"><b>'+teamName(match.away)+'</b><small>'+awayMeta+'</small></span></button>'
@@ -560,7 +655,7 @@ function canPredictFixture(f,round){
 }
 function fixtureIsBye(f){return !!f&&window.BRTAFinalsMath?.bye(f)}
 function byeCard(f){return'<div class="fixture-bye"><small>BYE</small><b>'+teamName(!f.home||/^byes?$/i.test(f.home.trim())?f.away:f.home)+'</b></div>'}
-function renderResults(){const rounds=D.results||[];if(!rounds.length){$('#resultsList').innerHTML='<div class="notice">No published results yet.</div>';return}$('#resultsList').innerHTML=[...rounds].sort((a,b)=>Number(isPlayoff(b))-Number(isPlayoff(a))||(isPlayoff(a)&&isPlayoff(b)?Number(b.stage==='grand_final')-Number(a.stage==='grand_final'):0)).map(round=>{const draw=(D.upcomingFixtures||[]).find(r=>r.round===round.round),byes=(draw?.fixtures||[]).filter(f=>f.status==='Bye');return'<section class="result-round'+(isPlayoff(round)?' result-playoff '+round.stage:'')+'"><header class="result-round-head"><h2>'+esc(roundHeading(round))+'</h2><span>'+esc(roundDate(round.date,round.dateEstimated))+'</span></header><div class="result-round-matches">'+round.fixtures.map(matchCard).join('')+byes.map(byeCard).join('')+'</div></section>'}).join('')}
+function renderResults(){const rounds=D.results||[],finals=knockoutDraw(D);$('#resultKnockoutSummary').innerHTML=finals.season.complete||finals.played?knockoutHTML(D,{draw:finals}):'';if(!rounds.length){$('#resultsList').innerHTML='<div class="notice">No published results yet.</div>';return}$('#resultsList').innerHTML=[...rounds].sort((a,b)=>Number(isPlayoff(b))-Number(isPlayoff(a))||(isPlayoff(a)&&isPlayoff(b)?Number(b.stage==='grand_final')-Number(a.stage==='grand_final'):0)).map(round=>{const draw=(D.upcomingFixtures||[]).find(r=>r.round===round.round),byes=(draw?.fixtures||[]).filter(f=>f.status==='Bye');return'<section class="result-round'+(isPlayoff(round)?' result-playoff '+round.stage:'')+'"><header class="result-round-head"><h2>'+esc(roundHeading(round))+'</h2><span>'+esc(roundDate(round.date,round.dateEstimated))+'</span></header><div class="result-round-matches">'+round.fixtures.map(matchCard).join('')+byes.map(byeCard).join('')+'</div></section>'}).join('')}
 function rubberCode(r){const n=String(r.position||'').match(/\d+/)?.[0]||'';return(r.type==='Doubles'?'D':'S')+n}
 function doublesPlayerLabel(name){if(name==='No Player')return 'No Player';if(window.BRTAPlayerDisplay?.isUnknown(name)||/^Unidentified player(?:\s|\()/i.test(name))return 'Unidentified player';const parts=String(name).trim().split(/\s+/);return D.meta?.is_custom&&D.meta.doublesSurnames&&parts.length>1?parts.slice(1).join(' '):parts[0]}
 function compactDoublesName(name){return String(name).split('/').map(doublesPlayerLabel).join(' / ')}
@@ -579,25 +674,25 @@ function rubberWinnerSide(r){
   for(const [,h,a] of sets){if(Number(h)>Number(a))home++;else if(Number(a)>Number(h))away++;}
   return home>away?'home':away>home?'away':'';
 }
-function resultDetailHTML(match,{data=D,followed=null,sectionLabel='',teamLabel=clubTeamButton,playerLabel=resultPerson}={}){
+function resultDetailHTML(match,{data=D,followed=null,sectionLabel='',teamLabel=clubTeamButton,playerLabel=resultPerson,ordered=false}={}){
   if(!match)return'<div class="notice">This fixture does not have a scorecard yet.</div>';
-  if(BRTAStandings.stage(data,match)!=='regular'&&BRTAStandings.pending(match))return '<div class="result-detail-head"><span>'+esc(roundHeading(match))+
+  if(BRTAStandings.pending(match)&&!match.rubbers?.length)return '<div class="result-detail-head"><span>'+esc(roundHeading(match))+
     ' · '+esc(roundDate(match.date,match.dateEstimated))+'</span><h2>'+teamLabel(match.home)+' v '+teamLabel(match.away)+
     '</h2><p>'+esc(match.status)+'</p></div>';
-  const complete=match.status==='Completed',scored=match.homePoints!=null&&match.awayPoints!=null,winner=matchWinner(match,data),result=complete?match.homeRubbers+'–'+match.awayRubbers:'—',outcome=winner?esc(winner)+(complete?(match.simulated?' wins the team tie':' won the team tie'):' received the team points'):(match.status==='Wash Out'?'The fixture was recorded as a washout':'Team tie level'),pairNames=(name,flags=[])=>String(name).split('/').map((p,i)=>({full:p.trim(),flag:flags[i]})).sort((a,b)=>{if(followed)return 0;const side=String(name)===String(match.rubbers?.find(r=>r.type==='Doubles'&&r.home===name)?.home)?'home':'away',team=match[side],names=lab8OrderedNames(name,team);return names.indexOf(a.full)-names.indexOf(b.full)}).map(({full,flag})=>{return playerLabel(full,followed?full:doublesPlayerLabel(full))+(flag?emergencyPlayerMark():'')}).join(followed?' / ':' <button type="button" class="pair-sep person" data-eight-pair="'+esc(name)+'" data-eight-round="'+(lab8Context?.round??'')+'" aria-label="Open pair lab">/</button> ');
+  const complete=match.status==='Completed',scored=match.homePoints!=null&&match.awayPoints!=null,winner=matchWinner(match,data),result=complete?match.homeRubbers+'–'+match.awayRubbers:'—',outcome=winner?esc(winner)+(complete?(match.simulated?' wins the team tie':' won the team tie'):' received the team points'):(match.status==='Wash Out'?'The fixture was recorded as a washout':match.status==='Awaiting continuation'?'Awaiting continuation':complete?'Team tie level':esc(match.status)),pairNames=(name,flags=[])=>String(name).split('/').map((p,i)=>({full:p.trim(),flag:flags[i]})).sort((a,b)=>{if(followed)return 0;const side=String(name)===String(match.rubbers?.find(r=>r.type==='Doubles'&&r.home===name)?.home)?'home':'away',team=match[side],names=lab8OrderedNames(name,team);return names.indexOf(a.full)-names.indexOf(b.full)}).map(({full,flag})=>{return playerLabel(full,followed?full:doublesPlayerLabel(full))+(flag?emergencyPlayerMark():'')}).join(followed?' / ':' <button type="button" class="pair-sep person" data-eight-pair="'+esc(name)+'" data-eight-round="'+(lab8Context?.round??'')+'" aria-label="Open pair lab">/</button> ');
   const totals=(h,a)=>{const known=h!=null&&a!=null&&Number.isFinite(Number(h))&&Number.isFinite(Number(a)),tone=known&&Number(h)!==Number(a)?(Number(h)>Number(a)?['win','loss']:['loss','win']):['',''];return '<b><span class="'+tone[0]+'">'+esc(h??'—')+'</span><span class="metric-separator">–</span><span class="'+tone[1]+'">'+esc(a??'—')+'</span></b>'};
   let metrics=complete?'<div class="result-metrics"><div><span>Rubbers</span>'+totals(match.homeRubbers,match.awayRubbers)+'</div><div><span>Games</span>'+totals(match.homeGames,match.awayGames)+'</div><div class="result-points"><span>Points</span>'+totals(match.homePoints,match.awayPoints)+'</div></div>':scored?'<div class="result-metrics"><div class="result-points"><span>Team points</span>'+totals(match.homePoints,match.awayPoints)+'</div><div><span>Games</span><b>Not recorded</b></div></div>':'';
-  let head='<div class="result-detail-head"><span>'+esc(sectionLabel||roundHeading(match))+' · '+esc(roundDate(match.date,match.dateEstimated))+'</span><h2>'+teamLabel(match.home)+' <b data-scoreline>'+result+'</b> '+teamLabel(match.away)+'</h2><p>'+outcome+(complete?'':' · '+esc(match.status))+'</p></div>';
+  let head='<div class="result-detail-head"><span>'+esc(sectionLabel||roundHeading(match))+' · '+esc(roundDate(match.date,match.dateEstimated))+'</span><h2>'+teamLabel(match.home)+' <b data-scoreline>'+result+'</b> '+teamLabel(match.away)+'</h2><p>'+outcome+(complete?'':' · '+esc(match.status))+'</p>'+(match.pointsSource==='by-laws'?'<p class="small-note">Standard allocation under the association by-laws. The official ladder can include adjustments.</p>':'')+'</div>';
   let rows=(match.rubbers||[]).slice().sort((a,b)=>disciplineCompare(a,b)||(a.order??0)-(b.order??0)).map(r=>{const marker=emergency=>emergency?emergencyPlayerMark():'',home=(r.type==='Doubles'?pairNames(r.home,r.homeEmergencies||[]):playerLabel(r.home)+marker(r.homeEmergency)),away=(r.type==='Doubles'?pairNames(r.away,r.awayEmergencies||[]):playerLabel(r.away)+marker(r.awayEmergency));const side=rubberWinnerSide(r),hWon=side==='home',aWon=side==='away',decided=!!side;
     const homeTone=decided?(hWon?'side-won':'side-lost'):'side-neutral',awayTone=decided?(aWon?'side-won':'side-lost'):'side-neutral';
     const score=String(r.score||'—').trim().replace(/(\d|\])\s+(?=(?:\[?(?:\d+\s*[-–:]\s*\d+)|\[TB\s+[WL]\]))/g,'$1, ');
     const accent=side=>followed?.some(row=>BRTAFollowingResults.matchesPlayer(match,r,side,row))?' followed-rubber-side':'';
     const highlighted=accent('home')||accent('away');
     return '<tr class="rubber-row rubber-row-854'+(highlighted?' followed-rubber':'')+'" role="row">'
-      +'<td role="cell" class="rubber-side rubber-home '+homeTone+accent('home')+'" aria-label="'+esc('Home side: '+(decided?(hWon?'winner':'loser'):'no result')+'. '+r.home)+'" title="'+esc(r.home)+'">'
+      +'<td role="cell" class="rubber-side rubber-home '+homeTone+accent('home')+'" aria-label="'+esc((ordered?'First team: ':'Home side: ')+(decided?(hWon?'winner':'loser'):'no result')+'. '+r.home)+'" title="'+esc(r.home)+'">'
       +'<div class="rubber-side-line"><small class="rubber-code" title="'+esc(r.type)+' · '+esc(r.position)+'">'+rubberCode(r)+'</small> '+'<span class="rubber-names">'+home+'</span></div></td>'
       +'<td role="cell" class="rubber-score-854" data-scoreline title="'+esc(score)+'"><strong>'+esc(score)+'</strong></td>'
-      +'<td role="cell" class="rubber-side rubber-away '+awayTone+accent('away')+'" aria-label="'+esc('Away side: '+(decided?(aWon?'winner':'loser'):'no result')+'. '+r.away)+'" title="'+esc(r.away)+'">'+'<div class="rubber-side-line"><span class="rubber-names">'+away+'</span></div></td>'
+      +'<td role="cell" class="rubber-side rubber-away '+awayTone+accent('away')+'" aria-label="'+esc((ordered?'Second team: ':'Away side: ')+(decided?(aWon?'winner':'loser'):'no result')+'. '+r.away)+'" title="'+esc(r.away)+'">'+'<div class="rubber-side-line"><span class="rubber-names">'+away+'</span></div></td>'
       +'</tr>'}).join('');
   return head+'<section class="result-scorecard" aria-label="Match scorecard">'+(rows?'<table class="rubber-list rubber-table-8541" aria-label="Individual rubber results" role="table"><tbody role="rowgroup">'+rows+'</tbody></table>':'<div class="notice">TROLS has not published an individual scorecard for this match.</div>')+metrics+'</section>'
 }
@@ -608,7 +703,7 @@ function resetResultScroll(match=null){
   $('#resultOverlay .result-scroll').scrollTop=0;
   $('#resultOverlay .result-sheet').scrollTop=0;
 }
-function openMatch(id,{showFixtureDetails=true}={}){const match=findMatch(id);if(match){window.BRTAFixtureDetails?.closeMap('#resultOverlay');delete $('#resultOverlay').dataset.simulated;delete $('#resultOverlay').dataset.followingResults;const edit=$('#resultFixtureEdit');edit.hidden=!D.meta?.is_custom;edit.dataset.editCustomFixture=match.fixtureId;$('#resultOverlay .round84-externalnav')?.remove();$('#resultOverlay .round841-controls')?.remove();selectedMatch=id;$('#resultContent').innerHTML=resultDetailHTML(match);eightRaise($('#resultOverlay'));$('#resultOverlay').classList.remove('hidden');resetResultScroll(match);document.body.classList.add('modal-open');if(showFixtureDetails&&activePage==='fixtures'){const scheduled=fixtureById(id);if(scheduled){const host=$('#resultContent');host.querySelector('.result-detail-head')?.insertAdjacentHTML('afterend',window.BRTAFixtureDetails?.html(scheduled)||'');window.BRTAFixtureDetails?.hydrate(scheduled,host)}}window.BRTARouteUI?.fixture(match,activePage==='fixtures'?'fixtures':'results');return}if(auxiliaryPlayer(activeProfilePlayer))openAuxiliaryMatch(auxiliaryCache.matches.find(row=>row.fixtureId===id))}
+function openMatch(id,{showFixtureDetails=true,firstTeam}={}){const match=findMatch(id);if(match){window.BRTAFixtureDetails?.closeMap('#resultOverlay');delete $('#resultOverlay').dataset.simulated;delete $('#resultOverlay').dataset.followingResults;const edit=$('#resultFixtureEdit');edit.hidden=!D.meta?.is_custom;edit.dataset.editCustomFixture=match.fixtureId;$('#resultOverlay .round84-externalnav')?.remove();$('#resultOverlay .round841-controls')?.remove();selectedMatch=id;const display=BRTAFixtureRecords.orient(match,firstTeam);$('#resultContent').innerHTML=resultDetailHTML(display,{ordered:!!firstTeam});eightRaise($('#resultOverlay'));$('#resultOverlay').classList.remove('hidden');resetResultScroll(match);document.body.classList.add('modal-open');if(showFixtureDetails&&activePage==='fixtures'){const scheduled=fixtureById(id);if(scheduled){const host=$('#resultContent');host.querySelector('.result-detail-head')?.insertAdjacentHTML('afterend',window.BRTAFixtureDetails?.html(scheduled)||'');window.BRTAFixtureDetails?.hydrate(scheduled,host)}}window.BRTARouteUI?.fixture(match,activePage==='fixtures'?'fixtures':'results');return}if(auxiliaryPlayer(activeProfilePlayer))openAuxiliaryMatch(auxiliaryCache.matches.find(row=>row.fixtureId===id))}
 function renderFixtureRounds(){
   const rounds=D.upcomingFixtures||[];
   $('#fixturesList').innerHTML=rounds.length?rounds.map(r=>'<section class="fixture-round"><div class="fixture-round-head"><h2>'+esc(roundHeading(r))+'</h2><div class="fixture-round-actions"><span>'+esc(roundDate(r.date,r.dateEstimated))+'</span>'+(r.fixtures.some(f=>canPredictFixture(f,r.round))?'<button type="button" class="button secondary" data-simulate-round="'+esc(r.round)+'">Simulate round</button>':'')+'</div></div><div class="fixture-list">'+r.fixtures.map(f=>{
@@ -625,7 +720,7 @@ function teamRoster(team){if(D.meta?.is_custom)return (D.customRoster||[]).filte
 function orderLineup(team,selected){const evidence=D.teamOrderEvidence?.[team]||{},edges=evidence.precedence||[],remaining=[...selected],roster=evidence.players||[];const before=(a,b)=>edges.filter(e=>e.above===a&&e.below===b).reduce((n,e)=>n+e.count,0),entry=name=>roster.find(x=>x.player===name),avg=name=>entry(name)?.averagePosition??99,emergency=name=>entry(name)?.emergencyOnly?1:0,out=[];while(remaining.length){remaining.sort((a,b)=>{const incomingA=remaining.filter(x=>x!==a).reduce((n,x)=>n+before(x,a),0),incomingB=remaining.filter(x=>x!==b).reduce((n,x)=>n+before(x,b),0);return emergency(a)-emergency(b)||incomingA-incomingB||before(b,a)-before(a,b)||avg(a)-avg(b)||a.localeCompare(b)});out.push(remaining.shift())}return out}
 function isPlayoff(match){return BRTAStandings.stage(D,match)!=='regular'}
 function predictionNeeded(){const r=D.meta?.customRules||D.meta?.competition_rules;return r?Math.max(r.singlesSlots,r.playersPerTeam??(r.doublesSlots?2:0)):(D.format==='rubbers'?2:4)}
-function defaultSide(team,needed,beforeRound=null){const recorded=BRTALineups.configurations(D,team,beforeRound)[0];if(recorded)return BRTALineups.side(recorded);if(D.meta?.is_custom||D.meta?.competition_rules){const r=D.meta.customRules||D.meta.competition_rules,roster=teamRoster(team).slice(0,r.playersPerTeam??Math.max(r.singlesSlots,2*r.doublesSlots)).map(x=>x.player),order=orderLineup(team,roster);return {draft:roster,singles:order.slice(0,r.singlesSlots),manualOrder:false,doubles:Array.from({length:r.doublesSlots},(_,i)=>{const pattern=r.singlesSlots===0&&r.doublesSlots===6?[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]][i]:[2*i%order.length,(2*i+1)%order.length];return pattern.map(j=>order[j]).filter(Boolean)})};}const roster=teamRoster(team).slice(0,needed).map(x=>x.player),order=orderLineup(team,roster);return{draft:roster,singles:order,manualOrder:false,doubles:needed===4?[[order[0],order[1]],[order[2],order[3]]]:[]}}
+function defaultSide(team,needed,beforeRound=null){const recorded=BRTALineups.configurations(D,team,beforeRound)[0];if(recorded)return BRTALineups.side(recorded);if(D.meta?.is_custom||D.meta?.competition_rules){const r=D.meta.customRules||D.meta.competition_rules,roster=teamRoster(team).slice(0,r.playersPerTeam??Math.max(r.singlesSlots,2*r.doublesSlots)).map(x=>x.player),order=orderLineup(team,roster);return {draft:roster,singles:order.slice(0,r.singlesSlots),manualOrder:false,doubles:BRTALineups.pairPositions(r,order.length).map(pair=>pair.map(j=>order[j]).filter(Boolean))};}const roster=teamRoster(team).slice(0,needed).map(x=>x.player),order=orderLineup(team,roster);return{draft:roster,singles:order,manualOrder:false,doubles:needed===4?[[order[0],order[1]],[order[2],order[3]]]:[]}}
 function predictionState(match){const needed=predictionNeeded();if(!selectedPrediction||selectedPrediction.id!==match.fixtureId)selectedPrediction={id:match.fixtureId,home:defaultSide(match.home,needed,match.round),away:defaultSide(match.away,needed,match.round),simulation:null,lineupsOpen:false,scoreEstimates:{}};return selectedPrediction}
 function normaliseSide(team,side,needed){
   const eligible=side.draft,ordered=orderLineup(team,eligible);
@@ -686,10 +781,10 @@ function predictionHTML(match){
   const home=normaliseSide(match.home,state.home,needed),away=normaliseSide(match.away,state.away,needed);
   const ready=[home,away].every(side=>side.draft.length>=needed&&(D.meta?.is_custom||D.meta?.competition_rules||BRTAPrediction.lineupReady(side.singles,side.singles,needed))),prediction=ready?predictionMath(home,away):null;
   const chances=prediction?BRTAPrediction.roundedChances([prediction.homeWin,prediction.awayWin,prediction.draw]):[];
-  const summary=!prediction?'<div class="notice prediction-not-ready"><b>Draft at least '+needed+' distinct players per team.</b></div>':('<div class="prediction-summary"><div><span>'+teamName(match.home)+'</span><b>'+chances[0]+'%</b></div><div><span>'+teamName(match.away)+'</span><b>'+chances[1]+'%</b></div><div><span>Exact draw</span><b>'+chances[2]+'%</b></div><div><span>Expected rubbers</span><b>'+prediction.rubbers.reduce((n,r)=>n+r.p,0).toFixed(1)+'–'+prediction.rubbers.reduce((n,r)=>n+1-r.p,0).toFixed(1)+'</b></div></div>');
+  const summary=!prediction?'<div class="notice prediction-not-ready"><b>Draft at least '+needed+' distinct players per team.</b></div>':('<div class="prediction-summary"><div><span>'+teamName(match.home)+'</span><b>'+chances[0]+'%</b></div><div><span>'+teamName(match.away)+'</span><b>'+chances[1]+'%</b></div><div><span>Exact draw</span><b>'+chances[2]+'%</b></div><div><span>Expected rubbers</span><b>'+prediction.rubbers.reduce((n,r)=>n+r.p,0).toFixed(1)+'–'+prediction.rubbers.reduce((n,r)=>n+(r.awayProbability??1-r.p),0).toFixed(1)+'</b></div></div>');
   const projectionNames=(raw,win)=>'<span class="projection822-side '+(win?'favourite':'underdog')+'">'+String(raw).split(' / ').map(name=>personButton(name)).join('<button type="button" class="person pair-sep projection-pair-sep" data-projection-pair="'+esc(raw)+'" aria-label="Open pair lab"> / </button>')+'</span>';
   const ordered=prediction?BRTAPrediction.orderRubbers(prediction.rubbers,'singles-first'):[];
-  const rows=ordered.map(row=>{const shown=!!state.scoreEstimates?.[row.label],estimate=shown?BRTAPrediction.mostLikelyScore(row,{format:D.format,greenBall:!!D.greenBall}):null;return '<div class="fixture-rubber"><span class="fixture-rubber-id">'+esc((/^Singles/.test(row.label)?'S':'D')+(row.label.match(/\d+/)?.[0]||'1'))+'</span><div class="prediction-rubber">'+projectionNames(row.home,row.p>=.5)+'<button type="button" class="prediction-estimate'+(shown?(estimate.homeWin?' rank-up':' rank-down'):'')+'" data-prediction-estimate="'+esc(row.label)+'" aria-pressed="'+shown+'" aria-label="'+esc((shown?'Show probabilities for ':'Show approximate scoreline for ')+row.label)+'" title="'+(shown?'Show probabilities':'Show approximate scoreline')+'">'+(shown?'~'+esc(estimate.score):Math.round(100*row.p)+'% – '+Math.round(100*(1-row.p))+'%')+'</button>'+projectionNames(row.away,row.p<=.5)+'</div></div>'}).join('');
+  const rows=ordered.map(row=>{const shown=!!state.scoreEstimates?.[row.label],estimate=shown?BRTAPrediction.mostLikelyScore(row,{format:D.format,greenBall:!!D.greenBall}):null;return '<div class="fixture-rubber"><span class="fixture-rubber-id">'+esc((/^Singles/.test(row.label)?'S':'D')+(row.label.match(/\d+/)?.[0]||'1'))+'</span><div class="prediction-rubber">'+projectionNames(row.home,row.p>=(row.awayProbability??1-row.p))+'<button type="button" class="prediction-estimate'+(shown&&!estimate.draw?(estimate.homeWin?' rank-up':' rank-down'):'')+'" data-prediction-estimate="'+esc(row.label)+'" aria-pressed="'+shown+'" aria-label="'+esc((shown?'Show probabilities for ':'Show approximate scoreline for ')+row.label)+'" title="'+(shown?'Show probabilities':'Show approximate scoreline')+'">'+(shown?'~'+esc(estimate.score):BRTAPrediction.roundedChances(row.drawProbability>0?[row.p,row.drawProbability,row.awayProbability]:[row.p,row.awayProbability??1-row.p]).map((p,i,a)=>p+'%'+(a.length===3&&i===1?' draw':'')).join(' – '))+'</button>'+projectionNames(row.away,(row.awayProbability??1-row.p)>=row.p)+'</div></div>'}).join('');
   const simulation=state.simulation?simulationHTML(state.simulation,match.home,match.away):'';
   const lineups='<section class="prediction-lineups" data-prediction-lineups><h3>Choose lineups</h3><div class="lineup-pickers">'+predictionLineupPicker(match.home,home,'home',needed)+predictionLineupPicker(match.away,away,'away',needed)+'</div></section>';
   const verdict=prediction?'<section class="prediction-verdict"><div><span class="kicker">MATCH OUTLOOK</span><h3>'+teamName(Math.max(prediction.homeWin,prediction.awayWin)<.55?'Finely balanced':prediction.homeWin>prediction.awayWin?match.home+' favoured':match.away+' favoured')+'</h3></div></section>':'';
@@ -766,7 +861,7 @@ function refreshPredictionFor(match, preserveScroll=true){
   if(nextFocus&&!nextFocus.disabled)nextFocus.focus({preventScroll:true});
 }
 
-function updatePrediction(side,player,checked){const match=currentPredictionMatch();if(!match)return;const current=selectedPrediction[side].draft,needed=predictionNeeded(),max=D.meta?.is_custom?teamRoster(side==='home'?match.home:match.away).length:isPlayoff(match)&&needed===4?6:needed;if(checked&&current.length>=max){refreshPrediction();return}if(checked&&!current.includes(player))current.push(player);if(!checked)selectedPrediction[side].draft=current.filter(x=>x!==player);selectedPrediction.simulation=null;refreshPrediction()}
+function updatePrediction(side,player,checked){const match=currentPredictionMatch();if(!match)return;const current=selectedPrediction[side].draft,needed=predictionNeeded(),max=D.meta?.is_custom?teamRoster(side==='home'?match.home:match.away).length:D.meta?.competition_rules?.maxPlayersPerTeam||(isPlayoff(match)&&needed===4?6:needed);if(checked&&current.length>=max){refreshPrediction();return}if(checked&&!current.includes(player))current.push(player);if(!checked)selectedPrediction[side].draft=current.filter(x=>x!==player);selectedPrediction.simulation=null;refreshPrediction()}
 function updateSingles(side,position,player){const s=selectedPrediction[side];if(!s.draft.includes(player))return;const previous=s.singles.indexOf(player),displaced=s.singles[position];s.singles[position]=player;if(previous>=0&&previous!==position)s.singles[previous]=displaced;s.manualOrder=true;selectedPrediction.simulation=null;refreshPrediction()}
 function updateDoubles(side,pair,slot,player){const s=selectedPrediction[side];if(!s.draft.includes(player))return;if(D.meta?.is_custom||D.meta?.competition_rules){const other=1-slot,displaced=s.doubles[pair][slot];if(s.doubles[pair][other]===player)s.doubles[pair][other]=displaced;s.doubles[pair][slot]=player;selectedPrediction.simulation=null;refreshPrediction();return;}const other=s.doubles.findIndex(row=>row.includes(player)),otherSlot=other>=0?s.doubles[other].indexOf(player):-1,displaced=s.doubles[pair][slot];s.doubles[pair][slot]=player;if(other>=0&&(other!==pair||otherSlot!==slot))s.doubles[other][otherSlot]=displaced;selectedPrediction.simulation=null;refreshPrediction()}
 function simulationHTML(sim,home,away){return'<div class="simulation-result"><h3>Simulated result · '+teamName(home)+' '+sim.homeRubbers+'–'+sim.awayRubbers+' '+teamName(away)+'</h3><p>'+sim.results.slice().sort(disciplineCompare).map(r=>'<span><b>'+esc(r.label)+'</b> · '+esc(r.home)+' <strong>'+esc(r.score)+'</strong> '+esc(r.away)+'</span>').join('')+'</p><div class="simulation-total">Games '+sim.homeGames+'–'+sim.awayGames+' · Sets '+sim.homeSets+'–'+sim.awaySets+' · <b>Points '+sim.homePoints+'–'+sim.awayPoints+'</b></div><small>'+(sim.winner===1?teamName(home)+' wins':sim.winner===-1?teamName(away)+' wins':'Exact draw')+'</small></div>'}
@@ -777,7 +872,7 @@ function runPredictionSimulation(){
   if(!prediction)return;
   const button=$('#predictionContent [data-run-simulation]');
   const top=button?.getBoundingClientRect().top;
-  selectedPrediction.simulation=BRTAPrediction.simulateTie(BRTAPrediction.orderRubbers(prediction.rubbers,'singles-first'),{format:D.format,greenBall:D.greenBall,custom:!!D.meta?.is_custom,setWinsDecideTies:!!D.meta?.competition_rules});
+  selectedPrediction.simulation=BRTAPrediction.simulateTie(BRTAPrediction.orderRubbers(prediction.rubbers,'singles-first'),{format:D.format,greenBall:D.greenBall,custom:!!D.meta?.is_custom,setWinsDecideTies:!!D.meta?.competition_rules,order:(D.meta.customRules||D.meta.competition_rules)?.fixtureOrder,teamBonus:D.meta.customRules?.teamBonus??D.meta.competition_rules?.simulationTeamBonus});
   refreshPrediction();
   const next=$('#predictionContent [data-run-simulation]');
   if(next&&top!=null){
@@ -988,7 +1083,8 @@ function clubBaseName(value){
   let name=String(value??'').replace(/\s+/g,' ').trim(),previous='';
   const colours=Object.keys(TEAM_COLOURS).join('|'),partner="ap|gp|gm|gphc|mlc|scot|scotch|xavier|bodley|beech|beec|st\\s+kevin'?s?";
   while(name&&name!==previous){previous=name;name=name.replace(/\s+(?:no\.?\s*)?#?\d+\s*$/i,'').replace(new RegExp('\\s+(?:'+colours+')(?:s\\d+)?\\s*$','i'),'').replace(new RegExp('\\s+(?:'+partner+')#?\\s*$','i'),'').replace(new RegExp('\\s+(?:'+partner+')\\s*#?\\d+\\s*$','i'),'').trim()}
-  return ({kptc:'Kings Park','kings park tc':'Kings Park','kings park tennis club':'Kings Park'})[name.toLowerCase()]||name;
+  return ({kptc:'Kings Park','kings park tc':'Kings Park','kings park tennis club':'Kings Park',
+    'murrumbeena sh':'Murrumbeena','murrumbeena aces':'Murrumbeena','murrumbeena beasts':'Murrumbeena'})[name.toLowerCase()]||name;
 }
 function clubTeamButton(name){return '<button type="button" class="club-link" data-club-team="'+esc(name)+'">'+teamName(name)+'</button>'}
 
@@ -1010,7 +1106,7 @@ async function ensureHistoryCatalog(id=window.VTDData?.currentId()){
   return catalog;
 }
 
-function refreshHistorySectionChoices(seasonId=null,sectionCode=null){const seasonSelect=$('#historySeason'),sectionSelect=$('#historySection'),info=$('#historyInfo');if(!seasonSelect||!sectionSelect)return;const competition=$('#historyCompetition').value,seasons=(historyCatalog?.seasons||[]).filter(x=>x.competition_code===competition);let selected=seasonId||seasonSelect.value;if(!seasons.some(x=>x.id===selected)){const saved=readHistorySelection();selected=activeHistorySeasonId||((saved&&seasons.some(x=>x.id===saved.seasonId))?saved.seasonId:'')||seasons.find(x=>x.is_current)?.id||seasons[0]?.id||''}seasonSelect.innerHTML=seasons.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.season_option_label||x.season_label)+'</option>').join('');seasonSelect.value=selected;const season=seasons.find(x=>x.id===selected),sections=season?.sections||[];let currentSection=sectionCode||sectionSelect.value;const saved=readHistorySelection();if(!sections.some(x=>x.section_code===currentSection))currentSection=saved?.seasonId===selected?saved.sectionCode:'';if(!sections.some(x=>x.section_code===currentSection))currentSection=D?.meta?.competition_code===competition?D.meta.section_code:'';if(!sections.some(x=>x.section_code===currentSection))currentSection=sections[0]?.section_code||'';sectionSelect.innerHTML=sections.map(x=>'<option value="'+esc(x.section_code)+'">'+esc(x.section_label)+'</option>').join('');sectionSelect.value=currentSection;if(info)info.textContent=season?season.season_label+' · '+sections.length+' sections'+(season.is_current?' · live season data':' · TROLS archive'):'No archived seasons available.';$('#historyOpenBtn').disabled=!season||!sections.length}
+function refreshHistorySectionChoices(seasonId=null,sectionCode=null){const seasonSelect=$('#historySeason'),sectionSelect=$('#historySection'),info=$('#historyInfo');if(!seasonSelect||!sectionSelect)return;const competition=$('#historyCompetition').value,seasons=(historyCatalog?.seasons||[]).filter(x=>x.competition_code===competition);let selected=seasonId||seasonSelect.value;if(!seasons.some(x=>x.id===selected)){const saved=readHistorySelection();selected=activeHistorySeasonId||((saved&&seasons.some(x=>x.id===saved.seasonId))?saved.seasonId:'')||seasons.find(x=>x.is_current)?.id||seasons[0]?.id||''}seasonSelect.innerHTML=seasons.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.season_option_label||x.season_label)+'</option>').join('');seasonSelect.value=selected;const season=seasons.find(x=>x.id===selected),sections=season?.sections||[];let currentSection=sectionCode||sectionSelect.value;const saved=readHistorySelection();if(!sections.some(x=>x.section_code===currentSection))currentSection=saved?.seasonId===selected?saved.sectionCode:'';if(!sections.some(x=>x.section_code===currentSection))currentSection=D?.meta?.competition_code===competition?D.meta.section_code:'';if(!sections.some(x=>x.section_code===currentSection))currentSection=sections[0]?.section_code||'';sectionSelect.innerHTML=sections.map(x=>'<option value="'+esc(x.section_code)+'">'+esc(x.section_label)+'</option>').join('');sectionSelect.value=currentSection;if(info){const grades=season?.available_sections,term=drawTerm().toLowerCase(),count=sections.length;const coverage=grades>count?count+' of '+grades+' '+term+'s imported':count+' '+term+(count===1?'':'s');info.textContent=season?season.season_label+' · '+coverage+(season.is_current?' · current season data':' · TROLS archive'):'No archived seasons available.';}$('#historyOpenBtn').disabled=!season||!sections.length}
 async function hydrateHistorySettings(){const info=$('#historyInfo');if(!info)return;const catalog=await ensureHistoryCatalog();if(!info.isConnected)return;if(!catalog){info.textContent='The season archive is not available yet.';$('#historyOpenBtn').disabled=true;return}const competition=$('#historyCompetition');competition.innerHTML=[...new Map(catalog.seasons.map(s=>[s.competition_code,competitionLabel(s.competition_code)])).entries()].map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');const currentComp=D?.meta?.is_custom?'UA':D?.meta?.competition_code||'UA';const saved=readHistorySelection();const preferred=activeHistorySeasonId||saved?.seasonId||catalog.seasons.find(x=>x.competition_code===currentComp&&x.is_current)?.id;competition.value=(catalog.seasons.find(x=>x.id===preferred)?.competition_code||currentComp);refreshHistorySectionChoices(preferred,saved?.sectionCode||D?.meta?.section_code||'');competition.onchange=()=>refreshHistorySectionChoices();$('#historySeason').onchange=()=>refreshHistorySectionChoices($('#historySeason').value,'');$('#historyOpenBtn').onclick=()=>openHistoryChoice();$('#historyCurrentBtn').onclick=()=>goToCurrentSeason()}
 async function openHistoryChoice(){
   const season=historyCatalog?.seasons.find(x=>x.id===$('#historySeason').value);
@@ -1040,7 +1136,8 @@ function goToCurrentSeason(){
   const code=target?.section_code||associationData().defaultSectionCode;
   activeHistorySeasonId=null;viewCatalog=catalog;
   return BRTAActivity.run('Returning to the current season',async task=>{
-    if(!await loadSection(code,null,task))return false;
+    if(!target&&window.VTDData?.currentProfile()?.choose_section_on_open)chooseCurrentSection();
+    else if(!await loadSection(code,null,task))return false;
     closeLayoutOverlay();close('#settingsOverlay');switchPage('results');
     return true;
   },{priority:1});
@@ -1057,7 +1154,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-open-custom-competitions]')){close('#settingsOverlay');if(window.VTDDirectory)void VTDDirectory.openCustom();else window.CustomSections?.open();return}
   if(e.target.closest('[data-aux-backstory]')){if(auxiliaryPlayer(activeProfilePlayer))openAuxiliaryBackstory(auxiliaryCache);return}
   if(e.target.closest('[data-aux-open-archive]')){if(auxiliaryPlayer(activeProfilePlayer))window.AuxiliaryPortal?.open?.();return}
-  const choice=e.target.closest('[data-choice-id]');if(choice){const id=choice.dataset.choiceId,value=choice.dataset.choiceValue;closeChoices();if(id==='competitionSelect'){const code=fillSections(value);if(code)loadSection(code)}else loadSection(value);return}
+  const choice=e.target.closest('[data-choice-id]');if(choice){const id=choice.dataset.choiceId,value=choice.dataset.choiceValue;closeChoices();if(id==='competitionSelect'){if(window.VTDData?.currentProfile()?.choose_section_on_open&&!window.VTDDirectory?.isCustom()){if(competitionChoiceKey(D?.meta)!==value)chooseCurrentSection(value);return}const code=fillSections(value);if(code)loadSection(code)}else loadSection(value);return}
   if(!e.target.closest('.section-choice'))closeChoices();
   const switchSection=e.target.closest('[data-switch-player-section]');if(switchSection){switchToPlayerSection(switchSection.dataset.switchPlayerSection);return}
   if(e.target.closest('[data-history-search-retry]')){playerSearchError=null;ensurePlayerSearchIndex();renderRatings();return}
@@ -1175,8 +1272,9 @@ async function startApp(){
   const background=document.getElementById('vtdHome')&&!location.hash?{stage(){},paint(){return Promise.resolve()}}:null;
   const homeLoadToken=loadingToken;
   const stillAtHome=()=>!location.hash;
-  if(!saved||layoutDefaultCode()){
-    await loadSection(choiceValue('sectionSelect'),null,background,background?stillAtHome:undefined);
+  if(!saved||layoutDefaultCode()||window.VTDData?.currentProfile()?.choose_section_on_open){
+    const selected=choiceValue('sectionSelect');
+    if(selected)await loadSection(selected,null,background,background?stillAtHome:undefined);
     ensureHistoryCatalog();
     return;
   }

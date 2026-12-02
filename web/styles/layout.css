@@ -44,3 +44,11 @@
  html[data-interface="future"] .site-footer{overflow-wrap:anywhere}
 }
 /* BRTA Power Ratings 9.9g */
+
+.scheme-picker { min-inline-size: 0; border: 0; border-bottom: 1px solid var(--border-color); padding-inline: 0; margin: 1rem 0; }
+.scheme-picker legend { font-weight: 750; padding: 0; }
+.scheme-picker p { color: var(--muted-color); font-size: .875rem; margin: 0 0 .65rem; }
+.scheme-picker .accent-picker { grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr)); }
+.scheme-picker .accent-choice { font-size: .75rem; }
+.scheme-picker [data-accent-choice="default"] i { --swatch: var(--surface-muted); }
+.palette-contrast { margin-top: .75rem; }

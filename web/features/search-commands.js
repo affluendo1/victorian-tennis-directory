@@ -8,7 +8,7 @@
    historyPending=true;
    const load=async task=>{
      try{
-       const response=await fetch('data/archive/rating-search.json?v='+encodeURIComponent(associationData().globalSync.checkedAt||''),{cache:'no-store'});
+       const response=await (window.VTDData?.fetch||fetch)('data/archive/rating-search.json?v='+encodeURIComponent(associationData().globalSync.checkedAt||''),{cache:'no-store'},association);
        if(!response.ok)throw Error('Search statistics are not available yet.');
        const data=await response.json();
        task?.stage(75,'Preparing historical rating statistics…');

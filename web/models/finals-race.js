@@ -25,10 +25,20 @@
         root.BRTAStandings.counts(data, fixture) && !results.has(JSON.stringify([String(fixture.round), fixture.home, fixture.away])));
   }
 
+  function firstRaceRound(data) {
+    const scheduled = root.BRTAStandings.season(data).lastRound;
+    const declared = Number(data.meta?.regular_season_rounds) || 0;
+    return Math.max(1, Math.max(scheduled, declared) - 4);
+  }
+
   function pointsCap(data) {
     const rules = data.meta?.customRules || data.meta?.competition_rules;
     if (rules?.teamPoints === 'published only' || data.meta?.singlesOnly) return null;
     if (rules) {
+      if (rules.teamPoints === 'sets plus match points') {
+        return rules.simulationTeamBonus + rules.singlesSlots * Math.ceil(rules.singlesBestOf / 2) +
+          rules.doublesSlots * Math.ceil(rules.doublesBestOf / 2);
+      }
       const slots = (kind, bestOf) => Number(rules[kind + 'Slots']) * (data.meta.is_custom && data.format !== 'rubbers' ? 1 : Number(bestOf));
       return (data.format === 'rubbers' ? data.meta.is_custom ? 1 : 2 : 4) +
         slots('singles', rules.singlesBestOf) + slots('doubles', rules.doublesBestOf);
@@ -118,6 +128,11 @@
     });
   }
 
+  function outcomeIndex(sample) {
+    const winner = sample.winner ?? Math.sign(sample.hp - sample.ap);
+    return winner > 0 ? 0 : winner < 0 ? 1 : 2;
+  }
+
   function tally(rows, places, fixtureList, runs, onProgress, rng = Math.random) {
     const names = rows.map(row => row.team);
     const source = rows.map(row => ({ points: Number(row.points), gamesFor: Number(row.gamesFor) || 0, gamesAgainst: Number(row.gamesAgainst) || 0 }));
@@ -146,7 +161,7 @@
         return sample;
       });
       const finish = rank(ladder, order);
-      const results = outcomes.map(score => score.hp > score.ap ? 0 : score.hp < score.ap ? 1 : 2);
+      const results = outcomes.map(outcomeIndex);
       const pathKey = results.join('');
       let path = paths.get(pathKey);
       // keep the most useful report data bounded for unusually large schedules.
@@ -180,7 +195,7 @@
         start = end;
       }
       for (let i = 0; i < fixtures.length; i++) {
-        const outcome = outcomes[i], entry = stats[i], result = outcome.hp > outcome.ap ? 0 : outcome.hp < outcome.ap ? 1 : 2;
+        const outcome = outcomes[i], entry = stats[i], result = results[i];
         const score = outcome.hp + '–' + outcome.ap;
         entry.wins[result]++;
         entry.points[score] = (entry.points[score] || 0) + 1;
@@ -203,7 +218,7 @@
     return { runs, teams, fixtures: stats, paths: [...paths.values()], pathsComplete: paths.size < 4096, unresolvedCutoffs };
   }
 
-  const api = { bye, finalsStarted, remaining, pointsCap, bounds, fixtureMatters, finalRoundPaths, tally };
+  const api = { bye, finalsStarted, remaining, firstRaceRound, pointsCap, bounds, fixtureMatters, finalRoundPaths, outcomeIndex, tally };
   root.BRTAFinalsMath = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

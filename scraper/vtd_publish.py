@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -17,7 +18,9 @@ SECTION_ARRAYS = ("results", "upcomingFixtures", "standings", "singles", "double
 
 
 def read_object(path: Path) -> dict:
-    with path.open(encoding="utf-8") as handle:
+    packed = path.with_suffix(path.suffix + ".gz")
+    source = gzip.open(packed, "rt", encoding="utf-8") if not path.is_file() and packed.is_file() else path.open(encoding="utf-8")
+    with source as handle:
         value = json.load(handle)
     if not isinstance(value, dict):
         raise ValueError(f"{path.name} must be a JSON object")
@@ -105,7 +108,7 @@ def load_reviewed_bundle(bundle: Path, association: str) -> dict[str, dict]:
         if not all(isinstance(index.get(key), dict) for key in ("ids", "singletons")):
             raise ValueError("Invalid player-links.json schema")
         search_indexes["archive/player-links.json"] = index
-    for filename in ("pair-search.json", "singles-search.json"):
+    for filename in ("pair-search.json", "singles-search.json", "rating-search.json"):
         relative = "archive/" + filename
         if (bundle / relative).is_file():
             index = read_object(bundle / relative)
@@ -118,7 +121,7 @@ def load_reviewed_bundle(bundle: Path, association: str) -> dict[str, dict]:
         for row in [*rows, *(row for season in archive["seasons"] for row in season["sections"])]
     }
     for index in search_indexes.values():
-        for row in index["sections"]:
+        for row in index.get("sections", []):
             if section_path({"data_path": row.get("dataPath")}, bundle).resolve() not in section_files:
                 raise ValueError("A search index points to a section outside the catalogues")
     clubs = read_object(bundle / "archive" / "clubs.json")
@@ -129,7 +132,18 @@ def load_reviewed_bundle(bundle: Path, association: str) -> dict[str, dict]:
     return {**indexes, **search_indexes, "archive/clubs.json": clubs}
 
 
-def publish(association: str, bundle: Path, registry: Path = REGISTRY, *, check: bool = False) -> str:
+def archived_identities(catalogue: dict) -> set[tuple[str, str, str]]:
+    return {
+        tuple(row[key] for key in COLUMNS)
+        for season in catalogue["seasons"] if not season.get("is_current")
+        for row in season["sections"]
+    }
+
+
+def publish(
+    association: str, bundle: Path, registry: Path = REGISTRY, *,
+    check: bool = False, require_history: bool = False,
+) -> str:
     bundle = bundle.resolve()
     registry = registry.resolve()
     directory = read_object(registry)
@@ -143,6 +157,23 @@ def publish(association: str, bundle: Path, registry: Path = REGISTRY, *, check:
     if any(path.is_symlink() or (not path.is_dir() and not path.is_file()) for path in files):
         raise ValueError("A reviewed bundle must contain regular files and directories")
     indexes = load_reviewed_bundle(bundle, association)
+    if profile["status"] == "published":
+        # A current-only capture must never replace the association's published history.
+        archive_base = profile.get("archive_base")
+        if not archive_base:
+            raise ValueError("Published association has no archive path")
+        previous = section_path({"data_path": archive_base + "catalog.json"}, registry.parent.parent)
+        missing = archived_identities(read_object(previous)) - archived_identities(indexes["archive/catalog.json"])
+        if missing:
+            example = "/".join(min(missing))
+            raise ValueError(f"Publication would remove {len(missing)} archived sections, including {example}")
+    if require_history and not any(
+        round_record.get("fixtures")
+        for season in indexes["archive/catalog.json"]["seasons"]
+        for row in season["sections"]
+        for round_record in read_object(section_path(row, bundle))["results"]
+    ):
+        raise ValueError("Release validation requires at least one past-season fixture")
     if check:
         return "Validated"
 
@@ -202,9 +233,10 @@ def main() -> None:
     parser.add_argument("--association", required=True)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="Validate without writing published data")
+    parser.add_argument("--require-history", action="store_true", help="Reject bundles without past-season fixture results")
     args = parser.parse_args()
     try:
-        print(publish(args.association, args.bundle, check=args.check))
+        print(publish(args.association, args.bundle, check=args.check, require_history=args.require_history))
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
 

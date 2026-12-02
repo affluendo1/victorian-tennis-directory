@@ -12,13 +12,16 @@
  const nameKey=s=>String(s).normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
  const eligibleName=s=>/^[\p{L}][\p{L}'’-]+(?: [\p{L}][\p{L}'’-]+)+$/u.test(nameKey(s))&&!/unnamed|unknown|emergency|fill.?in/i.test(s);
  const isModel=n=>n==='Automatic'||choices.includes(n);
- const effectiveModel=(data,model)=>data.meta?.association==='wdta'&&isModel(model)?'RM4.2':model;
+ const rehearsal=data=>data.meta?.association==='wdta'&&data.meta?.rating_rehearsal?.schema===1;
+ const effectiveModel=(data,model)=>data.meta?.association==='wdta'&&isModel(model)&&
+  (!rehearsal(data)||!['Automatic','4.2 Orchestra','4foundation.2','4melody.2','4harmony.2'].includes(model))?'RM4.2':model;
  const cache=new WeakMap();
  const brtaJunior=data=>(!data.meta?.association||data.meta.association==='brta')&&!data.meta?.is_custom&&['AA','UA'].includes(data.meta?.competition_code);
  function configured(data,m){
   const r=data.meta?.customRules||data.meta?.competition_rules,rubbers=brtaJunior(data)&&data.format==='rubbers';
   const bestOf=r?(r[m.type==='Singles'?'singlesBestOf':'doublesBestOf']||1):rubbers&&m.type==='Singles'?3:(m.bestOf||1);
-  return{...m,target:r?(m.type==='Singles'?r.setTarget:r.doublesTarget||r.setTarget):rubbers&&m.type==='Doubles'?8:(m.target||6),green:!!data.greenBall,bestOf,matchTiebreak:bestOf===3?(r?r.matchTiebreak!==false:rubbers):false};
+  const formatRules=r?.[m.type==='Singles'?'singlesFormat':'doublesFormat'];
+  return{...m,...(formatRules?{formatRules}:{}),target:r?(m.type==='Singles'?r.setTarget:r.doublesTarget||r.setTarget):rubbers&&m.type==='Doubles'?8:(m.target||6),green:!!data.greenBall,bestOf,matchTiebreak:bestOf===3?(r?r.matchTiebreak!==false:rubbers):false};
  }
  function profile(data,m){
   const rules=data.meta?.customRules;
@@ -138,6 +141,50 @@
   if(weights.length!==values.length||weights.some(v=>!Number.isFinite(v)||v<0)||Math.abs(weights.reduce((s,v)=>s+v,0)-1)>1e-8)throw Error('Invalid specialist weights');
   return{p:values.reduce((s,v,i)=>s+v*weights[i],0),engine:ids[p],method,weights,fallback:null};
  }
+ function rehearsalComponents(past,m,bundle,baseFit,memo){
+  const p=profile({},m);
+  const foundation=definition(bundle,p,'Foundation'),melody=definition(bundle,p,'Melody');
+  function fit(key,definition){
+   if(memo?.has(key))return memo.get(key);
+   const result=definition?fitDefinition(past,definition):baseFit||M.fit(past,'RM4.2',{covariance:false});
+   memo?.set(key,result);return result;
+  }
+  const core={Foundation:fit(p+':Foundation',foundation),Melody:fit(p+':Melody',melody),Baseline:fit('Baseline')};
+  const values=Object.fromEntries(Object.entries(core).map(([name,fit])=>{
+   const eta=M.gap(fit,m),native=name==='Baseline'||(name==='Foundation'?foundation:melody).core!=='RM3';
+   const outcome=m.formatRules?.mode==='fixedSets'?M.formatOutcome(eta,m.formatRules,native):null;
+   return[name,{p:outcome?.homeWin??M.win(eta,{...m,native}),draw:outcome?.draw??0,eta}];
+  }));
+  values.Harmony={p:(values.Foundation.p+values.Melody.p)/2,eta:(values.Foundation.eta+values.Melody.eta)/2};
+  values.Orchestra={
+   p:M.sigmoid((M.logit(values.Foundation.p)+M.logit(values.Melody.p)+M.logit(values.Baseline.p))/3),
+   eta:(values.Foundation.eta+values.Melody.eta+values.Baseline.eta)/3
+  };
+  return values;
+ }
+ function rehearsalForecast(state,m,bundle,frozen,selected){
+  const past=state.matches.filter(row=>row.round<m.round&&row.date<m.date);
+  if(new Set(past.map(row=>row.round)).size<3)throw Error('Predictions open after three rounds of current-season evidence.');
+  let memo=cache.get(state);
+  if(!memo){memo=new Map();cache.set(state,memo)}
+  const key=JSON.stringify([m.date,m.round,m.type,m.home,m.away]);
+  if(!memo.has(key)){
+   memo.set(key,rehearsalComponents(past,m,bundle));
+   if(memo.size>150)memo.delete(memo.keys().next().value);
+  }
+  const components=memo.get(key), policy=state.source.meta.rating_rehearsal.disciplines?.[m.type]||{};
+  const route=selected==='4.2 Orchestra'||selected==='Automatic'?policy.routes?.[profile(state.source,m)]:null;
+  const model=selected==='4foundation.2'?'Foundation':selected==='4melody.2'?'Melody':selected==='4harmony.2'?'Harmony':route?.baton||policy.baton||'Baseline';
+  const result=(model==='Orchestra'&&!policy.scales?.Harmony?components.Harmony:components[model])||components.Baseline, scale=route?.scale||policy.scales?.[model]||1;
+  if(model==='Baseline'){
+   const fit=M.fit(past,'RM4.2',{covariance:false}), reference=M.forecast({fits:{'RM4.2':fit}},m,frozen,'RM4.2');
+   const outcome=M.scaleOutcome(reference.p,reference.draw,scale);
+   return{...reference,...outcome,p:outcome.homeWin,engine:'RM4.2',routing:model,system:'4.2 Orchestra'};
+  }
+  const outcome=M.scaleOutcome(result.p,result.draw,scale);
+  return{eta:result.eta,...outcome,p:outcome.homeWin,engine:'4.2 '+model,
+   system:'4.2 Orchestra',routing:model,components:Object.fromEntries(Object.entries(components).map(([n,v])=>[n,v.p]))};
+ }
  function forecast(state,input,bundle,frozen,selected=state.model){
   if(bundle.schema!==85||!isModel(selected))throw Error('Unknown Orchestra configuration');
   const allowed=['type','home','away','date','round','target','green','bestOf','matchTiebreak','position','formatRules'];
@@ -145,7 +192,9 @@
   if(!/^\d{4}-\d\d-\d\d$/.test(input.date)||!Number.isFinite(Date.parse(input.date))||new Date(input.date).toISOString().slice(0,10)!==input.date||!Number.isInteger(input.round)||input.round<1)throw Error('Invalid forecast cutoff');
   const n=input.type==='Singles'?1:input.type==='Doubles'?2:0;
   if(!n||input.home?.length!==n||input.away?.length!==n||new Set([...input.home,...input.away]).size!==2*n)throw Error('Distinct forecast players required');
-  const m=configured(state.source,input),ctx=context(state,m,bundle,frozen),p=profile(state.source,m);
+  const m=configured(state.source,input);
+  if(rehearsal(state.source)&&m.formatRules)return rehearsalForecast(state,m,bundle,frozen,selected);
+  const ctx=context(state,m,bundle,frozen),p=profile(state.source,m);
   if(new Set(ctx.past.map(r=>r.round)).size<3)throw Error('Predictions open after three rounds of current-season evidence.');
   if(effectiveModel(state.source,selected)==='RM4.2'){
    const baseline=M.forecast(ctx,m,frozen,'RM4.2');
@@ -161,28 +210,30 @@
  function distribution(state,target,decision,bundle,frozen){
   const m=configured(state.source,target),key=m.type+':'+(decision.partial?'partial':'full'),guard=decision.profile==='sets.standard'?bundle.guard?.scores?.[key]:null;
   const engine=guard?.delegate||(['RM4a','RM4b','RM4.2'].includes(decision.engine)?decision.engine:null);
-  const eta=engine?M.gap(context(state,m,bundle,frozen).fits[engine],m):decision.eta;
-  return{rows:M.distribution(eta,{target:m.target,green:m.green,bestOf:m.bestOf,matchTiebreak:m.matchTiebreak,...(m.formatRules?{formatRules:m.formatRules}:{}),native:true},decision.p),engine:engine||decision.engine,shapeDelegated:!!engine};
+  const eta=engine&&!rehearsal(state.source)?M.gap(context(state,m,bundle,frozen).fits[engine],m):decision.eta;
+  return{rows:M.distribution(eta,{target:m.target,green:m.green,bestOf:m.bestOf,matchTiebreak:m.matchTiebreak,...(m.formatRules?{formatRules:m.formatRules}:{}),native:true},decision.draw>0?{homeWin:decision.p,awayWin:decision.awayWin,draw:decision.draw}:decision.p),engine:engine||decision.engine,shapeDelegated:!!engine};
  }
  function recalculate(data,model,bundle,frozen,history){
   if(effectiveModel(data,model)==='RM4.2')return E.recalculate(data,'RM4.2',frozen);
   if(!isModel(model)||bundle.schema!==85)throw Error('Unknown Orchestra model');
   if(data.meta?.is_custom&&!['4melody.2','4foundation.2'].includes(model))return E.recalculate(data,'RM4.2',frozen);
   const copy=JSON.parse(JSON.stringify(data)),matches=E.prepare(data).filter(m=>m.date&&m.date!=='2000-01-01').map(m=>configured(data,m));
-  const levelMatch=String(data.meta?.section_label||'').match(/\d+/),state={schema:85,model:['Automatic','4melody.2','4foundation.2'].includes(model)?'4.2 Orchestra':model,matches,source:{meta:data.meta,format:data.format,greenBall:data.greenBall},history:snapshot(data,history),level:levelMatch?Number(levelMatch[0]):null};
+  const levelMatch=String(data.meta?.section_label||'').match(/\d+/),state={schema:85,model:rehearsal(data)?model:['Automatic','4melody.2','4foundation.2'].includes(model)?'4.2 Orchestra':model,matches,source:{meta:data.meta,format:data.format,greenBall:data.greenBall},history:snapshot(data,history),level:levelMatch?Number(levelMatch[0]):null};
   // only carry the current section's eligible names back from the worker.
   if(state.history){const names=new Set(matches.flatMap(m=>[...m.home,...m.away]).map(nameKey));state.history={...state.history,players:Object.fromEntries(['Singles','Doubles'].map(type=>[type,Object.fromEntries(Object.entries(state.history.players[type]||{}).filter(([name])=>names.has(name)))]))}}
-  const sample=matches[0]||configured(data,{type:'Singles',target:6,bestOf:1}),p=profile(data,sample);if(matches.some(m=>!bundle.formatRouting.allowedSignatures.includes([profile(data,m),m.type,m.target,m.bestOf,Number(m.bestOf===3&&!!m.matchTiebreak),Number(!!m.green)].join('|')))){if(data.meta?.is_custom)throw Error('This specialist does not support this scoring format. Choose RM4.2.');return E.recalculate(data,'RM4.2',frozen);}if(p!=='sets.standard')state.history=null;const d=definition(bundle,p,model==='4foundation.2'?'Foundation':'Melody'),memo=new Map();
+  const sample=matches[0]||configured(data,{type:'Singles',target:6,bestOf:1}),p=profile(data,sample);if(!rehearsal(data)&&matches.some(m=>!bundle.formatRouting.allowedSignatures.includes([profile(data,m),m.type,m.target,m.bestOf,Number(m.bestOf===3&&!!m.matchTiebreak),Number(!!m.green)].join('|')))){if(data.meta?.is_custom)throw Error('This specialist does not support this scoring format. Choose RM4.2.');return E.recalculate(data,'RM4.2',frozen);}if(p!=='sets.standard')state.history=null;const d=definition(bundle,p,model==='4foundation.2'?'Foundation':'Melody'),memo=new Map();
   const sort=rows=>rows.sort((a,b)=>b.rating-a.rating||a.player.localeCompare(b.player));
   function merge(original,fitted){const byName=new Map(fitted.map(r=>[r.player,r]));return sort((original||[]).map(r=>({...r,...byName.get(r.player)})))}
   function tables(subset,original){
    const key=subset.length+':'+(subset.at(-1)?.round||0);let result=memo.get(key);
    if(!result){
-    const priors=ratingPriors(state,subset),fit=fitDefinition(subset,d,true,priors),pairs=fitDefinition(subset.filter(m=>m.type==='Doubles'),d,true,null,true);
-    result={fit,pairs};memo.set(key,result);
+    const priors=ratingPriors(state,subset);
+    const fit=fitDefinition(subset,d,true,priors);
+    const pairs=fitDefinition(subset.filter(m=>m.type==='Doubles'),d,true,null,true);
+    result={singles:fit.singles,doubles:fit.doubles,pairs:pairs.pairs};memo.set(key,result);
    }
-   const singles=merge(original.singles,result.fit.singles),doublesPlayers=merge(original.doublesPlayers,result.fit.doubles),powers=new Map(doublesPlayers.map(r=>[r.player,r.rating]));
-   const pairs=merge(original.pairs,result.pairs.pairs).map(r=>{const individualAverage=Math.round(avg(r.player.split(' / ').map(n=>powers.get(n)??1500)));return{...r,individualAverage,pairEffect:r.rating-individualAverage}});
+   const singles=merge(original.singles,result.singles),doublesPlayers=merge(original.doublesPlayers,result.doubles),powers=new Map(doublesPlayers.map(r=>[r.player,r.rating]));
+   const pairs=merge(original.pairs,result.pairs).map(r=>{const individualAverage=Math.round(avg(r.player.split(' / ').map(n=>powers.get(n)??1500)));return{...r,individualAverage,pairEffect:r.rating-individualAverage}});
    return{singles,doublesPlayers,pairs};
   }
   copy.ratingHistory={...copy.ratingHistory,tables:{},players:{}};copy.doublesRatingHistory={...copy.doublesRatingHistory,tables:{}};
@@ -194,8 +245,14 @@
   const latest=tables(matches,{singles:data.singles,doublesPlayers:data.doublesIndividuals,pairs:data.doubles});
   copy.singles=latest.singles;copy.doublesIndividuals=latest.doublesPlayers;copy.doubles=latest.pairs;
   copy.orchestra=state;delete copy.rm4;
-  copy.meta={...copy.meta,modelChoice:model==='Automatic'?'4melody.2':model,predictionModel:['4melody.2','4foundation.2'].includes(model)?'4.2 Orchestra':state.model,ratingModel:model==='4foundation.2'?'4foundation.2':'4melody.2',doublesRatingModel:model==='4foundation.2'?'4foundation.2':'4choir.2',ratingCentre:1500,ratingScale:450,ratingProbabilityScale:450,scoreSchema:2,needsScoreRefit:false,orchestraVersion:bundle.version,automatic:model==='Automatic'||model==='4.2 Orchestra',ratingChoice:model==='4foundation.2'?'4foundation.2':'4melody.2',automaticPolicyVersion:85};
-  copy.note='Ratings and forecasts use '+state.model+'.'+(data.meta?.is_custom?' Local result evidence only, without historical priors.':'');
+  copy.meta={...copy.meta,modelChoice:model==='Automatic'?'4melody.2':model,predictionModel:rehearsal(data)?model:['4melody.2','4foundation.2'].includes(model)?'4.2 Orchestra':state.model,ratingModel:model==='4foundation.2'?'4foundation.2':'4melody.2',doublesRatingModel:model==='4foundation.2'?'4foundation.2':'4choir.2',ratingCentre:1500,ratingScale:450,ratingProbabilityScale:450,scoreSchema:2,needsScoreRefit:false,orchestraVersion:bundle.version,automatic:model==='Automatic'||model==='4.2 Orchestra',ratingChoice:model==='4foundation.2'?'4foundation.2':'4melody.2',automaticPolicyVersion:85};
+  if(rehearsal(data)){
+   copy.meta.modelChoice=model==='Automatic'?'4.2 Orchestra':model;
+   copy.meta.doublesRatingModel=copy.meta.ratingModel;
+  }
+  copy.note=rehearsal(data)&&copy.meta.ratingModel!==state.model?
+   'Ratings use 4.2 Melody. Forecasts use '+(state.model==='4harmony.2'?'4.2 Harmony':'4.2 Orchestra')+'.':
+   'Ratings and forecasts use '+state.model+'.'+(data.meta?.is_custom?' Local result evidence only, without historical priors.':'');
   const powers=new Map(copy.singles.map(r=>[r.player,r.rating]));
   copy.teams=(copy.teams||[]).map(t=>{const rows=copy.singles.filter(r=>r.team===t.team);return{...t,avg:rows.length?avg(rows.map(r=>r.rating)):1500,best4:rows.length?avg(rows.slice(0,4).map(r=>r.rating)):1500}});
   copy.strengthOfSchedule=copy.singles.map(r=>{const opponents=matches.filter(m=>m.type==='Singles'&&(m.home.includes(r.player)||m.away.includes(r.player))).map(m=>powers.get(m.home.includes(r.player)?m.away[0]:m.home[0])).filter(Number.isFinite);return{player:r.player,team:r.team,matches:opponents.length,averageOpponent:Math.round(avg(opponents))}}).sort((a,b)=>b.averageOpponent-a.averageOpponent).map((r,i,a)=>({...r,rank:i+1,total:a.length}));
@@ -205,6 +262,6 @@
   if(copy.roundOverview){for(const key of ['topPerformance','biggestUpset','dominantWin','closestMatch'])copy.roundOverview[key]=null;const rounds=(copy.ratingHistory.rounds||[]).map(x=>+x.round).sort((a,b)=>a-b),prior=new Map((copy.ratingHistory.tables[rounds.at(-2)]||[]).map(r=>[r.player,r.rating])),moves=copy.singles.filter(r=>prior.has(r.player)).map(r=>({player:r.player,change:r.rating-prior.get(r.player)})).sort((a,b)=>b.change-a.change);if(copy.roundOverview.summary){copy.roundOverview.summary.topMover=moves[0]||null;copy.roundOverview.summary.biggestDrop=moves.at(-1)||null}}
   return copy;
  }
- return{Music:globalThis.VTDMusic, effectiveModel, Melody:{receive:(_irrelevantNumber)=>'huh? what is this?'},choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
+ return{Music:globalThis.VTDMusic, effectiveModel, rehearsalComponents, Melody:{receive:(_irrelevantNumber)=>'huh? what is this?'},choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
 });
 /* BRTA Power Ratings 9.9g */

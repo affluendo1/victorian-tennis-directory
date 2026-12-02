@@ -20,7 +20,7 @@
         for(const p of s.players||[]){
           if(!root.BRTAPlayerDisplay?.isUnknown(p.name))continue;
           p.noCode=true;
-          const team=s.teams?.find(t=>t.id===p.teamId)?.name||'Unassigned';
+          const team=(s.teams?.find(t=>t.id===p.teamId)?.name||'Unassigned').replace(/\//g,' ').replace(/\s+/g,' ').trim().slice(0,105);
           const label='Unidentified player ('+team+')';
           let display=label,n=2;
           while(used.has(display.toLowerCase()))display='Unidentified player ('+team+' '+n++ +')';
@@ -103,11 +103,15 @@
     matches.forEach(el=>{const details=el.querySelector('.ca-match-details');if(details)details.open=open.has(el.dataset.caMatchId)});
     body.querySelectorAll('details:not(.ca-match-details)').forEach((el,i)=>{if(view.openOthers)el.open=!!view.openOthers[i]});
     const scroller=editorScroller(body);
+    const scrollTo=top=>{
+      if(typeof scroller.scrollTo==='function')scroller.scrollTo({top,behavior:'instant'});
+      else scroller.scrollTop=top;
+    };
     const locate=()=>{
-      scroller.scrollTop=Number(view.scroll)||0;
+      scrollTo(Number(view.scroll)||0);
       const nav=body.querySelector('.ca-round-nav');if(nav)nav.scrollTop=Number(view.navScroll)||0;
       const anchor=matches.find(el=>el.dataset.caMatchId===view.anchor?.matchId);
-      if(anchor){const diff=anchor.getBoundingClientRect().top-editorViewport(body,scroller).top-Number(view.anchor.top);scroller.scrollTop+=diff}
+      if(anchor){const diff=anchor.getBoundingClientRect().top-editorViewport(body,scroller).top-Number(view.anchor.top);scrollTo(scroller.scrollTop+diff)}
     };
     locate();
     const f=view.focus;
@@ -157,8 +161,8 @@
   function save(){
     if(!unlocked||!enabled())throw Error('Unlock Admin before saving.');
     const saved=M.validate(M.clone(draft)),view=captureEditorView();
-    const added=T.completeDraw(saved);
-    const grandFinal=saved.rounds.some(round=>T.seedGrandFinal(saved,round));
+    const added=saved.sourceFinalsDates?T.completeCopiedDraw(saved):T.completeDraw(saved);
+    const grandFinal=added.grandFinal||saved.rounds.some(round=>T.seedGrandFinal(saved,round));
     M.validate(saved);
     saved.updatedAt=new Date().toISOString();
     persist(read().filter(s=>s.id!==saved.id).concat(saved));
@@ -186,6 +190,7 @@
     section('01 · Competition','Save a complete first leg to schedule the return fixtures. After the regular draw is complete, save to seed the semifinals. Set an empty round to Grand final to match the two semifinal winners.',
       field('Section name',input('name',draft.name))+field('Competition name',input('competition',draft.competition??draft.season??''))+field('Season',input('season',draft.season))+field('Semifinal places',input('semifinalPlaces',draft.semifinalPlaces??4,'number','min="0" max="32"')))+
     section('02 · Scoring rules','Configure the scoring format and match lengths.',
+      field('Scoring preset','<select data-ca="wdtaPreset"><option value="">Manual scoring</option>'+Object.entries(M.wdtaPresets).map(([key,preset])=>'<option value="'+key+'" '+(draft.wdtaPreset===key?'selected':'')+'>'+preset.label+'</option>').join('')+'</select>')+
       field('Scoring format','<select data-ca="format"><option value="sets" '+(draft.format==='sets'?'selected':'')+'>Sets</option><option value="rubbers" '+(draft.format==='rubbers'?'selected':'')+'>Rubbers</option></select>')+
       field('Singles set target',optionsFor('setTarget',[[4,'4 games'],[6,'6 games']],draft.setTarget))+
       field('Singles match length',optionsFor('singlesBestOf',[[1,'One set'],[3,'Best of three']],draft.singlesBestOf))+
@@ -205,7 +210,7 @@
   function captureRosterForm(){if(!$('#caBulkPlayers'))return;rosterText=$('#caBulkPlayers').value;rosterReplace=$('#caRosterReplace').checked;rosterRenumber=$('#caRosterRenumber').checked;}
   function rosterBulkHTML(){const history=draft.players.filter(p=>p.archived),summary=rosterPreview?.summary;return '<details class="ca-bulk" id="caRosterBulk"><summary>Paste multiple players / replace roster</summary><p>One player per line: <b>Name | Team | Order | E</b>. Existing names keep their match history regardless of row order. Leave Order blank to number players in pasted order.</p><textarea id="caBulkPlayers" rows="10" spellcheck="false" placeholder="Alex Smith | Kings Park | 1">'+esc(rosterText)+'</textarea><label class="ca-checkbox-setting"><input id="caRosterReplace" type="checkbox" '+(rosterReplace?'checked':'')+'> Replace current active roster (match existing players by name)</label><label class="ca-checkbox-setting"><input id="caRosterRenumber" type="checkbox" '+(rosterRenumber?'checked':'')+'> Use pasted row order as registered order within each team</label><p class="ca-note">Names match ignoring case and extra spaces. For a name or spelling change, edit that player’s Name field first to retain their identity. Omitted players with saved matches or squads remain in the history list below. Other omitted players are removed. Team fixtures and scores are preserved.</p><div class="ca-actions">'+button('load-roster-text','Load current roster')+button('preview-roster','Preview changes','primary')+'</div>'+(summary?'<div class="ca-roster-preview"><h4>Roster preview</h4><p>'+summary.retained.length+' matched · '+summary.added.length+' new · '+summary.updated.length+' updated · '+summary.archived.length+' moved to history · '+summary.removed.length+' removed</p>'+[['New players',summary.added],['Updated players',summary.updated],['New teams',summary.teamsAdded],['Kept in history',summary.archived],['Removed without match references',summary.removed]].filter(x=>x[1].length).map(([label,names])=>'<p><b>'+label+':</b> '+names.map(esc).join(', ')+'</p>').join('')+button('apply-roster','Apply roster changes','primary')+'</div>':'')+'</details>'+(history.length?'<details class="ca-bulk ca-history-players"><summary>History-only players ('+history.length+')</summary><p>These players remain attached to their saved matches. Include a name in a replacement list to restore that player to the active roster.</p><p>'+history.map(p=>esc(p.name)).join(' · ')+'</p></details>':'');}
   function roundsHTML(){const rounds=draft.rounds.slice().sort((a,b)=>a.number-b.number);if(!rounds.some(r=>r.id===roundId))roundId=rounds[0]?.id||null;const r=round();if(r&&!r.fixtures.some(f=>f.id===fixtureId))fixtureId=r.fixtures[0]?.id||null;return '<div class="ca-mobile-rounds">'+field('Round','<select data-ca="round-select" aria-label="Choose round">'+rounds.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===roundId?'selected':'')+'>'+esc(M.roundLabel(x))+' · '+esc(x.date)+'</option>').join('')+'</select>')+'<div class="ca-actions">'+button('add-round','Add round','primary')+button('open-round-import','Import fixtures')+'</div></div><div class="ca-round-layout"><aside class="ca-round-nav">'+rounds.map(x=>button('round','<b>'+esc(M.roundLabel(x))+'</b><small>'+esc(x.date)+' · '+x.fixtures.length+' fixtures</small>',x.id===roundId?'primary':'secondary','data-id="'+x.id+'"')).join('')+button('add-round','Add round','primary')+button('open-round-import','Import fixtures')+'</aside><section class="ca-round-main">'+(!r?'<div class="ca-empty">Add or select a round to create fixtures.</div>':'<div class="ca-grid">'+field('Round number',input('round-number',r.number,'number','min="1"'))+field('Date',input('round-date',r.date,'date'))+field('Stage','<select data-ca="round-stage">'+
-      [['regular','Regular season'],['semi_final','Semifinals'],['grand_final','Grand final']].map(([value,label])=>
+      [['regular','Regular season'],['semi_final','Semifinals'],['preliminary_final','Preliminary final'],['grand_final','Grand final']].map(([value,label])=>
         '<option value="'+value+'"'+(M.roundStage(r)===value?' selected':'')+'>'+label+'</option>').join('')+'</select>')+
       (M.roundStage(r)==='regular'?field('Round label',input('round-label',r.label||'')):'')+'</div><div class="ca-actions">'+button('add-fixture','Add fixture','primary')+button('remove-round','Delete round','danger')+'</div><div class="ca-fixture-tabs">'+r.fixtures.map(f=>button('fixture',esc(draft.teams.find(t=>t.id===f.homeTeamId)?.name||'Home')+' v '+esc(draft.teams.find(t=>t.id===f.awayTeamId)?.name||'Bye'),f.id===fixtureId?'primary':'secondary','data-id="'+f.id+'"')).join('')+'</div>'+fixtureHTML())+'</section></div>'}
   function playerOptions(team,value){const rows=draft.players.filter(p=>p.teamId===team&&(!p.archived||p.id===value)).sort((a,b)=>a.order-b.order),others=draft.players.filter(p=>p.teamId!==team&&(!p.archived||p.id===value));return '<option value="">Choose player</option><option value="'+M.NO_PLAYER+'" '+(value===M.NO_PLAYER?'selected':'')+'>No Player · Forfeit</option>'+rows.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===value?'selected':'')+'>'+esc(p.order+'. '+p.name)+'</option>').join('')+(others.length?'<optgroup label="Other teams / emergencies">'+others.map(p=>'<option value="'+p.id+'" '+(p.id===value?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</optgroup>':'')}
@@ -232,8 +237,8 @@
   function rubberHTML(m,index,f){
     const n=m.type==='Singles'?1:2,name=side=>(m[side]||[]).map(id=>id===M.NO_PLAYER?'No Player':draft.players.find(p=>p.id===id)?.name||'Choose player').join(' / '),length=Number(draft[m.type==='Doubles'?'doublesBestOf':'singlesBestOf']||1),winner=quickWinner(m),target=Number(m.type==='Doubles'?(draft.doublesTarget||draft.setTarget):draft.setTarget);
     const roster=side=>'<div class="ca-rubber-players">'+Array.from({length:n},(_,i)=>'<div><select data-ca="match-player" data-index="'+index+'" data-side="'+side+'" data-slot="'+i+'" aria-label="'+side+' player '+(i+1)+'">'+playerOptions(f[side+'TeamId'],m[side]?.[i]||'')+'</select><label class="ca-emergency"><input type="checkbox" data-ca="match-emergency" data-index="'+index+'" data-side="'+side+'" data-slot="'+i+'" '+(m[side+'Emergencies']?.[i]?'checked':'')+'> Emergency</label></div>').join('')+'</div>';
-    const sets=Array.from({length:Math.max(length,m.sets.length)},(_,i)=>{const x=m.sets[i]||{h:'',a:'',mt:i===2};return '<div class="ca-score-set"><b>Set '+(i+1)+'</b><div>'+input('score-h',x.h,'number','inputmode="numeric" min="0" max="99" data-index="'+index+'" data-set="'+i+'" aria-label="Set '+(i+1)+' home score"')+'<span>–</span>'+input('score-a',x.a,'number','inputmode="numeric" min="0" max="99" data-index="'+index+'" data-set="'+i+'" aria-label="Set '+(i+1)+' away score"')+'</div>'+(i===2?'<label><input type="checkbox" data-ca="score-mt" data-index="'+index+'" data-set="'+i+'" '+(x.mt?'checked':'')+'> Match tiebreak</label>':'')+'</div>'}).join('');
-    const scores=Array.from({length:target-1},(_,i)=>[target,i]).concat([[target+1,target-1],[target+1,target]]);
+    const sets=Array.from({length:Math.max(length,m.sets.length)},(_,i)=>{const x=m.sets[i]||{h:'',a:'',mt:i===2&&M.wdtaFormat(draft)?.matchTiebreak!==false};return '<div class="ca-score-set"><b>Set '+(i+1)+'</b><div>'+input('score-h',x.h,'number','inputmode="numeric" min="0" max="99" data-index="'+index+'" data-set="'+i+'" aria-label="Set '+(i+1)+' home score"')+'<span>–</span>'+input('score-a',x.a,'number','inputmode="numeric" min="0" max="99" data-index="'+index+'" data-set="'+i+'" aria-label="Set '+(i+1)+' away score"')+'</div>'+(i===2?'<label><input type="checkbox" data-ca="score-mt" data-index="'+index+'" data-set="'+i+'" '+(x.mt?'checked':'')+'> Match tiebreak</label>':'')+(x.tbWinner?'<p class="ca-note">Published tiebreak: '+esc(x.tbWinner)+' won. Point score unavailable.</p>':'')+'</div>'}).join('');
+    const scores=Array.from({length:target-1},(_,i)=>[target,i]).concat(M.wdtaFormat(draft)?.singlesFormat.regular.winBy===1?[[target,target-1]]:[[target+1,target-1],[target+1,target]]);
     return '<article class="ca-rubber ca-quick-rubber" data-ca-match-id="'+esc(m.id)+'"><header><b>'+(m.type==='Singles'?'S':'D')+m.position+' · '+m.type+'</b><span class="ca-match-state '+(m.status==='Completed'?'complete':'')+'" data-index="'+index+'">'+(m.status==='Completed'?'✓ Complete':esc(m.status))+'</span>'+button('edit-this-match','Swap player','secondary','data-index="'+index+'"')+'</header><div class="ca-score-names"><b>'+esc(name('home'))+'</b><span>v</span><b>'+esc(name('away'))+'</b></div><div class="ca-set-grid ca-quick-sets">'+sets+'</div>'+(length===1?'<div class="ca-score-presets"><div class="ca-winner-choice">'+button('quick-winner','Home won',winner==='home'?'primary':'secondary','data-index="'+index+'" data-side="home"')+button('quick-winner','Away won',winner==='away'?'primary':'secondary','data-index="'+index+'" data-side="away"')+'</div><div class="ca-preset-buttons">'+scores.map(([h,a])=>button('quick-score',h+'–'+a,'secondary','data-index="'+index+'" data-home="'+h+'" data-away="'+a+'"')).join('')+'</div></div>':'')+'<details class="ca-match-details"><summary>Edit players, pairs, order or special status</summary><div class="ca-match-sides">'+roster('home')+'<span class="ca-vs">v</span>'+roster('away')+'</div><div class="ca-grid">'+field('Match status','<select data-ca="match-status" data-index="'+index+'">'+['Scheduled','Completed','Unfinished','Retired','Forfeit','No Contest'].map(x=>'<option '+(m.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select>')+field('Position',input('match-position',m.position,'number','min="1" data-index="'+index+'"'))+(['Forfeit','Retired'].includes(m.status)?field('Winner','<select data-ca="match-winner" data-index="'+index+'"><option value="">Choose winner</option><option value="home" '+(m.winner==='home'?'selected':'')+'>Home</option><option value="away" '+(m.winner==='away'?'selected':'')+'>Away</option></select>'):'')+'</div><p class="ca-note ca-status-help">'+(m.status==='Forfeit'?'A forfeit with blank scores awards '+(length===3?'two sets':'one set')+' at '+target+'–0. Entered scores are retained. Neither player receives rating credit.':m.status==='No Contest'?'No Player on both sides: no winner, games, sets or rating credit are awarded.':m.status==='Retired'?'Enter the score reached and choose the winner. Retirement results count for team scoring, but do not affect player ratings.':'')+'</p><div class="ca-actions">'+button('match-up','Play earlier ↑','secondary','data-index="'+index+'"')+button('match-down','Play later ↓','secondary','data-index="'+index+'"')+button('remove-match','Remove match','danger','data-index="'+index+'"')+'</div></details></article>';
   }
   function hasScores(f){return T.hasEnteredResults(f)}
@@ -318,11 +323,24 @@
       else {const home=T.doublesPairs(draft,f,'home')[position],away=T.doublesPairs(draft,f,'away')[position];if(home.length===2&&away.length===2)f.rubbers.push(T.makeMatch(draft,f,'Doubles',position+1,home,away));}
       mark();render();return;
     }
+    if(key==='wdtaPreset'){
+      if(value&&draft.rounds.some(round=>round.fixtures.some(T.hasPlayed))){
+        message('Choose a preset before entering results.',true);render();return;
+      }
+      if(value){
+        Object.assign(draft,M.wdtaPreset(value));
+        for(const round of draft.rounds)for(const fixture of round.fixtures){
+          fixture.rubbers=[];
+          delete fixture.homeDoublesPairs;delete fixture.awayDoublesPairs;
+        }
+      }else delete draft.wdtaPreset;
+      mark();render();return;
+    }
     if(key==='ratingModel'&&value==='V3B'&&!confirm('RM3b is experimental for this section. Enable it?')){render();return;}
     if(key==='auto-status'){f.autoStatus=value;refreshScores();mark();return;}
-    if(['name','season','competition','semifinalPlaces','doublesSurnames','ratingModel','format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)){draft[key]=['semifinalPlaces','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)?Number(value):value;if(key==='format'){draft.singlesBestOf=value==='rubbers'?3:1;draft.doublesBestOf=1;draft.doublesTarget=value==='rubbers'?8:6;}}
+    if(['name','season','competition','semifinalPlaces','doublesSurnames','ratingModel','format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)){draft[key]=['semifinalPlaces','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key)?Number(value):value;if(['format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','singlesSlots','doublesSlots'].includes(key))delete draft.wdtaPreset;if(key==='format'){draft.singlesBestOf=value==='rubbers'?3:1;draft.doublesBestOf=1;draft.doublesTarget=value==='rubbers'?8:6;}}
     else if(key==='team-name')draft.teams.find(t=>t.id===el.dataset.id).name=value;
-    else if(key==='player-name')p.name=value;else if(key==='player-team'){for(const round of draft.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if(m[side]?.includes(p.id))m[side+'RegisteredTeams']=m[side].map((id,i)=>m[side+'RegisteredTeams']?.[i]??draft.players.find(x=>x.id===id)?.teamId??'');p.teamId=value;}else if(key==='player-order')p.order=Number(value);else if(key==='player-emergency')p.emergency=value;else if(key==='player-nocode')p.noCode=value;
+    else if(key==='player-name'){p.name=value;delete p.sourceName;}else if(key==='player-team'){for(const round of draft.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if(m[side]?.includes(p.id))m[side+'RegisteredTeams']=m[side].map((id,i)=>m[side+'RegisteredTeams']?.[i]??draft.players.find(x=>x.id===id)?.teamId??'');p.teamId=value;}else if(key==='player-order')p.order=Number(value);else if(key==='player-emergency')p.emergency=value;else if(key==='player-nocode')p.noCode=value;
     else if(key==='round-number')r.number=Number(value);else if(key==='round-date')r.date=value;else if(key==='round-label')r.label=value;else if(key==='round-stage'){
       r.stage=value;
       if(value==='grand_final'&&!r.fixtures.length){
@@ -362,7 +380,7 @@
       }
     }
     else if(key==='match-emergency')m[el.dataset.side+'Emergencies'][i]=value;else if(key==='match-position')m.position=Number(value);else if(key==='match-status')m.status=value;else if(key==='match-winner')m.winner=value;
-    else if(key.startsWith('score-')){delete m.quickWinner;while(m.sets.length<=set)m.sets.push({h:'',a:'',mt:m.sets.length===2});m.sets[set][key==='score-h'?'h':key==='score-a'?'a':'mt']=value}
+    else if(key.startsWith('score-')){delete m.quickWinner;while(m.sets.length<=set)m.sets.push({h:'',a:'',mt:m.sets.length===2&&M.wdtaFormat(draft)?.matchTiebreak!==false});delete m.sets[set].tbWinner;m.sets[set][key==='score-h'?'h':key==='score-a'?'a':'mt']=value}
     if(key.startsWith('score-')||['match-player','match-status','match-winner'].includes(key))refreshScores();mark();if(redraw&&['format','setTarget','doublesTarget','singlesBestOf','doublesBestOf','fixture-home','fixture-away','fixture-status','match-player','match-status','player-team','player-order'].includes(key))render();
   }
   function makeMatch(type,position,home=[],away=[]){const n=type==='Singles'?1:2,flags=(players,side)=>Array.from({length:n},(_,i)=>{const p=draft.players.find(p=>p.id===players[i]);return !!p&&(p.emergency||p.teamId!==fixture()?.[side+'TeamId'])});return {id:id(),type,position,home:Array.from({length:n},(_,i)=>home[i]||''),away:Array.from({length:n},(_,i)=>away[i]||''),homeEmergencies:flags(home,'home'),awayEmergencies:flags(away,'away'),status:'Scheduled',sets:[{h:'',a:'',mt:false}],winner:''}}
@@ -468,7 +486,12 @@
     section.id='local-'+id();
     section.name+=' (copy)';
     section.updatedAt=new Date().toISOString();
-    return openBackup({...backup,sections:[section]});
+    T.completeCopiedDraw(section);
+    const opened=openBackup({...backup,sections:[section]});
+    if(opened&&section.players.some(player=>player.noCode)){
+      message('Copied with unidentified players. Their results count for the teams. To identify a player, edit their name and clear Unidentified under Teams & players.');
+    }
+    return opened;
   }
   root.CustomSections={catalog,payload,canLeave:()=>!dirty||confirm('Leave the editor with unsaved changes?'),openCopy,bindSettings,bindHeader,open,openSection,openFixture,openBackup,metadata,validate:M.validate};
 })(window);

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from generate_player_search import build_player_search, section_players
-from player_identity import appearances, link, transfer_links
+from player_identity import appearances, link, spelling_links, transfer_links
 from datetime import date
 
 
@@ -92,6 +92,53 @@ class PlayerSearchTests(unittest.TestCase):
         self.assertNotIn(('Alex Lee', 'Club'), evidence)
         self.assertEqual(evidence['Kim Lee', 'Club'], {date(2026, 8, 2)})
         self.assertEqual(evidence['Older Record', 'Club'], {date(2026, 8, 2)})
+
+    def test_club_aliases_and_corroborated_return_after_a_break(self):
+        rows = [('Sam Doe', 'Club Aces', {date(2024, 5, 19)}),
+                ('Sam Doe', 'Club Maroon', {date(2026, 2, 22)})]
+        aliases = {'club aces': 'club'}
+        self.assertEqual(link(rows, club_aliases=aliases), [])
+        self.assertEqual(link(rows, club_aliases=aliases, contacts=[{'a','b'}, {'a','b'}]), [[0,1]])
+        conflicting = [rows[0], (*rows[1][:2], rows[0][2])]
+        self.assertEqual(link(conflicting, club_aliases=aliases, contacts=[{'a','b'}, {'a','b'}]), [])
+
+    def test_transfer_does_not_join_interleaved_same_competition_clubs(self):
+        def dates(month, values):
+            return {date(2024,month,day) for day in values}
+        rows = [('Sam Doe','Club One',dates(4,[6,13,20])),
+                ('Sam Doe','Club Two',dates(5,[4,11,18])),
+                ('Sam Doe','Club One',dates(7,[20]) | dates(8,[3,10,17])),
+                ('Sam Doe','Club Two',dates(7,[27]) | dates(8,[24]))]
+        contexts = [dict(competitionCode='AA', seasonKey=key, sectionLabel='Grade 10')
+                    for key in ('autumn','winter','winter','winter')]
+        peers = [{'different','same'} for _ in rows]
+        self.assertEqual(transfer_links(rows[:2],contexts[:2],peers[:2],['a','b']),[[0,1]])
+        self.assertEqual(transfer_links(rows,contexts,peers,['a','b','a','b']),[])
+
+    def test_one_edit_name_requires_played_dates_club_and_scorecard_contacts(self):
+        first = {date(2026, 7, 4), date(2026, 7, 11)}
+        second = {date(2026, 7, 5), date(2026, 7, 12)}
+        contacts = [{'partner one', 'opponent two'}] * 2
+        for spelling in ('Nambier', 'Nambiarz', 'Nambair'):
+            left, right = ('Test Nambiar', 'Test Club Blue', first), ('Test ' + spelling, 'Test Club', second)
+            self.assertEqual(spelling_links([left,right], contacts, ['a','b'], {}), [[0,1]])
+            self.assertEqual(spelling_links([left,right], [contacts[0], {'partner one'}], ['a','b'], {}), [])
+            self.assertEqual(spelling_links([left,(*right[:2],first)], contacts, ['a','b'], {}), [])
+            self.assertEqual(spelling_links([left,(right[0],'Other Club',second)], contacts, ['a','b'], {}), [])
+
+    def test_repeated_same_club_spelling_across_leagues(self):
+        rows, sections = [], []
+        for month, season in [(2, 'Autumn 2026'), (7, 'Spring 2026')]:
+            for competition, name, day, grade in [('AA','June Barlow',4,3),('UA','June Barlaw',5,8)]:
+                rows.append((name,'Club',{date(2026,month,day)}))
+                sections.append(dict(competitionCode=competition, seasonKey=competition+season,
+                                     seasonLabel=season, sectionLabel=f'Sets {grade}'))
+        ids = ['one','two','one','two']
+        peers = [set() for _ in rows]
+        self.assertEqual(spelling_links(rows[:2],peers[:2],ids[:2],{},sections[:2]), [])
+        self.assertEqual(spelling_links(rows,peers,ids,{},sections), [[0,1,2,3]])
+        rows[-1] = (*rows[-1][:2], rows[-2][2])
+        self.assertEqual(spelling_links(rows,peers,ids,{},sections), [])
 
     def test_includes_doubles_only_and_unrated_scorecard_players_without_placeholders(self):
         rows = section_players({'singles': [{'player': 'Alex', 'team': 'A'}],

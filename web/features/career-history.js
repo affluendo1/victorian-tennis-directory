@@ -65,9 +65,14 @@
   }
 
   const skillMethod = '4.2 Music estimates playing level by season. Division gives each rating a starting point. For BRTA, published section ratings account for opponent strength and doubles partners. Music uses game share and match count when that evidence is unavailable. Singles and doubles are calibrated separately. Overall weights them by matches played. Competitions with demonstrated player overlap can share a rating scale.';
+  const wdtaSkillMethod = '4.2 Music estimates grade gaps from WDTA players who changed grades between seasons. Singles and doubles are fitted separately. Music uses the published section rating when it covers the same matches, and falls back to results and game share. Compare estimates within the same competition ladder.';
   const greenOffset = {AA:10, UA:22};
   const rubbersOffset = {AA:2, UA:3};
   function skillScale(row) {
+    if (row.association === 'wdta') {
+      const baseline = Music.wdtaBaseline(row);
+      return baseline == null ? null : {pool: row.competitionCode, baseline};
+    }
     const label = String(row.sectionLabel || '').trim().toLowerCase();
     const number = Number(/(?:^|[^\d])(\d{1,2})(?!\d)/.exec(label)?.[1]);
     if (!Number.isInteger(number) || number < 1 || !/sets?|rub|section|secti?on|grade|div|s\/d|girls?|boys?|mixed|\bmx\b|^(?:a ?)?\d{1,2}$/.test(label)) return null;
@@ -122,10 +127,11 @@
           Music?.scope(tier.sourcePool,'singles',row.association) === tier.sourcePool &&
           Music?.scope(tier.sourcePool,'doubles',row.association) === tier.sourcePool;
         const shift = canAlign ? Music?.offset(tier.sourcePool,kind,row.association) || 0 : 0;
-        const adjustment = Music ? Music.adjustment(kind,sample.length,result.winRate,result.gameShare,row.association,sample[0].sectionStrength) :
+        const adjustment = Music ? Music.adjustment(kind,sample.length,result.winRate,result.gameShare,row.association,sample[0].sectionStrength,sample[0].wdtaMusicForm) :
           45 * 12 * Math.tanh(80 * (.2 * result.winRate + .8 * result.gameShare - .5) * sample.length / (sample.length + 2) / 12);
-        baseline += sample.length * (tier.baseline + shift);
-        display += sample.length * (tier.baseline + shift + adjustment);
+        const anchor = row.association === 'wdta' ? Music.wdtaBaseline(row, kind) : tier.baseline;
+        baseline += sample.length * (anchor + shift);
+        display += sample.length * (anchor + shift + adjustment);
       }
       display /= count;
       const score = display >= 100 ? display : Math.max(1,100 * Math.exp((display-100)/100));
@@ -153,10 +159,10 @@
   function careerMatches(matches, data, entry, kind) {
     const sectionStrength = Music?.sectionStrength(data, entry, kind);
     return matches.filter(match => !entry.team || match.team === entry.team)
-      .map(match => ({...match, entry, kind, sectionStrength}));
+      .map(match => ({...match, entry, kind, sectionStrength, wdtaMusicForm:data.meta?.rating_rehearsal?.music?.[kind]?.form}));
   }
 
-  const career = {careerMatches, matchTime, seasonRecords, seasonAwards, skillScale, skillHistory, skillMethod, seasonSlot};
+  const career = {careerMatches, matchTime, seasonRecords, seasonAwards, skillScale, skillHistory, skillMethod, wdtaSkillMethod, seasonSlot};
   if (typeof module !== 'undefined') module.exports = career;
   if (typeof window === 'undefined') return;
 
@@ -165,7 +171,9 @@
   const percent = value => Number.isFinite(value) ? Math.round(value) + '%' : '—';
   const showCompetition = row => row.competitionLabel || competitionLabel(row.competitionCode);
   const label = row => row.seasonLabel + ' · ' + showCompetition(row);
-  const ladderLabel = point => Music?.calibration?.poolLabels[point.sourcePool] || showCompetition(point.row);
+  const ladderLabel = point => point.row.association === 'wdta' ?
+    Music.comparisonLabel(point) || showCompetition(point.row) :
+    Music?.calibration?.poolLabels[point.sourcePool] || showCompetition(point.row);
   const isGreen = point => point.sourcePool?.endsWith('/green');
   function comparisonCharts(points, options = {}) {
     const groups = new Map();
@@ -294,7 +302,7 @@
       '<div class="skill-expanded-controls">'+disciplineButtons('overall','data-career-discipline')+
       '<button type="button" class="button secondary" data-career-expand>Expand skill graph</button></div>' +
       '<div data-career-chart class="career99-chart"></div><div data-career-skill-table></div>' +
-      '<details><summary>How skill is estimated</summary><p>' + skillMethod + ' A rating based on fewer than five matches is provisional. ' +
+      '<details><summary>How skill is estimated</summary><p>' + (window.VTDData?.currentId()==='wdta' ? wdtaSkillMethod : skillMethod) + ' A rating based on fewer than five matches is provisional. ' +
         'Emergency matches are excluded when regular results are available. An emergency-only season appears as a separate provisional point.</p></details>' +
       '<h4>Best seasons</h4><p>Rate awards require at least five matches. Each competition season is assessed separately.</p><div class="career99-awards">' +
       (seasonAwards(seasons).map(award => '<article><span>' + award.label + '</span><strong>' +

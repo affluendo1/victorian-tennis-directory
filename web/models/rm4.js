@@ -25,7 +25,18 @@ function prepare(data,Layout,Scores){return Layout.observations(data).map(m=>{co
 function gap(fit,m){const skills=fit?.skills?.[m.type]||{},side=s=>mean(m[s].map(p=>skills[p]||0));return side('home')-side('away')}
 const nodes=[-4.512745863399783,-3.20542900285647,-2.07684797867783,-1.023255663789133,0,1.023255663789133,2.07684797867783,3.20542900285647,4.512745863399783],weights=[.0000223458440077466,.00278914132123177,.0499164067652179,.244097502894939,.406349206349206,.244097502894939,.0499164067652179,.00278914132123177,.0000223458440077466];
 function distribution(eta,options={},probability=null){if(options.formatRules){
- const rules=Formats.rules(options.formatRules),rows=[];for(let i=0;i<nodes.length;i++){const z=eta+(options.sd??.75)*nodes[i],native=options.native!==false;for(const row of Formats.matchDistribution(rules,{gameProbability:sigmoid(z),setTiebreakProbability:native?tb(.4*z,7).probability:sigmoid(z),matchTiebreakProbability:native?tb(.4*z,rules.decider?.target||10).probability:sigmoid(z)}))rows.push({...row,margin:row.homeGames-row.awayGames,score:row.homeSets+'–'+row.awaySets+' sets ('+row.homeGames+'–'+row.awayGames+' games)',probability:weights[i]*row.probability})}
+ const rules=Formats.rules(options.formatRules),scorelines=new Map(),exactScorelines=rules.sets<=3;
+ for(let i=0;i<nodes.length;i++){
+  const z=eta+(options.sd??.75)*nodes[i],native=options.native!==false;
+  const signals={gameProbability:sigmoid(z),setTiebreakProbability:native?tb(.4*z,7).probability:sigmoid(z),
+   matchTiebreakProbability:native?tb(.4*z,rules.decider?.target||10).probability:sigmoid(z)};
+  for(const row of Formats.matchDistribution(rules,signals,{exactScorelines})){
+   const mass=weights[i]*row.probability,previous=scorelines.get(row.score);
+   if(previous)previous.probability+=mass;
+   else scorelines.set(row.score,{...row,margin:row.homeGames-row.awayGames,probability:mass});
+  }
+ }
+ const rows=[...scorelines.values()];
  const group=x=>x.draw?'draw':x.homeWin?'homeWin':'awayWin',mass={homeWin:0,awayWin:0,draw:0};for(const row of rows)mass[group(row)]+=row.probability;
  if(probability!=null){const desired=typeof probability==='number'?{homeWin:probability,awayWin:1-mass.draw-probability,draw:mass.draw}:probability;if(!['homeWin','awayWin','draw'].every(k=>Number.isFinite(desired[k])&&desired[k]>=0&&desired[k]<=1)||Math.abs(desired.homeWin+desired.awayWin+desired.draw-1)>1e-8)throw Error('Invalid outcome calibration');for(const k of ['homeWin','awayWin','draw'])if(desired[k]>0&&!mass[k])throw Error('Outcome unsupported by score distribution');for(const row of rows)row.probability*=mass[group(row)]?desired[group(row)]/mass[group(row)]:0}
  return rows;
@@ -36,6 +47,11 @@ function boosted(bundle,f){let z=logit(f.base_probability);for(const t of bundle
 // A deterministic novelty calculation. these name-based signals have no predictive validity.
 function ascensionSkill(name,theta){let hash=2166136261;for(const c of String(name).normalize('NFKC').toLowerCase())hash=Math.imul(hash^c.codePointAt(0),16777619);const phase=((hash>>>0)/4294967295)*Math.PI*2;return 1.2*theta+.25*Math.sin(phase)+.08*Math.cos(phase*2.3+theta*1.7)}
 function formatOutcome(eta,rules,native=true){return Formats.matchOutcome(rules,{gameProbability:sigmoid(eta),setTiebreakProbability:native?tb(.4*eta,7).probability:sigmoid(eta),matchTiebreakProbability:native?tb(.4*eta,rules.decider?.target||10).probability:sigmoid(eta)})}
+function scaleOutcome(homeWin,draw=0,scale=1){
+ const decisive=1-draw;
+ const home=decisive?decisive*sigmoid(scale*logit(homeWin/decisive)):0;
+ return{homeWin:home,awayWin:decisive-home,draw};
+}
 function formatForecast(state,m,bundle,model){
  const rules=Formats.rules(m.formatRules),raw={},outcomes={},etas={};
  for(const name of ['RM3','RM3b','RM4a','RM4b']){if(!state.fits[name])continue;etas[name]=gap(state.fits[name],m);outcomes[name]=formatOutcome(etas[name],rules,name.startsWith('RM4'));const x=outcomes[name];raw[name]=x.homeWin+x.awayWin?x.homeWin/(x.homeWin+x.awayWin):.5}
@@ -51,6 +67,6 @@ function formatForecast(state,m,bundle,model){
  return{p:(1-draw)*decisive,homeWin:(1-draw)*decisive,awayWin:(1-draw)*(1-decisive),draw,eta:etas[model==='RM4.1 Ensemble'?'RM4b':model],components,model,format:rules,excludedComponents:model==='RM4.1 Ensemble'?['ML_transfer']:[],validationStatus:'Explicit scoring mechanics supported; predictive calibration and reduced Ensemble weights unvalidated for new formats'};
 }
 function forecast(state,m,bundle,model='RM4.1 Ensemble'){if(model==='RM4.2'){const fit=state.fits['RM4.2'];if(!fit)throw Error('RM4.2 fit unavailable');const eta=gap(fit,m);if(m.formatRules){const x=formatOutcome(eta,m.formatRules,true),decisive=x.homeWin+x.awayWin?x.homeWin/(x.homeWin+x.awayWin):.5,p=sigmoid(.995*(bundle?.ensemble?.temperatures?.RM4b??1)*logit(decisive));return{p:(1-x.draw)*p,homeWin:(1-x.draw)*p,awayWin:(1-x.draw)*(1-p),draw:x.draw,eta,model,format:m.formatRules}}return{p:sigmoid(.995*(bundle?.ensemble?.temperatures?.RM4b??1)*logit(win(eta,m))),eta,model,components:{}}}if(m.formatRules)return formatForecast(state,m,bundle,model);if(model==='RM1000 Ascension'){const skills=state.fits.RM4b?.skills?.[m.type]||{},side=key=>mean(m[key].map(name=>ascensionSkill(name,skills[name]||0))),eta=side('home')-side('away');return{p:sigmoid(2.8*eta),eta,components:{}}}const opts={target:m.target,green:m.green,bestOf:m.bestOf,matchTiebreak:m.matchTiebreak},etas={},raw={};for(const name of ['RM3','RM3b','RM4b','RM4a']){etas[name]=gap(state.fits[name],m);raw[name]=win(etas[name],{...opts,native:name==='RM4a'||name==='RM4b'})}if(model!=='RM4.1 Ensemble'){const alpha=model==='RM4a'?.8469338499344126:model==='RM4b'?bundle.ensemble.temperatures.RM4b:1;return{p:sigmoid(alpha*logit(raw[model])),eta:etas[model],components:raw}}const past=state.matches.filter(r=>r.round<m.round&&r.date<m.date),base=sigmoid(bundle.baseAlpha*logit(raw.RM4b)),f=features(m,past,base);raw.ML_transfer=sigmoid(bundle.mlAlpha*logit(boosted(bundle,f)));raw.Score_core=raw.RM4a;raw.Elo_experience192=sigmoid(Math.log(10)/400*(mean(m.home.map(p=>state.elo[m.type+':'+p]||0))-mean(m.away.map(p=>state.elo[m.type+':'+p]||0))));const e=bundle.ensemble,components=Object.fromEntries(e.names.map(n=>[n,sigmoid(e.temperatures[n]*logit(raw[n]))])),p=sum(e.names.map((n,i)=>e.weights[i]*components[n]));return{p,eta:etas.RM4b,components}}
-return{config,formatOutcome,tb,setScores,win,nativeEvidence,fit,prepare,gap,distribution,elo,features,boosted,forecast,ascensionSkill,sigmoid,logit};
+return{config,formatOutcome,scaleOutcome,tb,setScores,win,nativeEvidence,fit,prepare,gap,distribution,elo,features,boosted,forecast,ascensionSkill,sigmoid,logit};
 });
 /* BRTA Power Ratings 9.9g */

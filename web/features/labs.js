@@ -1,10 +1,32 @@
 let lab8Context=null,lab8GraphModes={},lab8Return=[];
 const L8=window.BRTALabModel;
 function lab823Pressure(single,double,pair){
- const only=L8.doublesOnly(D),groups=pair?[['Partnership',double]]:only?[['',double]]:[['Singles',single],['Doubles',double]],record=r=>r.wins+'–'+r.losses,table=rows=>'<div class="table-wrap pressure823-table"><table><thead><tr><th>Situation</th><th>W–L</th><th>Played</th></tr></thead><tbody>'+rows.map(([label,r])=>'<tr><td>'+label+'</td><td>'+record(r)+'</td><td>'+r.total+'</td></tr>').join('')+'</tbody></table></div>';
- const close=groups.filter(([,ms])=>ms.length).map(([label,ms])=>{const p=L8.pressure(ms);return '<div>'+(label?'<h4>'+label+'</h4>':'')+table([['Close sets (margin ≤ 2 games)',p.closeSets],['Sets reaching 5–5',p.fromFiveAll],['Set tiebreaks',p.setTiebreaks]])+'</div>'}).join('');
- const rubber=groups.filter(([,ms])=>ms.some(m=>m.multiSet)).map(([label,ms])=>{const p=L8.pressure(ms);return '<div>'+(label?'<h4>'+label+'</h4>':'')+table([['Match tiebreaks',p.matchTiebreaks],['After losing the first set',p.afterFirstLost],['After winning the first set',p.afterFirstWon],['Straight sets',p.straightSets],['Deciding matches',p.decidingMatches]])+(p.unknownTiebreaks?'<p class="small-note">'+p.unknownTiebreaks+' match tiebreak'+(p.unknownTiebreaks===1?' has':'s have')+' an outcome only; actual points were not recorded.</p>':'')+'</div>'}).join('');
- return '<section class="profile-section lab-section"><h3>Close sets & pressure</h3><div class="pressure823-grid">'+(close||'<p class="small-note">No completed matches yet.</p>')+'</div></section>'+(rubber?'<section class="profile-section lab-section"><h3>Rubbers record</h3><div class="pressure823-grid">'+rubber+'</div><p class="small-note">First-set records include completed multi-set matches only. [TB W] / [TB L] means the match-tiebreak outcome is known, but its point score is unavailable.</p></section>':'');
+ const groups=pair?[['Partnership',double]]:L8.doublesOnly(D)?[['Doubles',double]]:[['Singles',single],['Doubles',double]];
+ const records=groups.filter(([,matches])=>matches.length).map(([label,matches])=>[label,L8.pressure(matches)]);
+ const closeMetrics=[['Close sets (margin ≤ 2 games)','closeSets'],['Sets reaching 5–5','fromFiveAll'],['Set tiebreaks','setTiebreaks']];
+ const rubberMetrics=[['Match tiebreaks','matchTiebreaks'],['After losing the first set','afterFirstLost'],
+   ['After winning the first set','afterFirstWon'],['Straight sets','straightSets'],['Deciding matches','decidingMatches']];
+ function card([label,key],stats){
+   const r=stats[key];
+   const rate=r.total?Math.round(100*r.wins/r.total):null;
+   return '<li class="lab-analytics-card"><h5>'+label+'</h5>'+
+     (rate==null?'<span class="lab-analytics-empty">No recorded results</span>':
+       '<strong>'+rate+'%</strong><span>won · '+r.total+' played</span>'+
+       '<div class="lab-analytics-bar" aria-hidden="true"><i style="width:'+rate+'%"></i></div>'+
+       '<div class="lab-analytics-record"><span>'+r.wins+' won</span><span>'+r.losses+' lost</span></div>')+'</li>';
+ }
+ function panel(title,groups,metrics,note=''){
+   const content=groups.map(([label,stats])=>'<div><h4>'+label+'</h4><ul>'+metrics.map(metric=>card(metric,stats)).join('')+'</ul>'+
+     (metrics===rubberMetrics&&stats.unknownTiebreaks?'<p class="small-note">'+stats.unknownTiebreaks+' match tiebreak'+
+       (stats.unknownTiebreaks===1?' has':'s have')+' a recorded outcome and no points score.</p>':'')+'</div>').join('');
+   return '<details class="lab-analytics-panel"><summary>'+title+'</summary>'+
+     (content?'<div class="lab-analytics-groups">'+content+'</div>':'<p class="small-note">No completed matches yet.</p>')+note+'</details>';
+ }
+ const rubbers=records.filter(([,stats])=>stats.rubbers);
+ return '<section class="profile-section lab-section lab-analytics"><h3>Advanced analytics</h3>'+
+   panel('Close sets & pressure',records,closeMetrics)+
+   (rubbers.length?panel('Rubbers record',rubbers,rubberMetrics,
+     '<p class="small-note">First-set records use completed multi-set matches.</p>'):'')+'</section>';
 }
 function lab8PairLink(pair,round=null,label=null){return '<button type="button" class="person pair-lab-link" data-eight-pair="'+esc(pair)+'" data-eight-round="'+(round??'')+'">'+esc(label||pair)+'</button>'}
 function lab8Short(pair){return L8.members(pair).map(n=>{const parts=n.split(/\s+/);return parts[0]+(parts.length>1?' '+parts.slice(1).map(x=>x[0]+'.').join(''):'')}).join(' / ')}

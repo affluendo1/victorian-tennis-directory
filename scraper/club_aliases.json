@@ -150,6 +150,8 @@
     "basis": "Club name and fixture venue address cross-checked against TROLS directory",
     "fixture_label": "Murrumbeena Beasts"
   },
+  "murrumbeena-aces": {"club_id":"murrumbeena","basis":"Tuesday Night team name used by Murrumbeena"},
+  "murrumbeena-sh": {"club_id":"murrumbeena","basis":"Autumn 2023 Sunday team label for Murrumbeena"},
   "ormond-dragons": {
     "club_id": "ormond",
     "basis": "Club name and fixture venue address cross-checked against TROLS directory",

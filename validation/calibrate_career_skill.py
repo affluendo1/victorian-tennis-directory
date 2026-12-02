@@ -65,11 +65,9 @@ def division(row):
 
 def snapshots():
     index = json.loads((ROOT / 'data/archive/player-search.json').read_bytes())
-    reviewed = json.loads((ROOT / 'web/models/player-identity-aliases.json').read_bytes())
     links_file = ROOT / 'data/archive/player-links.json'
     transfers = json.loads(links_file.read_bytes()) if links_file.is_file() else {}
     aliases = {tuple(anchor): key for key, anchors in transfers.get('singletons',{}).items() for anchor in anchors}
-    aliases.update({tuple(anchor): key for key, group in reviewed.items() for anchor in group['appearances']})
     remap = transfers.get('ids',{})
     identities = defaultdict(lambda: defaultdict(set))
     for player, section, team, *ids in index['entries']:

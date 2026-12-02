@@ -9,18 +9,33 @@
   <h1>Page unavailable</h1>
   <p><a href="/victorian-tennis-directory/">Open Victorian Tennis Directory</a></p>
   <script>
-    const project = location.pathname.match(/^\/(?:victorian-tennis-directory|brta-power-ratings)\//i)?.[0];
-    const base = project === '/brta-power-ratings/' ? '/victorian-tennis-directory/' : project || '/';
-    document.querySelector('a').href = base;
-    const path = location.pathname.slice((project || '/').length);
-    const pastRelease = path.match(/^extras\/past-software\/([a-z]+[0-9]+)(?:\/((?:current|history)\/[a-z0-9][a-z0-9_/-]*))?\/?$/i);
-    if (pastRelease) {
-      const params = new URLSearchParams({ release: pastRelease[1] });
-      if (pastRelease[2]) params.set('route', pastRelease[2]);
-      location.replace(base + 'extras/past-software/?' + params);
-    } else if (/^(current|history)\/[a-z0-9][a-z0-9_/-]*$/i.test(path)) {
-      location.replace(base + '?brta-route=' + encodeURIComponent(path));
-    }
+    (() => {
+      const canonical = 'https://affluendo1.github.io/victorian-tennis-directory/';
+      const legacy = location.pathname.match(/^\/brta-power-ratings(?:\/|$)/i);
+      const project = location.pathname.match(/^\/victorian-tennis-directory\//i)?.[0];
+      const path = location.pathname.slice((legacy?.[0] || project || '/').length);
+      const destination = new URL(legacy ? canonical : project || '/', location.origin);
+      const link = document.querySelector('a');
+      const pastRelease = path.match(/^extras\/past-software\/([a-z]+[0-9]+)(?:\/((?:current|history)\/[a-z0-9][a-z0-9_/-]*))?\/?$/i);
+      const sectionRoute = /^(current|history)\/[a-z0-9][a-z0-9_/-]*$/i.test(path);
+
+      link.href = destination.href;
+      if (!legacy && !pastRelease && !sectionRoute) return;
+      destination.search = location.search;
+      destination.hash = location.hash;
+      if (pastRelease) {
+        destination.pathname += 'extras/past-software/';
+        destination.searchParams.set('release', pastRelease[1]);
+        if (pastRelease[2]) destination.searchParams.set('route', pastRelease[2]);
+      } else if (sectionRoute) {
+        destination.searchParams.set('brta-route', path);
+      } else {
+        destination.pathname += path;
+      }
+
+      link.href = destination.href;
+      location.replace(destination.href);
+    })();
   </script>
 </body>
 </html>

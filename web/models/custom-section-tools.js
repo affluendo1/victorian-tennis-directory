@@ -1,5 +1,6 @@
 (function(root){
   'use strict';
+  const L=root.BRTALineups||(typeof require==='function'?require('./lineups.js'):null);
   const M=root.CustomSectionModel||(typeof require==='function'?require('./custom-section-model.js'):null),copy=x=>JSON.parse(JSON.stringify(x)),normal=x=>String(x??'').trim().replace(/\s+/g,' ').toLowerCase();
   const uuid=()=>root.crypto?.randomUUID?.()||'import-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   function date(value){const text=String(value||'').trim();if(!text)return '';let d;if(/^\d{4}-\d{2}-\d{2}$/.test(text))d=text;else{const m=text.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$/);if(m)d=(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');else{const t=Date.parse(text);if(!Number.isFinite(t))throw Error('Invalid round date: '+text);d=new Date(t).toISOString().slice(0,10)}}if(!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw Error('Invalid round date: '+text);return d}
@@ -19,6 +20,12 @@
     const slots=Array.from({length:Number(section.doublesSlots)},(_,i)=>{
       const previous=(f.rubbers||[]).find(m=>m.type==='Doubles'&&Number(m.position)===i+1)?.[side]||[];
       return [...new Set((chosen?.[i]??previous).filter(id=>id!==M.NO_PLAYER&&ids.includes(id)))].slice(0,2);
+    });
+    const settings=M.wdtaFormat(section);
+    if(settings?.pairRotation&&ids.length)return slots.map((pair,i)=>{
+      if(chosen?.[i]||pair.length===2)return pair;
+      const expected=(root.BRTALineups||L).pairPositions(section,ids.length)[i].map(index=>ids[index]).filter(Boolean);
+      return [...new Set([...pair,...expected,...ids])].slice(0,2);
     });
     const used=new Set(slots.flat()),available=ids.filter(id=>!used.has(id));
     return slots.map((pair,i)=>chosen?.[i]?pair:pair.concat(available.splice(0,2-pair.length)));
@@ -139,14 +146,26 @@
     return {id:uuid(),homeTeamId,awayTeamId,status:awayTeamId?'Scheduled':'Bye',
       homeLineup:[],awayLineup:[],rubbers:[]};
   }
+  function afterRound(date, days){
+    return date?{date:plusDays(date,days)}:{date:'',sourceDateUnknown:true};
+  }
+  const finishedRegular=(section,regular)=>regular.length>=Math.max(1,section.sourceRegularRounds||0)&&
+    regular.every(r=>r.fixtures.length&&r.fixtures.every(f=>!f.awayTeamId||f.status!=='Scheduled'));
+  function ladderSeeds(section,count){
+    const teams=new Map(section.teams.map(t=>[t.name,t.id]));
+    return M.build(section,{standingsOnly:true}).slice(0,count).map(row=>teams.get(row.team));
+  }
+  const thursdayPlayoff=section=>section.sourceAssociation==='wdta'&&section.sourceCompetitionCode==='HA'&&
+    !!section.sourceFinalsDates?.preliminary_final;
   function seedSemifinals(section, regular, existing, number) {
     const count=Math.min(section.semifinalPlaces??4,section.teams.length);
-    if(count<2||count%2||!regular.length||regular.some(r=>!r.fixtures.length||
-      r.fixtures.some(f=>f.awayTeamId&&f.status==='Scheduled')))return 0;
-    const teams=new Map(section.teams.map(t=>[t.name,t.id]));
-    const seeds=M.build(section,{standingsOnly:true}).slice(0,count).map(row=>teams.get(row.team));
-    const semi=existing||{id:uuid(),number,date:plusDays(regular.at(-1).date,7),stage:'semi_final',fixtures:[]};
-    semi.fixtures=seeds.slice(0,count/2).map((home,i)=>scheduledFixture(home,seeds[count-1-i]));
+    if(count<2||count%2||section.sourceAssociation==='wdta'&&count<4||!finishedRegular(section,regular))return 0;
+    const seeds=ladderSeeds(section,count);
+    const sourceDate=section.sourceFinalsDates?.semi_final;
+    const semi=existing||{id:uuid(),number,...(sourceDate?{date:sourceDate}:afterRound(regular.at(-1).date,7)),stage:'semi_final',fixtures:[]};
+    semi.fixtures=thursdayPlayoff(section)&&count===4?
+      [scheduledFixture(seeds[0],seeds[1]),scheduledFixture(seeds[2],seeds[3])]:
+      seeds.slice(0,count/2).map((home,i)=>scheduledFixture(home,seeds[count-1-i]));
     if(!existing)section.rounds.push(semi);
     return semi.fixtures.length;
   }
@@ -174,11 +193,12 @@
     const matchKey=f=>JSON.stringify([f.homeTeamId,f.awayTeamId||'']);
     if(new Set(firstMatches.map(pair)).size!==teamCount*(teamCount-1)/2)return summary;
 
+    if(section.sourceRegularRounds&&section.sourceRegularRounds!==2*legLength)return summary;
     const byNumber=new Map(section.rounds.map(r=>[Number(r.number),r]));
     const regularEnd=start+2*legLength-1;
     if(regular.some(r=>Number(r.number)>regularEnd))return summary;
     const day=86400000,firstTime=Date.parse(firstLeg[0].date),lastTime=Date.parse(firstLeg.at(-1).date);
-    const shiftDays=Math.round((lastTime-firstTime)/day)+7;
+    const shiftDays=Number.isFinite(lastTime-firstTime)?Math.round((lastTime-firstTime)/day)+7:7*legLength;
     const plans=firstLeg.map(r=>{
       const number=Number(r.number)+legLength;
       const target=byNumber.get(number);
@@ -187,12 +207,14 @@
         :{homeTeamId:f.homeTeamId,awayTeamId:''});
       const keys=new Set(reversed.map(matchKey));
       const compatible=!target||(M.roundStage(target)==='regular'&&target.fixtures.every(f=>keys.has(matchKey(f))));
-      return {number,target,reversed,compatible,date:plusDays(r.date,shiftDays)};
+      const previous=regular.findLast(candidate=>candidate.number<number&&candidate.number>=start+legLength&&candidate.date);
+      const dating=previous?afterRound(previous.date,7*(number-previous.number)):afterRound(r.date,shiftDays);
+      return {number,target,reversed,compatible,dating};
     });
     // A manually arranged return leg can use a different round order.
     if(plans.every(plan=>plan.compatible)){
-      for(const {number,target,reversed,date} of plans){
-        const round=target||{id:uuid(),number,date,stage:'regular',fixtures:[]};
+      for(const {number,target,reversed,dating} of plans){
+        const round=target||{id:uuid(),number,...dating,stage:'regular',fixtures:[]};
         const existing=new Set(round.fixtures.map(matchKey));
         for(const fixture of reversed){
           if(existing.has(matchKey(fixture)))continue;
@@ -229,6 +251,104 @@
     if (winners.length!==2 || winners.some(id=>!id) || winners[0]===winners[1]) return false;
     round.fixtures.push(scheduledFixture(...winners));
     return true;
+  }
+  function completeCopiedDraw(section){
+    const ids=section.teams.map(team=>team.id);
+    if(section.sourceArchive&&!section.rounds.length&&ids.length>1){
+      const teams=ids.length%2?[...ids,'']:[...ids];
+      const legLength=teams.length-1,count=section.sourceRegularRounds||2*legLength;
+      for(let index=0;index<count;index++){
+        const fixtures=teams.slice(0,teams.length/2).map((home,i)=>{
+          const away=teams[teams.length-1-i];
+          if(!away||!home)return scheduledFixture(home||away,'');
+          return Math.floor(index/legLength)%2?scheduledFixture(away,home):scheduledFixture(home,away);
+        });
+        section.rounds.push({id:uuid(),number:index+1,date:'',sourceDateUnknown:true,stage:'regular',fixtures});
+        teams.splice(1,0,teams.pop());
+      }
+    }
+    if(ids.length>1&&ids.length%2){
+      for(const round of section.rounds){
+        if(M.roundStage(round)!=='regular'||round.fixtures.length!==(ids.length-1)/2||round.fixtures.some(f=>!f.awayTeamId))continue;
+        const assigned=new Set(round.fixtures.flatMap(f=>[f.homeTeamId,f.awayTeamId]));
+        const idle=ids.filter(id=>!assigned.has(id));
+        if(idle.length===1)round.fixtures.push(scheduledFixture(idle[0],''));
+      }
+    }
+    const summary=completeDraw(section);
+    section.rounds.sort((a,b)=>a.number-b.number);
+    const sourceDates=section.sourceFinalsDates||{};
+    if(!section.semifinalPlaces)return {...summary,grandFinal:false};
+    const stages=new Map(section.rounds.map(round=>[M.roundStage(round),round]));
+    const regular=section.rounds.filter(r=>M.roundStage(r)==='regular').sort((a,b)=>a.number-b.number);
+    let number=Math.max(0,...section.rounds.map(r=>Number(r.number)),section.sourceRegularRounds||0);
+    const insert=(stage,roundNumber,dating)=>{
+      const round={id:uuid(),number:roundNumber,...dating,stage,fixtures:[]};
+      section.rounds.push(round);
+      section.rounds.sort((a,b)=>a.number-b.number);
+      stages.set(stage,round);
+      number=Math.max(number,roundNumber);
+      return round;
+    };
+    const winnerOf=(round,fixture)=>{
+      if(!round||!fixture||!['Completed','Forfeited To','Forfeited By'].includes(fixture.status))return '';
+      const result=M.build(section,{fixturesOnly:true}).find(r=>r.round===round.number)
+        ?.fixtures.find(row=>row.fixtureId===fixture.id);
+      return section.teams.find(team=>team.name===result?.winner)?.id||'';
+    };
+    for(const stage of ['semi_final','preliminary_final','grand_final']){
+      if(stages.has(stage)||!sourceDates[stage])continue;
+      const next=section.rounds.filter(r=>r.date>sourceDates[stage]).sort((a,b)=>a.number-b.number)[0];
+      const roundNumber=next?Number(next.number)-1:number+1;
+      if(roundNumber<1||section.rounds.some(r=>Number(r.number)===roundNumber))continue;
+      insert(stage,roundNumber,{date:sourceDates[stage]});
+    }
+    if(section.sourceAssociation==='wdta'&&[2,3].includes(section.semifinalPlaces)&&finishedRegular(section,regular)){
+      const seeds=ladderSeeds(section,section.semifinalPlaces);
+      if(seeds.length!==section.semifinalPlaces)return {...summary,grandFinal:false};
+      const last=regular.at(-1);
+      let finalists=seeds;
+      let previous=last;
+      if(seeds.length===3){
+        const preliminary=stages.get('preliminary_final')||stages.get('semi_final')||
+          (!section.rounds.some(r=>Number(r.number)===Number(last.number)+1)?
+            insert('preliminary_final',Number(last.number)+1,afterRound(last.date,7)):null);
+        if(!preliminary)return {...summary,grandFinal:false};
+        if(!preliminary.fixtures.length)preliminary.fixtures.push(scheduledFixture(seeds[1],seeds[2]));
+        const winner=winnerOf(preliminary,preliminary.fixtures[0]);
+        if(!winner||winner===seeds[0])return {...summary,grandFinal:false};
+        finalists=[seeds[0],winner];
+        previous=preliminary;
+      }
+      const final=stages.get('grand_final')||insert('grand_final',number+1,afterRound(previous.date,7));
+      if(final.fixtures.length)return {...summary,grandFinal:false};
+      final.fixtures.push(scheduledFixture(...finalists));
+      return {...summary,grandFinal:true};
+    }
+    const semi=stages.get('semi_final');
+    const preliminary=stages.get('preliminary_final');
+    if(semi&&!semi.fixtures.length)summary.semifinals+=seedSemifinals(section,regular,semi,semi.number);
+    if(preliminary&&thursdayPlayoff(section)&&semi?.fixtures.length===2&&finishedRegular(section,regular)){
+      const [first,second]=semi.fixtures;
+      const winner=winnerOf(semi,first),challenger=winnerOf(semi,second);
+      if(!winner||!challenger)return {...summary,grandFinal:false};
+      const loser=winner===first.homeTeamId?first.awayTeamId:first.homeTeamId;
+      if(!preliminary.fixtures.length)preliminary.fixtures.push(scheduledFixture(loser,challenger));
+      const other=winnerOf(preliminary,preliminary.fixtures[0]);
+      if(!other||winner===other)return {...summary,grandFinal:false};
+      const final=stages.get('grand_final')||insert('grand_final',number+1,afterRound(preliminary.date,7));
+      if(final.fixtures.length)return {...summary,grandFinal:false};
+      final.fixtures.push(scheduledFixture(winner,other));
+      return {...summary,grandFinal:true};
+    }
+    if(preliminary||!semi?.fixtures.length)return {...summary,grandFinal:false};
+    let final=stages.get('grand_final');
+    if(final)return {...summary,grandFinal:seedGrandFinal(section,final)};
+    final={id:uuid(),number:number+1,...afterRound(semi.date,7),stage:'grand_final',fixtures:[]};
+    const grandFinal=seedGrandFinal(section,final);
+    if(grandFinal)section.rounds.push(final);
+    section.rounds.sort((a,b)=>a.number-b.number);
+    return {...summary,grandFinal};
   }
   function delimited(text,separator){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(!quoted&&c===separator){row.push(field.trim());field=''}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field=''}else field+=c}if(quoted)throw Error('Unclosed quotation mark in the imported table.');row.push(field.trim());if(row.some(Boolean))rows.push(row);return rows}
   function parse(text,section,defaults={}){
@@ -291,6 +411,6 @@
     for(const round of next.rounds)for(const f of round.fixtures)for(const m of f.rubbers)for(const side of ['home','away'])if((m[side]||[]).some(id=>prior.get(id)?.teamId!==current.get(id)?.teamId))m[side+'RegisteredTeams']=(m[side]||[]).map((id,i)=>m[side+'RegisteredTeams']?.[i]??prior.get(id)?.teamId??'');
     M.validate(next);return {section:next,summary};
   }
-  const api={parse,merge,completeDraw,seedGrandFinal,scheduledFixture,finish,lineup,generate,reconcileSquad,makeMatch,scoreSets,date,plusDays,doublesPairs,hasEnteredResults,hasPlayed,noPlayWashout,washOut,fillMissing,rosterPlayers,rosterText,replaceRoster,playerReferences};root.CustomSectionTools=api;if(typeof module!=='undefined')module.exports=api;
+  const api={parse,merge,completeDraw,completeCopiedDraw,seedGrandFinal,scheduledFixture,finish,lineup,generate,reconcileSquad,makeMatch,scoreSets,date,plusDays,doublesPairs,hasEnteredResults,hasPlayed,noPlayWashout,washOut,fillMissing,rosterPlayers,rosterText,replaceRoster,playerReferences};root.CustomSectionTools=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 /* BRTA Power Ratings 9.9g */

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 global.BRTAScores = require('../web/models/score-formats.js');
 const layout = require('../web/models/layout-model.js');
-require('../web/models/standings.js');
+const standings = require('../web/models/standings.js');
 const finals = require('../web/models/finals-race.js');
 const routes = require('../web/models/site-routes.js');
 const current = require('../data/site/sections/UA009.json');
@@ -77,6 +77,11 @@ const undatedFinal = {
 };
 const finalEvidence = layout.observations(undatedFinal);
 assert.deepEqual(finalEvidence.map(row => [row.fixtureId, row.date]), [['r14', '2024-09-01'], ['sf', '2024-09-08'], ['gf', '2024-09-15']]);
+assert.equal(standings.prepare(undatedFinal).results[2].fixtures[0].date, '2024-09-15');
+const wdtaArchive = { ...undatedFinal, meta: { association: 'wdta', is_archive: true } };
+assert.equal(standings.prepare(wdtaArchive).results[2].fixtures[0].date, '');
+const publishedFinal = { ...wdtaArchive, calendarEvents: [{ label: 'Grand final', date: '22 Sep 24' }] };
+assert.equal(standings.prepare(publishedFinal).results[2].fixtures[0].date, '22 Sep 24');
 
 const route = routes.parse('/history/spring2024/s9/fixtures/Kings_Park_vs_Lauriston');
 assert.equal(route.page, 'fixtures');

@@ -140,7 +140,8 @@
 .navigation-default-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px; }
 .navigation-default-form label { display: grid; gap: 6px; font-weight: 700; min-width: 0; }
 .navigation-default-form select { width: 100%; min-height: 44px; font-size: 16px; }
-.navigation-default-form > button { grid-column: 1 / -1; min-height: 44px; }
+.navigation-default-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.navigation-default-actions button { min-height: 44px; }
 @media (max-width: 480px) { .navigation-default-form { grid-template-columns: 1fr; } }
 #navigationOverlay.navigation-choosing-default :is(#navigationCrumbs, .navigation-sheet footer) { display: none; }
 

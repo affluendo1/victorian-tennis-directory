@@ -13,7 +13,7 @@
     return value;
   }).catch(error => { registry = null; throw error; });
   const profile = async id => (await ready()).associations.find(row => row.id === (id || active));
-  const currentProfile = () => definition?.associations.find(row => row.id === active);
+  const currentProfile = (id = active) => definition?.associations.find(row => row.id === id);
   const published = async () => (await ready()).associations.filter(row => row.status === 'published');
   const currentId = () => active || null;
   const data = () => bundles.get(active)?.value || DATA;
@@ -55,21 +55,48 @@
     });
   }
 
+  function readPackedAsset(input, options, source = currentProfile('wdta')) {
+    if (source?.grade_encoding !== 'gzip' && !source?.packed_json?.length) return null;
+    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, document.baseURI);
+    const snapshot = new URL('./', new URL(source.catalog, document.baseURI));
+    if (url.origin !== snapshot.origin || !url.pathname.startsWith(snapshot.pathname) || !url.pathname.endsWith('.json')) return null;
+    const relative = url.pathname.slice(snapshot.pathname.length);
+    const packedGrade = source.grade_encoding === 'gzip' && relative.startsWith('sections/');
+    if (!packedGrade && !source.packed_json?.includes(relative)) return null;
+    url.pathname += '.gz';
+    return request(input instanceof Request ? new Request(url, input) : url, options).then(async response => {
+      if (!response.ok) return response;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const body = bytes[0] === 0x1f && bytes[1] === 0x8b
+        ? new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
+        : bytes;
+      return new Response(body, {
+        status: response.status,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+  }
+
   async function scopedFetch(input, options, id) {
     const match = typeof input === 'string' && /^data\/(archive|current)\/(.+)$/.exec(input);
     // Explicit association paths and requests outside the data namespace pass through.
     // Reject traversals before URL resolution can leave the association directory.
     if (match && /(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i.test(match[2].split(/[?#]/)[0]))
       throw Error('Invalid association data path.');
-    if (!match) return request(input,options);
+    if (!match) return readPackedAsset(input, options) || request(input, options);
     let source;
     try { source = await profile(id); }
     catch (error) { if (id) throw error; }
     if (id && source?.status !== 'published') throw Error('Association statistics unavailable.');
+    const filename = match[2].split(/[?#]/,1)[0];
+    if (source?.career_index_base && match[1] === 'archive' && ['player-search.json','player-links.json'].includes(filename)) {
+      const base = new URL(source.career_index_base,document.baseURI);
+      return readPackedAsset(new URL(filename,base),options,{catalog:new URL('catalog.json',base).href,packed_json:[filename]});
+    }
     const base = source?.[match[1]+'_base'];
     const directory = base || (source && !source.bundled ? 'data/published/'+source.id+'/'+match[1]+'/' : null);
     const path = directory ? new URL(match[2],new URL(directory,document.baseURI)) : input;
-    return request(path,options);
+    return readPackedAsset(path, options, source) || request(path, options);
   }
 
   window.VTDData = Object.freeze({ready, profile, published, currentId, currentProfile, data, bundle, select, json, fetch:scopedFetch});

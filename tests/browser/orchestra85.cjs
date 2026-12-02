@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'../..');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.stack));
 const dom=new JSDOM(fs.readFileSync(ROOT+'/index.html','utf8'),{url:'https://affluendo1.github.io/brta-power-ratings/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
-const w=dom.window;w.localStorage.setItem('brta-onboarding-v1','1');
+const w=dom.window;w.scrollTo=()=>{};w.localStorage.setItem('brta-onboarding-v1','1');
 const closeDOM=require('../fixtures/dom-lifecycle.cjs')(w);
 const addTestScheduledRound=require('../fixtures/scheduled-round.cjs');
 if(!process.env.BRTA_TEST_ORCHESTRA)w.localStorage.setItem('brta-rating-model','RM4.1 Ensemble');
@@ -30,7 +30,7 @@ const ctx=dom.getInternalVMContext();
 for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/brta-power-ratings/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
 w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
-(async()=>{const assert=require('node:assert/strict'),run=s=>vm.runInContext(s,ctx),click=s=>{const n=w.document.querySelector(s);assert(n,'Missing '+s);n.click()},wait=async()=>{for(let i=0;i<120;i++){await tick();if(!w.document.body.classList.contains('section-loading')&&run('D!==null'))return}throw Error('Section did not finish loading')};
+(async()=>{await w.VTDDirectory.ready; await w.VTDDirectory.openOfficial("brta","#brta"); await vm.runInContext("loadSection('UA009')",ctx);const assert=require('node:assert/strict'),run=s=>vm.runInContext(s,ctx),click=s=>{const n=w.document.querySelector(s);assert(n,'Missing '+s);n.click()},wait=async()=>{for(let i=0;i<120;i++){await tick();if(!w.document.body.classList.contains('section-loading')&&run('D!==null'))return}throw Error('Section did not finish loading')};
 await wait();assert.equal(run('selectedRatingModel()'),'4melody.2');assert.equal(run('D.meta.ratingModel'),'4melody.2');assert.equal(run('D.meta.doublesRatingModel'),'4choir.2');assert.equal(run('D.meta.ratingCentre'),2000);assert(run('!!D.orchestra&&!D.rm4'));assert(w.document.querySelector('#statusStrip').textContent.includes('4.2 Melody'));
 click('[data-layout-open="model"]');assert(!w.document.querySelector('#layoutOverlay').classList.contains('hidden'));assert(w.document.querySelector('#settingsOverlay').classList.contains('hidden'));
 const options=[...w.document.querySelectorAll('#layoutOverlay [data-rm4-model] option')].map(o=>o.value);for(const name of ['4melody.2','4foundation.2','RM4.2'])assert(options.includes(name),name);

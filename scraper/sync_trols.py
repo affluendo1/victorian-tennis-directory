@@ -250,7 +250,7 @@ def _numeric(value: str) -> int | float:
     return int(number) if number.is_integer() else number
 
 
-def parse_results_page(html: str, section_code: str = "section") -> tuple[list[dict], str | None]:
+def parse_results_page(html: str, section_code: str = "section", *, preliminary=False) -> tuple[list[dict], str | None]:
     soup = BeautifulSoup(html, "html.parser")
     fixtures, current_date, current_round, current_stage, current_label, loaded = [], "", None, "regular", "", None
     playoff_round, semifinal_events, final_events = 14, 0, 0
@@ -266,6 +266,11 @@ def parse_results_page(html: str, section_code: str = "section") -> tuple[list[d
             normalized = re.sub(r"[‐‑‒–—]", "-", text).casefold()
             date_match = re.search(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{2,4})", text, re.I)
             stage_date = f"{int(date_match.group(1)):02d} {date_match.group(2)[:3].title()} {date_match.group(3)[-2:]}" if date_match else ""
+            if preliminary and re.search(r"\bprelim(?:inary)?\s*[- ]?\s*finals?\b", normalized):
+                playoff_round = max(playoff_round, current_round or 0) + 1
+                current_date, current_round, current_stage = stage_date, playoff_round, "preliminary_final"
+                current_label = "Preliminary final"
+                continue
             if re.search(r"\bgrand\s*[- ]?\s*final\b", normalized):
                 final_events += 1
                 playoff_round = max(playoff_round, current_round or 0)
@@ -597,10 +602,14 @@ def parse_calendar_breaks(html: str) -> list[dict]:
     return list({r["date"]: r for r in result}.values())
 
 
-def parse_calendar_events(html: str) -> list[dict]:
+def parse_calendar_events(html: str, *, preliminary=False) -> list[dict]:
     text = clean_text(BeautifulSoup(html, "html.parser").get_text(" ", strip=True))
+    pattern = "Semi Final|Grand Final|Spare"
+    if preliminary:
+        text = re.sub(r"\bprelim(?:inary)?\s+final\b", "Preliminary Final", text, flags=re.I)
+        pattern += "|Preliminary Final"
     return [{"date": date, "label": label + (" · if required" if label.casefold().startswith("spare") else " · if qualified")}
-            for label,date in re.findall(r"(Semi Final|Grand Final|Spare)(?:\s*\(if required\))?\s*-\s*(\d{1,2} [A-Za-z]{3} \d{2,4})", text, re.I)]
+            for label,date in re.findall(rf"({pattern})(?:\s*\(if required\))?\s*-\s*(\d{{1,2}} [A-Za-z]{{3}} \d{{2,4}})", text, re.I)]
 
 
 def observed_rules(section: dict) -> dict:

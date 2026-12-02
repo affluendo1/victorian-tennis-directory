@@ -69,3 +69,86 @@ const projectedModel=require('../web/models/standings');
 assert.deepEqual([...projectedModel.projectedQualifiers(finalDraw,14,projectedFinal,projectedTeams)],['A','B','C','D']);
 assert.equal(projectedModel.projectedQualifiers(finalDraw,13,projectedFinal,projectedTeams),null);
 assert.equal(projectedModel.projectedQualifiers(finalDraw,14,[],projectedTeams),null);
+
+const finalsRace = require('../web/models/finals-race');
+const wdtaRubberRules = {
+  teamPoints: 'sets plus match points', simulationTeamBonus: 2,
+  singlesSlots: 2, doublesSlots: 1, singlesBestOf: 3, doublesBestOf: 3,
+};
+assert.equal(finalsRace.pointsCap({ format: 'rubbers', meta: { competition_rules: wdtaRubberRules } }), 8);
+assert.equal(finalsRace.pointsCap({ format: 'rubbers', meta: { competition_rules: {
+  ...wdtaRubberRules, singlesSlots: 0, doublesSlots: 4,
+} } }), 10);
+const wdtaTie = finalsRace.tally([
+  { team: 'Home', points: 10, gamesFor: 30, gamesAgainst: 20 },
+  { team: 'Away', points: 12, gamesFor: 25, gamesAgainst: 20 },
+], 1, [{ id: 'test', home: 'Home', away: 'Away',
+  samples: [{ hp: 5, ap: 3, hg: 30, ag: 30, h: 0, a: 0, winner: 1 }],
+}], 10, null, () => 0);
+assert.equal(wdtaTie.teams[0].qualifies, 10, 'Use WDTA points and games percentage at the cutoff');
+assert.equal(wdtaTie.teams[1].qualifies, 0);
+
+const fs = require('node:fs'), vm = require('node:vm');
+const app = fs.readFileSync(require.resolve('../web/core/app.js'),'utf8');
+const layout = fs.readFileSync(require.resolve('../web/core/layout.js'),'utf8');
+const context = vm.createContext({
+  BRTAStandings:standings, fixtureIsBye:finalsRace.bye, usesBRTAJuniorRules:() => false,
+  esc:String, teamName:String, clubTeamButton:String, roundDate:value => value,
+  roundHeading:group => group.label || 'Round '+group.round, isPlayoff:r => r.stage !== 'regular',
+  matchCard:fixture => '<p>'+fixture.fixtureId+'</p>', byeCard:() => '',
+  $:selector => ({set innerHTML(value){ rendered[selector] = value; }})
+});
+const rendered = {};
+vm.runInContext(app.slice(app.indexOf('function knockoutMatchHTML('),app.indexOf('function renderStandings(')),context);
+vm.runInContext(app.slice(app.indexOf('function findMatch('),app.indexOf('function matchCard(')),context);
+vm.runInContext(app.slice(app.indexOf('function renderResults('),app.indexOf('function rubberCode(')),context);
+vm.runInContext(layout.slice(layout.indexOf('function standingsHeadHTML('),layout.indexOf('function renderStandings(')),context);
+
+for (const association of ['brta','wdta']) {
+  const draw = structuredClone(sample);
+  draw.meta.association = association;
+  draw.standings.push({team:'Outside', points:1});
+  draw.standings[0] = {...draw.standings[0], wins:3, draws:0, losses:0, gamesFor:18, gamesAgainst:6};
+  const view = () => { context.D = draw; return context.standingsView(draw); };
+  const qualified = view();
+  assert.equal((qualified.body.match(/finals-status finals-qualified/g) || []).length,4);
+  assert.match(qualified.body,/standing-out/);
+
+  const semifinalResults = group(5,'semi_final','1 Nov 26',[
+    {...tie('sf1','A','D','Completed',[7,3]), winner:'A'},
+    {...tie('sf2','C','B','Completed',[6,4]), winner:'C'}
+  ]);
+  const withSemis = {...structuredClone(draw),results:[...regular,semifinalResults]};
+  context.D = withSemis;
+  const advancing = context.standingsView(withSemis);
+  assert.equal((advancing.body.match(/finals-status finals-final"/g) || []).length,2);
+  assert.equal((advancing.body.match(/finals-status finals-semifinal"/g) || []).length,2);
+  assert.match(advancing.knockout,/Grand final/);
+
+  const completed = {...structuredClone(withSemis),results:[...withSemis.results, group(6,'grand_final','8 Nov 26',[
+    {...tie('gf','A','C','Completed',[8,2]),winner:'A'}
+  ])]};
+  context.D = completed;
+  const final = context.standingsView(completed);
+  assert.match(final.body,/finals-champion[^]*?finals-trophy[^]*?Champion/);
+  assert.match(final.body,/finals-finalist[^]*?Finalist/);
+  assert.match(final.knockout,/Ladder position<\/dt><dd>#1.*Ladder points<\/dt><dd>16.*3–0–0.*18–6/);
+  context.renderResults();
+  assert.equal(rendered['#resultKnockoutSummary'],final.knockout);
+}
+
+const washedFinal = {
+  meta:{association:'wdta'}, standings:rows, results:[
+    ...regular, group(6,'grand_final','8 Nov 26',[tie('washed','A','C','Wash Out')])
+  ], upcomingFixtures:[group(6,'grand_final','8 Nov 26',[tie('washed','A','C','Scheduled')])]
+};
+const washout = standings.prepare(washedFinal);
+assert.equal(washout.results.at(-1).fixtures[0].status,'Awaiting continuation');
+assert.equal(washout.upcomingFixtures[0].fixtures[0].status,'Awaiting continuation');
+assert(standings.pending(washout.results.at(-1).fixtures[0]));
+assert.equal(context.knockoutDraw(washout).champion,undefined);
+
+for (const [association, total] of [['wdta', 18], ['brta', 14], ['wdta', 9]]) {
+  const data = {meta:{association,regular_season_rounds:total},results:regular};
+  assert.equal(finalsRace.firstRaceRound(data),total-4);
+}

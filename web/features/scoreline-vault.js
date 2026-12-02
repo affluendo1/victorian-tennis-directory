@@ -21,7 +21,7 @@
   function loadRecords() {
     const id = window.VTDData?.currentId();
     if (!archives.has(id)) archives.set(id, Promise.all(['archive', 'current'].map(async scope => {
-      const response = await fetch('data/' + scope + '/scorelines.json?v=' + encodeURIComponent(associationData().globalSync.checkedAt || ''));
+      const response = await (window.VTDData?.fetch || fetch)('data/' + scope + '/scorelines.json?v=' + encodeURIComponent(associationData().globalSync.checkedAt || ''), {}, id);
       if (!response.ok) throw Error('The scoreline index could not be loaded.');
       return response.json();
     })).catch(error => { archives.delete(id); throw error; }));
@@ -40,6 +40,7 @@
 
   async function search() {
     const request = ++revision;
+    const source = window.VTDData?.currentProfile();
     const score = canonical(overlay.querySelector('input').value);
     const status = overlay.querySelector('[data-vault-status]');
     const output = overlay.querySelector('[data-vault-output]');
@@ -76,9 +77,11 @@
         if (!row) return '<p>Date unavailable</p>';
         const [, date, round, stage, home, away, fixtureId, season_label, competition_code, section_label, is_archive] = row;
         const path = BRTASiteRoutes.path({ season_label, competition_code, section_label, is_archive }, 'results', {
-          fixture: { round, stage, home, away, fixtureId }
+          fixture: { round, stage, home, away, fixtureId },
+          competitionRoutes: source && !source.bundled ? { [competition_code]: competition_code.toLowerCase() } : undefined
         });
-        return '<p><a href="' + esc(new URL(path, document.baseURI).href) + '">' + esc(home + ' v ' + away) +
+        const href = source && document.getElementById('vtdHome') ? '#' + source.id + '/' + path : path;
+        return '<p><a href="' + esc(new URL(href, document.baseURI).href) + '">' + esc(home + ' v ' + away) +
           '</a><small>' + esc(date + ' · ' + label(season_label, competition_code, section_label)) + '</small></p>';
       };
       status.textContent = indexes.reduce((sum, index) => sum + index.sections, 0) +

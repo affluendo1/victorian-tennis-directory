@@ -16,4 +16,22 @@ const labels=['Winter 2026','Summer 25/26','Winter 2025','Summer 24/25','Winter 
 const shortSummer={players:['Test Player'],sections:labels.map(seasonLabel=>({seasonLabel,competitionCode:'AP',sectionLabel:'1'})),entries:labels.map((_,i)=>[0,i,'Team']).reverse()};
 assert.deepEqual(S.find(shortSummer,'Test Player').map(r=>r.seasonLabel),labels);
 console.log('Short Summer labels sort chronologically in all-history search');
+
+const Career=require('../web/models/player-careers');
+const sections=['AA','UA','AP'].map((competitionCode,i)=>({
+  seasonKey:competitionCode+':2026',seasonLabel:'Spring 2026',competitionCode,
+  competitionLabel:competitionCode,sectionCode:competitionCode+'001',sectionLabel:'Section 1'
+}));
+const spellingIndex={players:['Test Nambiar','Test Nambier','Shared Name'],sections,entries:[
+  [0,0,'Club Aces','old'],[1,1,'Club Beasts','typo'],[0,2,'Other Club','old'],[2,0,'Club'],[2,1,'Other Club']
+]};
+const rebuilt=Career.applyTransferLinks(spellingIndex,{ids:{typo:'old'}});
+const people=Career.build(rebuilt,S,'brta',row=>row.team.startsWith('Club')?'Club':row.team);
+const [one]=people.find('Test Nambier');
+assert.equal(one.preferredName,'Test Nambiar');
+assert.deepEqual(one.clubs,['Club','Other Club']);
+assert.deepEqual(new Set(one.teams),new Set(['Club Aces','Club Beasts','Other Club']));
+assert.equal(one.rows.length,3);
+assert.equal(people.get('linked:typo').id,'linked:old');
+assert.deepEqual(people.conflicts().map(({name,ids})=>[name,ids.length]),[['Shared Name',2]]);
 /* BRTA Power Ratings 9.9g */

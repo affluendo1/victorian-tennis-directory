@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { gzipSync } = require('node:zlib');
 const routes = require('../web/models/site-routes');
 const standings = require('../web/models/standings');
 const fixtureRecords = require('../web/models/fixture-records');
@@ -16,8 +17,15 @@ async function testDataSources() {
     catalog:'data/published/example/catalog.json', archive_base:'data/published/example/archive/'
   };
   const section = {section_code:'UA009',section_label:'Grade A',competition_code:'TU',data_path:'data/published/example/sections/UA009.json'};
+  const packedPath = 'data/published/wdta/snapshot/sections/UA006.json';
+  const packedWDTA = {
+    id:'wdta', name:'WDTA', status:'published', grade_encoding:'gzip',
+    catalog:'data/published/wdta/snapshot/catalog.json',
+    archive_base:'data/published/wdta/snapshot/archive/',
+    packed_json:['archive/pair-search.json']
+  };
   const context = vm.createContext({
-    document:{baseURI:'https://vtd.example/'}, URL, Event,
+    document:{baseURI:'https://vtd.example/'}, URL, Event, Request, Response, DecompressionStream,
     DATA:{catalog:[{section_code:'UA009',section_label:'Sets 9'}]},
     window:{
       dispatchEvent(){},
@@ -25,11 +33,18 @@ async function testDataSources() {
         const url = String(input);
         urls.push(url);
         if (url.endsWith('associations.json')) return {ok:true,json:async()=>({
-          ...registry, associations:[...registry.associations,second]
+          ...registry, associations:[...registry.associations.filter(row=>row.id!=='wdta'),
+            second,packedWDTA,{id:'example-staged',status:'staging'}]
         })};
         if (url === 'https://vtd.example/'+second.catalog) return {ok:true,json:async()=>({
           association:second.id, catalog:[section]
         })};
+        if (url === 'https://vtd.example/'+packedPath+'.gz?v=1') {
+          return new Response(gzipSync(JSON.stringify({meta:{section_code:'UA006'}})));
+        }
+        if (url === 'https://vtd.example/'+packedWDTA.archive_base+'pair-search.json.gz?v=2') {
+          return new Response(gzipSync(JSON.stringify({pairs:[]})));
+        }
         return {ok:true};
       }
     }
@@ -50,10 +65,17 @@ async function testDataSources() {
   await data.fetch('data/archive/player-search.json',{},registry.default_association);
   assert.equal(urls.at(-1),(registry.associations[0].archive_base || 'data/archive/')+'player-search.json');
   assert.equal(data.currentId(),'example','Global search must not switch the open association');
-  await assert.rejects(data.fetch('data/archive/player-search.json',{},'wdta'),/unavailable/);
+  await assert.rejects(data.fetch('data/archive/player-search.json',{},'example-staged'),/unavailable/);
   await assert.rejects(data.fetch('data/archive/../current/catalog.json'),/Invalid/);
   await data.select(registry.default_association);
   assert.equal(data.data().catalog[0].section_label,'Sets 9');
+  const packed = await data.fetch(packedPath+'?v=1');
+  assert.equal((await packed.json()).meta.section_code,'UA006');
+  const pairs = await data.fetch('data/archive/pair-search.json?v=2',{},'wdta');
+  assert.deepEqual(await pairs.json(),{pairs:[]});
+  await data.fetch('data/archive/scorelines.json',{},'wdta');
+  assert.equal(urls.at(-1),'https://vtd.example/'+packedWDTA.archive_base+'scorelines.json');
+  assert.equal(data.currentId(),registry.default_association,'Cross-association grade reads stay scoped');
 }
 
 function testRoundAxisAndRoutes() {

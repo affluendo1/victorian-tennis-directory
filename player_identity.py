@@ -16,8 +16,11 @@ def normalized(value):
 
 def club_key(team):
     words = normalized(team).split()
-    suffixes = {'red', 'blue', 'white', 'green', 'gold', 'yellow', 'silver',
-                'orange', 'purple', 'black', 'navy', 'pink'}
+    suffixes = {'aqua', 'azure', 'beige', 'black', 'blue', 'brown', 'burgundy',
+                'charcoal', 'coral', 'cream', 'crimson', 'cyan', 'gold', 'golden',
+                'gray', 'grey', 'green', 'indigo', 'lime', 'magenta', 'maroon',
+                'navy', 'orange', 'pink', 'purple', 'red', 'scarlet', 'silver',
+                'tan', 'teal', 'turquoise', 'violet', 'white', 'yellow'}
     protected = 2 if words[:2] == ['black', 'rock'] else 1
     while len(words) > protected and (words[-1].isdigit() or words[-1] in suffixes):
         words.pop()
@@ -69,16 +72,50 @@ def appearances(payload):
     return appearance_evidence(payload)[0]
 
 
-def link(occurrences, aliases=None):
+def canonical_club(team, aliases):
+    key = club_key(team)
+    return aliases.get(key, key)
+
+
+def incompatible(a, b, occurrences, sections, aliases):
+    """Hard conflicts apply to every proposed merge, including spelling links."""
+    _, home, left = occurrences[a]
+    _, away, right = occurrences[b]
+    if not left or not right:
+        return False
+    if left & right:
+        return True
+    if not sections:
+        return False
+    x, y = sections[a], sections[b]
+    same_draw = (x['competitionCode'], x['seasonKey']) == (y['competitionCode'], y['seasonKey'])
+    return (same_draw and canonical_club(home, aliases) != canonical_club(away, aliases)
+            and max(min(left), min(right)) <= min(max(left), max(right)))
+
+
+def grade_distance(a, b, *, brta_open_formats=False):
+    labels = [row['sectionLabel'].casefold() for row in (a, b)]
+    categories = ('green', 'girl', 'women', 'mixed', 'rubber', 'junior')
+    if brta_open_formats and a['competitionCode'] == b['competitionCode'] == 'UA':
+        categories = tuple(category for category in categories if category != 'rubber')
+    if any((category in labels[0]) != (category in labels[1]) for category in categories):
+        return None
+    grades = [re.search(r'\b\d{1,2}\b', label) for label in labels]
+    return abs(int(grades[0][0]) - int(grades[1][0])) if all(grades) else None
+
+
+def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, sections=None):
     """Merge compatible histories, leaving equally plausible conflicts unresolved.
 
     Optional reviewed aliases map (normalized name, club key) to a common
     identity key for known spelling changes and club transfers.
     """
     aliases = aliases or {}
+    club_aliases = club_aliases or {}
     by_name = defaultdict(list)
     for index, (name, team, days) in enumerate(occurrences):
         name, club = normalized(name), club_key(team)
+        club = club_aliases.get(club, club)
         if len(name.split()) >= 2 and club and days:
             key = (name, club)
             by_name[aliases.get(key, key)].append(index)
@@ -93,7 +130,13 @@ def link(occurrences, aliases=None):
                     continue
                 gap = max((min(dates[i]) - max(dates[j])).days,
                           (min(dates[j]) - max(dates[i])).days, 0)
-                if gap <= 550:
+                distance = grade_distance(sections[i], sections[j]) if sections else None
+                shared = len(contacts[i] & contacts[j]) if contacts is not None else 0
+                continuity = (distance is not None and distance <= (8 if shared else 6) and
+                              sections[i]['competitionCode'] == sections[j]['competitionCode']
+                              and min(len(dates[i]), len(dates[j])) >= 2)
+                shared_contacts = shared >= 2
+                if gap <= 550 or (gap <= 730 and (continuity or shared_contacts)):
                     edges.append((gap, i, j))
         owner = {i: i for i in indexes}
         for _, batch in groupby(sorted(edges), key=lambda edge: edge[0]):
@@ -116,7 +159,8 @@ def link(occurrences, aliases=None):
                     if i in blocked or j in blocked:
                         continue
                     a, b = owner[i], owner[j]
-                    if a == b or dates[a] & dates[b]:
+                    if a == b or any(incompatible(x, y, occurrences, sections, club_aliases)
+                                     for x in members[a] for y in members[b]):
                         continue
                     dates[a].update(dates.pop(b))
                     for entry in members[b]:
@@ -127,7 +171,82 @@ def link(occurrences, aliases=None):
 # BRTA Power Ratings 9.9g
 
 
-def transfer_links(occurrences, sections, peers, identities, club_aliases=None):
+def spelling_links(occurrences, peers, identities, club_aliases, sections=None):
+    """Find mutually unambiguous one-edit names with corroborating scorecards."""
+    def one_edit(left, right):
+        if left == right or abs(len(left) - len(right)) > 1:
+            return False
+        if len(left) == len(right):
+            differences = [i for i, (a, b) in enumerate(zip(left, right)) if a != b]
+            return len(differences) == 1 or (
+                len(differences) == 2 and differences[1] == differences[0] + 1
+                and left[differences[0]] == right[differences[1]]
+                and left[differences[1]] == right[differences[0]])
+        shorter, longer = sorted((left, right), key=len)
+        return any(longer[:i] + longer[i + 1:] == shorter for i in range(len(longer)))
+
+    clusters = defaultdict(list)
+    candidates = defaultdict(list)
+    for i, (name, team, days) in enumerate(occurrences):
+        if not days:
+            continue
+        identity = identities[i] or i
+        clusters[identity].append(i)
+        words = normalized(name).split()
+        club = club_key(team)
+        if not club or len(words) < 2:
+            continue
+        club = club_aliases.get(club, club)
+        for j, word in enumerate(words):
+            if len(word) < 4 or not word.isalpha():
+                continue
+            fixed = tuple(words[:j] + words[j + 1:])
+            signatures = {word, *(word[:k] + word[k + 1:] for k in range(len(word)))}
+            for signature in signatures:
+                candidates[club, j, fixed, signature].append((identity, i, word))
+
+    links = defaultdict(set)
+    corroboration = defaultdict(set)
+    for matches in candidates.values():
+        for j, (left, a, name) in enumerate(matches):
+            for right, b, alternative in matches[:j]:
+                if left == right or not one_edit(name, alternative):
+                    continue
+                ad, bd = occurrences[a][2], occurrences[b][2]
+                gap = max((min(ad) - max(bd)).days, (min(bd) - max(ad)).days, 0)
+                if gap > 180:
+                    continue
+                if min(len(ad), len(bd)) >= 2 and len(peers[a] & peers[b]) >= 2:
+                    links[left].add(right)
+                    links[right].add(left)
+                if sections:
+                    x, y = sections[a], sections[b]
+                    distance = grade_distance(x, y)
+                    if (gap <= 28 and x['seasonLabel'] == y['seasonLabel']
+                        and x['competitionCode'] != y['competitionCode']
+                        and distance is not None and distance <= 8):
+                        corroboration[frozenset((left, right))].add(x['seasonLabel'])
+    for pair, seasons in corroboration.items():
+        if len(seasons) >= 2:
+            left, right = pair
+            links[left].add(right)
+            links[right].add(left)
+    for left, options in links.items():
+        for right in tuple(options):
+            if any(incompatible(a, b, occurrences, sections, club_aliases)
+                   for a in clusters[left] for b in clusters[right]):
+                options.remove(right)
+    pairs = set()
+    for left, options in links.items():
+        if len(options) != 1:
+            continue
+        right, = options
+        if links[right] == {left}:
+            pairs.add(tuple(sorted(clusters[left] + clusters[right])))
+    return [list(pair) for pair in sorted(pairs)]
+
+
+def transfer_links(occurrences, sections, peers, identities, club_aliases=None, *, association=None):
     """Link exact-name club transfers when dated scorecards corroborate them.
 
     A transfer needs separate playing windows, a comparable division in the
@@ -141,6 +260,10 @@ def transfer_links(occurrences, sections, peers, identities, club_aliases=None):
         if days and team and len(key.split()) >= 2:
             buckets[key].append(i)
 
+    def club(index):
+        key = club_key(occurrences[index][1])
+        return club_aliases.get(key, key)
+
     def evidence(a, b):
         ad, bd = occurrences[a][2], occurrences[b][2]
         if min(ad) > min(bd):
@@ -149,20 +272,41 @@ def transfer_links(occurrences, sections, peers, identities, club_aliases=None):
         if not 1 <= gap <= 300 or min(len(ad), len(bd)) < 3:
             return None
         left, right = sections[a], sections[b]
-        if left['competitionCode'] != right['competitionCode'] or left['seasonKey'] == right['seasonKey']:
+        if left['seasonKey'] == right['seasonKey']:
             return None
-        labels = [row['sectionLabel'].casefold() for row in (left,right)]
-        for variant in ('green', 'girl', 'women', 'mixed', 'rubber'):
-            if (variant in labels[0]) != (variant in labels[1]):
-                return None
-        grades = [re.search(r'\b\d{1,2}\b', label) for label in labels]
-        if not all(grades):
-            return None
-        distance = abs(int(grades[0][0]) - int(grades[1][0]))
+        distance = grade_distance(left, right, brta_open_formats=association == 'brta')
         shared = len(peers[a] & peers[b])
-        if distance > 4 or shared < 2:
+        same_competition = left['competitionCode'] == right['competitionCode']
+        if shared < (2 if same_competition else 4):
+            return None
+        if distance is None or distance > (4 if same_competition else 6):
             return None
         return min(5,shared)*4 + min(8,len(ad),len(bd))*.5 - distance - gap/100
+
+    def adjacent_season_evidence(left, right):
+        if association != 'brta':
+            return None
+        # Use the whole close portion of each career. Emergency appearances
+        # and the same opponent in another nearby draw can corroborate a move.
+        for code in {sections[i]['competitionCode'] for i in left} & {sections[i]['competitionCode'] for i in right}:
+            a = [i for i in left if sections[i]['competitionCode'] == code]
+            b = [i for i in right if sections[i]['competitionCode'] == code]
+            ad = set().union(*(occurrences[i][2] for i in a))
+            bd = set().union(*(occurrences[i][2] for i in b))
+            if min(ad) > min(bd):
+                a, b, ad, bd = b, a, bd, ad
+            gap = (min(bd) - max(ad)).days
+            if not 1 <= gap <= 120 or min(len(ad), len(bd)) < 3:
+                continue
+            a = [i for i in a if (min(bd) - max(occurrences[i][2])).days <= 365]
+            b = [i for i in b if (min(occurrences[i][2]) - max(ad)).days <= 365]
+            if not (set().union(*(peers[i] for i in a)) & set().union(*(peers[i] for i in b))):
+                continue
+            distances = [distance for i in a for j in b if club(i) != club(j)
+                         and (distance := grade_distance(sections[i], sections[j], brta_open_formats=True)) is not None]
+            if distances and min(distances) <= 4:
+                return 6 - min(distances) / 2 - gap / 120
+        return None
 
     linked = []
     for indexes in buckets.values():
@@ -170,20 +314,23 @@ def transfer_links(occurrences, sections, peers, identities, club_aliases=None):
         for i in indexes:
             clusters[identities[i] or ('appearance',i)].append(i)
         records = list(clusters.values())
-        days = [set().union(*(occurrences[i][2] for i in row)) for row in records]
         edges = defaultdict(list)
         for i, cluster in enumerate(records):
             for j in range(i):
-                if days[i] & days[j]:
+                # A proposed transfer must not join histories that overlap in
+                # the same competition season at two genuinely different clubs.
+                if any(incompatible(a, b, occurrences, sections, club_aliases)
+                       for a in cluster for b in records[j]):
                     continue
                 scores = []
                 for a in cluster:
                     for b in records[j]:
-                        left, right = [club_key(occurrences[k][1]) for k in (a,b)]
-                        if club_aliases.get(left,left) == club_aliases.get(right,right):
+                        if club(a) == club(b):
                             continue
                         if (score := evidence(a,b)) is not None:
                             scores.append(score)
+                if not scores and (score := adjacent_season_evidence(cluster, records[j])) is not None:
+                    scores.append(score)
                 if scores:
                     strength = max(scores)
                     edges[i].append((strength,j))

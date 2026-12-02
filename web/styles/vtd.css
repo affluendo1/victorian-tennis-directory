@@ -49,7 +49,7 @@ html:is([data-theme="dark"],[data-theme="black-plus"],[data-theme="neon-plus"]) 
 }
 .vtd-current-association:is(:hover,:focus-visible) .vtd-association-chevron { background:var(--primary); border-color:var(--primary); color:var(--primary-ink); }
 #competitionOptions [data-choice-value="LOCAL"] { margin-top:6px; border-top:1px solid var(--border-color); border-radius:0; font-weight:760; color:var(--primary); }
-.vtd-section-unavailable #vtdWorkspace .page { display:none }
+.vtd-section-unavailable #vtdWorkspace .page:not(#page-teams.active) { display:none }
 .export853-more { border-top:1px solid var(--border-color); margin-top:12px; padding-top:12px }
 .export853-more summary { cursor:pointer; font-weight:700 }
 .export853-more .export853-choices { margin-top:10px }
@@ -148,6 +148,7 @@ a.vtd-association-lead:hover strong { text-decoration:underline; text-underline-
   display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:14px; align-items:start;
 }
 .brta-overview-column { display:grid; gap:14px; min-width:0; }
+.brta-music-details .table-wrap { overflow-x:auto; }
 .brta-info { grid-column:1/-1; }
 .brta-info .brta-disclosures { display:block; }
 .brta-row-list,.brta-detail-links { list-style:none; padding:0; margin:0; }

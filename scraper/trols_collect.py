@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import re
+from threading import local
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urljoin, urlparse
 
@@ -126,7 +127,7 @@ def parse_scorecard(html):
     for row in nested[1].select('tr'):
         cells = row.find_all(['td', 'th'], recursive=False)
         values = [text(c) for c in cells]
-        if row.select_one('.separate'):
+        if any('separate' in cell.get('class', []) for cell in cells):
             totals.append(values);continue
         if len(cells) != 3:
             if any(values):other.append(values)
@@ -221,21 +222,27 @@ class Store:
 
 class Collector:
     def __init__(self, association, root, *, refresh=False, history='all', limit_sections=None,
-                 limit_matches=None, limit_clubs=None, limit_seasons=None, limit_competitions=None, client=None):
+                 limit_matches=None, limit_clubs=None, limit_seasons=None, limit_competitions=None,
+                 section_codes=None, card_workers=1, competition_codes=None, season_ids=None, client=None):
         self.client=client or SourceClient(association)
         self.profile=self.client.association
         self.store=Store(root,self.profile,refresh=refresh)
         self.history=history
+        self.card_workers=card_workers
+        self.section_codes=frozenset(section_codes or [])
+        self.competition_codes=frozenset(competition_codes or [])
+        self.season_ids=frozenset(season_ids or [])
         self.limits={'sections':limit_sections,'matches':limit_matches,'clubs':limit_clubs,'seasons':limit_seasons,'competitions':limit_competitions}
         self.report={'schema_version':SCHEMA_VERSION,'association':association,'base_url':self.profile.base_url,
                      'legacy_directory':not self.profile.active,
-                     'scope':{'history':history,'limits':self.limits},'competitions':[],
+                     'scope':{'history':history,'limits':self.limits,'section_codes':sorted(self.section_codes),
+                              'competition_codes':sorted(self.competition_codes),'season_ids':sorted(self.season_ids)},'competitions':[],
                      'seasons':[],'sections':[],'clubs':[],'special_standings':[],'errors':[],'warnings':[]}
 
     def read(self,page,**kwargs):return self.store.read(self.client,page,**kwargs)
 
     def checkpoint(self, *, finished=False):
-        self.report.update({'finished':finished,'complete':finished and not self.report['errors'] and not any(v is not None for v in self.limits.values()),
+        self.report.update({'finished':finished,'complete':finished and not self.report['errors'] and not self.section_codes and not self.competition_codes and not self.season_ids and not any(v is not None for v in self.limits.values()),
                             'updated_at_utc':datetime.now(timezone.utc).isoformat(),
                             'requests_fetched':self.store.fetched,'requests_cached':self.store.cached})
         write_json(self.store.root/'manifest.json',self.report)
@@ -254,17 +261,44 @@ class Collector:
         all_ids=list(dict.fromkeys(filter(None,(match_reference(a) for a in BeautifulSoup(html,'html.parser').select('[onclick], a[href]')))))
         if set(all_ids) != set(match_ids):
             raise RuntimeError('Result table layout did not account for all published match links')
-        cards=[]
-        for match in match_ids[:self.limits['matches']]:
+        selected_ids = match_ids[:self.limits['matches']]
+        worker_state = local()
+        clients = []
+
+        def fetch_card(match):
+            client = self.client
+            if self.card_workers > 1:
+                if not hasattr(worker_state, 'client'):
+                    worker_state.client = SourceClient(self.profile.key)
+                    clients.append(worker_state.client)
+                client = worker_state.client
             try:
-                card,card_raw=self.read('match_popup.php',params={'matchid':match,'seasonid':sid,'daytime':comp['value'],'section':code},
-                                        context={'competition':comp['value'],'season':sid,'section':code})
-                parsed=parse_scorecard(card)
-                path=self.store.entity('match',match,sid,{'raw_path':card_raw,'data':parsed},competition=comp['value'])
-                cards.append({'native_id':match,'path':path,'normalised':parsed['normalised']})
-                if not parsed['normalised']:
-                    self.report['warnings'].append({'scope':f'{sid}/{code}/{match}','message':'New card layout retained losslessly as tables and HTML'})
-            except Exception as error:self.failure(f'{sid}/{code}/{match}',error)
+                card, card_raw = self.store.read(client, 'match_popup.php',
+                    params={'matchid':match,'seasonid':sid,'daytime':comp['value'],'section':code},
+                    context={'competition':comp['value'],'season':sid,'section':code})
+                return match, card_raw, parse_scorecard(card), None
+            except Exception as error:
+                return match, None, None, error
+
+        if self.card_workers > 1:
+            try:
+                with ThreadPoolExecutor(max_workers=self.card_workers) as pool:
+                    responses = list(pool.map(fetch_card, selected_ids))
+            finally:
+                for client in clients:
+                    client.close()
+        else:
+            responses = map(fetch_card, selected_ids)
+
+        cards = []
+        for match, card_raw, parsed, error in responses:
+            if error:
+                self.failure(f'{sid}/{code}/{match}',error)
+                continue
+            path = self.store.entity('match',match,sid,{'raw_path':card_raw,'data':parsed},competition=comp['value'])
+            cards.append({'native_id':match,'path':path,'normalised':parsed['normalised']})
+            if not parsed['normalised']:
+                self.report['warnings'].append({'scope':f'{sid}/{code}/{match}','message':'New card layout retained losslessly as tables and HTML'})
         ladder,ladder_raw=self.read('p_ladders.php',params={'style':'','daytime':comp['value'],'season':sid,'section':code})
         draws=[]
         historical=season['label'].casefold() not in {'current','current season'}
@@ -350,7 +384,14 @@ class Collector:
             competitions=options(html,'daytime')
             if not competitions:raise RuntimeError('No competition selector values published')
             self.report['competition_options']=competitions
+            if self.competition_codes:
+                unknown=self.competition_codes-{row['value'] for row in competitions}
+                if unknown:
+                    raise RuntimeError('Unknown source competitions: '+', '.join(sorted(unknown)))
+                competitions=[row for row in competitions if row['value'] in self.competition_codes]
             for comp in competitions[:self.limits['competitions']]:
+                if self.section_codes and not any(code.startswith(comp['value']) for code in self.section_codes):
+                    continue
                 comp={**comp,'current_label':current_labels.get(comp['value'])}
                 self.report['competitions'].append(comp)
                 try:
@@ -363,6 +404,8 @@ class Collector:
                         if not seasons:raise RuntimeError('Current season cannot be identified explicitly')
                     if self.history=='past':
                         seasons=[s for s in seasons if s['label'].casefold() not in {'current','current season'}]
+                    if self.season_ids:
+                        seasons=[s for s in seasons if s['value'] in self.season_ids]
                     for season in seasons[:self.limits['seasons']]:
                         try:
                             html,_=self.read('p_results.php',controls={**form,'season':season['value']})
@@ -372,11 +415,18 @@ class Collector:
                                 raise RuntimeError('Section selector missing without an explicit empty-season notice')
                             if not sections:
                                 self.report['warnings'].append({'scope':season['value'],'message':'Season exposes no sections; selector response retained'})
-                            for section in sections[:self.limits['sections']]:
+                            for section in [item for item in sections if not self.section_codes or item['value'] in self.section_codes][:self.limits['sections']]:
                                 try:self.section(comp,season,section)
                                 except Exception as error:self.failure(season['value']+'/'+section['value'],error)
                         except Exception as error:self.failure(season['value'],error)
                 except Exception as error:self.failure(comp['value'],error)
+            found_seasons = {row['value'] for row in self.report['seasons']}
+            for season_id in sorted(self.season_ids-found_seasons):
+                self.failure(season_id,'Requested season was not collected')
+            if self.section_codes:
+                found = {entry['id'].rsplit(':',1)[-1] for entry in self.report['sections']}
+                for code in sorted(self.section_codes-found):
+                    self.failure(code,'Requested section was not collected')
             try:self.clubs()
             except Exception as error:self.failure('clubs',error)
             try:self.special_standings()
@@ -390,9 +440,14 @@ class Collector:
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--associations',nargs='+',choices=['all',*ASSOCIATIONS],default=['all'])
+    parser.add_argument('--competition-codes',nargs='+',help='Collect only the selected native competition codes')
+    parser.add_argument('--section-codes', nargs='+', help='Collect only these native grade codes')
+    parser.add_argument('--season-ids', nargs='+', help='Collect only these native season IDs')
     parser.add_argument('--history',choices=['all','current','past'],default='all')
     parser.add_argument('--out',type=Path,default=Path('data/trols'))
     parser.add_argument('--workers',type=int,default=2,help='Concurrent associations (1–4); one request at a time per association')
+    parser.add_argument('--card-workers',type=int,choices=range(1,5),default=1,
+                        help='Concurrent public scorecard requests per association (1–4)')
     parser.add_argument('--refresh',action='store_true',help='Re-fetch cached pages for a new snapshot')
     for noun in ('sections','matches','clubs','seasons','competitions'):
         parser.add_argument('--limit-'+noun,type=int,help='Explicit validation subset; manifest is never marked complete')
@@ -406,7 +461,8 @@ def main():
             parser.error('Collector output must be separate from published association data')
     keys=list(ASSOCIATIONS) if 'all' in args.associations else list(dict.fromkeys(args.associations))
     def collect(key):
-        result=Collector(key,args.out,refresh=args.refresh,history=args.history,
+        result=Collector(key,args.out,refresh=args.refresh,history=args.history,section_codes=args.section_codes,
+                         card_workers=args.card_workers,competition_codes=args.competition_codes,season_ids=args.season_ids,
                          limit_sections=args.limit_sections,limit_matches=args.limit_matches,limit_clubs=args.limit_clubs,
                          limit_seasons=args.limit_seasons,limit_competitions=args.limit_competitions).run()
         print(json.dumps({'association':key,'sections':len(result['sections']),'clubs':len(result['clubs']),

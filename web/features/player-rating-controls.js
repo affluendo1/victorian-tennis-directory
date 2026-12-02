@@ -54,6 +54,11 @@ window.BRTARatingControls = {
       '<article data-rating-snapshot-help><h3>Rewind a round</h3><p>Use Rating snapshot to view the ladder after a published round. Tap a name to explore the matches and graphs behind the rating in Player Lab.</p></article></div>' +
       '<p class="career-footnote">Power is calculated separately for each section. To follow a player across sections, use Players.</p>';
     page.querySelector('.ratings-toolbar').after(description);
+    const uncertainty=document.createElement('p');
+    uncertainty.className='career-footnote';
+    uncertainty.textContent='Power compares players within this grade. Players with similar values and overlapping uncertainty can reasonably swap places as more results come in.';
+    uncertainty.hidden=true;
+    searchRow.before(uncertainty);
     const snapshotHelp = description.querySelector('[data-rating-snapshot-help]');
 
     toggle.onclick = () => {
@@ -92,6 +97,10 @@ window.BRTARatingControls = {
     let lastKey;
     return {
       sync() {
+        const term=drawTerm().toLowerCase(), searchName='Search '+term+' ratings';
+        searchLabel.firstElementChild.textContent=searchName;
+        search.setAttribute('aria-label',searchName);
+        uncertainty.hidden=term!=='grade'||ratingScope!=='section';
         toggle.disabled = pairs.disabled && individual.disabled;
         toggle.classList.toggle('active', ratingView === 'pairs' || ratingView === 'doublesPlayers');
         if (toggle.disabled && !choices.hidden) {

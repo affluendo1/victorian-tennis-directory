@@ -76,7 +76,7 @@
     }).catch(() => { analyticsRequests.delete(key); return null; }));
     return analyticsRequests.get(key);
   }
-  let rosterSource, rosterTeams = [], rosterView = 'singles';
+  let rosterSource, rosterAbbreviated, rosterTeams = [], rosterView = 'singles';
   const orderedTeams = new Set();
   const rosterTones = ['top', 'strong', 'neutral', 'developing', 'low'];
   const rosterLabels = ['Top', 'Strong', 'Mid-range', 'Developing', 'Lower'];
@@ -85,7 +85,10 @@
     return '<abbr class="emergency-marker" title="' + title + '" aria-label="' + title + '">E</abbr>';
   }
   function drawRosters(force = false) {
-    if (!D || (!force && rosterSource === D)) return;
+    if (!D) return;
+    const abbreviate = D.meta.association === 'wdta' && abbreviateWDTATeams();
+    if (!force && rosterSource === D && rosterAbbreviated === abbreviate) return;
+    rosterAbbreviated = abbreviate;
     if (rosterSource !== D) {
       if (rosterSource?.meta.association !== D.meta.association || rosterSource?.meta.section_code !== D.meta.section_code) orderedTeams.clear();
       rosterTeams = BRTATeamLab.teamNames(D).map(team => BRTATeamLab.build(D, team));
@@ -100,7 +103,7 @@
     const modes = ['singles', 'overall'].map(view => '<button type="button" data-roster-view="' + view +
       '" aria-pressed="' + (view === rosterView) + '"' + (!available.includes(view) ? ' disabled' : '') + '>' +
       (view === 'singles' ? 'Singles' : 'Overall') + '</button>').join('');
-    rosters.innerHTML = '<div class="players-roster-title"><div><h2>Section lineups</h2><p>' +
+    rosters.innerHTML = '<div class="players-roster-title"><div><h2>'+esc(drawTerm())+' lineups</h2><p>' +
       esc(D.meta.section_label) + ' · ' + plural(rosterTeams.length, 'team') + '</p></div><div class="players-switch" role="group" aria-label="Lineup Power and colours">' +
       modes + '</div></div><ul class="players-roster-key" aria-label="Section rating colours">' + rosterTones.map((tone, i) =>
         '<li class="roster-tone-' + tone + '">' + rosterLabels[i] + '</li>').join('') + '</ul><div class="players-roster-grid">' + rosterTeams.map((team, i) => {
@@ -171,9 +174,6 @@
   const distinct = (rows, key) => new Set(rows.map(key)).size;
   const plural = (n, noun) => n + ' ' + noun + (n === 1 ? '' : noun.endsWith('match') ? 'es' : 's');
   const careerIndexes = new Map();
-  let reviewedLinks;
-  const reviewedHistory = () => reviewedLinks ||= fetch('web/models/player-identity-aliases.json?v=music')
-    .then(response => response.ok ? response.json() : {}).catch(() => { reviewedLinks = null; return {}; });
   async function careers(id=window.VTDData?.currentId()) {
     if (!careerIndexes.has(id)) careerIndexes.set(id,(async () => {
       if (id === window.VTDData?.currentId() && playerSearchIndex) return playerSearchIndex;
@@ -186,11 +186,13 @@
       if (id === window.VTDData?.currentId()) playerSearchIndex = index;
       return index;
     })().then(async index => {
-      const transfers = await (window.VTDData?.fetch || fetch)('data/archive/player-links.json',{},id)
-        .then(response => response.ok ? response.json() : {}).catch(() => ({}));
+      const [transfers, resolveClub] = await Promise.all([
+        (window.VTDData?.fetch || fetch)('data/archive/player-links.json',{},id)
+          .then(response => response.ok ? response.json() : {}).catch(() => ({})),
+        window.BRTAClubs?.careerClubName?.(id).catch(() => null)
+      ]);
       index = BRTACareers.applyTransferLinks(index,transfers);
-      if (id === 'brta') index = BRTACareers.applyReviewedLinks(index, await reviewedHistory());
-      return BRTACareers.build(index,BRTAPlayerSearch,id);
+      return BRTACareers.build(index,BRTAPlayerSearch,id,resolveClub || (row => clubBaseName(row.team)));
     }).catch(error => {
       careerIndexes.delete(id);
       throw error;
@@ -289,7 +291,7 @@
       found.innerHTML = '<div class="table-wrap career-search-table" role="region" tabindex="0" aria-label="Player search results"><table><thead><tr><th>Player</th><th>Teams</th><th>First recorded</th><th>Seasons</th><th>Appearances</th><th>Competitions</th><th>Follow</th></tr></thead><tbody></tbody></table></div><button type="button" class="button secondary" data-career-more>Show more</button>';
     }
     const rows = searchResults.slice(0, visible).map((person, i) => '<tr><th scope="row"><button type="button" class="person" data-career-result="' +
-      i + '">' + esc(publicPlayerName(person.match.player)) + '</button></th><td>' + esc([...new Set(person.teams.map(clubBaseName).filter(Boolean))].join(' · ') || '—') +
+      i + '">' + esc(publicPlayerName(person.preferredName || person.match.player)) + '</button></th><td>' + esc((person.clubs || person.teams).join(' · ') || '—') +
       '</td><td>' + esc(person.seasons.at(-1) || '—') + '</td><td>' + person.seasons.length +
       '</td><td>' + person.rows.length + '</td><td>' + esc(person.custom ? 'Custom Competition' :
         [...new Set(person.rows.map(comp))].join(' · ')) + '</td><td>' + (person.custom ? '—' : following.star(person)) + '</td></tr>');
@@ -321,13 +323,76 @@
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     eightRaise(overlay);
-    sheet.setAttribute('aria-label', publicPlayerName(origin.player));
+    const name = person.preferredName || origin.player;
+    sheet.setAttribute('aria-label', publicPlayerName(name));
     scopes.hidden = false;
-    lab = {person, name: origin.player, season: origin.seasonLabel, sectionReady: false, origin, careerOnly};
+    lab = {person, name, season: origin.seasonLabel, sectionReady: false, origin, careerOnly};
     labVersion++;
     chooseScope('career');
     sheet.scrollTop = 0;
     career.querySelector('h2')?.focus({preventScroll: true});
+  }
+  function openIdentityReview({name,ids,directory,association}) {
+    const people = ids.map(id => directory.get(id)).filter(Boolean);
+    const html = people.map((person,i) =>
+      '<section class="career-identity-profile"><h3>Profile ' + (i + 1) + ' · ' + esc(person.clubs.join(' · ') || 'Club unavailable') +
+      '</h3><button type="button" class="button secondary" data-identity-career="' + i + '">Open career</button>' +
+      '<div class="table-wrap" role="region" tabindex="0" aria-label="Profile ' + (i + 1) + ' appearances"><table><thead><tr>' +
+      '<th>Season</th><th>Competition</th><th>Section</th><th>Team</th><th>Published name</th></tr></thead><tbody>' +
+      person.rows.map(row => '<tr><td>' + esc(row.seasonLabel) + '</td><td>' + esc(comp(row)) + '</td><td>' +
+        esc(row.sectionLabel) + '</td><td>' + esc(row.team || '—') + '</td><td>' + esc(row.player) + '</td></tr>').join('') +
+      '</tbody></table></div></section>').join('');
+    const review = BRTAOverlays.openSheet(name + ' · ' + association,html,{keepOpen:true});
+    review.addEventListener('click', event => {
+      const button = event.target.closest('[data-identity-career]');
+      if (button) openCareer(people[Number(button.dataset.identityCareer)]);
+    });
+  }
+  async function reviewConflicts() {
+    const sheet = BRTAOverlays.openSheet('Player identity conflicts',
+      '<p role="status" data-identity-status>Loading published player histories…</p>' +
+      '<label hidden data-identity-filter-label>Filter names <input type="search" data-identity-filter></label>' +
+      '<div class="table-wrap" hidden data-identity-table role="region" tabindex="0" aria-label="Names shared by multiple career profiles">' +
+      '<table><thead><tr><th>Player</th><th>Association</th><th>Profiles</th></tr></thead><tbody></tbody></table></div>' +
+      '<button type="button" class="button secondary" data-identity-more hidden>Show more</button>',{keepOpen:true});
+    const state = sheet.querySelector('[data-identity-status]');
+    const sources = await VTDData.published().catch(() => []);
+    const tasks = await Promise.allSettled(sources.map(async source => {
+      const directory = await careers(source.id);
+      const association = source.abbreviation || source.id.toUpperCase();
+      return directory.conflicts().map(group => ({...group,directory,association}));
+    }));
+    if (!sheet.isConnected) return;
+    const loaded = tasks.filter(task => task.status === 'fulfilled');
+    if (!loaded.length) {
+      state.textContent = 'Player histories could not be loaded.';
+      return;
+    }
+    const suffix = loaded.length < sources.length ? ' Some associations could not be checked.' : '';
+    const groups = loaded.flatMap(task => task.value).sort((a,b) =>
+      a.name.localeCompare(b.name) || a.association.localeCompare(b.association));
+    const input = sheet.querySelector('[data-identity-filter]');
+    const table = sheet.querySelector('[data-identity-table]');
+    const more = sheet.querySelector('[data-identity-more]');
+    let limit = 30, filtered = groups;
+    function draw() {
+      const value = BRTAPlayerSearch.normalise(input.value);
+      filtered = groups.filter(group => BRTAPlayerSearch.normalise(group.name).includes(value));
+      state.textContent = plural(filtered.length, 'name') + ' with multiple career profiles.' + suffix;
+      table.hidden = !filtered.length;
+      more.hidden = filtered.length <= limit;
+      table.querySelector('tbody').innerHTML = filtered.slice(0,limit).map((group,i) =>
+        '<tr><th scope="row"><button type="button" class="person" data-identity-group="' + i + '">' +
+        esc(group.name) + '</button></th><td>' + esc(group.association) + '</td><td>' + group.ids.length + '</td></tr>').join('');
+    }
+    sheet.querySelector('[data-identity-filter-label]').hidden = false;
+    input.addEventListener('input', () => { limit = 30; draw(); });
+    more.addEventListener('click', () => { limit += 30; draw(); });
+    table.addEventListener('click', event => {
+      const button = event.target.closest('[data-identity-group]');
+      if (button) openIdentityReview(filtered[Number(button.dataset.identityGroup)]);
+    });
+    draw();
   }
   function syncScopes() {
     scopes.querySelector('[data-lab-scope="section"]').hidden = !!lab?.careerOnly;
@@ -422,6 +487,7 @@
   });
   async function drawLab(version, task) {
     const {person, name, scope} = lab;
+    const term = window.VTDData?.currentProfile(lab.origin?.association)?.section_term || drawTerm();
     const label = scope === 'career' ? 'Career history' : 'Season record';
     if (!person) {
       career.innerHTML = '<p class="players-eyebrow">' + label + '</p><h2 tabindex="-1">' + esc(publicPlayerName(name)) + '</h2><p>This section appearance has no clear match in the published history index. You can still view its ratings and matches in Section.</p>';
@@ -432,7 +498,7 @@
     const season = currentLabels.includes(lab.season) ? lab.season : currentLabels[0];
     const rows = scope === 'career' ? person.rows : current.filter(row => row.seasonLabel === season);
     lab.displayRows = rows;
-    const clubs = distinct(rows.filter(row => row.team), row => clubBaseName(row.team));
+    const clubs = distinct(rows.filter(row => row.team), row => row.club || clubBaseName(row.team));
     career.innerHTML = '<header class="career-head"><div><p class="players-eyebrow">' + label + '</p><h2 tabindex="-1">' +
       esc(publicPlayerName(name)) + following.star(person) + '</h2></div>' +
       (scope === 'career' ? '<div class="career-export"><button class="button secondary" type="button" data-career-export' +
@@ -441,7 +507,7 @@
         '<option' + (s === season ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></label>' : '') + '</header>' +
       '<div class="career-totals">' + [
         [scope === 'career' ? 'Seasons' : 'Competitions', scope === 'career' ? person.seasons.length : distinct(rows, r => r.competitionCode)],
-        ['Section entries', rows.length],
+        [term+' entries', rows.length],
         ...(scope === 'career' ? [['Competitions', distinct(rows, row => row.competitionCode)]] : []),
         ...(clubs > 1 ? [['Clubs', clubs]] : [])
       ].map(([text, n]) => '<div><b>' + n + '</b><span>' + text + '</span></div>').join('') + '</div>' +
@@ -456,7 +522,7 @@
           (row.player !== name ? ' · ' + esc(publicPlayerName(row.player)) : '') +
           '</p>' + (scope === 'season' ? '<span class="career-ladder" hidden></span>' : '') + '</div>' +
           '<div class="career-card-record" data-career-record="' + i + '">Loading record…</div>' +
-          '<button class="button secondary" type="button" data-career-appearance="' + i + '">Section lab</button></article>').join('') + '</section>').join('') +
+          '<button class="button secondary" type="button" data-career-appearance="' + i + '">'+esc(term)+' lab</button></article>').join('') + '</section>').join('') +
       '</div>' + (scope === 'season' ? '<section class="career-match-log"><h3>Season match log</h3><p role="status">Loading match records…</p></section>' : '');
     const modelName = selectedRatingModel();
     const [report] = await Promise.all([analytics(), loadRecords(rows, version, scope, modelName, task)]);
@@ -787,7 +853,9 @@
     if (!row) return;
     if (button) button.disabled = true;
     const current = lab;
-    const ok = await openGlobalPlayer(row.sectionCode, row.player, row.seasonKey || '');
+    const sameSource = !row.association || row.association === window.VTDData?.currentId();
+    const ready = sameSource || await window.VTDDirectory?.openOfficial(row.association);
+    const ok = ready ? await openGlobalPlayer(row.sectionCode, row.player, row.seasonKey || '') : false;
     if (ok === false && lab === current) {
       career.insertAdjacentHTML('afterbegin', '<p role="status">Could not open that section. Please try again.</p>');
       if (button) button.disabled = false;
@@ -849,6 +917,7 @@
     chooseScope('season');
   });
   window.addEventListener('brta-section-ready', skillComparison.contextChanged);
+  window.addEventListener('brta-section-ready',()=>{scopes.querySelector('[data-lab-scope="section"]').textContent=drawTerm();});
   window.BRTAPlayers = {
     ready: careers,
     teamGraph: (team,mount) => {
@@ -857,6 +926,7 @@
     },
     show(view) { setRatingScope(view === 'history' ? 'directory' : 'section'); },
     following: openFollowing,
+    reviewConflicts,
     async search(value,sourceId) {
       const directory = await careers(sourceId);
       const exact = directory.find(value);

@@ -39,6 +39,11 @@ delete f.homeDoublesPairs;assert.equal(T.generate(s,f).filter(m=>m.type==='Doubl
 console.log('Custom doubles selection, existing pair order, specialists, emergencies and deselection checks: passed');
 // roster replacement preserves identities by name, independent of line and registered order.
 const M=require('../web/models/custom-section-model.js');
+const ladderOnly={...empty(),sourceSectionCode:'UA021',sourceArchive:true,sourceRegularRounds:3};
+T.completeCopiedDraw(ladderOnly);
+assert.equal(ladderOnly.rounds.length,3);
+assert(ladderOnly.rounds.every(r=>r.date===''&&r.fixtures.length===1&&r.fixtures[0].status==='Scheduled'));
+M.validate(ladderOnly);
 let roster=sample(),original=JSON.stringify(roster),built=M.build(roster),exported=T.rosterText(roster);
 assert(exported.includes('Alice | A | 1 | '));assert(exported.includes('Emergency |  | 1 | E'));
 let preview=T.replaceRoster(roster,'Amy | A | 99\nAlice | A | 88\nNew Player | A | 55\nBen | B | 8\nBob | B | 7',{renumber:true}),edited=preview.section;
@@ -145,6 +150,17 @@ console.log('Roster text, matching IDs, row order, archival/reactivation, transf
   assert.deepEqual(T.completeDraw(section),{returnFixtures:0,semifinals:0});
   assert.deepEqual(section,complete,'Repeated saves are idempotent');
   const semi=section.rounds.at(-1);
+  const copied=copy(section);
+  copied.sourceSectionCode='UA030';
+  copied.sourceFinalsDates={grand_final:'2026-04-18'};
+  copied.semifinalPlaces=4;
+  assert.equal(T.completeCopiedDraw(copied).grandFinal,false);
+  const copiedSemi=copied.rounds.find(r=>r.stage==='semi_final');
+  copiedSemi.fixtures[0].status='Forfeited By';
+  copiedSemi.fixtures[1].status='Forfeited To';
+  assert.equal(T.completeCopiedDraw(copied).grandFinal,true);
+  assert.deepEqual(copied.rounds.at(-1).fixtures.map(f=>[f.homeTeamId,f.awayTeamId]),[['t0','t2']]);
+  assert.equal(T.completeCopiedDraw(copied).grandFinal,false);
   const final={id:'championship',number:semi.number+1,date:T.plusDays(semi.date,7),stage:'grand_final',fixtures:[]};
   section.rounds.push(final);
   assert.equal(T.seedGrandFinal(section,final),false,'Both semifinal winners are required');

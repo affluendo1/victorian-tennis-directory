@@ -7,6 +7,10 @@ function sample(){return {id:'local-test',name:'My league',season:'Spring 2026',
 ]}]}))}}
 if(require.main===module){
 const source=sample(),before=JSON.stringify(source),data=M.build(source);
+const midweek=M.wdtaPreset('midweekDoubles');
+const midweekMatch={type:'Doubles',status:'Completed',home:['p1','p2'],away:['p3','p4']};
+assert.equal(M.score({...midweekMatch,sets:[{h:8,a:7}]},midweek).winner,'home');
+assert.throws(()=>M.score({...midweekMatch,sets:[{h:7,a:5}]},midweek),/winning score/);
 assert.equal(JSON.stringify(source),before,'Building must not mutate the saved section.');
 assert.equal(data.meta.ratingModel,'4melody.2');
 const unusualRules=sample();
@@ -37,6 +41,27 @@ assert.equal(playoffData.knockout.runnerUp,'B');
 const backup=require('../web/models/export-853.js').toBackup(playoffData,'2026-11-09T12:00:00Z').sections[0];
 assert.deepEqual(backup.rounds.slice(2,4).map(round=>round.stage),['semi_final','grand_final']);
 assert.equal(M.build(backup).knockout.champion,'A');
+
+const copiedSource=copy(playoffData);
+copiedSource.meta={...copiedSource.meta,is_custom:false,is_archive:true,association:'brta',section_code:'UA30-UA022'};
+copiedSource.results.at(-1).date='6 Feb 22';
+copiedSource.results.at(-1).fixtures[0].date='6 Feb 22';
+for(const round of copiedSource.results.filter(r=>r.stage!=='regular')){
+  round.date='';round.fixtures[0].date='';
+}
+copiedSource.upcomingFixtures=[{round:1,stage:'regular',date:'19 Jul 26',fixtures:[{home:'A',away:'New season club',status:'Scheduled'}]}];
+copiedSource.results.at(-1).fixtures.push({fixtureId:'UA022311',home:'A',away:'B',status:'Scheduled'});
+copiedSource.teamOrderEvidence.A.players.push({player:'**Shared Name** &#x20;'});
+copiedSource.teamOrderEvidence.B.players.push({player:'Shared Name'});
+const historicalCopy=require('../web/models/export-853.js').toBackup(copiedSource).sections[0];
+assert.equal(historicalCopy.rounds.find(r=>r.number===1).date,'2022-02-06');
+assert(!historicalCopy.teams.some(t=>t.name==='New season club'));
+assert.equal(historicalCopy.rounds.filter(r=>r.stage!=='regular'&&!r.date).length,3);
+assert.equal(historicalCopy.rounds.find(r=>r.stage==='preliminary_final').fixtures[0].sourceFixtureId,'UA022311');
+const shared=historicalCopy.players.filter(p=>p.sourceName==='Shared Name');
+assert.equal(shared.length,2);
+assert.notEqual(shared[0].name,shared[1].name);
+assert.equal(M.build(historicalCopy).meta.playerDisplayNames[shared[1].name],'Shared Name');
 
 assert.equal(data.ratingHistory.tables[1].find(x=>x.player==='Alice').matches,1);
 assert.equal(data.doublesRatingHistory.tables[2].pairs[0].matches,2);

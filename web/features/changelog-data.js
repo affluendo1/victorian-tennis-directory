@@ -2,6 +2,28 @@
 // Retrospective entries use source-commit timestamps; sourceCommit records their provenance.
 window.BRTA_RELEASES = Object.freeze([
 {
+  "version": "10a",
+  "size": "large",
+  "title": "WDTA, finals and Player Lab",
+  "committedAt": "2026-12-02T08:46:58+00:00",
+  "changes": [
+    "The WDTA Preview covers eight current competitions and 1,560 historical grades.",
+    "BRTA opens with a blank competition and section picker. A saved default can be cleared in the picker.",
+    "Standings and Results share a finals draw and a champion summary. The standings highlight the champion, with aligned finals badges.",
+    "Fixture Finder keeps the teams in your selected order, including when you open a scorecard.",
+    "Player History uses club, date and scorecard evidence to match careers automatically. The Teams column shows parent clubs and Diagnostics can list unresolved same-name profiles.",
+    "Team Stats is visibly disabled when a club has no team in the selected section.",
+    "Finals Race opens with four regular-season rounds left.",
+    "Association Laws in Settings covers BRTA and WDTA. WDTA scorecards distinguish standard washout and forfeit points from missing results and finals awaiting continuation.",
+    "WDTA abbreviated club names refresh the Grade lineups grid immediately.",
+    "WDTA career skill uses grade gaps fitted to historical WDTA scorecards, with separate singles and doubles estimates.",
+    "Custom competition copies preserve the original season’s results, fill in supported fixtures and show clean player names.",
+    "Close sets, pressure and rubbers analytics open on demand, with win rates, sample sizes and win–loss bars.",
+    "Choose any Colour or Accent swatch to switch palettes immediately.",
+    "Default Dark and dark Automatic use near-black backgrounds with distinct panel surfaces."
+  ]
+},
+{
   "version": "10&3",
   "size": "medium",
   "title": "Global Directory and 4.2 Music",

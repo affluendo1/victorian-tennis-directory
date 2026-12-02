@@ -18,7 +18,8 @@
     'Value"><span id="' + id + 'Value"></span><i aria-hidden="true"></i></button><div class="choice-options" id="' +
     id + 'Options" role="listbox" aria-labelledby="' + id + 'Label"></div></div>';
   defaultForm.innerHTML = choiceMarkup('navigationDefaultCompetition', 'Competition') + choiceMarkup('navigationDefaultSection', 'Section') +
-    '<button type="submit" class="button primary">Save default section</button>';
+    '<div class="navigation-default-actions"><button type="submit" class="button primary">Save default section</button> ' +
+    '<button type="button" class="button secondary" data-nav-clear-default hidden>Clear default</button></div>';
   overlay.querySelector('#navigationStatus').before(defaultForm);
   document.body.append(overlay);
   const input = overlay.querySelector('input');
@@ -316,13 +317,15 @@
     const saved = catalog.find(row => row.section_code === localStorage.getItem(associationKey('brta-default-section')));
     const initial = saved || catalog.find(row => row.section_code === D?.meta?.section_code) ||
       catalog.find(row => row.competition_code === D?.meta?.competition_code) || catalog[0];
-    show('Default Section', [], 'Choose where the site opens on this device.', true);
+    show('Default '+drawTerm(), [], 'Choose where the site opens on this device.', true);
     defaultForm.hidden = false;
     overlay.classList.add('navigation-choosing-default');
     input.blur();
     searchBox.hidden = list.hidden = true;
     status.textContent = '';
     const competition = 'navigationDefaultCompetition', section = 'navigationDefaultSection';
+    const label=document.querySelector('label[for="'+section+'"]');
+    if(label)label.textContent=drawTerm();
     const competitions = [...new Map(catalog.map(row => [row.competition_code, sectionCompetitionLabel(row)]))];
     const sections = (code, current) => bindDefaultChoice(section,
       catalog.filter(row => row.competition_code === code).map(row => [row.section_code, row.section_label]),
@@ -332,11 +335,20 @@
       sections(choiceValue(competition + 'Select'), current);
     };
     chooseCompetition(initial?.competition_code, initial?.section_code);
+    const clear = defaultForm.querySelector('[data-nav-clear-default]');
+    clear.hidden = !layoutDefaultCode() || !window.VTDData?.currentProfile()?.choose_section_on_open;
+    clear.onclick = () => {
+      localStorage.removeItem(associationKey('brta-default-competition'));
+      localStorage.removeItem(associationKey('brta-default-section'));
+      update();
+      hide();
+      toolbar.querySelector('#navigationDefault').focus({preventScroll:true});
+    };
     defaultForm.onsubmit = async event => {
       event.preventDefault();
       const row = catalog.find(item => item.section_code === choiceValue(section + 'Select'));
-      if (!row || defaultForm.querySelector('button').disabled) return;
-      const submit = defaultForm.querySelector('button');
+      const submit = defaultForm.querySelector('button[type="submit"]');
+      if (!row || submit.disabled) return;
       submit.disabled = true;
       status.textContent = 'Opening ' + row.section_label + '…';
       try { await chooseSection(row, true); hide(); }
@@ -368,11 +380,11 @@
           show(label, official().filter(row => row.competition_code === code).map(row => nested(row.section_label, label, () => sectionMenu(row))), 'Choose a section.', true))), '', true);
       }),
       nested('Past seasons', 'Browse competitions, years and sections', historyMenu),
-      nested('This section', 'Browse teams, players and fixtures', () => sectionMenu(D.meta, activeHistorySeasonId ? historyCatalog?.seasons.find(season => season.id === activeHistorySeasonId) : null)),
+      nested('This '+drawTerm().toLowerCase(), 'Browse teams, players and fixtures', () => sectionMenu(D.meta, activeHistorySeasonId ? historyCatalog?.seasons.find(season => season.id === activeHistorySeasonId) : null)),
       nested('Clubs across competitions', 'Explore team entries and results', clubDirectory),
       action('Custom Competitions', 'Create or edit a competition', () => window.VTDDirectory ? VTDDirectory.openCustom() : window.CustomSections?.open()),
       action('Export section', 'Download results or a section report', () => window.BRTAExportUI853.open()),
-      nested('Default Section', 'Choose where the site opens', defaultMenu),
+      nested('Default '+drawTerm(), 'Choose where the site opens', defaultMenu),
       action('Settings', 'Theme, model and preferences', () => openSettings()),
       action('Changelog', 'Version and release history', () => window.BRTAChangelog?.open()),
       action('Methodology', 'Rating models and full site reference', () => openLayoutOverlay('methodology')),

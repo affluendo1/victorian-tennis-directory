@@ -609,7 +609,7 @@
     const args = input.slice(commandName.length).trim();
     consoleInput.value = '';
     // only keep recognised commands in history. mistyped pasted text is discarded.
-    const known = ['help', 'log', 'stop', 'clear', 'status', 'prank', 'mute', 'unmute', 'exit', 'clubs-backend'];
+    const known = ['help', 'log', 'stop', 'clear', 'status', 'prank', 'mute', 'unmute', 'exit', 'clubs-backend', 'players-conflicting'];
     if (known.includes(value) && (!args || value === 'clubs-backend')) {
       history.push(input);
       if (history.length > 30) history.shift();
@@ -617,8 +617,15 @@
     }
     historyIndex = history.length;
     switch (args && value !== 'clubs-backend' ? '' : value) {
-      case 'help': print('help · log · stop · clear · status · clubs-backend · prank · mute · unmute · exit', 'system'); break;
+      case 'help': print('help · log · stop · clear · status · clubs-backend · players-conflicting · prank · mute · unmute · exit', 'system'); break;
       case 'clubs-backend': showClubStats(args); break;
+      case 'players-conflicting':
+        closeConsole();
+        window.BRTAPlayers.reviewConflicts().catch(() => {
+          openConsole();
+          print('Player identity conflicts could not be loaded.', 'system');
+        });
+        break;
       case 'log': logging = true; print('Action logging on. Type stop to end it.', 'system'); break;
       case 'stop': logging = false; playback++; print('Action logging and playback stopped.', 'system'); break;
       case 'clear': playback++; lines.length = 0; consoleOutput.replaceChildren(); break;

@@ -12,6 +12,7 @@
       "release_logo": "assets/associations/brta/logo-vtd.png",
       "abbreviation": "BRTA",
       "bundled": true,
+      "choose_section_on_open": true,
       "competition_order": [
         "TA",
         "TN",
@@ -23,7 +24,7 @@
       ],
       "overview_template": "brtaOverviewContent",
       "laws_template": "brta",
-      "description": "BRTA runs interclub tennis across Melbourne\u2019s south and east, with weekend junior and senior competitions and midweek doubles.",
+      "description": "BRTA runs interclub tennis across Melbourne’s south and east, with weekend junior and senior competitions and midweek doubles.",
       "production_collector": "brta",
       "route_default_competition": "UA",
       "club_directory_url": "https://www.trols.org.au/brta/clubs.php"
@@ -31,11 +32,45 @@
     {
       "id": "wdta",
       "name": "Waverley and District Tennis Association",
+      "abbreviation": "WDTA",
+      "description": "Waverley Tennis runs weekend, midweek and night competitions across Melbourne’s east and south-east.",
+      "competition_order": [
+        "AA",
+        "AP",
+        "UA",
+        "UP",
+        "MN",
+        "TN",
+        "WA",
+        "HA"
+      ],
+      "route_default_competition": "UA",
+      "overview_template": "wdtaOverviewContent",
+      "laws_url": "https://www.waverleytennis.asn.au/waverley-by-laws.html",
+      "club_directory_url": "https://www.trols.org.au/wdta/clubs.php",
+      "model_scope": "association",
       "source": "trols",
       "section_term": "Grade",
       "logo": "assets/associations/wdta/logo.png",
-      "status": "staging",
-      "release_logo": "assets/associations/wdta/logo-vtd.png"
+      "status": "published",
+      "release_logo": "assets/associations/wdta/logo-vtd.png",
+      "catalog": "data/published/wdta/727bc5ab7dfccf7d14b7/catalog.json",
+      "archive_base": "data/published/wdta/727bc5ab7dfccf7d14b7/archive/",
+      "current_base": "data/published/wdta/727bc5ab7dfccf7d14b7/current/",
+      "team_abbreviations": {
+        "N'hill P'wood": "Notting Hill Pinewood",
+        "W'Lane Mulgrave": "Whites Lane Mulgrave",
+        "Upper B'field": "Upper Beaconsfield",
+        "E'Croydon Kilsyth": "East Croydon Kilsyth",
+        "G. Waverley U/C": "Glen Waverley Uniting Church",
+        "Gladeswood Res.": "Gladeswood Reserve",
+        "Narre Warren Nth": "Narre Warren North",
+        "Springvale Nth": "Springvale North",
+        "Glendearg All Sts": "Glendearg All Saints",
+        "Monash Uni": "Monash University",
+        "Caulfield Rec.": "Caulfield Recreation"
+      },
+      "grade_encoding": "gzip"
     },
     {
       "id": "erta",

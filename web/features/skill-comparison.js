@@ -104,7 +104,7 @@ window.BRTASkillComparison = (() => {
         '<optgroup label="Individual competitions">'+choices(single)+'</optgroup>'+
         (linked.length?'<optgroup label="Linked competitions">'+choices(linked)+'</optgroup>':'')+'</select></label>'+
         '<label>Find players in<select data-skill-scope'+(here?'':' disabled')+'>'+
-        (here?option('section','This section ('+section().section_label+')',searchHere):'')+
+        (here?option('section','This '+drawTerm().toLowerCase()+' ('+section().section_label+')',searchHere):'')+
         option('competition',active.startsWith('music:')?'All linked competitions':'Entire competition',!searchHere)+'</select></label></div>'+
         '<p>'+esc(description)+'</p></div>';
     }

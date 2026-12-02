@@ -88,6 +88,16 @@ class CollectionTests(unittest.TestCase):
         blackburn=parse_scorecard((FIXTURES/'bdnta-singles-doubles.html').read_text())
         self.assertEqual(blackburn['matches'][-1]['score'],'5-6')
 
+    def test_unclosed_doubles_row_before_totals_keeps_the_score(self):
+        html = (FIXTURES/'wdta-rubbers.html').read_text()
+        html = html.replace('<td>1+2</td></tr><tr align="center" style',
+                            '<td>1+2</td><tr><tr align="center" style')
+        card = parse_scorecard(html)
+        self.assertEqual([match['discipline'] for match in card['matches']],
+                         ['singles', 'singles', 'doubles'])
+        self.assertEqual(card['matches'][-1]['score_components'][-1], {'home': 7, 'away': 6})
+        self.assertEqual(len(card['totals']), 1)
+
     def test_live_card_structures_cover_all_twelve_directories(self):
         sources={'wdta':'wdta-triples','bdnta':'bdnta-singles-doubles','erta':'erta-green','ldnta':'ldnta-incomplete',**{k:k+'-live-card' for k in ['brta','bdta','dvta','hdta','metro','mdjta','nejta','nentg']}}
         self.assertEqual(set(sources),set(ASSOCIATIONS))

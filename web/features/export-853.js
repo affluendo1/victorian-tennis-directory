@@ -104,8 +104,9 @@ function open(){
  }
  let description='Open a section to export it.';
  try{exportTarget={...selected()};description=title(exportTarget);exportModel=exportTarget.is_custom?(exportTarget.modelChoice||{V3:'RM3',V3B:'RM3b'}[exportTarget.ratingModel]||exportTarget.ratingModel||'RM4.2'):selectedRatingModel()}catch(_){exportTarget=null;exportModel=null}
+ const term=typeof drawTerm==='function'?drawTerm():'Section';
  const choices=[
-  ['complete','Complete Section','Download a full report with ratings, fixtures and results.'],
+  ['complete','Complete '+term,'Download a full report with ratings, fixtures and results.'],
   ['copy','Copy to Custom Competitions','Save an editable copy on this device.'],
   ['csv','CSV','Original results table, without extra technical columns.'],
   ['technical','Technical CSV','CSV plus source match and fixture IDs.'],
@@ -114,7 +115,7 @@ function open(){
   ...(auxiliaryEnabled()?[['comparison','Rating model comparison','All enabled rating models and round histories.']]:[])
  ];
  const buttons=items=>items.map(([code,name,desc])=>'<button type="button" data-export-853="'+code+'"><b>'+name+'</b><span>'+desc+'</span></button>').join('');
- modal.innerHTML='<div class="overlay-backdrop" data-export-close></div><section class="settings-sheet export853-sheet" role="dialog" aria-modal="true" aria-labelledby="export853Title"><button type="button" class="close-btn" data-export-close aria-label="Close export chooser">×</button><div class="overlay-title"><div class="kicker">CURRENT SECTION</div><h2 id="export853Title">Export section</h2><p>'+esc(description)+'</p></div><div class="export853-choices">'+buttons(choices.slice(0,2))+'</div><details class="export853-more"><summary>More export formats</summary><div class="export853-choices">'+buttons(choices.slice(2))+'</div></details><p id="export853Status" role="status" aria-live="polite"></p></section>';
+ modal.innerHTML='<div class="overlay-backdrop" data-export-close></div><section class="settings-sheet export853-sheet" role="dialog" aria-modal="true" aria-labelledby="export853Title"><button type="button" class="close-btn" data-export-close aria-label="Close export chooser">×</button><div class="overlay-title"><div class="kicker">CURRENT '+esc(term.toUpperCase())+'</div><h2 id="export853Title">Export '+esc(term.toLowerCase())+'</h2><p>'+esc(description)+'</p></div><div class="export853-choices">'+buttons(choices.slice(0,2))+'</div><details class="export853-more"><summary>More export formats</summary><div class="export853-choices">'+buttons(choices.slice(2))+'</div></details><p id="export853Status" role="status" aria-live="polite"></p></section>';
  modal.querySelectorAll('[data-export-close]').forEach(b=>b.onclick=close);
  modal.querySelectorAll('[data-export-853]').forEach(b=>b.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();run(b.getAttribute('data-export-853'));}));
  modal.classList.remove('hidden');root.BRTAOverlays?.lock?.(modal);
@@ -158,8 +159,13 @@ function showSchedule(){
  const json=path=>(root.VTDData?.fetch || fetch)(path+'?stamp='+Date.now(),{cache:'no-store'},source).then(r=>{if(!r.ok)throw Error('Check data unavailable.');return r.json()});
  Promise.all([json('data/current/last_check.json'),json('data/current/catalog.json').catch(()=>null)]).then(([data,catalog])=>{
   if(!o.isConnected||o.classList.contains('hidden')||root.VTDData?.currentId()!==source)return;
-  o.querySelector('#check853Latest').innerHTML=detail(data,true,catalog);
-  o.querySelector('#check853Positive').innerHTML=detail(data.last_positive,false,catalog);
+  if(data.snapshot){
+   o.querySelector('#check853Latest').innerHTML='<p><b>'+esc(stamp(data.checked_at_utc))+'</b></p><p>Reviewed WDTA snapshot.</p>';
+   o.querySelector('#check853Positive').textContent='Live WDTA updates are paused. Results reflect the reviewed snapshot above.';
+  }else{
+   o.querySelector('#check853Latest').innerHTML=detail(data,true,catalog);
+   o.querySelector('#check853Positive').innerHTML=detail(data.last_positive,false,catalog);
+  }
  }).catch(()=>{if(o.isConnected){o.querySelector('#check853Latest').textContent='The latest check could not be loaded.';o.querySelector('#check853Positive').textContent='The historical discovery log is unavailable.';}});
 
 }

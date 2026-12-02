@@ -63,6 +63,49 @@ class AssociationPublicationTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertTrue(snapshot.is_dir())
 
+    def test_release_requires_past_season_results(self):
+        original = self.registry.read_bytes()
+        with self.assertRaisesRegex(ValueError, "past-season fixture"):
+            publish("test", self.bundle, self.registry, require_history=True)
+        self.assertEqual(self.registry.read_bytes(), original)
+        self.assertFalse((self.registry.parent / "published").exists())
+
+        old = dict(self.payload["meta"], season_id="2025", season_label="Spring 2025",
+                   data_path="sections/old.json", is_archive=True)
+        write_object(self.bundle / "archive/catalog.json", {"seasons": [{
+            "id": "UA:2025", "competition_code": "UA", "season_id": "2025",
+            "sections": [old],
+        }]})
+        archived = dict(self.payload, meta=old, results=[])
+        write_object(self.bundle / old["data_path"], archived)
+        with self.assertRaisesRegex(ValueError, "past-season fixture"):
+            publish("test", self.bundle, self.registry, check=True, require_history=True)
+
+        archived["results"] = [{"round": 1, "fixtures": [{"id": "fixture-1"}]}]
+        write_object(self.bundle / old["data_path"], archived)
+        self.assertEqual(
+            publish("test", self.bundle, self.registry, check=True, require_history=True),
+            "Validated",
+        )
+        self.assertEqual(self.registry.read_bytes(), original)
+
+    def test_current_only_refresh_cannot_remove_published_history(self):
+        row = dict(self.payload["meta"], season_id="2025", season_label="Spring 2025",
+                   section_code="2025-UA006", data_path="sections/old.json", is_archive=True)
+        write_object(self.bundle / row["data_path"], dict(self.payload, meta=row))
+        archive = self.bundle / "archive/catalog.json"
+        season = {"id": "UA:2025", "competition_code": "UA", "season_id": "2025", "sections": [row]}
+        write_object(archive, {"seasons": [season]})
+        publish("test", self.bundle, self.registry)
+        original = self.registry.read_bytes()
+        write_object(archive, {"seasons": []})
+        for check in (True, False):
+            with self.assertRaisesRegex(ValueError, "remove 1 archived sections"):
+                publish("test", self.bundle, self.registry, check=check)
+        self.assertEqual(self.registry.read_bytes(), original)
+        write_object(archive, {"seasons": [season]})
+        self.assertEqual(publish("test", self.bundle, self.registry, check=True), "Validated")
+
     def test_wrong_association_rejected_before_publication(self):
         original = self.registry.read_bytes()
         self.payload["meta"]["association"] = "brta"

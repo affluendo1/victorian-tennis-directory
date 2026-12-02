@@ -13,43 +13,34 @@
     order(b.seasonLabel) - order(a.seasonLabel) ||
     a.competitionLabel.localeCompare(b.competitionLabel, undefined, {numeric: true}) ||
     a.sectionLabel.localeCompare(b.sectionLabel, undefined, {numeric: true}));
-  function applyReviewedLinks(index, reviewed) {
+  function applyTransferLinks(index, transfers) {
+    const ids = transfers?.ids || {};
+    const remapped = new Map(Object.entries(ids).map(([from,to]) => ['linked:'+from,'linked:'+to]));
     const anchors = new Map();
-    for (const [id, group] of Object.entries(reviewed || {})) {
-      for (const [name, team, season, code] of group.appearances || []) {
-        anchors.set(JSON.stringify([name, team, season, code]), id);
-      }
+    for (const [id, appearances] of Object.entries(transfers?.singletons || {})) {
+      for (const appearance of appearances) anchors.set(JSON.stringify(appearance), id);
     }
-    const remapped = new Map(index.remapped);
     const entries = index.entries.map(entry => {
       const [nameId, sectionId, team, old] = entry;
       const row = index.sections[sectionId];
       if (!row) return entry;
-      const code = row.sectionCode;
-      const key = value => JSON.stringify([index.players[nameId], team, row.seasonLabel, value]);
-      const id = anchors.get(key(code)) || anchors.get(key(code.split('-').at(-1)));
-      if (!id || id === old) return entry;
-      if (old) remapped.set('linked:' + old, 'linked:' + id);
-      remapped.set(appearanceKey({...row, player:index.players[nameId], team}), 'linked:' + id);
-      return [nameId, sectionId, team, id];
+      if (old) return Object.hasOwn(ids,old) ? [nameId,sectionId,team,ids[old]] : entry;
+      const name = index.players[nameId];
+      const key = code => JSON.stringify([name,team,row.seasonLabel,code]);
+      const id = anchors.get(key(row.sectionCode)) || anchors.get(key(row.sectionCode.split('-').at(-1)));
+      if (!id) return entry;
+      remapped.set(appearanceKey({...row,player:name,team}),'linked:'+id);
+      return [nameId,sectionId,team,id];
     });
-    return {...index, entries, remapped};
+    return {...index,entries,remapped};
   }
-  function applyTransferLinks(index, transfers) {
-    const ids = transfers?.ids || {};
-    const remapped = new Map(Object.entries(ids).map(([from,to]) => ['linked:'+from,'linked:'+to]));
-    const entries = index.entries.map(entry => Object.hasOwn(ids,entry[3]) ?
-      [...entry.slice(0,3),ids[entry[3]]] : entry);
-    const singletons = Object.fromEntries(Object.entries(transfers?.singletons || {}).map(([id,appearances]) =>
-      [id,{appearances}]));
-    return applyReviewedLinks({...index,entries,remapped},singletons);
-  }
-  function build(index, search, association) {
+  function build(index, search, association, resolveClub = row => row.team) {
     const people = new Map();
     const matches = new Map(), cached = new Map(), byAppearance = new Map();
     for (const [nameId, sectionId, team, identity] of index.entries) {
       if (!index.sections[sectionId] || !index.players[nameId]) continue;
       const row = {...index.sections[sectionId], player: index.players[nameId], team, identity, association};
+      row.club = team ? resolveClub(row) || team : '';
       const id = personKey(row);
       if (!people.has(id)) people.set(id, new Map());
       people.get(id).set(appearanceKey(row), row);
@@ -68,9 +59,13 @@
       const rows = sorted(people.get(id)?.values() || []);
       if (!rows.length) return null;
       const seasons = [...new Set(rows.map(row => row.seasonLabel))].sort((a, b) => order(b) - order(a));
-      const person = {id, rows, seasons, linked: id.startsWith('linked:'),
+      const nameCounts = new Map();
+      for (const row of rows) nameCounts.set(row.player, (nameCounts.get(row.player) || 0) + 1);
+      const preferred = nameCounts.size > 1 ? [...nameCounts].sort((a,b) => b[1] - a[1])[0][0] : undefined;
+      const person = {id, rows, seasons, linked: id.startsWith('linked:'), preferredName:preferred,
         names: [...new Set(rows.map(row => row.player))],
         teams: [...new Set(rows.map(row => row.team).filter(Boolean))],
+        clubs: [...new Set(rows.map(row => row.club).filter(Boolean))],
         competitions: [...new Set(rows.map(row => row.competitionCode))]};
       cached.set(id, person);
       return person;
@@ -97,6 +92,12 @@
     function named(name) {
       return [...new Set((matches.get(search.normalise(name)) || []).map(personKey))].map(get);
     }
+    function conflicts() {
+      return [...matches.values()].flatMap(rows => {
+        const ids = [...new Set(rows.map(personKey))];
+        return ids.length > 1 ? [{name:rows[0].player, ids}] : [];
+      }).sort((a,b) => a.name.localeCompare(b.name));
+    }
     function reconcileAppearance(row) {
       const id = byAppearance.get(appearanceKey(row));
       if (id && people.get(id)?.get(appearanceKey(row))?.seasonLabel === row.seasonLabel) return get(id);
@@ -107,9 +108,9 @@
       const ids = [...new Set(matchesInSeason.map(personKey))];
       return ids.length === 1 ? get(ids[0]) : null;
     }
-    return {get, inSection, find, named, reconcileAppearance};
+    return {get, inSection, find, named, conflicts, reconcileAppearance};
   }
-  const model = {build, applyReviewedLinks, applyTransferLinks, appearanceKey, order};
+  const model = {build, applyTransferLinks, appearanceKey, order};
   root.BRTACareers = model;
   if (typeof module !== 'undefined') module.exports = model;
 })(typeof window === 'undefined' ? globalThis : window);

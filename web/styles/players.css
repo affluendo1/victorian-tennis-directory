@@ -444,7 +444,7 @@ abbr.emergency-marker { color: var(--player-emergency); font-size: .74em; font-w
 }
 .players-roster-card header h3 { padding: 7px 0; border: 0; min-width: 0; line-height: 1.18; }
 .players-roster-card header h3 .person { text-align: left; font-size: 16px; }
-.players-roster-card .roster-sort { min-height: 31px; padding: 4px 7px; font-size: 11px; }
+.players-roster-card .roster-actions .button { min-height: 31px; padding: 4px 7px; font-size: 11px; }
 .players-roster-card .roster-sort[aria-pressed="true"] { color: var(--primary); box-shadow: inset 0 -2px var(--primary); }
 .players-roster-card ol { padding-inline: 8px; }
 .players-roster-card ol li {
@@ -562,3 +562,5 @@ abbr.emergency-marker { color: var(--player-emergency); font-size: .74em; font-w
 .wg-game canvas:focus-visible { outline: 2px solid #c7b5ed; outline-offset: 4px; }
 @media(prefers-reduced-motion: reduce) { .wg-left { transition: none; } .wg-game,.wg-launch { animation: none; } }
 /* BRTA Power Ratings 9.9g */
+.career-identity-profile + .career-identity-profile { margin-top: 1.5rem; }
+.career-identity-profile .table-wrap { margin-top: .6rem; }

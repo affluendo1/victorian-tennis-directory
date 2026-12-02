@@ -1,6 +1,32 @@
 <!doctype html>
 <html lang="en" data-theme="dark" data-interface="future" data-accent="black">
 <head>
+<meta name="robots" content="noindex">
+<script>
+// Reuse the public BRTA archive in the private WDTA rehearsal. The WDTA dataset is bundled separately.
+(() => {
+  const fetchLocal = window.fetch.bind(window);
+  const archived = 'https://affluendo1.github.io/victorian-tennis-directory/';
+  const packedGrade = /^\/data\/published\/wdta\/[a-f\d]+\/sections\/(?:[A-Z]{2}\d+-)?[A-Z]{2}\d+\.json$/;
+  window.fetch = (input, options) => {
+    const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, document.baseURI);
+    if (url.origin === location.origin && url.pathname.startsWith('/data/archive/')) {
+      return fetchLocal(new URL(url.pathname.slice(1) + url.search, archived), options);
+    }
+    if (url.origin === location.origin && packedGrade.test(url.pathname)) {
+      url.pathname += '.gz';
+      return fetchLocal(input instanceof Request ? new Request(url, input) : url, options).then(response => {
+        if (!response.ok) return response;
+        return new Response(response.body.pipeThrough(new DecompressionStream('gzip')), {
+          status: response.status,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
+    }
+    return fetchLocal(input, options);
+  };
+})();
+</script>
   <meta charset="utf-8">
   <script>
     window.BRTAFirstVisit = !localStorage.getItem('brta-onboarding-v1') &&
@@ -44,7 +70,7 @@
     @media(prefers-reduced-motion:reduce){.auxiliary-reveal,.auxiliary-archive-button{animation:none}}
   </style>
   <script>
-    (function(){var m=localStorage.getItem('brta-interface')||'future',t=localStorage.getItem('brta-theme')||'dark',a=localStorage.getItem('brta-accent')||'black',d=t==='dark'||t==='black-plus'||t==='neon-plus'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),future=m!=='classic',c=future?(d?(a==='yellow'?'#101109':'#101318'):'#f3f2e9'):(d?'#000000':'#c0c0c0'),l=document.createElement('link');document.documentElement.dataset.interface=m;document.documentElement.dataset.accent=a;document.documentElement.dataset.theme=t;document.documentElement.style.backgroundColor=c;document.documentElement.style.colorScheme=d?'dark':'light';document.getElementById('themeColor').content=c;l.id='siteStyles';l.rel='stylesheet';l.href=future?'web/styles/future.css?v=99i':'web/styles/style.css?v=99i';document.head.appendChild(l)})()
+    (function(){var m=localStorage.getItem('brta-interface')||'future',t=localStorage.getItem('brta-theme')||'dark',a=localStorage.getItem('brta-accent')||'black',d=t==='dark'||t==='black-plus'||t==='neon-plus'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),future=m!=='classic',c=future?(d?(a==='yellow'?'#101109':'#101318'):'#f3f2e9'):(d?'#000000':'#c0c0c0'),l=document.createElement('link');document.documentElement.dataset.interface=m;document.documentElement.dataset.accent=a;document.documentElement.dataset.theme=t;var pm=localStorage.getItem('vtd-palette-mode')||(localStorage.getItem('brta-accent')?(d?'colour':'accent'):'default');document.documentElement.dataset.paletteMode=pm;document.documentElement.dataset.resolvedTheme=d?'dark':'light';document.documentElement.dataset.higherContrast=String(pm==='colour'&&localStorage.getItem('vtd-higher-contrast')==='1');if(future&&d&&pm!=='colour'&&(t==='dark'||t==='auto'))c='#08090a';document.documentElement.style.backgroundColor=c;document.documentElement.style.colorScheme=d?'dark':'light';document.getElementById('themeColor').content=c;l.id='siteStyles';l.rel='stylesheet';l.href=future?'web/styles/future.css?v=10a-preview-2':'web/styles/style.css?v=99i';document.head.appendChild(l)})()
   </script>
   <link rel="stylesheet" href="web/optional/collection.css?v=8521">
 <link rel="stylesheet" href="web/styles/custom-sections.css?v=99b">
@@ -52,28 +78,28 @@
 <link rel="stylesheet" href="web/styles/team-lab.css?v=8521">
 <link rel="stylesheet" href="web/styles/changelog.css?v=99c">
 <link rel="stylesheet" href="web/optional/ambient.css?v=8521">
-<link rel="stylesheet" href="web/styles/layout.css?v=99b">
+<link rel="stylesheet" href="web/styles/layout.css?v=10a-preview-2">
 <link rel="stylesheet" href="web/styles/polish.css?v=8521">
   <link rel="stylesheet" href="web/optional/lexicon.css?v=8521">
 <link rel="stylesheet" href="web/styles/studio.css?v=8521">
 <link rel="stylesheet" href="web/styles/results.css?v=99b">
-<link rel="stylesheet" href="web/styles/refinement.css?v=99b">
+<link rel="stylesheet" href="web/styles/refinement.css?v=10a-preview-2">
 <link rel="stylesheet" href="web/styles/update831.css?v=8521">
 <link rel="stylesheet" href="web/styles/update84.css?v=vtd-maintenance">
 <link rel="stylesheet" href="web/styles/classic.css?v=99b">
 <link rel="stylesheet" href="web/styles/update841.css?v=99j-1">
 <link rel="stylesheet" href="web/styles/mini-updates.css?v=99999">
 <link rel="stylesheet" href="web/styles/update853.css?v=8544">
-<link rel="stylesheet" href="web/styles/clubs.css?v=10-mobile-maps">
+<link rel="stylesheet" href="web/styles/clubs.css?v=10a-club-premiers">
 <link rel="stylesheet" href="web/styles/model-vault.css?v=91011">
 <link rel="stylesheet" href="web/styles/archive-secret.css?v=9113">
-<link rel="stylesheet" href="web/styles/release91.css?v=vtd-editor-button">
+<link rel="stylesheet" href="web/styles/release91.css?v=10a-laws-finals">
 <link rel="stylesheet" href="web/styles/racquet-club.css?v=9112">
-<link rel="stylesheet" href="web/styles/navigation.css?v=99c">
+<link rel="stylesheet" href="web/styles/navigation.css?v=10a-finals-identity">
 <link rel="stylesheet" href="web/styles/tutorials.css?v=914">
-<link rel="stylesheet" href="web/styles/players.css?v=99c">
+<link rel="stylesheet" href="web/styles/players.css?v=10a-laws-finals">
 <link rel="stylesheet" href="web/styles/career-history.css?v=explorer-career">
-<link rel="stylesheet" href="web/styles/vtd.css?v=directory-explorer">
+<link rel="stylesheet" href="web/styles/vtd.css?v=10a-finals-identity">
 </head>
 <body>
 <header class="site-header">
@@ -184,6 +210,64 @@
   </header>
   <div data-vtd-overview-body></div>
 </main>
+<template id="wdtaOverviewContent">
+  <div class="brta-overview-layout">
+    <section class="vtd-panel brta-info" aria-labelledby="wdtaAbout">
+      <header class="vtd-panel-title"><h2 id="wdtaAbout">About WDTA</h2></header>
+      <div class="vtd-panel-copy">
+        <p>Waverley Tennis began in July 1979 when clubs in Melbourne’s south-east came together in Glen Waverley. It now organises weekend junior and senior leagues, midweek and night tennis, and development opportunities for local players.</p>
+        <p>Junior Summer runs from October to March, and Winter runs from April to September. Saturday morning spans President’s Cup through D Grade. Sunday morning uses Open draws and spans A Reserve through D Grade.</p>
+        <ul class="brta-detail-links"><li><a href="https://www.waverleytennis.asn.au/about-us.html">Association history</a></li><li><a href="https://www.waverleytennis.asn.au/juniors.html">Junior competition</a></li></ul>
+      </div>
+      <div class="brta-disclosures">
+        <details><summary>How grades work</summary><div class="brta-details">
+          <p>WDTA considers players’ UTR, past results and the information clubs submit with team entries. In <strong>S/D Open Rubbers A 5</strong>, S/D means singles and doubles, Open describes the entry category, Rubbers gives the match format, and A 5 identifies the draw within the A grade family.</p>
+          <p>Junior Rubbers has two singles and one doubles rubber. Each uses two six-game sets and a ten-point decider at one set all. Triples has three singles and three doubles sets. Green Ball Triples uses low-compression balls and first-to-six sets.</p>
+          <a href="https://www.waverleytennis.asn.au/weekend-by-laws.html">Official match formats and grading rules</a>
+        </div></details>
+        <details><summary>How WDTA compares with BRTA</summary><div class="brta-details">
+          <p>Junior Rubbers, yellow-ball Sets and Green Ball are useful format comparisons. WDTA Triples uses three players, while BRTA standard Sets uses four. BRTA’s two-player Rubbers has an eight-game doubles set, while WDTA plays doubles as a rubber.</p>
+          <p>Playing standard depends on the draw and season. A 5 and Sets 5 are labels in separate grading systems. VTD has no validated strength conversion between them.</p>
+          <a href="https://www.baysidetennis.asn.au/juniors/">BRTA junior competition and by-laws</a>
+        </div></details>
+        <details><summary>Junior pathways</summary><div class="brta-details">
+          <p>Waverley Tennis offers Possum Play for new juniors and development squads for progressing players. Its Sunday afternoon G Series uses the Waverley Triples format in a term-based competition.</p>
+          <a href="https://www.waverleytennis.asn.au/g-series.html">G Series</a>
+        </div></details>
+      </div>
+    </section>
+    <section class="vtd-panel" aria-labelledby="wdtaCompetitions">
+      <header class="vtd-panel-title"><h2 id="wdtaCompetitions">Competitions</h2><p>Open a competition from the current WDTA snapshot.</p></header>
+      <ul class="brta-competition-grid">
+        <li><a href="#wdta" data-wdta-competition="AA" data-vtd-competition="AA"><strong>Saturday AM</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="AP" data-vtd-competition="AP"><strong>Saturday PM</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="UA" data-vtd-competition="UA"><strong>Sunday AM</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="UP" data-vtd-competition="UP"><strong>Sunday PM · G Series</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="MN" data-vtd-competition="MN"><strong>Monday Night</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="TN" data-vtd-competition="TN"><strong>Tuesday Night</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="WA" data-vtd-competition="WA"><strong>Wednesday AM</strong></a></li>
+        <li><a href="#wdta" data-wdta-competition="HA" data-vtd-competition="HA"><strong>Thursday AM</strong></a></li>
+      </ul>
+    </section>
+    <div class="brta-overview-column">
+      <section class="vtd-panel" aria-labelledby="wdtaJoining">
+        <header class="vtd-panel-title"><h2 id="wdtaJoining">Joining a team</h2></header>
+        <div class="vtd-panel-copy"><p>Contact your local club’s competition convenor. They can explain which competitions and grades the club enters and how to nominate for a team.</p>
+          <a href="https://www.trols.org.au/wdta/clubs.php">WDTA club directory</a>
+        </div>
+      </section>
+      <section class="vtd-panel" aria-labelledby="wdtaResources">
+        <header class="vtd-panel-title"><h2 id="wdtaResources">Official links</h2></header>
+        <ul class="brta-row-list">
+          <li><a href="https://www.waverleytennis.asn.au/"><strong>Waverley Tennis</strong></a></li>
+          <li><a href="https://www.waverleytennis.asn.au/weekend-by-laws.html"><strong>Weekend by-laws</strong></a></li>
+          <li><a href="https://www.waverleytennis.asn.au/night-tennis-rules.html"><strong>Night tennis rules</strong></a></li>
+          <li><a href="https://www.trols.org.au/wdta/results.php"><strong>WDTA on TROLS</strong></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</template>
 <template id="brtaOverviewContent">
   <div class="brta-overview-layout">
     <section class="vtd-panel brta-info" aria-labelledby="brtaAbout">
@@ -195,6 +279,14 @@
         <ul class="brta-detail-links"><li><a href="https://www.trols.org.au/brta/index.php">TROLS association profile</a></li><li><a href="https://www.baysidetennis.asn.au/about-the-brta/">BRTA association website</a></li></ul>
       </div>
       <div class="brta-disclosures">
+        <details>
+          <summary>How sections work</summary>
+          <div class="brta-details">
+            <p>BRTA places teams in numbered sections using players’ past performance. Junior clubs nominate their teams in current singles UTR order. Autumn and Spring are graded separately, so a section number describes its own draw and season.</p>
+            <p>Weekend juniors play four-a-side Sets, two-a-side Rubbers or Green Ball. WDTA’s nearest formats are Triples, Junior S/D Rubbers and Green Ball Triples. A direct playing-level comparison needs results from players who competed in both associations at around the same time.</p>
+            <ul class="brta-detail-links"><li><a href="https://www.baysidetennis.asn.au/juniors/">Junior competition and by-laws</a></li><li><a href="#wdta/about" data-vtd-about>WDTA grades and formats</a></li></ul>
+          </div>
+        </details>
         <details>
           <summary>Junior pathways</summary>
           <div class="brta-details">
@@ -221,6 +313,7 @@
         </details>
       </div>
     </section>
+    <div class="brta-overview-column brta-competition-column">
     <section class="vtd-panel" aria-labelledby="brtaCompetitions">
       <header class="vtd-panel-title"><h2 id="brtaCompetitions">Competitions</h2></header>
       <ul class="brta-competition-grid">
@@ -233,6 +326,13 @@
         <li><a href="#brta" data-vtd-competition="UA"><strong>Sunday AM</strong></a></li>
       </ul>
     </section>
+    <section class="vtd-panel" aria-labelledby="brtaMusicTitle">
+      <header class="vtd-panel-title"><h2 id="brtaMusicTitle">4.2 Music · Career skill rating</h2></header>
+      <div class="brta-disclosures">
+        <details data-brta-music><summary>Which competitions can be compared?</summary></details>
+      </div>
+    </section>
+    </div>
     <div class="brta-overview-column">
       <section class="vtd-panel" aria-labelledby="brtaAwards">
         <header class="vtd-panel-title"><h2 id="brtaAwards">Awards</h2><p>Saturday junior club standings and other BRTA trophies.</p></header>
@@ -275,12 +375,6 @@
         </div>
       </section>
     </div>
-    <section class="vtd-panel" aria-labelledby="brtaMusicTitle">
-      <header class="vtd-panel-title"><h2 id="brtaMusicTitle">4.2 Music · Career skill rating</h2></header>
-      <div class="vtd-panel-copy">
-        <details data-brta-music><summary>Which competitions can be compared?</summary></details>
-      </div>
-    </section>
   </div>
 </template>
 <template id="brtaAwardsContent"><div class="vtd-award-content">
@@ -374,6 +468,7 @@
 
   <section id="page-results" class="page active">
     <div class="section-title"><div><h1>Results</h1></div><div class="vtd-results-actions"><button id="fixtureFinderBtn" class="button secondary" type="button" aria-haspopup="dialog">Fixture finder</button><button id="latestRoundBtn" type="button" class="button secondary" aria-haspopup="dialog">Latest Round</button></div></div>
+    <div id="resultKnockoutSummary" class="knockout-summary"></div>
     <div id="resultsList" class="results-list"></div>
   </section>
 
@@ -404,47 +499,48 @@
 <div id="syncToastHost" class="sync-toast-host" aria-live="polite" aria-atomic="true"></div>
 <script src="web/core/activity.js?v=10-directory"></script>
 <script src="web/core/dialogs.js?v=vtd-maintenance"></script>
-<script src="web/features/vtd-archive.js?v=vtd-maintenance"></script>
+<script src="web/features/vtd-archive.js?v=10a-automatic"></script>
 <script src="data.js?v=8521"></script>
-<script src="web/models/player-display.js?v=8541"></script>
-<script src="web/models/prediction.js?v=8521"></script>
+<script src="web/models/player-display.js?v=10a-archive-copy-2"></script>
+<script src="web/models/prediction.js?v=wdta-exact-scorelines"></script>
 <script src="web/optional/records.js?v=8521"></script>
-    <script src="web/models/lineups.js?v=8521"></script>
-<script src="web/models/standings.js?v=10-layout"></script>
+    <script src="web/models/lineups.js?v=wdta-rehearsal"></script>
+<script src="web/models/standings.js?v=10a-laws-finals"></script>
 <script src="web/models/rating-history.js?v=99c"></script>
-<script src="web/models/competition-formats.js?v=8521"></script>
+<script src="web/models/competition-formats.js?v=10a-wdta"></script>
 <script src="web/models/association-import.js?v=8521"></script>
 <script src="web/models/score-formats.js?v=vtd-maintenance"></script>
-<script src="web/models/custom-section-model.js?v=vtd-10-and-1"></script>
-<script src="web/models/custom-section-tools.js?v=vtd-10-and-1"></script>
-<script src="web/models/export-853.js?v=vtd-maintenance"></script>
-<script src="web/features/custom-sections.js?v=vtd-10-and-1"></script>
+<script src="web/models/custom-section-model.js?v=10a-archive-copy-2"></script>
+<script src="web/models/custom-section-tools.js?v=10a-archive-copy-2"></script>
+<script src="web/models/export-853.js?v=10a-archive-copy-2"></script>
+<script src="web/features/custom-sections.js?v=10a-archive-copy-2"></script>
 <script src="web/features/player-search.js?v=990t"></script>
 <script src="web/models/team-lab.js?v=990t"></script>
 <script src="web/features/team-lab-ui.js?v=990t"></script>
-<script src="web/features/changelog-data.js?v=10-and-3"></script>
+<script src="web/features/changelog-data.js?v=10a-archive-copy-2"></script>
 <script src="extras/past-software/releases.js?v=9111"></script>
 <script src="web/features/changelog.js?v=vtd-10-and-1"></script>
 <script src="web/optional/parameters.js?v=8521"></script>
 <script src="web/optional/presentation.js?v=8521"></script>
-<script src="web/models/layout-model.js?v=99c"></script>
+<script src="web/models/layout-model.js?v=wdta-grade-rules"></script>
 <script src="web/features/maps.js?v=10-mobile-maps"></script>
 <script src="web/features/waiting-game.js?v=990t"></script>
-<script src="web/models/rm4.js?v=9113"></script>
-<script src="web/models/rm4-engine.js?v=9113"></script>
+<script src="web/models/rm4.js?v=wdta-exact-scorelines"></script>
+<script src="web/models/rm4-engine.js?v=wdta-rehearsal"></script>
 <script src="web/models/orchestra-fit.js?v=8521"></script>
 <script src="web/models/music-calibration.js?v=explorer-career"></script>
-<script src="web/models/music.js?v=explorer-career"></script>
-<script src="web/models/orchestra.js?v=music"></script>
+<script src="web/models/wdta-music-calibration.js?v=10a-wdta-skill"></script>
+<script src="web/models/music.js?v=10a-wdta-skill"></script>
+<script src="web/models/orchestra.js?v=wdta-exact-scorelines"></script>
 <script src="web/models/site-routes.js?v=10-layout"></script>
-<script src="web/core/app.js?v=brta-home-history-fix"></script>
-<script src="web/core/layout.js?v=music"></script>
+<script src="web/core/app.js?v=10a-archive-copy-2"></script>
+<script src="web/core/layout.js?v=10a-laws-finals"></script>
 <script src="web/features/confetti.js?v=8521"></script>
 <script src="web/features/archive.js?v=vtd-maintenance"></script>
 <script src="web/optional/sequence.js?v=8521"></script>
 <script src="web/optional/controls.js?v=9113"></script>
 <script src="web/models/lab-model.js?v=99j-3"></script>
-<script src="web/features/labs.js?v=99i"></script>
+<script src="web/features/labs.js?v=10a-preview-2"></script>
 <script src="web/core/polish.js?v=99b"></script>
 <script src="web/optional/orthography.js?v=8521"></script>
 <script src="web/models/search-commands.js?v=8521"></script>
@@ -452,60 +548,60 @@
 <script src="web/optional/lexicon.js?v=10-layout"></script>
 <script src="web/optional/archive-calculator.js?v=vtd-maintenance"></script>
 <script src="web/models/theme-studio.js?v=9014"></script>
-<script src="web/features/search-commands.js?v=10-layout"></script>
+<script src="web/features/search-commands.js?v=wdta-rehearsal"></script>
 <script src="web/features/theme-studio.js?v=9014"></script>
 <script src="web/optional/deeds-data.js?v=8521"></script>
 <script src="web/features/model-relay.js?v=8524"></script>
 <script src="web/optional/deeds.js?v=8521"></script>
 <script src="web/features/club-map.js?v=10-directory"></script>
-<script src="web/models/fixture-records.js?v=vtd-10-and-1"></script>
+<script src="web/models/fixture-records.js?v=10a-finals-identity"></script>
 <script src="web/features/latest-round.js?v=99e"></script>
 <script src="web/features/following.js?v=vtd-maintenance"></script>
 <script src="web/features/share-cards.js?v=10-layout"></script>
-<script src="web/features/competition-formats.js?v=9121"></script>
+<script src="web/features/competition-formats.js?v=wdta-grade-rules"></script>
 <script src="web/features/pair-search.js?v=vtd-maintenance"></script>
 <script src="web/features/team-explorer.js?v=99b"></script>
 <script src="web/features/extras-refinement.js?v=8521"></script>
-<script src="web/features/rm4-ui.js?v=9121"></script>
+<script src="web/features/rm4-ui.js?v=wdta-exact-scorelines"></script>
 <script src="web/features/reading-pages.js?v=vtd-maintenance"></script>
-<script src="web/features/round-simulation.js?v=vtd10"></script>
+<script src="web/features/round-simulation.js?v=wdta-exact-scorelines"></script>
 <script src="web/features/release84.js?v=99b"></script>
 <script src="web/features/standings-history.js?v=99b"></script>
 <script src="web/features/classic-ui.js?v=8521"></script>
 <script src="web/features/model-comparison.js?v=99c"></script>
 <script src="web/core/pwa.js?v=standalone-updates"></script>
 <script src="web/features/mini-updates.js?v=91"></script>
-<script src="web/features/export-853.js?v=vtd-maintenance"></script>
+<script src="web/features/export-853.js?v=wdta-grade-rules"></script>
 <script src="web/models/clubs.js?v=explorer-career"></script>
-<script src="web/features/clubs.js?v=explorer-career"></script>
+<script src="web/features/clubs.js?v=10a-club-premiers"></script>
 <script src="web/models/clubs-backend.js?v=99b"></script>
-<script src="web/features/model-vault.js?v=vtd-maintenance"></script>
+<script src="web/features/model-vault.js?v=10a-finals-identity"></script>
 <script src="web/features/archive-secret.js?v=9113"></script>
 <script src="web/themes/theme-calendar/presets.js?v=9014"></script>
 <script src="web/features/theme-calendar.js?v=vtd-maintenance"></script>
 <script src="web/features/site-routes.js?v=vtd-maintenance"></script>
-<script src="web/models/finals-race.js?v=9121"></script>
-<script src="web/features/finals-race.js?v=vtd-maintenance"></script>
+<script src="web/models/finals-race.js?v=10a-laws-finals"></script>
+<script src="web/features/finals-race.js?v=10a-laws-finals"></script>
 <script src="web/features/fixture-details.js?v=vtd-maintenance"></script>
-<script src="web/features/scoreline-vault.js?v=vtd-maintenance"></script>
+<script src="web/features/scoreline-vault.js?v=vtd-live-parity"></script>
 <script src="web/optional/round-zero.js?v=9111"></script>
 <script src="web/models/racquet-club.js?v=9123b"></script>
 <script src="web/features/racquet-club.js?v=vtd-maintenance"></script>
 <script src="web/features/tutorials.js?v=vtd-maintenance"></script>
-<script src="web/features/navigation.js?v=10-release"></script>
-<script src="web/models/player-careers.js?v=explorer-career"></script>
-<script src="web/features/player-rating-controls.js?v=99c"></script>
+<script src="web/features/navigation.js?v=10a-finals-identity"></script>
+<script src="web/models/player-careers.js?v=10a-automatic"></script>
+<script src="web/features/player-rating-controls.js?v=wdta-grade-rules"></script>
 <script src="web/features/player-following.js?v=10-layout"></script>
-<script src="web/features/career-history.js?v=explorer-career"></script>
-<script src="web/models/career-report.js?v=explorer-career"></script>
+<script src="web/features/career-history.js?v=10a-wdta-skill"></script>
+<script src="web/models/career-report.js?v=10a-wdta-skill"></script>
 <script src="web/features/following-results.js?v=99j-2"></script>
-<script src="web/features/skill-comparison.js?v=explorer-career"></script>
-<script src="web/features/players.js?v=explorer-career"></script>
+<script src="web/features/skill-comparison.js?v=wdta-grade-rules"></script>
+<script src="web/features/players.js?v=10a-laws-finals"></script>
 
 
 
-<script src="web/features/vtd-directory.js?v=explorer-career"></script>
-<script src="web/features/vtd-explorer.js?v=directory-explorer"></script>
+<script src="web/features/vtd-directory.js?v=10a-finals-identity"></script>
+<script src="web/features/vtd-explorer.js?v=10a-finals-identity"></script>
 </body>
 </html>
 <!-- BRTA Power Ratings 9.9g -->

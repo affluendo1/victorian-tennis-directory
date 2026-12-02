@@ -2,6 +2,10 @@ name: Validate and refresh current WDTA data
 
 on:
   workflow_dispatch:
+  push:
+    branches: [wdta-10a-proof]
+    paths:
+      - '.github/workflows/wdta-current-trial.yml'
   repository_dispatch:
     types: [wdta_current_trial]
   schedule:
@@ -47,16 +51,7 @@ jobs:
         if: github.ref_name == 'main' && vars.WDTA_PUBLISH_ENABLED == '1' && steps.validate.outputs.can_publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          python -m scraper.wdta_deploy --bundle "$RUNNER_TEMP/wdta-trial/bundle" --minimum-history 1500
-          git config user.name wdta-results-bot
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data/associations.json data/published/wdta data/site/wdta-trols-watch.json
-          git commit -m 'Refresh validated WDTA results'
-          git push origin HEAD:main
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-          python -m scraper.wdta_deploy --verify 'https://affluendo1.github.io/victorian-tennis-directory/'
+        run: bash scripts/publish-wdta-github.sh "$RUNNER_TEMP/wdta-trial/bundle" 'Refresh validated WDTA results'
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4

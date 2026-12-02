@@ -70,11 +70,14 @@ def compare(source, catalogue):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-capture', type=Path, help='Replay an existing selector inventory')
+    parser.add_argument('--save-source-capture', type=Path, help='Retain the selector inventory for reuse')
     parser.add_argument('--out', type=Path, default=Path('data/wdta/archive-inventory.json'))
     args = parser.parse_args()
     profile = next(row for row in read_json(REGISTRY)['associations'] if row['id'] == 'wdta')
     catalogue = read_json(REGISTRY.parent.parent / profile['archive_base'] / 'catalog.json')
     source = read_json(args.source_capture) if args.source_capture else source_inventory()
+    if args.save_source_capture:
+        write_json(args.save_source_capture, source)
     write_json(args.out, compare(source, catalogue))
 
 

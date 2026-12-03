@@ -717,8 +717,8 @@
       },
       "published_details": [
         "Web-site https://play.tennis.com.au/LongBeachTennisClub",
-        "2 Classic Clay courts (2 under Lights)",
-        "4 En-Tous-Cas courts (2 under Lights)"
+        "4 Mod Grass courts (4 under Lights)",
+        "2 Plexipave courts (2 under Lights)"
       ],
       "native_club_id": "Carrum Beach"
     },
@@ -861,15 +861,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Craig Jendra",
-          "phone": "0409 434 403 0409 434 403",
-          "email": "craig_jendra@hotmail.com"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "Ian Martin",
           "phone": "0419 366 251",
           "email": "imartin2@bigpond.net.au"
+        },
+        {
+          "role": "Senior Convenor",
+          "name": "Craig Jendra",
+          "phone": "0409 434 403 0409 434 403",
+          "email": "craig_jendra@hotmail.com"
         },
         {
           "role": "Mid-Week Convenor",

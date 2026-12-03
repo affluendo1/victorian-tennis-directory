@@ -7611,7 +7611,7 @@
             }
           ],
           "playing_at": null,
-          "melway": "Melway",
+          "melway": null,
           "source": {
             "competition_code": "AP",
             "section_code": "AP010",

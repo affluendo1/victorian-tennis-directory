@@ -192,7 +192,7 @@
     section('02 · Scoring rules','Configure the scoring format and match lengths.',
       field('Scoring preset','<select data-ca="wdtaPreset"><option value="">Manual scoring</option>'+Object.entries(M.wdtaPresets).map(([key,preset])=>'<option value="'+key+'" '+(draft.wdtaPreset===key?'selected':'')+'>'+preset.label+'</option>').join('')+'</select>')+
       field('Scoring format','<select data-ca="format"><option value="sets" '+(draft.format==='sets'?'selected':'')+'>Sets</option><option value="rubbers" '+(draft.format==='rubbers'?'selected':'')+'>Rubbers</option></select>')+
-      field('Singles set target',optionsFor('setTarget',[[4,'4 games'],[6,'6 games']],draft.setTarget))+
+      field('Singles set target',optionsFor('setTarget',[[4,'4 games'],[6,'6 games'],[8,'8 games']],draft.setTarget))+
       field('Singles match length',optionsFor('singlesBestOf',[[1,'One set'],[3,'Best of three']],draft.singlesBestOf))+
       field('Doubles match length',optionsFor('doublesBestOf',[[1,'One set'],[3,'Best of three']],draft.doublesBestOf))+
       field('Doubles set target',optionsFor('doublesTarget',[[4,'4 games'],[6,'6 games'],[8,'8 games']],draft.doublesTarget)))+

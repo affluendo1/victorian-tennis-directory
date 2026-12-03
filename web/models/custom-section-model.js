@@ -125,6 +125,7 @@
           !(i===2&&wdta.matchTiebreak)&&(regular.winBy===1?hi===target&&lo<target:
             hi===target&&lo<=target-2||lo===regular.tiebreakAt&&hi===lo+1||
             hi>target&&hi-lo===2&&(regular.tiebreakAt==null||lo<regular.tiebreakAt))) :
+          !mt&&target===8&&r.type==='Singles' ? hi===8&&lo<8 :
           h!==a&&hi>=target&&(hi-lo>=2||hi===target+1&&lo===target&&!mt);
         if(!valid)fail('A completed set needs a winning score (for example 6–4, 7–5 or 7–6).');
         if(hs===2||as===2)fail('Remove sets entered after the match was already won.');
@@ -145,7 +146,7 @@
       if(!preset||['format','setTarget','doublesTarget','singlesSlots','doublesSlots','singlesBestOf','doublesBestOf'].some(key=>section[key]!==preset[key]))fail('Choose a valid WDTA scoring preset.');
     }
     if(!String(section.name||'').trim())fail('Give the section a name.');
-    if(!['sets','rubbers'].includes(section.format)||![4,6].includes(Number(section.setTarget)))fail('Choose a valid scoring format.');
+    if(!['sets','rubbers'].includes(section.format)||![4,6,8].includes(Number(section.setTarget)))fail('Choose a valid scoring format.');
     if(section.doublesTarget!=null&&![4,6,8].includes(Number(section.doublesTarget)))fail('Choose a doubles set length of 4, 6 or 8 games.');
     for(const key of ['singlesBestOf','doublesBestOf'])if(section[key]!=null&&![1,3].includes(Number(section[key])))fail('Choose one set or best of three.');
     for(const key of ['singlesSlots','doublesSlots'])if(!Number.isInteger(Number(section[key]))||Number(section[key])<0||Number(section[key])>8)fail('Choose 0–8 singles and doubles matches per fixture.');

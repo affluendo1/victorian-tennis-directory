@@ -50,19 +50,19 @@
     },
     {
       "position": 2,
+      "team": "BLTC",
+      "wins": 4,
+      "points": 50,
+      "percentage": 116.96,
+      "marker": ""
+    },
+    {
+      "position": 3,
       "team": "Ormond",
       "wins": 4,
       "points": 49,
       "percentage": 119.58,
       "marker": ""
-    },
-    {
-      "position": 3,
-      "team": "BLTC",
-      "wins": 4,
-      "points": 45,
-      "percentage": 116.96,
-      "marker": "*"
     },
     {
       "position": 4,
@@ -92,9 +92,9 @@
       "position": 7,
       "team": "Coatesville",
       "wins": 2,
-      "points": 26,
+      "points": 31,
       "percentage": 82.65,
-      "marker": "*"
+      "marker": ""
     },
     {
       "position": 8,

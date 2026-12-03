@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-03T03:44:28.371617+00:00",
+  "synced_at_utc": "2026-12-03T09:00:13.103259+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -1131,16 +1131,16 @@
           "position": 1,
           "team": "Buckley Park",
           "wins": 5,
-          "points": 52,
-          "percentage": 128.36,
+          "points": 53,
+          "percentage": 130.08,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Liston",
           "wins": 5,
-          "points": 51,
-          "percentage": 108.3,
+          "points": 50,
+          "percentage": 106.87,
           "marker": ""
         },
         {
@@ -1706,19 +1706,19 @@
         },
         {
           "position": 2,
+          "team": "BLTC",
+          "wins": 4,
+          "points": 50,
+          "percentage": 116.96,
+          "marker": ""
+        },
+        {
+          "position": 3,
           "team": "Ormond",
           "wins": 4,
           "points": 49,
           "percentage": 119.58,
           "marker": ""
-        },
-        {
-          "position": 3,
-          "team": "BLTC",
-          "wins": 4,
-          "points": 45,
-          "percentage": 116.96,
-          "marker": "*"
         },
         {
           "position": 4,
@@ -1748,9 +1748,9 @@
           "position": 7,
           "team": "Coatesville",
           "wins": 2,
-          "points": 26,
+          "points": 31,
           "percentage": 82.65,
-          "marker": "*"
+          "marker": ""
         },
         {
           "position": 8,

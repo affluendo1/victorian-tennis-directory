@@ -58,6 +58,21 @@ class PlayerSearchTests(unittest.TestCase):
         rows[1] = ('Alex Lee', 'Club 2', {date(2026, 8, 2)})
         self.assertEqual(link(rows), [[0, 2]])
 
+    def test_same_club_can_play_both_saturday_slots(self):
+        saturday = {date(2026, 10, 10), date(2026, 10, 17)}
+        rows = [('Alex Lee', 'Club Blue', saturday), ('Alex Lee', 'Club', saturday)]
+        sections = [dict(competitionCode=code, seasonKey=code, sectionLabel='Rubbers 1')
+                    for code in ('AA', 'AP')]
+        self.assertEqual(link(rows, sections=sections), [])
+        self.assertEqual(link(rows, sections=sections, separate_saturday_slots=True), [[0, 1]])
+        self.assertEqual(link([rows[0], ('Alex Lee', 'Other Club', saturday)],
+                              sections=sections, separate_saturday_slots=True), [])
+        self.assertEqual(link(rows, sections=[sections[0], sections[0]],
+                              separate_saturday_slots=True), [])
+        sunday = {date(2026, 10, 11)}
+        self.assertEqual(link([(name, club, sunday) for name, club, _ in rows],
+                              sections=sections, separate_saturday_slots=True), [])
+
     def test_reviewed_alias_preserves_transfer_and_spelling_change(self):
         rows = [('Alex Lee', 'Club Blue', {date(2026, 8, 2)}),
                 ('Alexander Li', 'Other Club', {date(2026, 10, 4)})]

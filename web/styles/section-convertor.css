@@ -1,0 +1,58 @@
+.section-convertor {
+  position: fixed;
+  z-index: 38;
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: var(--text-color);
+}
+.section-convertor[hidden],
+.section-convertor [hidden] { display: none; }
+.section-convertor-toggle {
+  grid-row: 2;
+  background: var(--surface-raised);
+  box-shadow: 0 4px 18px #0004;
+}
+.section-convertor-panel {
+  grid-row: 1;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 82px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 32px #0005;
+}
+.section-convertor-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.section-convertor-panel h2 { margin: 0; font-size: 1.05rem; }
+.section-convertor-panel h2 small { margin-inline-start: 4px; font-size: .72rem; }
+.section-convertor-panel .close-btn { flex: none; position: static; }
+.section-convertor-status { margin: 8px 0 12px; color: var(--muted-color); font-size: .82rem; }
+.section-convertor-panel form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.section-convertor-panel label { display: grid; align-content: start; gap: 4px; font-size: .78rem; }
+.section-convertor-panel select {
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 5px;
+  color: var(--text-color);
+  background: var(--surface);
+}
+.section-convertor-results { margin: 12px 0 0; padding: 0; list-style: none; }
+.section-convertor-results:empty { margin: 0; }
+.section-convertor-result { padding-block: 8px; border-block-start: 1px solid var(--border-color); font-size: .86rem; }
+.section-convertor-result h3 { margin: 0 0 3px; font-size: .78rem; color: var(--muted-color); }
+.section-convertor-result small { display: block; margin-block-start: 4px; color: var(--muted-color); }
+.section-convertor-result a { text-decoration: underline; }
+
+@media (max-width: 600px) {
+  .section-convertor-panel select { font-size: 16px; }
+}

@@ -223,6 +223,17 @@ def build_player_search(catalog: dict, root: Path = Path('.'), *, transfers=None
                     if old != identity:
                         remap[old] = identity
 
+        if association == 'brta':
+            # Preserve original career IDs and publish remaps for verified AM/PM continuity.
+            members = defaultdict(set)
+            for i, identity in enumerate(original):
+                if identity and occurrences[i][2]:
+                    members[identity].add(i)
+            for group in link(occurrences, club_aliases=club_aliases, contacts=contacts, sections=context,
+                              separate_saturday_slots=True):
+                group_set = set(group)
+                if all(not original[i] or members[original[i]] <= group_set for i in group):
+                    join([group])
         while groups := transfer_links(occurrences, context, contacts, identities, club_aliases, association=association):
             join(groups)
         if association == 'wdta':

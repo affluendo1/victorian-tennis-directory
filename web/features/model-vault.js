@@ -599,6 +599,18 @@
     }
   }
 
+  let sectionConvertor;
+  async function openSectionConvertor() {
+    try {
+      sectionConvertor ??= await import(new URL('web/features/section-convertor.js?v=1', document.baseURI));
+      if (!auxiliaryEnabled()) return;
+      closeConsole();
+      await sectionConvertor.show();
+    } catch {
+      print('Section convertor could not open. Run the command again to retry.', 'system');
+    }
+  }
+
   function command(event) {
     event.preventDefault();
     if (!auxiliaryEnabled()) return;
@@ -609,7 +621,7 @@
     const args = input.slice(commandName.length).trim();
     consoleInput.value = '';
     // only keep recognised commands in history. mistyped pasted text is discarded.
-    const known = ['help', 'log', 'stop', 'clear', 'status', 'prank', 'mute', 'unmute', 'exit', 'clubs-backend', 'players-conflicting'];
+    const known = ['help', 'log', 'stop', 'clear', 'status', 'prank', 'mute', 'unmute', 'exit', 'clubs-backend', 'players-conflicting', 'section-convertor'];
     if (known.includes(value) && (!args || value === 'clubs-backend')) {
       history.push(input);
       if (history.length > 30) history.shift();
@@ -617,7 +629,8 @@
     }
     historyIndex = history.length;
     switch (args && value !== 'clubs-backend' ? '' : value) {
-      case 'help': print('help · log · stop · clear · status · clubs-backend · players-conflicting · prank · mute · unmute · exit', 'system'); break;
+      case 'help': print('help · log · stop · clear · status · clubs-backend · players-conflicting · section-convertor · prank · mute · unmute · exit', 'system'); break;
+      case 'section-convertor': openSectionConvertor(); break;
       case 'clubs-backend': showClubStats(args); break;
       case 'players-conflicting':
         closeConsole();
@@ -666,6 +679,7 @@
   window.addEventListener('brta-module-toggle', () => {
     if (auxiliaryEnabled()) return;
     logging = false;
+    sectionConvertor?.hide();
     closeConsole();
   });
   for (const type of ['click', 'change', 'submit']) {

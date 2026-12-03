@@ -77,14 +77,19 @@ def canonical_club(team, aliases):
     return aliases.get(key, key)
 
 
-def incompatible(a, b, occurrences, sections, aliases):
+def incompatible(a, b, occurrences, sections, aliases, *, separate_saturday_slots=False):
     """Hard conflicts apply to every proposed merge, including spelling links."""
     _, home, left = occurrences[a]
     _, away, right = occurrences[b]
     if not left or not right:
         return False
-    if left & right:
-        return True
+    common_days = left & right
+    if common_days:
+        return not (separate_saturday_slots and sections
+                    and {sections[a]['competitionCode'], sections[b]['competitionCode']} == {'AA', 'AP'}
+                    and normalized(occurrences[a][0]) == normalized(occurrences[b][0])
+                    and canonical_club(home, aliases) == canonical_club(away, aliases)
+                    and all(day.weekday() == 5 for day in common_days))
     if not sections:
         return False
     x, y = sections[a], sections[b]
@@ -104,7 +109,8 @@ def grade_distance(a, b, *, brta_open_formats=False):
     return abs(int(grades[0][0]) - int(grades[1][0])) if all(grades) else None
 
 
-def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, sections=None):
+def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, sections=None,
+         separate_saturday_slots=False):
     """Merge compatible histories, leaving equally plausible conflicts unresolved.
 
     Optional reviewed aliases map (normalized name, club key) to a common
@@ -119,6 +125,10 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
         if len(name.split()) >= 2 and club and days:
             key = (name, club)
             by_name[aliases.get(key, key)].append(index)
+    def conflict(i, j):
+        return incompatible(i, j, occurrences, sections, club_aliases,
+                            separate_saturday_slots=separate_saturday_slots)
+
     groups = []
     for indexes in by_name.values():
         dates = {i: set(occurrences[i][2]) for i in indexes}
@@ -126,7 +136,7 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
         edges = []
         for offset, i in enumerate(indexes):
             for j in indexes[offset + 1:]:
-                if dates[i] & dates[j]:
+                if dates[i] & dates[j] and conflict(i, j):
                     continue
                 gap = max((min(dates[i]) - max(dates[j])).days,
                           (min(dates[j]) - max(dates[i])).days, 0)
@@ -139,11 +149,18 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
                 if gap <= 550 or (gap <= 730 and (continuity or shared_contacts)):
                     edges.append((gap, i, j))
         owner = {i: i for i in indexes}
+
+        def conflicting_slots(a, b):
+            return (dates[a] & dates[b]
+                    and any(dates_for_match[x] & dates_for_match[y] and conflict(x, y)
+                            for x in members[a] for y in members[b]))
+
+        dates_for_match = {i: occurrences[i][2] for i in indexes}
         for _, batch in groupby(sorted(edges), key=lambda edge: edge[0]):
             candidates = defaultdict(set)
             for _, i, j in batch:
                 a, b = owner[i], owner[j]
-                if a != b and not dates[a] & dates[b]:
+                if a != b and not conflicting_slots(a, b):
                     candidates[a].add(b)
                     candidates[b].add(a)
             # same gap and two possible people? leave that link alone.
@@ -151,7 +168,7 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
             blocked = set()
             for a, neighbors in candidates.items():
                 ordered = sorted(neighbors)
-                if any(dates[b] & dates[c] for pos, b in enumerate(ordered)
+                if any(conflicting_slots(b, c) for pos, b in enumerate(ordered)
                        for c in ordered[pos + 1:]):
                     blocked.add(a)
             for i, neighbors in candidates.items():
@@ -159,8 +176,7 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
                     if i in blocked or j in blocked:
                         continue
                     a, b = owner[i], owner[j]
-                    if a == b or any(incompatible(x, y, occurrences, sections, club_aliases)
-                                     for x in members[a] for y in members[b]):
+                    if a == b or any(conflict(x, y) for x in members[a] for y in members[b]):
                         continue
                     dates[a].update(dates.pop(b))
                     for entry in members[b]:

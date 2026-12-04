@@ -97,6 +97,30 @@ class PlayerSearchTests(unittest.TestCase):
         self.assertEqual(transfer_links([rows[0],(rows[1][0],rows[1][1],rows[0][2])],
                                         contexts[:2],peers[:2],[None]*2), [])
 
+    def test_wdta_transfer_uses_career_continuity_with_a_returning_contact(self):
+        from datetime import timedelta
+        def days(month, day, year=2025):
+            start = date(year, month, day)
+            return {start + timedelta(days=7*i) for i in range(8)}
+        rows = [
+            ('Alex Lee', 'First Club', days(1, 4)),
+            ('Alex Lee', 'Second Club', days(5, 10)),
+            ('Alex Lee', 'Second Club', days(5, 11)),
+            ('Alex Lee', 'Third Club', days(3, 7, 2026)),
+            ('Alex Lee', 'Third Club', days(3, 8, 2026)),
+        ]
+        contexts = [dict(competitionCode=code, seasonKey=key, sectionLabel='Grade 2')
+                    for code, key in [('AA','A'),('AA','B'),('UA','B'),('AP','C'),('UA','C')]]
+        peers = [{'shared one', 'returning player'}, {'shared one'}, set(), {'returning player'}, set()]
+        clusters = ['first','second','second','third','third']
+        self.assertEqual(transfer_links(rows, contexts, peers, clusters, association='wdta'), [[0,1,2]])
+        clusters[:3] = ['first']*3
+        self.assertEqual(transfer_links(rows, contexts, peers, clusters, association='wdta'), [[0,1,2,3,4]])
+        self.assertEqual(transfer_links(rows, contexts, [*peers[:3],set(),set()],
+                                        clusters, association='wdta'), [])
+        rows[-1] = (*rows[-1][:2], rows[-1][2] | rows[2][2])
+        self.assertEqual(transfer_links(rows, contexts, peers, clusters, association='wdta'), [])
+
     def test_forfeit_does_not_create_a_same_day_conflict(self):
         fixture = {'home': 'Club', 'away': 'Other Club', 'rubbers': [
             {'status': 'Forfeit', 'score': '6-0', 'home': 'Alex Lee'},

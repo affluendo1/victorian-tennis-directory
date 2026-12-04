@@ -324,6 +324,40 @@ def transfer_links(occurrences, sections, peers, identities, club_aliases=None, 
                 return 6 - min(distances) / 2 - gap / 120
         return None
 
+    def wdta_career_evidence(left, right):
+        # Whole-career windows prevent a quiet section from hiding an overlapping club.
+        ad, bd = (set().union(*(occurrences[i][2] for i in group)) for group in (left, right))
+        if min(ad) > min(bd):
+            left, right, ad, bd = right, left, bd, ad
+        gap = (min(bd) - max(ad)).days
+        if not 1 <= gap <= 270 or min(len(ad), len(bd)) < 8:
+            return None
+        previous_clubs = {club(i) for i in left}
+        if previous_clubs & {club(i) for i in right}:
+            return None
+        previous = [i for i in left if (max(ad) - max(occurrences[i][2])).days <= 240]
+        following = [i for i in right if (min(occurrences[i][2]) - min(bd)).days <= 240]
+        comparable = any(sections[i]['competitionCode'] == sections[j]['competitionCode']
+                         and (distance := grade_distance(sections[i], sections[j])) is not None
+                         and distance <= 4 for i in previous for j in following)
+        if not comparable:
+            return None
+        old_contacts = set().union(*(peers[i] for i in previous))
+        new_contacts = set().union(*(peers[i] for i in following))
+        if gap <= 120 and old_contacts & new_contacts:
+            return 6 - gap / 120
+
+        # A longer break needs an already-corroborated transfer, repeated
+        # participation on multiple days, and a returning scorecard contact.
+        if len(previous_clubs) < 2 or any(
+            len({sections[i]['competitionCode'] for i in group}) < 2
+            for group in (previous, following)
+        ):
+            return None
+        if set().union(*(peers[i] for i in left)) & new_contacts:
+            return 4 - gap / 270
+        return None
+
     linked = []
     for indexes in buckets.values():
         clusters = defaultdict(list)
@@ -347,6 +381,10 @@ def transfer_links(occurrences, sections, peers, identities, club_aliases=None, 
                             scores.append(score)
                 if not scores and (score := adjacent_season_evidence(cluster, records[j])) is not None:
                     scores.append(score)
+                if not scores and association == 'wdta':
+                    score = wdta_career_evidence(cluster, records[j])
+                    if score is not None:
+                        scores.append(score)
                 if scores:
                     strength = max(scores)
                     edges[i].append((strength,j))

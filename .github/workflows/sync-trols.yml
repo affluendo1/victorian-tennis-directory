@@ -32,7 +32,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: brta-data-writer-${{ github.ref }}
+  group: vtd-data-writer-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
       - name: Move the just-finished season into History on rollover
         shell: bash
         run: |
-          TRANSITION_FILE="data/current/season_transition.json"
+          TRANSITION_FILE="data/brta/current/season_transition.json"
           if [ -f "$TRANSITION_FILE" ]; then
             COUNT=$(python -c "import json; print(len(json.load(open('$TRANSITION_FILE'))['previous_seasons']))")
             if [ "$COUNT" -gt 0 ]; then
@@ -75,7 +75,7 @@ jobs:
         id: changes
         shell: bash
         run: |
-          if [ -z "$(git status --porcelain -- data/current/sections)" ]; then
+          if [ -z "$(git status --porcelain -- data/brta/current/sections)" ]; then
             echo "new_results=false" >> "$GITHUB_OUTPUT"
             echo "NEW_RESULTS=false" >> "$GITHUB_ENV"
           else
@@ -90,14 +90,14 @@ jobs:
           import json, os
           from datetime import datetime, timezone
           from pathlib import Path
-          sync = json.loads(Path("data/current/sync_status.json").read_text())
-          previous_path = Path("data/current/last_check.json")
+          sync = json.loads(Path("data/brta/current/sync_status.json").read_text())
+          previous_path = Path("data/brta/current/last_check.json")
           try:
               previous = json.loads(previous_path.read_text()) if previous_path.exists() else {}
           except (OSError, ValueError):
               previous = {}
           import subprocess
-          changed = subprocess.check_output(["git", "diff", "--name-only", "--", "data/current/sections"], text=True).splitlines()
+          changed = subprocess.check_output(["git", "diff", "--name-only", "--", "data/brta/current/sections"], text=True).splitlines()
           changed_sections = sorted({part[3].removesuffix(".json") for item in changed if len(part := item.split("/")) == 4 and part[3].endswith(".json")})
           discovered = os.environ.get("NEW_RESULTS") == "true"
           positive = previous.get("last_positive")
@@ -120,7 +120,7 @@ jobs:
               "doubles_rubbers": sync["doubles_rubbers"],
               "validation": sync["validation"],
           }
-          Path("data/current/last_check.json").write_text(json.dumps(heartbeat, indent=2) + "\n")
+          Path("data/brta/current/last_check.json").write_text(json.dumps(heartbeat, indent=2) + "\n")
           PY
 
       - name: Run model, scraper and generator regression tests
@@ -140,13 +140,13 @@ jobs:
       - name: Commit check and any regenerated ratings
         shell: bash
         run: |
-          git config user.name "brta-ratings-bot"
+          git config user.name "vtd-ratings-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/current data/site data.js
-          if [ -d data/archive ]; then
-            git add data/archive
+          git add data/brta/current data/brta/site data/brta/data.js data/brta/watch data/site/trols-watch.json
+          if [ -d data/brta/archive ]; then
+            git add data/brta/archive
           fi
-          SECTIONS=$(python -c "import json; print(json.load(open('data/current/sync_status.json'))['sections'])")
+          SECTIONS=$(python -c "import json; print(json.load(open('data/brta/current/sync_status.json'))['sections'])")
           if [ "$NEW_RESULTS" = "true" ]; then
             git commit -m "NEW BRTA RESULTS OUT: ratings refreshed across $SECTIONS sections"
           else
@@ -155,5 +155,3 @@ jobs:
           BRANCH="${GITHUB_REF_NAME:-main}"
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"
-
-# BRTA Power Ratings 9.9g

@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const L=root.BRTALineups||(typeof require==='function'?require('./lineups.js'):null);
+  const L=root.VTDLineups||(typeof require==='function'?require('./lineups.js'):null);
   const M=root.CustomSectionModel||(typeof require==='function'?require('./custom-section-model.js'):null),copy=x=>JSON.parse(JSON.stringify(x)),normal=x=>String(x??'').trim().replace(/\s+/g,' ').toLowerCase();
   const uuid=()=>root.crypto?.randomUUID?.()||'import-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   function date(value){const text=String(value||'').trim();if(!text)return '';let d;if(/^\d{4}-\d{2}-\d{2}$/.test(text))d=text;else{const m=text.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$/);if(m)d=(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');else{const t=Date.parse(text);if(!Number.isFinite(t))throw Error('Invalid round date: '+text);d=new Date(t).toISOString().slice(0,10)}}if(!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw Error('Invalid round date: '+text);return d}
@@ -24,7 +24,7 @@
     const settings=M.wdtaFormat(section);
     if(settings?.pairRotation&&ids.length)return slots.map((pair,i)=>{
       if(chosen?.[i]||pair.length===2)return pair;
-      const expected=(root.BRTALineups||L).pairPositions(section,ids.length)[i].map(index=>ids[index]).filter(Boolean);
+      const expected=(root.VTDLineups||L).pairPositions(section,ids.length)[i].map(index=>ids[index]).filter(Boolean);
       return [...new Set([...pair,...expected,...ids])].slice(0,2);
     });
     const used=new Set(slots.flat()),available=ids.filter(id=>!used.has(id));
@@ -413,4 +413,3 @@
   }
   const api={parse,merge,completeDraw,completeCopiedDraw,seedGrandFinal,scheduledFixture,finish,lineup,generate,reconcileSquad,makeMatch,scoreSets,date,plusDays,doublesPairs,hasEnteredResults,hasPlayed,noPlayWashout,washOut,fillMissing,rosterPlayers,rosterText,replaceRoster,playerReferences};root.CustomSectionTools=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-/* BRTA Power Ratings 9.9g */

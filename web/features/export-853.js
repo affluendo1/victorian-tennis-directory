@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=root.BRTAExport853;
+const api=root.VTDExport853;
 let modal=null,returnFocus=null,busy=false,exportTarget=null,exportModel=null;
 const title=(meta)=>[meta.competition_label,meta.section_label].filter(Boolean).join(' · ');
 const prefix=(meta)=>api.slug(title(meta));
@@ -15,9 +15,9 @@ function selected(){
 }
 async function source(meta){
  const code=meta.section_code;
- if(typeof D!=='undefined'&&D?.meta?.section_code===code)return {data:meta.is_custom?root.CustomSections.payload(code):D,saved:meta.is_custom?JSON.parse(localStorage.getItem('brta-custom-sections-v1')||'[]').find(s=>s.id===code):null};
+ if(typeof D!=='undefined'&&D?.meta?.section_code===code)return {data:meta.is_custom?root.CustomSections.payload(code):D,saved:meta.is_custom?JSON.parse(localStorage.getItem('vtd-custom-sections-v1')||'[]').find(s=>s.id===code):null};
  if(meta.is_custom){
-  const actual=JSON.parse(localStorage.getItem('brta-custom-sections-v1')||'[]').find(s=>s.id===code);
+  const actual=JSON.parse(localStorage.getItem('vtd-custom-sections-v1')||'[]').find(s=>s.id===code);
   if(!actual)throw Error('The saved custom section cannot be found.');
   return {data:root.CustomSections.payload(code),saved:actual};
  }
@@ -31,7 +31,7 @@ async function run(mode){
  const buttons=[...modal.querySelectorAll('[data-export-853]')];
  buttons.forEach(b=>b.disabled=true);
  const status=modal.querySelector('#export853Status');
- return root.BRTAActivity.run('Preparing section export',async task=>{
+ return root.VTDActivity.run('Preparing section export',async task=>{
  try{
   const meta=exportTarget||selected();
   status.textContent='Preparing '+title(meta)+'…';
@@ -40,7 +40,7 @@ async function run(mode){
   if(mode==='csv'||mode==='technical'){
    download(api.csv(data,mode==='technical'),base+(mode==='technical'?'-technical':'-results')+'.csv','text/csv;charset=utf-8');
   }else if(mode==='copy'){
-   const backup=saved?{format:'brta-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
+   const backup=saved?{format:'vtd-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
    if(root.CustomSections.openCopy(backup)){
     busy=false;
     close(false);
@@ -48,7 +48,7 @@ async function run(mode){
     return true;
    }
   }else if(mode==='json'){
-   const backup=saved?{format:'brta-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
+   const backup=saved?{format:'vtd-custom-sections',version:1,sections:[saved]}:api.toBackup(data);
    root.CustomSectionModel.validate(backup.sections[0]);
     download(JSON.stringify(backup,null,2),base+'-editable-backup.json','application/json;charset=utf-8');
     promptCreator(backup);
@@ -56,12 +56,12 @@ async function run(mode){
    download(api.markdown(data),base+'-results.md','text/markdown;charset=utf-8');
   }else if(mode==='complete'){
    const processed=await layoutApplyModel(data,exportModel||selectedRatingModel(),task);
-   download(BRTALayoutModel.report(processed,BRTAHistory),base+'-complete-section.html','text/html;charset=utf-8');
+   download(VTDLayoutModel.report(processed,VTDHistory),base+'-complete-section.html','text/html;charset=utf-8');
   }else if(mode==='comparison'){
    if(!auxiliaryEnabled())throw Error('Enable Extras to export a model comparison.');
-   if(!root.BRTAModelComparison?.export)throw Error('Comparison export is unavailable.');
+   if(!root.VTDModelComparison?.export)throw Error('Comparison export is unavailable.');
    const processed=await layoutApplyModel(data,exportModel||selectedRatingModel());
-   await root.BRTAModelComparison.export(processed,task);
+   await root.VTDModelComparison.export(processed,task);
   }else throw Error('This export format is unavailable. Choose an option from the export panel.');
   status.textContent='Export ready. Your current section was not changed.';
  }catch(err){status.textContent=err.message||'Could not prepare this export.';return false}
@@ -78,12 +78,12 @@ function promptCreator(backup){
  document.body.append(prompt);
  const dismiss=()=>{
   if(creatorPrompt!==prompt)return;
-  root.BRTAOverlays?.unlock?.(prompt);
+  root.VTDOverlays?.unlock?.(prompt);
   prompt.remove();creatorPrompt=null;
   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
  };
- root.BRTAOverlays?.register?.(prompt.id,dismiss);
- root.BRTAOverlays?.lock?.(prompt);
+ root.VTDOverlays?.register?.(prompt.id,dismiss);
+ root.VTDOverlays?.lock?.(prompt);
  prompt.querySelectorAll('[data-creator-no]').forEach(b=>b.onclick=dismiss);
  creatorPrompt.querySelector('[data-creator-yes]').onclick=()=>{try{if(!root.CustomSections?.openBackup)throw Error('Custom Competitions is unavailable.');if(root.CustomSections.openBackup(backup)){dismiss();close();}}catch(e){creatorPrompt.querySelector('#export853ImportError').textContent=e.message;}};
  creatorPrompt.querySelector('[data-creator-yes]').focus();
@@ -91,7 +91,7 @@ function promptCreator(backup){
 function close(restoreFocus=true){
  if(!modal||modal.classList.contains('hidden')||busy)return;
  modal.classList.add('hidden');
- root.BRTAOverlays?.unlock?.(modal);
+ root.VTDOverlays?.unlock?.(modal);
  if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');
  if(restoreFocus!==false)returnFocus?.focus?.({preventScroll:true});
 }
@@ -100,7 +100,7 @@ function open(){
  if(!modal){
   modal=document.createElement('div');modal.id='export853Overlay';modal.className='overlay hidden export853-overlay';
   document.body.append(modal);
-  root.BRTAOverlays?.register?.('export853Overlay',close);
+  root.VTDOverlays?.register?.('export853Overlay',close);
  }
  let description='Open a section to export it.';
  try{exportTarget={...selected()};description=title(exportTarget);exportModel=exportTarget.is_custom?(exportTarget.modelChoice||{V3:'RM3',V3B:'RM3b'}[exportTarget.ratingModel]||exportTarget.ratingModel||'RM4.2'):selectedRatingModel()}catch(_){exportTarget=null;exportModel=null}
@@ -118,21 +118,21 @@ function open(){
  modal.innerHTML='<div class="overlay-backdrop" data-export-close></div><section class="settings-sheet export853-sheet" role="dialog" aria-modal="true" aria-labelledby="export853Title"><button type="button" class="close-btn" data-export-close aria-label="Close export chooser">×</button><div class="overlay-title"><div class="kicker">CURRENT '+esc(term.toUpperCase())+'</div><h2 id="export853Title">Export '+esc(term.toLowerCase())+'</h2><p>'+esc(description)+'</p></div><div class="export853-choices">'+buttons(choices.slice(0,2))+'</div><details class="export853-more"><summary>More export formats</summary><div class="export853-choices">'+buttons(choices.slice(2))+'</div></details><p id="export853Status" role="status" aria-live="polite"></p></section>';
  modal.querySelectorAll('[data-export-close]').forEach(b=>b.onclick=close);
  modal.querySelectorAll('[data-export-853]').forEach(b=>b.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();run(b.getAttribute('data-export-853'));}));
- modal.classList.remove('hidden');root.BRTAOverlays?.lock?.(modal);
+ modal.classList.remove('hidden');root.VTDOverlays?.lock?.(modal);
  modal.querySelector('[data-export-853]')?.focus();
 }
 function showSchedule(){
  const profile = root.VTDData?.currentProfile();
  if (D?.meta?.is_custom || root.VTDDirectory?.isCustom())
-   return BRTAOverlays.openSheet('Results checking','<p>Custom results are saved on this device.</p>');
+   return VTDOverlays.openSheet('Results checking','<p>Custom results are saved on this device.</p>');
  const bundled = !profile || profile.bundled;
  const source = profile?.id;
  let o=$('#checkSchedule853');
  if(!o){
   o=document.createElement('div');o.id='checkSchedule853';o.className='overlay hidden schedule853-overlay';document.body.append(o);
   o.innerHTML='<div class="overlay-backdrop" data-check853-close></div><section class="settings-sheet schedule853-sheet" role="dialog" aria-modal="true" aria-labelledby="check853Title"><button type="button" class="close-btn" data-check853-close aria-label="Close">×</button><div class="overlay-title"><div class="kicker">RESULTS SYNC</div><h2 id="check853Title">Results checking</h2><p data-sync-schedule></p></div><div class="schedule853-sync-grid"><article class="schedule853-sync-card"><h3>Most recent published check</h3><div id="check853Latest" role="status">Loading the latest check…</div></article><article class="schedule853-sync-card"><h3>Last check that found results</h3><div id="check853Positive" role="status">Loading the last successful discovery…</div></article></div></section>';
-  const close=()=>{o.classList.add('hidden');root.BRTAOverlays?.unlock?.(o);$('#statusStrip [data-check-schedule]')?.focus({preventScroll:true})};
-  root.BRTAOverlays?.register?.(o.id,close);
+  const close=()=>{o.classList.add('hidden');root.VTDOverlays?.unlock?.(o);$('#statusStrip [data-check-schedule]')?.focus({preventScroll:true})};
+  root.VTDOverlays?.register?.(o.id,close);
   o.querySelectorAll('[data-check853-close]').forEach(b=>b.onclick=close);
  }
  o.querySelector('[data-sync-schedule]').textContent = bundled
@@ -140,7 +140,7 @@ function showSchedule(){
    : 'Check information comes from the latest published snapshot for this association.';
  o.querySelector('#check853Latest').textContent='Loading the latest check…';
  o.querySelector('#check853Positive').textContent='Loading the last successful discovery…';
- o.classList.remove('hidden');root.BRTAOverlays?.lock?.(o);o.querySelector('.close-btn').focus();
+ o.classList.remove('hidden');root.VTDOverlays?.lock?.(o);o.querySelector('.close-btn').focus();
  const stamp=iso=>{if(!iso)return 'Not recorded';const d=new Date(iso);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',dateStyle:'medium',timeStyle:'short'}).format(d):'Not recorded';};
  const humanLabel=label=>String(label||'').replace(/\bMens\s+S\/D\b/i,"Men's singles & doubles").replace(/\bWomens\s+S\/D\b/i,"Women's singles & doubles").replace(/\bS\/D\b/gi,'singles & doubles');
  const sectionGroups=(codes,catalog)=>{
@@ -149,7 +149,7 @@ function showSchedule(){
   const groups=new Map();
   for(const code of codes){
    const sectionCode=String(code).replace(/\.json$/i,''),record=meta.get(sectionCode),competition=record?.competition_label||(bundled && types[sectionCode.slice(0,2)])||'Other competition';
-   const name=record?.section_label||('Section '+(Number(String(code).slice(2))||'name unavailable'));
+   const name=record?.section_label||((profile?.section_term || 'Division')+' '+(Number(String(code).slice(2))||'name unavailable'));
    if(!groups.has(competition))groups.set(competition,[]);
    groups.get(competition).push(humanLabel(name));
   }
@@ -160,8 +160,11 @@ function showSchedule(){
  Promise.all([json('data/current/last_check.json'),json('data/current/catalog.json').catch(()=>null)]).then(([data,catalog])=>{
   if(!o.isConnected||o.classList.contains('hidden')||root.VTDData?.currentId()!==source)return;
   if(data.snapshot){
-   o.querySelector('#check853Latest').innerHTML='<p><b>'+esc(stamp(data.checked_at_utc))+'</b></p><p>Reviewed WDTA snapshot.</p>';
-   o.querySelector('#check853Positive').textContent='Live WDTA updates are paused. Results reflect the reviewed snapshot above.';
+   o.querySelector('#check853Latest').innerHTML='<p><b>'+esc(stamp(data.checked_at_utc))+'</b></p><p>Reviewed snapshot.</p>';
+   o.querySelector('#check853Positive').textContent='A results-change timestamp is unavailable for this snapshot.';
+  }else if (!Object.hasOwn(data,'new_results')) {
+   o.querySelector('#check853Latest').innerHTML='<p><b>'+esc(stamp(data.checked_at_utc))+'</b></p><p>'+esc(data.validation||'Published result check.')+'</p>';
+   o.querySelector('#check853Positive').textContent='A separate results-change timestamp is unavailable.';
   }else{
    o.querySelector('#check853Latest').innerHTML=detail(data,true,catalog);
    o.querySelector('#check853Positive').innerHTML=detail(data.last_positive,false,catalog);
@@ -170,6 +173,5 @@ function showSchedule(){
 
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('#export853Open,#exportSectionBtn')){e.preventDefault();open()}else if(e.target.closest?.('[data-check-schedule]')){e.preventDefault();showSchedule()}});
-root.BRTAExportUI853={open,run,selected,showSchedule,download};
+root.VTDExportUI853={open,run,selected,showSchedule,download};
 })(window);
-/* BRTA Power Ratings 9.9g */

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const routes = BRTASiteRoutes;
+  const routes = VTDSiteRoutes;
   const base = new URL('.', document.baseURI);
   const directory = Boolean(document.getElementById('vtdHome'));
   if (!document.querySelector('base')) {
@@ -8,7 +8,8 @@
     element.href = base.href;
     document.head.prepend(element);
   }
-  const redirected = new URLSearchParams(location.search).get('brta-route');
+  const parameters = new URLSearchParams(location.search);
+  const redirected = parameters.get('vtd-route') || parameters.get('brta-route');
   let redirectedPath = redirected && routes.parse(redirected) ? redirected.replace(/^\/+/, '') : '';
   if (!directory && redirectedPath) history.replaceState(null, '', new URL(redirectedPath, base));
   let opening = false, started = false, fixture = null, fixturePage = null, club = null, panel = null, revision = 0;
@@ -39,7 +40,7 @@
   const publishedFixtures = page => {
     const results = flatten(D.results);
     if (page === 'results') return results;
-    return [...results.filter(row => !isPlayoff(row) || !BRTAStandings.pending(row)),
+    return [...results.filter(row => !isPlayoff(row) || !VTDStandings.pending(row)),
       ...flatten(D.upcomingFixtures).filter(row => canPredictFixture(row, row.round))];
   };
 
@@ -102,13 +103,13 @@
       }
       switchPage(route.page);
       if (route.page === 'teams' && route.detail[0]) {
-        await window.BRTAClubs?.ready();
+        await window.VTDClubs?.ready();
         if (!current()) return false;
         const target = (D.standings || []).find(row => routes.slug(row.team) === route.detail[0]);
         if (target) {
           club = target.team;
           panel = route.detail[1] || 'overview';
-          await window.BRTAClubs?.openTeam(club, panel);
+          await window.VTDClubs?.openTeam(club, panel);
           if (!current()) return false;
         } else notice('This club link could not be matched in the section.');
       }
@@ -128,12 +129,12 @@
     }
   }
 
-  window.BRTARouteUI = {
+  window.VTDRouteUI = {
     async start(deferRestore = false) {
       started = true;
       if (directory && redirectedPath) {
         const registry = await VTDData.ready().catch(() => null);
-        if (registry) history.replaceState(null,'',new URL('#'+registry.default_association+'/'+redirectedPath,base));
+        if (registry) history.replaceState(null,'',new URL('#'+registry.legacy_route_association+'/'+redirectedPath,base));
         redirectedPath = '';
       }
       if (deferRestore) return false;
@@ -141,7 +142,7 @@
       if (!route) return false;
       const restored = await restore(route).catch(() => false);
       if(restored && directory) window.VTDDirectory.refreshRoute();
-      if (!restored) window.addEventListener('brta-section-ready', () => notice('This section link could not be opened.'), { once: true });
+      if (!restored) window.addEventListener('vtd-section-ready', () => notice('This section link could not be opened.'), { once: true });
       return restored;
     },
     restoreCurrent(isCurrent) { const route=read(); return route ? restore(route,isCurrent).catch(() => false) : false; },
@@ -195,4 +196,3 @@
     }
   });
 })();
-/* BRTA Power Ratings 9.9g */

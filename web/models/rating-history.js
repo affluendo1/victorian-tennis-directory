@@ -64,7 +64,5 @@
       isNew:row.rank!=null&&previousRound!=null&&!previous.has(row.player),previousRound}));
   }
   const api={rowsAt,rounds,snapshotRounds,ranked,withMovement,qualified,minimum};
-  root.BRTAHistory=api;if(typeof module!=='undefined')module.exports=api;
+  root.VTDHistory=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-
-/* BRTA Power Ratings 9.9g */

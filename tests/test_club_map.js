@@ -1,2 +1,1 @@
 const assert=require('assert'),M=require('../web/features/club-map');assert(M.inside({latitude:-37.9,longitude:145}));assert(!M.inside({latitude:0,longitude:20}));assert(!M.inside({latitude:NaN,longitude:145}));assert.equal(M.markers([{id:'a',name:'A',coordinates:{latitude:-37.9,longitude:145}},{id:'b',name:'B',coordinates:{latitude:0,longitude:20}}]).length,1);console.log('Dormant club map: Melbourne bounds, invalid coordinates and markers passed');
-/* BRTA Power Ratings 9.9g */

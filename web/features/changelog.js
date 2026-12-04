@@ -1,14 +1,14 @@
 (function (root) {
   'use strict';
 
-  const releases = root.BRTA_RELEASES;
+  const releases = root.VTD_RELEASES;
   const latest = releases[0];
   const followup=release=>/^(\d+(?:\.\d+)*[a-z]*)&[1-9]\d*$/i.exec(release.version)?.[1].replace(/^10$/,'10.0');
   const isAnchor=release=>/^\d+$/.test(release.version)||
     (!/^\d+[a-z]+$/i.test(release.version)&&!followup(release)&&['major','large'].includes(release.size));
   const parentRelease=releases.find(isAnchor)||latest,patches=releases.slice(0,releases.indexOf(parentRelease));
   let overlay;
-  const pastSoftware = root.BRTAPastSoftware;
+  const pastSoftware = root.VTDPastSoftware;
   const canViewPast = () => pastSoftware && auxiliaryEnabled();
   let returnFocus;
   const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -58,7 +58,7 @@
   }
 
   function pastButton(release) {
-    const alias = pastSoftware?.byVersion[release.version];
+    const alias = pastSoftware?.byVersion[release.historicalVersion || release.version];
     if (!alias || !/^\d+(?:\.\d+)?$/.test(release.version)) return '';
     return '<button class="release-past-button" type="button" hidden data-past-release="'+escape(alias)+
       '" aria-label="View historical release '+escape(release.version)+'">View past</button>';
@@ -93,7 +93,7 @@
       if (tab) setTab(tab.dataset.changelogTab);
       const past = event.target.closest('[data-past-release]');
       if (past && canViewPast()) {
-        const target = new URL('extras/past-software/', document.baseURI);
+        const target = new URL('Definitely nothing here/extras/past-software/', document.baseURI);
         target.searchParams.set('release', past.dataset.pastRelease);
         location.assign(target);
       }
@@ -106,7 +106,7 @@
     if (!overlay.classList.contains('hidden')) return;
     returnFocus = document.activeElement;
     overlay.classList.remove('hidden');
-    root.BRTAOverlays.lock(overlay);
+    root.VTDOverlays.lock(overlay);
     document.body.classList.add('modal-open');
     setTab('latest', true);
   }
@@ -114,7 +114,7 @@
   function close() {
     if (!overlay || overlay.classList.contains('hidden')) return;
     overlay.classList.add('hidden');
-    root.BRTAOverlays.unlock(overlay);
+    root.VTDOverlays.unlock(overlay);
     if (!document.querySelector('.overlay:not(.hidden)')) document.body.classList.remove('modal-open');
     if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
   }
@@ -149,7 +149,7 @@
   }, true);
 
   // nothing to compare on the first visit, so leave the changelog shut
-  const seenKey = 'brta-last-seen-release';
+  const seenKey = 'vtd-last-seen-release';
   let previousVersion;
   try { previousVersion = localStorage.getItem(seenKey); } catch {}
   let offered = false;
@@ -175,18 +175,16 @@
     rememberVersion();
     const target = [...overlay.querySelectorAll('[data-release-version]')].find(element => element.dataset.releaseVersion === latest.version) || overlay.querySelector('.release-latest');
     let reduced = root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    try { reduced ||= localStorage.getItem('brta-animations') === 'off'; } catch {}
+    try { reduced ||= localStorage.getItem('vtd-animations') === 'off'; } catch {}
     setTimeout(() => {
       if (overlay.classList.contains('hidden')) return;
       target.scrollIntoView({behavior: reduced ? 'instant' : 'smooth', block:'center'});
       target.classList.add('release-arrival');
     }, reduced ? 0 : 350);
   }
-  root.addEventListener('brta-module-toggle', syncPastButtons);
-  root.addEventListener('brta-section-ready', offerUpdate, {once:true});
+  root.addEventListener('vtd-module-toggle', syncPastButtons);
+  root.addEventListener('vtd-section-ready', offerUpdate, {once:true});
   root.addEventListener('load', () => setTimeout(offerUpdate, 700), {once:true});
 
-  root.BRTAChangelog = Object.freeze({version:latest.version, settingsHTML, open, close});
+  root.VTDChangelog = Object.freeze({version:latest.version, settingsHTML, open, close});
 })(window);
-
-/* BRTA Power Ratings 9.9g */

@@ -19,7 +19,6 @@
 .career99-seasons h5 { margin: 0; font-size: 14px; }
 .career99-seasons p { margin-block: 6px; }
 .career99-seasons ul { margin: 0; padding-inline-start: 16px; }
-/* BRTA Power Ratings 9.9g */
 .career-export { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; }
 .career-export [role="status"] { color: var(--muted-color); font-size: .875rem; }
 .career99-content details { margin-top: 10px; }

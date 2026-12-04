@@ -85,7 +85,7 @@ def fit_discipline(rows, start):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
-    parser.add_argument('--template', type=Path, default=Path('web/models/orchestra-history.json'))
+    parser.add_argument('--template', type=Path, default=Path('web/models/associations/brta/orchestra-history.json'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--years', type=int, default=6)
     args = parser.parse_args()
@@ -116,4 +116,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-# BRTA Power Ratings 9.9g

@@ -28,4 +28,3 @@ assert.deepEqual(first.rubbers,[{home:'Away player', away:'Home player', score:'
 assert.equal(M.orient(found,'Kings Park'),found);
 assert.equal(M.orient({...found,status:'Forfeited By'},'Coatesville').status,'Forfeited To');
 assert.deepEqual(M.orient(first,'Kings Park'),found);
-/* BRTA Power Ratings 9.9g */

@@ -184,7 +184,6 @@ def link(occurrences, aliases=None, *, club_aliases=None, contacts=None, section
                     members[a].extend(members.pop(b))
         groups.extend(sorted(group) for group in members.values() if len(group) > 1)
     return sorted(groups)
-# BRTA Power Ratings 9.9g
 
 
 def spelling_links(occurrences, peers, identities, club_aliases, sections=None):

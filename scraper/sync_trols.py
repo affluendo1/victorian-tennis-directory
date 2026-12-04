@@ -35,7 +35,7 @@ RESULTS_URL = urljoin(BASE, "results.php")
 PAST_RESULTS_URL = urljoin(BASE, "p_results.php")
 FIXTURE_URL = urljoin(BASE, "fixture.php")
 MATCH_URL = urljoin(BASE, "match_popup.php")
-OUT = Path(os.getenv("TROLS_OUT", "data/current"))
+OUT = Path(os.getenv("TROLS_OUT", "data/brta/current"))
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 DAYTIME_NAMES = {"AA": "Saturday AM", "AP": "Saturday PM", "UA": "Sunday AM", "TA": "Tuesday AM", "TN": "Tuesday Night", "WA": "Wednesday AM", "HA": "Thursday AM"}
 ALIASES = {"Geoge Si": "George Si"}
@@ -1060,4 +1060,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-# BRTA Power Ratings 9.9g

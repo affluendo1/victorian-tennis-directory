@@ -1,21 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p dist/data
-cp index.html 404.html manifest.webmanifest sw.js data.js BRTA-Power-Ratings-Reference.md dist/
-cp -R assets web extras dist/
+mkdir -p dist/data/brta/archive
+cp index.html 404.html future.html manifest.webmanifest sw.js VTD-Technical-Reference.md dist/
+cp -R assets web "Definitely nothing here" dist/
+if [[ -d extras/past-software ]]; then cp -R extras dist/; fi
 cp data/associations.json dist/data/
-cp -R data/brta dist/data/
+cp data/brta/data.js data/brta/*.json.gz data/brta/*.json dist/data/brta/
+cp -R data/brta/current data/brta/site dist/data/brta/
 if [[ -d data/wdta ]]; then cp -R data/wdta dist/data/; fi
-cp -R data/current data/site dist/data/
-# The career index points into archive/site for past section scorecards.
-if [[ -d data/archive ]]; then
-  mkdir -p dist/data/archive
-  find data/archive -maxdepth 1 -type f -exec cp -t dist/data/archive -- {} +
-  for tree in site club-participation; do
-    if [[ -d "data/archive/$tree" ]]; then cp -R "data/archive/$tree" dist/data/archive/; fi
-  done
-fi
+# Copy served BRTA data. Raw collection records are outside the application.
+find data/brta/archive -maxdepth 1 -type f -exec cp -t dist/data/brta/archive -- {} +
+for tree in site club-participation; do
+  if [[ -d "data/brta/archive/$tree" ]]; then cp -R "data/brta/archive/$tree" dist/data/brta/archive/; fi
+done
 if [[ -d data/published ]]; then
   cp -R data/published dist/data/
 fi
@@ -33,7 +31,7 @@ wdta = next(source for source in registry['associations'] if source['id'] == 'wd
 archive_base = wdta.get('archive_base')
 
 # The Preview asset limit leaves the much larger BRTA archive on GitHub Pages.
-if not (root / 'data/archive/catalog.json').is_file():
+if not (root / 'data/brta/archive/catalog.json').is_file():
     brta['archive_base'] = 'https://affluendo1.github.io/victorian-tennis-directory/data/archive/'
 
 if (root / 'data/brta/player-search.json.gz').is_file():
@@ -45,6 +43,13 @@ def pack(source):
         return
     target.write_bytes(gzip.compress(source.read_bytes(), compresslevel=6, mtime=0))
     source.unlink()
+
+packed_brta = []
+for directory in ('site/sections', 'archive/site/sections'):
+    for source in sorted((root / 'data/brta' / directory).glob('*.json')):
+        pack(source)
+        packed_brta.append(source.relative_to(root / 'data/brta').as_posix())
+brta['packed_json'] = packed_brta
 
 if archive_base:
     catalogue = json.loads((root / archive_base / 'catalog.json').read_text())

@@ -11,7 +11,7 @@ const vm=require('node:vm');
     elements.push(piece);return piece;
   }}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../web/features/confetti.js'),'utf8'),context);
-  const C=context.window.BRTAConfetti,parent={append(...pieces){pending.push(...pieces)}};
+  const C=context.window.VTDConfetti,parent={append(...pieces){pending.push(...pieces)}};
   const sid=C.create({count:260}),slow=C.create({count:500,slow:4});
   assert.equal(sid.length,260);assert.equal(slow.length,500);
   for(const [i,piece] of [...sid,...slow].entries()){
@@ -34,4 +34,3 @@ const vm=require('node:vm');
   pending=[];const cancelled=C.burst(parent,{count:1});frames.shift()();pending[0].cancel(new Error('scene removed'));await cancelled;
   console.log('Shared confetti: identical pieces, slowed duration, complete-burst wait, tiny final piece and cancellation passed.');
 })().catch(error=>{console.error(error);process.exitCode=1});
-/* BRTA Power Ratings 9.9g */

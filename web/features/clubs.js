@@ -1,9 +1,9 @@
 (function (root) {
   'use strict';
 
-  const Model = root.BRTAClubData;
+  const Model = root.VTDClubData;
   const $ = selector => document.querySelector(selector);
-  const statsView = BRTATeamLabUI.open;
+  const statsView = VTDTeamLabUI.open;
   const tabs = [['overview', 'Overview'], ['stats', 'Team Stats'], ['participation', 'Participation']];
   const requests = new Map();
   const careerDirectories = new Map();
@@ -67,7 +67,7 @@
   }
 
   function sectionTeams() {
-    return BRTATeamLab.teamNames(data).map(name => {
+    return VTDTeamLab.teamNames(data).map(name => {
       const id = data.meta.is_custom ? 'local:' + name : resolve(name);
       const rank = standing(name)?.rank ?? null;
       return { id, name: directory?.clubs.get(id)?.name || name, teams: [{ name, rank }], rank };
@@ -90,7 +90,7 @@
     team = pickedTeam || sectionClubs.find(item => item.id === club.id)?.teams[0]?.name || '';
     panel = data.meta.is_custom ? 'stats' : tab;
     if (!team && panel === 'stats') panel = 'participation';
-    window.BRTARouteUI?.club(team, panel);
+    window.VTDRouteUI?.club(team, panel);
     return render();
   }
 
@@ -291,7 +291,7 @@
         encodeURIComponent(destination + ', Victoria, Australia'), 'Directions ↗') : '';
     };
     const availableMap = !!directory;
-    const point = root.BRTAClubMap.inside(venue?.coordinates) ? venue.coordinates : null;
+    const point = root.VTDClubMap.inside(venue?.coordinates) ? venue.coordinates : null;
     return '<div class="clubs9-overview"><section class="clubs9-card clubs9-location">' +
       '<div class="clubs9-card-head"><div><span class="kicker">VENUE</span><h3>Club map</h3></div>' +
       (availableMap ? '<div class="clubs9-map-actions">'+(point ? button('Focus venue', 'focus-map') : '')+
@@ -343,7 +343,7 @@
     const clubs = [...ids].flatMap(clubId => {
       const club = directory.clubs.get(clubId);
       const venue = directory.venues.get(club?.main_venue_id);
-      if (!club || venue?.club_id !== club.id || !root.BRTAClubMap.inside(venue.coordinates)) return [];
+      if (!club || venue?.club_id !== club.id || !root.VTDClubMap.inside(venue.coordinates)) return [];
       return [{ ...club, coordinates: venue.coordinates,
         group: inSection.has(clubId) ? 'section' : inCompetition.has(clubId) ? 'competition' : 'history' }];
     });
@@ -352,7 +352,7 @@
       'Main venues from TROLS. Pins may be approximate.' : 'The selected club has no verified map location.');
     mapAbort = new AbortController();
     const signal = mapAbort.signal;
-    return root.BRTAClubMap.mountNetwork(container, clubs, point => {
+    return root.VTDClubMap.mountNetwork(container, clubs, point => {
       const club = clubs.find(item => item.id === point.id);
       if (club) select(club);
     }, { signal, selectedId: selected.id, onTileError: () => {
@@ -362,7 +362,7 @@
       mountedMap = mount;
       const control = container.closest('.clubs9-location')?.querySelector('[data-clubs-action="map"]');
       if (control) {
-        BRTAMaps.expandControl(container,'Club map',{button:control,signal});
+        VTDMaps.expandControl(container,'Club map',{button:control,signal});
         control.disabled = false;
       }
       return mount.ready;
@@ -453,7 +453,7 @@
           [...aliases].sort(([a], [b]) => a.localeCompare(b)).map(([name, seasons]) => '<li><b>' + escape(name) + '</b> · ' +
             [...seasons.values()].sort((a, b) => String(b.season_label).match(/\d{4}/)?.[0]?.localeCompare(String(a.season_label).match(/\d{4}/)?.[0] || '') || 0)
               .map(row => {
-                const path = root.BRTASiteRoutes.path({ season_label: row.season_label, section_label: row.section_label,
+                const path = root.VTDSiteRoutes.path({ season_label: row.season_label, section_label: row.section_label,
                   competition_code: row.competition_code || row.competition }, 'teams', { club: row.team });
                 return path ? '<a href="' + escape(new URL(path, document.baseURI).href) + '">' + escape(row.season_label) + '</a>' : escape(row.season_label);
               }).join(' · ') + '</li>').join('') + '</ul></details>' : '';
@@ -464,7 +464,7 @@
 
   function refreshRecords() {
     const id = revision;
-    return BRTAActivity.run('Loading club records', async task => {
+    return VTDActivity.run('Loading club records', async task => {
       try { return await showRecords(id, task); }
       catch (error) {
         if (revision === id) $('#clubs9Panel')?.insertAdjacentHTML('beforeend', '<p role="alert">' + escape(error.message) + '</p>');
@@ -615,7 +615,7 @@
     const request = ++navigation, sectionRequest = loadingToken, origin = participationSnapshot(row);
     let target;
     navigationMessage('Opening ' + row.section_label + '…');
-    return BRTAActivity.run('Opening ' + row.section_label, async task => {
+    return VTDActivity.run('Opening ' + row.section_label, async task => {
       try {
         const history = row.current ? null : await ensureHistoryCatalog();
         const season = history?.seasons.find(item => item.id === row.historyKey);
@@ -652,7 +652,7 @@
     if (!origin) return;
     const request = ++navigation;
     const target = { code: origin.code, restore: origin };
-    return BRTAActivity.run('Returning to Participation', async task => {
+    return VTDActivity.run('Returning to Participation', async task => {
       try {
         const sameSection = data.meta.section_code === origin.code && activeHistorySeasonId === origin.season;
         destinationView = target;
@@ -700,7 +700,7 @@
         const names = Array.isArray(own) ? own : String(own || '').split(' / ');
         const position = 'D' + (String(rubber.position).match(/\d+/)?.[0] || 1);
         for (const name of names) if (day.selected[name]) add(name, position);
-        if (names.length === 2 && names.every(name => day.selected[name])) add(BRTATeamLab.pairKey(names), position);
+        if (names.length === 2 && names.every(name => day.selected[name])) add(VTDTeamLab.pairKey(names), position);
       }
     }
     const doubles = new Map([...slots].map(([name, positions]) =>
@@ -716,11 +716,11 @@
     const views = data.meta.singlesOnly ? teamRatingViews.slice(0, 1) : teamRatingViews;
     if (!views.some(([id]) => id === ratingViewForTeam)) ratingViewForTeam = views[0][0];
     const view = ratingViewForTeam;
-    const rows = BRTAHistory.withMovement(data, view).filter(row => row.team === team);
+    const rows = VTDHistory.withMovement(data, view).filter(row => row.team === team);
     const body = rows.map((row, index) => {
       const name = view === 'pairs' ? lab8PairLink(row.player, null, row.player) : ratingPerson(row);
       const single = teamSlots.singles.get(row.player);
-      const double = teamSlots.doubles.get(view === 'pairs' ? BRTATeamLab.pairKey(row.player.split(' / ')) : row.player);
+      const double = teamSlots.doubles.get(view === 'pairs' ? VTDTeamLab.pairKey(row.player.split(' / ')) : row.player);
       const slot = view === 'overall' ? [single, double].filter(Boolean).join(' / ') : view === 'singles' ? single : double;
       const record = view === 'overall' ? [row.s?.rating, row.d?.rating].map(value => value ?? '—').join(' / ') :
         [row.wins, row.losses].map(value => value ?? '—').join('–');
@@ -742,7 +742,7 @@
   function teamRatings(lab) {
     const lineup = lab.querySelector('#tl-build');
     if (!lineup) return;
-    teamSlots = usualPositions(BRTATeamLab.build(data, team));
+    teamSlots = usualPositions(VTDTeamLab.build(data, team));
     const layout = document.createElement('div');
     layout.className = 'clubs9-team-ratings-layout';
     const host = document.createElement('section');
@@ -758,7 +758,7 @@
     if (!shell || !data || activePage !== 'teams') return;
     const id = ++revision;
     mapAbort?.abort();
-    pendingView = BRTAActivity.run('Loading Clubs', async task => {
+    pendingView = VTDActivity.run('Loading Clubs', async task => {
       try {
         if (!localClub() || searchOpen) {
           task.stage(10, 'Getting the club directory…');
@@ -826,7 +826,7 @@
       team = '';
       panel = section.meta.is_custom ? 'stats' : 'overview';
       if (section.meta.is_custom) searchOpen = false;
-      const configured = localStorage.getItem(associationKey('brta-default-competition'));
+      const configured = localStorage.getItem(associationKey('vtd-default-competition'));
       const defaultCompetition = (associationData().catalog || []).some(row => row.competition_code === configured) ? configured : section.meta.competition_code;
       competition = defaultCompetition;
       historyCompetition = defaultCompetition;
@@ -887,7 +887,7 @@
         if (club) select(club, club.id.startsWith('local:') ? 'stats' : 'overview',
           action === 'club' ? value : undefined);
       }
-      if (action === 'panel') { panel = value; window.BRTARouteUI?.club(team, panel); render(); }
+      if (action === 'panel') { panel = value; window.VTDRouteUI?.club(team, panel); render(); }
       if (action === 'search') { searchOpen = !searchOpen; render(); if (searchOpen) $('[data-clubs-query]')?.focus(); }
       if (action === 'focus-map') mountedMap?.focusSelected();
     }
@@ -939,12 +939,11 @@
     trail.length = 0;
     mapAbort?.abort();
   });
-  root.BRTAClubs = { mount, openTeam, openSearch, searchDirectory, openDirectoryClub, careerClubName, ready: () => pendingView,
+  root.VTDClubs = { mount, openTeam, openSearch, searchDirectory, openDirectoryClub, careerClubName, ready: () => pendingView,
     leave: () => { navigation++; revision++; destinationView = null; mapAbort?.abort(); } };
-  BRTATeamLabUI.open = name => openTeam(name);
+  VTDTeamLabUI.open = name => openTeam(name);
   if (new URLSearchParams(location.search).get('view') === 'clubs') {
-    root.addEventListener('brta-section-ready', () => switchPage('teams'), { once: true });
+    root.addEventListener('vtd-section-ready', () => switchPage('teams'), { once: true });
   }
   mount(D);
 })(window);
-/* BRTA Power Ratings 9.9g */

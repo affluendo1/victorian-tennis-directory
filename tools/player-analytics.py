@@ -64,7 +64,7 @@ def base_club(team):
 
 def record_file(root, section, kind):
     area = 'current' if section['isCurrent'] else 'archive'
-    return root / 'data' / area / 'sections' / section['sectionCode'] / (kind + '.csv')
+    return root / 'data' / 'brta' / area / 'sections' / section['sectionCode'] / (kind + '.csv')
 
 
 @lru_cache(maxsize=8192)
@@ -378,4 +378,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-# BRTA Power Ratings 9.9g

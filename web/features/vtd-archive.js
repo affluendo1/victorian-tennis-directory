@@ -9,14 +9,17 @@
     const value = await response.json();
     if (value.schema_version !== 1 || !Array.isArray(value.associations)) throw Error('Invalid association directory.');
     definition = value;
-    active ||= value.default_association;
     return value;
   }).catch(error => { registry = null; throw error; });
   const profile = async id => (await ready()).associations.find(row => row.id === (id || active));
   const currentProfile = (id = active) => definition?.associations.find(row => row.id === id);
-  const published = async () => (await ready()).associations.filter(row => row.status === 'published');
+  const compareAssociations = (a,b) => (a.abbreviation || a.id.toUpperCase())
+    .localeCompare(b.abbreviation || b.id.toUpperCase(),'en-AU');
+  const published = async () => (await ready()).associations.filter(row => row.status === 'published')
+    .sort(compareAssociations);
   const currentId = () => active || null;
-  const data = () => bundles.get(active)?.value || DATA;
+  const empty = Object.freeze({catalog: [], globalSync: {}});
+  const data = () => bundles.get(active)?.value || empty;
 
   async function bundle(source) {
     if (source.status !== 'published') throw Error('This association has no published statistics.');
@@ -83,7 +86,15 @@
     // Reject traversals before URL resolution can leave the association directory.
     if (match && /(?:^|\/)(?:\.|%2e){1,2}(?:\/|$)/i.test(match[2].split(/[?#]/)[0]))
       throw Error('Invalid association data path.');
-    if (!match) return readPackedAsset(input, options) || request(input, options);
+    if (!match) {
+      const explicit = typeof input === 'string' && /^data\/site\/sections\/([\w.-]+)(.*)$/.exec(input);
+      if (explicit) {
+        const source = await profile(id);
+        if (source?.section_base) input = new URL(explicit[1]+explicit[2],new URL(source.section_base,document.baseURI));
+      }
+      return readPackedAsset(input, options, currentProfile('brta')) ||
+        readPackedAsset(input, options, currentProfile('wdta')) || request(input, options);
+    }
     let source;
     try { source = await profile(id); }
     catch (error) { if (id) throw error; }
@@ -99,6 +110,6 @@
     return readPackedAsset(path, options, source) || request(path, options);
   }
 
-  window.VTDData = Object.freeze({ready, profile, published, currentId, currentProfile, data, bundle, select, json, fetch:scopedFetch});
+  window.VTDData = Object.freeze({ready, profile, published, compareAssociations, currentId, currentProfile, data, bundle, select, json, fetch:scopedFetch});
   window.fetch = scopedFetch;
 })();

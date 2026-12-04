@@ -544,15 +544,15 @@ abbr.emergency-marker { color: var(--player-emergency); font-size: .74em; font-w
 
 /* shared animation timing */
 @media(prefers-reduced-motion: no-preference) {
-  .page.active { animation: brta-panel-in .24s cubic-bezier(.2,.65,.3,1) both; }
+  .page.active { animation: vtd-panel-in .24s cubic-bezier(.2,.65,.3,1) both; }
   .settings-sheet, .profile-sheet, .changelog-sheet {
-    animation: brta-panel-in .21s cubic-bezier(.2,.65,.3,1) both;
+    animation: vtd-panel-in .21s cubic-bezier(.2,.65,.3,1) both;
   }
   .button, .choice-trigger, .choice-option, .subtab {
     transition: background-color .17s ease, border-color .17s ease, color .17s ease, box-shadow .17s ease;
   }
 }
-@keyframes brta-panel-in { from { opacity: .72; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
+@keyframes vtd-panel-in { from { opacity: .72; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
 .wg-left { transition-duration: .43s, .43s; }
 .wg-game, .wg-launch { animation: wg-in .32s ease-out both; }
 .wg-board-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -561,6 +561,5 @@ abbr.emergency-marker { color: var(--player-emergency); font-size: .74em; font-w
 .wg-game canvas { box-sizing: border-box; border: 2px solid #a69bb7; background: #1b1726; border-radius: 5px; }
 .wg-game canvas:focus-visible { outline: 2px solid #c7b5ed; outline-offset: 4px; }
 @media(prefers-reduced-motion: reduce) { .wg-left { transition: none; } .wg-game,.wg-launch { animation: none; } }
-/* BRTA Power Ratings 9.9g */
 .career-identity-profile + .career-identity-profile { margin-top: 1.5rem; }
 .career-identity-profile .table-wrap { margin-top: .6rem; }

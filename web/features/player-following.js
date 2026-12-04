@@ -1,7 +1,7 @@
-window.BRTAPlayerFollowing = (() => {
+window.VTDPlayerFollowing = (() => {
   'use strict';
   const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"/></svg>';
-  const storageKey = 'brta-association-following-v1';
+  const storageKey = 'vtd-association-following-v1';
   function read(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
     catch { return fallback; }
@@ -15,7 +15,7 @@ window.BRTAPlayerFollowing = (() => {
       const saved = read(key,{});
       return {
         pins:Array.isArray(saved.pins) ? saved.pins.filter(pin => Array.isArray(pin.anchors)) : [],
-        checkedLegacy:key !== storageKey || !!saved.checkedLegacy
+        checkedLegacy:key !== "vtd:brta:association-following-v1" || !!saved.checkedLegacy
       };
     }
     let state = readState(activeKey);
@@ -68,7 +68,7 @@ window.BRTAPlayerFollowing = (() => {
     }
     function migrate() {
       if (state.checkedLegacy) return;
-      const legacy = read('brta-following-v1', {});
+      const legacy = read('vtd-following-v1', {});
       for (const item of Array.isArray(legacy.pins) ? legacy.pins : []) {
         if (item.kind !== 'player' || item.isCustom) continue;
         const code = item.scope?.split('|')[0];
@@ -92,7 +92,7 @@ window.BRTAPlayerFollowing = (() => {
         for(const duplicate of duplicates){
           const target=keeper.pin;
           target.ids=[...new Set([...target.ids,...duplicate.ids])];
-          target.anchors=[...new Map([...target.anchors,...duplicate.anchors].map(row=>[BRTACareers.appearanceKey(row),row])).values()];
+          target.anchors=[...new Map([...target.anchors,...duplicate.anchors].map(row=>[VTDCareers.appearanceKey(row),row])).values()];
           target.wasCurrent=[...new Set([...target.wasCurrent,...duplicate.wasCurrent])];
           target.dismissed=[...new Set([...target.dismissed,...duplicate.dismissed])];
           target.resultTracking||={};
@@ -118,9 +118,9 @@ window.BRTAPlayerFollowing = (() => {
       return {pin, known, current};
     });
     function paintResults(items = followed()) {
-      feed = BRTAFollowingResults.collect(items, sections);
+      feed = VTDFollowingResults.collect(items, sections);
       if (feed.tracking.length) {
-        BRTAFollowingResults.track(feed.tracking);
+        VTDFollowingResults.track(feed.tracking);
         save();
       }
       const n = candidates.size + notifications.size + feed.unread.length;
@@ -164,13 +164,13 @@ window.BRTAPlayerFollowing = (() => {
       if (opening) return;
       opening = button.disabled = true;
       try {
-        await BRTAActivity.run('Finding followed scorecards', async task => {
+        await VTDActivity.run('Finding followed scorecards', async task => {
           if (!model) await refresh();
           await refreshResults(task, true);
           task.stage(92, 'Matching players to their fixtures…');
           await task.paint();
           if (!openResults(feed.slides)) return false;
-          BRTAFollowingResults.acknowledge(feed.slides);
+          VTDFollowingResults.acknowledge(feed.slides);
           save();
           paintResults();
           return true;
@@ -289,7 +289,7 @@ window.BRTAPlayerFollowing = (() => {
         const person = known.find(person => person.rows.some(row => row.isCurrent)) || known[0];
         if (person) {
           const rows = known.flatMap(record => record.rows).sort((a, b) =>
-            Number(b.isCurrent) - Number(a.isCurrent) || BRTACareers.order(b.seasonLabel) - BRTACareers.order(a.seasonLabel));
+            Number(b.isCurrent) - Number(a.isCurrent) || VTDCareers.order(b.seasonLabel) - VTDCareers.order(a.seasonLabel));
           const seasons = [...new Set(rows.map(row => row.seasonLabel))];
           open({...person, rows, seasons});
         }
@@ -342,7 +342,7 @@ window.BRTAPlayerFollowing = (() => {
       notifications.clear();
       paintResults();
     });
-    window.addEventListener('brta-section-ready', () => {
+    window.addEventListener('vtd-section-ready', () => {
       if (state.pins.length) refresh();
     });
     window.setInterval(() => {
@@ -351,7 +351,7 @@ window.BRTAPlayerFollowing = (() => {
     document.addEventListener('visibilitychange', () => {
       if (state.pins.length && !document.hidden) void refresh();
     });
-    const legacy = !state.checkedLegacy && read('brta-following-v1', {}).pins;
+    const legacy = !state.checkedLegacy && read('vtd-following-v1', {}).pins;
     const hasLegacyPlayers = Array.isArray(legacy) && legacy.some(pin => pin?.kind === 'player' && !pin.isCustom);
     if (state.pins.length || hasLegacyPlayers) queueMicrotask(() => { void refresh(); });
     async function comparisonPlayers(code) {
@@ -369,4 +369,3 @@ window.BRTAPlayerFollowing = (() => {
   }
   return {setup, icon};
 })();
-/* BRTA Power Ratings 9.9g */

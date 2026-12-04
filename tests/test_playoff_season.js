@@ -60,7 +60,6 @@ const official = standings.season(officialCalendar);
 assert.equal(official.results.at(-1).date,'8 Nov 26');
 assert(!official.results.at(-1).dateEstimated);
 assert.equal(official.playoff({status:'Scheduled'},'grand_final').date,'15 Nov 26');
-/* BRTA Power Ratings 9.9g */
 
 const projectedTeams=['A','B','C','D','E','F','G','H'].map((team,i)=>({team,position:i+1,points:8-i,gamesFor:30-i,gamesAgainst:20+i}));
 const projectedFinal=[{round:14,home:'A',away:'H',status:'Completed'}];
@@ -92,7 +91,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const app = fs.readFileSync(require.resolve('../web/core/app.js'),'utf8');
 const layout = fs.readFileSync(require.resolve('../web/core/layout.js'),'utf8');
 const context = vm.createContext({
-  BRTAStandings:standings, fixtureIsBye:finalsRace.bye, usesBRTAJuniorRules:() => false,
+  VTDStandings:standings, fixtureIsBye:finalsRace.bye, usesBRTAJuniorRules:() => false,
   esc:String, teamName:String, clubTeamButton:String, roundDate:value => value,
   roundHeading:group => group.label || 'Round '+group.round, isPlayoff:r => r.stage !== 'regular',
   matchCard:fixture => '<p>'+fixture.fixtureId+'</p>', byeCard:() => '',

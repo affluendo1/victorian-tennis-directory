@@ -2,12 +2,12 @@
   'use strict';
   const home = document.getElementById('vtdHome');
   const workspace = document.getElementById('vtdWorkspace');
-  const overview = document.getElementById('vtdBrtaAbout');
+  const overview = document.getElementById('vtdAssociationAbout');
   const header = document.querySelector('.site-header');
   const directory = window.VTDData;
   const associations = new Map();
   const visits = new Map();
-  let defaultSource, overviewOrigin, shownOverview;
+  let legacyRouteAssociation, overviewOrigin, shownOverview;
   const editor = document.getElementById('vtdCustomEditor');
   let renderedRoute, revision = 0;
   let previewDepth = 0, customOrigin;
@@ -17,7 +17,7 @@
 
 
   function loadAward() {
-    const sheet = BRTAOverlays.openSheet('BRTA awards', '', {className:'vtd-award-dialog'});
+    const sheet = VTDOverlays.openSheet('BRTA awards', '', {className:'vtd-award-dialog'});
     sheet.querySelector('.settings-sheet').append(document.getElementById('brtaAwardsContent').content.cloneNode(true));
     const target = sheet.querySelector('#brtaAwardData');
     fetch('data/brta/price-award.json').then(response => {
@@ -69,7 +69,14 @@
   function officialRoute(hash = location.hash) {
     const [id, ...segments] = hash.slice(1).split('/');
     const source = associations.get(id);
-    return source?.status === 'published' ? {source, path:segments.join('/')} : null;
+    const path = segments.join('/');
+    if (source?.status === 'published') return {source, path};
+    if (hasPreviewOverview(source) && (!path || path === 'about')) return {source, path:'about'};
+    return null;
+  }
+
+  function hasPreviewOverview(source) {
+    return source?.status === 'staging' && source.preview_overview === true;
   }
 
   function associationHref(source) {
@@ -81,7 +88,7 @@
     if (!host || !calibration) return;
     const label = pool => esc(window.VTDMusic.poolLabel(pool));
     host.insertAdjacentHTML('beforeend',
-      '<div class="brta-details brta-music-details"><p>4.2 Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
+      '<div class="vtd-details brta-music-details"><p>4.2 Music compares pools linked by players with usable match records in both draws. Group membership is approximate and depends on the discipline.</p>'+
       Object.entries(calibration.disciplines).map(([discipline, data]) =>
         '<h3>'+esc(discipline.charAt(0).toUpperCase()+discipline.slice(1))+'</h3><ul>'+
         data.groups.map(group => '<li>'+group.pools.map(label).join(' / ')+'</li>').join('')+
@@ -121,8 +128,10 @@
     description.textContent = source.description || '';
     description.hidden = !source.description;
     const back = overview.querySelector('[data-vtd-return]');
-    back.textContent = overviewOrigin === source.id ? 'Back to Stats' : 'View Statistics';
-    back.href = associationHref(source);
+    const preview = hasPreviewOverview(source);
+    back.textContent = preview ? 'Back to VTD Home' :
+      (overviewOrigin === source.id ? 'Back to Stats' : 'View Statistics');
+    back.href = preview ? './' : associationHref(source);
     overview.querySelector('h1').textContent = source.name;
   }
 
@@ -143,7 +152,7 @@
     workspace.hidden = !['custom','official'].includes(route);
     document.body.dataset.vtdRoute = route;
     document.body.classList.toggle('vtd-home-active', route === 'home');
-    document.body.classList.toggle('vtd-brta-about-active', about);
+    document.body.classList.toggle('vtd-vtd-about-active', about);
     const label = document.getElementById('vtdAssociationLabel');
     label.hidden = custom;
     if (source) {
@@ -153,7 +162,7 @@
       label.querySelector('strong').firstChild.nodeValue = abbreviation+' ';
       label.querySelector('strong span').textContent = '('+source.name+')';
     }
-    const term = source?.section_term || 'Section';
+    const term = source?.section_term || (custom ? 'Section' : 'Division');
     document.getElementById('vtdSectionTerm').textContent = term;
     document.getElementById('exportSectionBtn').textContent = 'Export '+term.toLowerCase();
     const defaultButton = document.getElementById('navigationDefault');
@@ -170,8 +179,8 @@
     }[route]).focus({preventScroll:true});
     const enteredHome = route === 'home' && renderedRoute !== route;
     renderedRoute = route;
-    if (enteredHome && !window.BRTATutorial?.active()) {
-      void BRTAActivity.run('VTD Home', task => new Promise(resolve => {
+    if (enteredHome && !window.VTDTutorial?.active()) {
+      void VTDActivity.run('VTD Home', task => new Promise(resolve => {
         setTimeout(() => task.stage(65,'Opening the directory…'), 400);
         setTimeout(resolve, 830);
       }), {key:'vtd-home',message:'Opening the directory…',delay:0});
@@ -182,9 +191,13 @@
     const grid = document.querySelector('.vtd-association-grid');
     const custom = grid.querySelector('[data-vtd-custom]');
     const fragment = document.createDocumentFragment();
-    for (const source of associations.values()) {
+    const visible = source => source.status === 'published' || hasPreviewOverview(source);
+    const tiles = [...associations.values()].sort((a,b)=>Number(visible(b))-Number(visible(a)) ||
+      directory.compareAssociations(a,b));
+    for (const source of tiles) {
       if (!['published','staging'].includes(source.status)) continue;
-      if (source.status !== 'published') {
+      const preview = hasPreviewOverview(source);
+      if (source.status !== 'published' && !preview) {
         const empty = document.createElement('div');
         empty.className = 'vtd-association-placeholder';
         empty.setAttribute('aria-hidden','true');
@@ -193,9 +206,9 @@
       }
       const link = document.createElement('a');
       link.className = 'vtd-association-card vtd-association-tile';
-      link.href = '#'+source.id;
+      link.href = '#'+source.id+(preview ? '/about' : '');
       link.dataset.vtdAssociation = source.id;
-      link.setAttribute('aria-label','Open '+source.name+' statistics');
+      link.setAttribute('aria-label','Open '+source.name+(preview ? ' preview' : ' statistics'));
       const logo = new Image(108,108);
       logo.src = source.release_logo || source.logo;
       logo.alt = '';
@@ -208,7 +221,7 @@
   }
 
   const ready = directory.ready().then(registry => {
-    defaultSource = registry.default_association;
+    legacyRouteAssociation = registry.legacy_route_association;
     registry.associations.forEach(source => associations.set(source.id,source));
     renderTiles();
     render();
@@ -296,7 +309,7 @@
       viewCatalog = origin.catalog;
       activeHistorySeasonId = origin.season;
       if (D !== origin.data && !await loadSection(origin.data.meta.section_code, origin.data, null, isCurrent)) return;
-      if (restoreRoute && officialRoute()?.path && officialRoute().path !== 'about') await window.BRTARouteUI?.restoreCurrent(isCurrent);
+      if (restoreRoute && officialRoute()?.path && officialRoute().path !== 'about') await window.VTDRouteUI?.restoreCurrent(isCurrent);
       if (!isCurrent()) return;
       ratingView = origin.ratingView;
       ratingRound = origin.ratingRound;
@@ -319,21 +332,26 @@
     return () => { previewDepth = Math.max(0, previewDepth - 1); };
   }
 
-  async function showOfficial(id = officialRoute()?.source.id || directory.currentId() || defaultSource, href) {
+  async function showOfficial(id = officialRoute()?.source.id || directory.currentId() || legacyRouteAssociation, href) {
     const request = ++revision;
     await ready;
     const current = () => request === revision;
-    const source = await directory.select(id || defaultSource,current).catch(() => null);
+    const profile = associations.get(id);
+    if (hasPreviewOverview(profile)) {
+      if (current()) go('#'+profile.id+'/about');
+      return false;
+    }
+    const source = await directory.select(id || legacyRouteAssociation,current).catch(() => null);
     if (request !== revision) return false;
     if (!source) {
       if (officialRoute() && directory.currentId() !== id) go('./');
-      BRTAOverlays.openSheet('Statistics unavailable','<p>Could not load this association. Try again.</p>');
+      VTDOverlays.openSheet('Statistics unavailable','<p>Could not load this association. Try again.</p>');
       return false;
     }
     const route = href || associationHref(source);
     const bare = route === '#'+source.id;
     go(route);
-    if (!bare && await window.BRTARouteUI?.restoreCurrent(current)) return current();
+    if (!bare && await window.VTDRouteUI?.restoreCurrent(current)) return current();
     if (!current()) return false;
     if (source.choose_section_on_open && !layoutDefaultCode()) {
       viewCatalog = directory.data().catalog;
@@ -341,7 +359,7 @@
       switchPage('results');
       return true;
     }
-    if (!D || D.meta?.is_custom || (D.meta?.association || defaultSource) !== source.id || !viewCatalog.length || viewCatalog.every(row => row.is_custom)) {
+    if (!D || D.meta?.is_custom || D.meta?.association !== source.id || !viewCatalog.length || viewCatalog.every(row => row.is_custom)) {
       activeHistorySeasonId = null;
       viewCatalog = directory.data().catalog;
       setupSelectors();
@@ -352,7 +370,7 @@
         if (!code || !await loadSection(code, null, null, current)) {
           if (current()) {
             go('./');
-            BRTAOverlays.openSheet('Statistics unavailable','<p>Could not open the selected section. Try again.</p>');
+            VTDOverlays.openSheet('Statistics unavailable','<p>Could not open the selected section. Try again.</p>');
           }
           return false;
         }
@@ -372,7 +390,7 @@
   document.addEventListener('click', async event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
     if (event.target.closest('#brtaAwardsOpen')) return loadAward();
-    if (event.target.closest('#vtdTutorials')) return window.BRTATutorial.open();
+    if (event.target.closest('#vtdTutorials')) return window.VTDTutorial.open();
     if (event.target.closest('[data-vtd-editor]')) {
       const code = D?.meta?.is_custom && !document.body.classList.contains('vtd-custom-empty') ? D.meta.section_code : null;
       return code ? CustomSections.openSection(code) : CustomSections.open();
@@ -391,6 +409,10 @@
     }
     await ready;
     const target = officialRoute(new URL(link.href,document.baseURI).hash);
+    if (link.hasAttribute('data-vtd-return') && hasPreviewOverview(officialRoute()?.source)) {
+      revision++;
+      return go('./');
+    }
     if (link.hasAttribute('data-vtd-about')) {
       if (!target) return;
       revision++;
@@ -422,7 +444,7 @@
     }
     popURL = event.type === 'popstate' ? location.href : null;
     revision++;
-    BRTAOverlays.dismissSheets();
+    VTDOverlays.dismissSheets();
     for (const overlay of document.querySelectorAll('.overlay:not(.hidden)[id]')) {
       if (overlay.id !== 'modeSwitchOverlay') close('#'+overlay.id,{route:false});
     }
@@ -440,7 +462,7 @@
     ready, officialRoute, refreshRoute:render,
     showAssociation() {
       if (workspace.hidden && !previewDepth && !isEditor()) {
-        const source = associations.get(directory.currentId() || defaultSource);
+        const source = associations.get(directory.currentId() || legacyRouteAssociation);
         if (!source) return;
         history.replaceState(null, '', associationHref(source));
         render();
@@ -460,7 +482,7 @@
         document.getElementById('exportSectionBtn').disabled = true;
         localStorage.removeItem('vtd-custom-section');
         customOrigin = null;
-        const id = directory.currentId() || defaultSource;
+        const id = directory.currentId() || legacyRouteAssociation;
         void showOfficial(id, '#'+id);
         return;
       }

@@ -31,8 +31,6 @@
 .prediction-estimate.rank-up{color:var(--win,#237e4a)}.prediction-estimate.rank-down{color:var(--loss,#b23d4c)}
 @media(max-width:600px){.prediction-outlook{padding:15px}.outlook-fixture{grid-template-columns:1fr}.outlook-fixture span:last-child{display:none}.prediction-order{display:block}.prediction-order label{min-width:0}.prediction-estimate{min-width:95px;padding:9px 3px;font-size:.85rem}}
 
-/* BRTA Power Ratings 9.9g */
-
 .lab-analytics-panel { margin-top: .65rem; padding: .75rem 1rem; border: 1px solid var(--border-color); border-radius: var(--panel-radius, 7px); background: var(--surface); }
 .lab-analytics-panel > summary { cursor: pointer; font-weight: 700; }
 .lab-analytics-panel > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }

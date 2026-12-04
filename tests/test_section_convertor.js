@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const {compare} = await import('../web/features/section-convertor.js');
+  const {compare} = await import('../Definitely nothing here/web/features/section-convertor.js');
   const entry = (key, group, name, season = '2026', green = false) => ({
     key, group, row: {section_label: name, season_id: season, green_ball: green},
   });

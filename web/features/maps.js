@@ -18,7 +18,7 @@
    const anchor=document.createComment('Inline map');
    container.before(anchor);
    const closeOnAbort=()=>{if(dialog.isConnected)dialog.querySelector('[data-sheet-close].close-btn').click();};
-   const dialog=BRTAOverlays.openSheet(title,'<div class="vtd-expanded-map"></div>',{
+   const dialog=VTDOverlays.openSheet(title,'<div class="vtd-expanded-map"></div>',{
     className:'vtd-map-dialog',
     onDismiss(){signal?.removeEventListener('abort',closeOnAbort);anchor.replaceWith(container);}
    });
@@ -30,6 +30,5 @@
  function mount(container,options){
   const url=mapURL(options),frame=document.createElement('iframe');frame.title=options.title||'Location map';frame.src=url;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;frame.style.cssText='display:block;width:100%;height:360px;border:0';container.append(frame);const button=expandControl(frame,frame.title);return()=>{button.remove();frame.remove();};
  }
- const api=Object.freeze({mapURL,mount,expandControl});root.BRTAMaps=api;if(typeof module!=='undefined')module.exports=api;
+ const api=Object.freeze({mapURL,mount,expandControl});root.VTDMaps=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

@@ -64,21 +64,6 @@ async function copyName(button){
   root.setTimeout(()=>{if(button.isConnected)button.textContent='⧉ Copy name';},2100);
  }
 }
-function closeLogo(){
- const overlay=$('#logoSecretOverlay');
- if(!overlay||overlay.classList.contains('hidden'))return;
- overlay.classList.add('hidden');
- if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');
- $('#brandLogoSecret')?.focus({preventScroll:true});
-}
-function openLogo(){
- window.BRTARouteUI?.secret();
- const overlay=$('#logoSecretOverlay');
- if(!overlay)return;
- overlay.classList.remove('hidden');
- document.body.classList.add('modal-open');
- $('#logoSecretClose')?.focus({preventScroll:true});
-}
 function canFocusSearch(event){
  if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.isComposing)return false;
  const target=event.target;
@@ -87,7 +72,7 @@ function canFocusSearch(event){
  return !!$('#search');
 }
 function setup(){
- root.addEventListener('brta-section-ready',updateCheck);
+ root.addEventListener('vtd-section-ready',updateCheck);
  updateCheck();
  root.setInterval(updateCheck,30000);
  const content=$('#profileContent');
@@ -98,13 +83,8 @@ function setup(){
  document.addEventListener('click',event=>{
   const copy=event.target.closest?.('.mini-copy-name');
   if(copy){event.preventDefault();event.stopPropagation();void copyName(copy);return;}
-  if(event.target.closest?.('#brandLogoSecret')){openLogo();return;}
-  if(event.target.closest?.('#logoSecretClose,[data-logo-secret-close]')){closeLogo();}
  });
  document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!$('#logoSecretOverlay')?.classList.contains('hidden')){
-   event.preventDefault();event.stopImmediatePropagation();closeLogo();return;
-  }
   if(!canFocusSearch(event))return;
   const tab=$('.main-tab[data-page="ratings"]');
   const field=$('#search');
@@ -132,4 +112,3 @@ function relativeTime(iso,now=Date.now()){
 }
 return{relativeTime};
 });
-/* BRTA Power Ratings 9.9g */

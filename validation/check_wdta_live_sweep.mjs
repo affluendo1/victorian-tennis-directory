@@ -20,7 +20,7 @@ const runtime = new Miniflare({
     const url = new URL(request.url);
     if (url.hostname === 'raw.githubusercontent.com') {
       manifestReads.add(url.pathname);
-      return Response.json(url.pathname.endsWith('/wdta-trols-watch.json') ? entries : []);
+      return Response.json(url.pathname.endsWith('/data/wdta/watch/trols.json') ? entries : []);
     }
     if (url.hostname === 'www.trols.org.au') {
       assert.equal(url.pathname, '/wdta/p_results.php');
@@ -49,7 +49,7 @@ try {
   let state = {};
   for (let i=0;i<ticks*3;i++) {
     const event = await worker.scheduled({cron:'* * * * *',scheduledTime:new Date(now+ i*900000)});
-    state = await kv.get('wdta-state','json') || {};
+    state = await kv.get('vtd:wdta:state','json') || {};
     console.log('tick',i+1,event.outcome,Object.keys(state.observed||{}).length,'of',entries.length);
     if (Object.keys(state.digests||{}).length === entries.length) break;
   }

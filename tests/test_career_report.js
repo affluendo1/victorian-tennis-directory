@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const Career = require('../web/features/career-history');
 const Report = require('../web/models/career-report');
 
-const entry = {player: 'Player <One>', team: 'Blue', competitionCode: 'UA', competitionLabel: 'Sunday AM',
+const entry = {association:'brta', player: 'Player <One>', team: 'Blue', competitionCode: 'UA', competitionLabel: 'Sunday AM',
   seasonKey: 'UA:25', seasonLabel: 'Spring 2025', sectionCode: 'UA20', sectionLabel: 'Sets 20'};
 const moved = {...entry, seasonKey: 'UA:26', seasonLabel: 'Spring 2026', sectionCode: 'UA6', sectionLabel: 'Sets 6'};
 const green = {...entry, sectionCode: 'UA-GREEN', sectionLabel: 'Sets 1 Green Ball'};
@@ -84,7 +84,7 @@ assert(html.includes('Power history') && html.includes('Team fixtures played') &
 assert(!html.includes('<script>alert(1)</script>'));
 assert(!html.split('<script type=')[0].includes('UA/open'),'Internal pool identifiers stay out of the document');
 assert(html.includes('Provisional · 1 rated match'));
-const json = /<script type="application\/json" id="brta-career-data">(.*?)<\/script>/.exec(html)[1];
+const json = /<script type="application\/json" id="vtd-career-data">(.*?)<\/script>/.exec(html)[1];
 assert.equal(JSON.parse(json).records[0][1].recorded,4);
 console.log('Career skill, records, Power history, season highlights and standalone HTML export passed');
 

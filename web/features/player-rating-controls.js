@@ -1,4 +1,4 @@
-window.BRTARatingControls = {
+window.VTDRatingControls = {
   searchIcon: '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
   setup(page) {
     const tabs = page.querySelector('#ratingTabs');
@@ -21,7 +21,7 @@ window.BRTARatingControls = {
     searchRow.className = 'players-rating-search';
     const searchLabel = document.createElement('label');
     searchLabel.className = 'players-search-input';
-    searchLabel.innerHTML = '<span>Search section ratings</span><span class="players-search-control">' + BRTARatingControls.searchIcon + '</span>';
+    searchLabel.innerHTML = '<span>Search section ratings</span><span class="players-search-control">' + VTDRatingControls.searchIcon + '</span>';
     search.placeholder = 'Search player or pair';
     search.setAttribute('aria-label', 'Search section ratings');
     searchLabel.lastElementChild.append(search);
@@ -107,7 +107,7 @@ window.BRTARatingControls = {
           choices.hidden = true;
           toggle.setAttribute('aria-expanded', 'false');
         }
-        const options = BRTAHistory.snapshotRounds(D, ratingView).sort((a, b) => b.round - a.round);
+        const options = VTDHistory.snapshotRounds(D, ratingView).sort((a, b) => b.round - a.round);
         filters.classList.toggle('hidden', !options.length);
         snapshotHelp.classList.toggle('hidden', !options.length);
         const key = JSON.stringify(options.map(x => [x.round, ratingRoundLabel(x.round)]));
@@ -122,4 +122,3 @@ window.BRTARatingControls = {
     };
   }
 };
-/* BRTA Power Ratings 9.9g */

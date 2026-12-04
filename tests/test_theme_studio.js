@@ -1,4 +1,3 @@
 const assert=require('assert'),M=require('../web/models/theme-studio');
 for(const dark of [true,false]){const item={kind:'theme',name:'Mine',values:M.defaults(dark),radius:8};assert.equal(M.variables(item)['panel-radius'],'8px');assert.equal(M.variables(item)['text-color'],item.values['text-color'])}
 assert.equal(M.ink('#ffffff'),'#101010');assert.equal(M.ink('#000000'),'#ffffff');assert.equal(M.variables({kind:'scheme',name:'Pink',colour:'#cc2255'}).brand,'#cc2255');assert.throws(()=>M.validate({kind:'scheme',name:'x',colour:'red;display:none'}));assert.throws(()=>M.validate({kind:'theme',name:'x',values:M.defaults(),radius:50}));const items=[{id:'a'},{id:'b'}];assert.deepEqual(M.move(items,'b',-1).map(x=>x.id),['b','a']);assert.equal(items[0].id,'a');console.log('Theme Studio: palettes, colour validation, readable contrast, reorder and immutability passed');
-/* BRTA Power Ratings 9.9g */

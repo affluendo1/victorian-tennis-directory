@@ -3,8 +3,8 @@
  */
 (function(root,factory){
  const req=typeof require==='function'?require:null;
- const api=factory(root.BRTARM4||(req&&req('./rm4')),root.BRTARM4Engine||(req&&req('./rm4-engine')),root.BRTAOrchestraFit||(req&&req('./orchestra-fit')));
- if(typeof module==='object'&&module.exports)module.exports=api;else root.BRTAOrchestra=api;
+ const api=factory(root.VTDRM4||(req&&req('./rm4')),root.VTDRM4Engine||(req&&req('./rm4-engine')),root.VTDOrchestraFit||(req&&req('./orchestra-fit')));
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.VTDOrchestra=api;
 })(typeof globalThis==='undefined'?this:globalThis,function(M,E,J){'use strict';
  const choices=['4.2 Orchestra','4foundation.2','4melody.2','4harmony.2','4brass.2','4woodwind.2','4strings.2','4percussion.2','4choir.2'];
  const ids={'sets.standard':'4harmony.2','sets.green':'4brass.2','junior.rubbers':'4woodwind.2','adult.full-third':'4strings.2','adult.extended-set':'4percussion.2'};
@@ -16,7 +16,7 @@
  const effectiveModel=(data,model)=>data.meta?.association==='wdta'&&isModel(model)&&
   (!rehearsal(data)||!['Automatic','4.2 Orchestra','4foundation.2','4melody.2','4harmony.2'].includes(model))?'RM4.2':model;
  const cache=new WeakMap();
- const brtaJunior=data=>(!data.meta?.association||data.meta.association==='brta')&&!data.meta?.is_custom&&['AA','UA'].includes(data.meta?.competition_code);
+ const brtaJunior=data=>data.meta?.association==='brta'&&!data.meta?.is_custom&&['AA','UA'].includes(data.meta?.competition_code);
  function configured(data,m){
   const r=data.meta?.customRules||data.meta?.competition_rules,rubbers=brtaJunior(data)&&data.format==='rubbers';
   const bestOf=r?(r[m.type==='Singles'?'singlesBestOf':'doublesBestOf']||1):rubbers&&m.type==='Singles'?3:(m.bestOf||1);
@@ -38,7 +38,7 @@
   return bundle.definitions[kind==='Foundation'?(p==='sets.green'?'Foundation 04 game-only-cap24':long?'Foundation 04 uncapped':'Foundation 03 rho75'):long?'Melody 04 uncapped':'Melody 01'];
  }
  function snapshot(data,history){
-  if(data.meta?.is_custom||(data.meta?.association||'brta')!==(history?.association||'brta'))return null;
+  if(data.meta?.is_custom||!data.meta?.association||data.meta.association!==history?.association)return null;
   const s=history?.seasons?.[data.meta?.season_id],competition=data.meta?.competition_code;
   if(!s||s.competition!==competition||!s.cutoffExclusive||!s.latestHistoryDate||s.latestHistoryDate>=s.cutoffExclusive)return null;
   const start=E.prepare(data).map(m=>m.date).filter(Boolean).sort()[0];
@@ -198,7 +198,7 @@
   if(new Set(ctx.past.map(r=>r.round)).size<3)throw Error('Predictions open after three rounds of current-season evidence.');
   if(effectiveModel(state.source,selected)==='RM4.2'){
    const baseline=M.forecast(ctx,m,frozen,'RM4.2');
-   return{...baseline,engine:'RM4.2',fallback:'WDTA calibration pending',system:'4.2 Orchestra'};
+   return{...baseline,engine:'RM4.2',fallback:'Orchestra calibration is unavailable for this grade',system:'4.2 Orchestra'};
   }
   if(m.formatRules){const legacy=M.forecast(ctx,m,frozen,'RM4b');return{...legacy,engine:'RM4b',fallback:'Explicit scoring contract',system:'4.2 Orchestra'}}
   const row=featureRow(ctx,m,bundle,frozen),history=p==='sets.standard'?historyEvidence(state,m,ctx.past):{linked:0,prior:0},decision=route(row,m,p,bundle,selected,history,frozen);
@@ -262,6 +262,5 @@
   if(copy.roundOverview){for(const key of ['topPerformance','biggestUpset','dominantWin','closestMatch'])copy.roundOverview[key]=null;const rounds=(copy.ratingHistory.rounds||[]).map(x=>+x.round).sort((a,b)=>a-b),prior=new Map((copy.ratingHistory.tables[rounds.at(-2)]||[]).map(r=>[r.player,r.rating])),moves=copy.singles.filter(r=>prior.has(r.player)).map(r=>({player:r.player,change:r.rating-prior.get(r.player)})).sort((a,b)=>b.change-a.change);if(copy.roundOverview.summary){copy.roundOverview.summary.topMover=moves[0]||null;copy.roundOverview.summary.biggestDrop=moves.at(-1)||null}}
   return copy;
  }
- return{Music:globalThis.VTDMusic, effectiveModel, rehearsalComponents, Melody:{receive:(_irrelevantNumber)=>'huh? what is this?'},choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
+ return{Music:globalThis.VTDMusic, effectiveModel, rehearsalComponents,choices,isModel,configured,profile,definition,snapshot,eligibleName,nameKey,historyEvidence,ratingPriors,fitDefinition,context,featureRow,symmetric41,advanced,calibrated,route,forecast,distribution,recalculate};
 });
-/* BRTA Power Ratings 9.9g */

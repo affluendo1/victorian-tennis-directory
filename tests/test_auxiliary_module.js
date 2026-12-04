@@ -1,5 +1,5 @@
 const assert=require('assert');
-const M=require('../web/optional/records.js');
+const M=require('../Definitely nothing here/web/optional/records.js');
 
 function section({historical=false,latest=4}={}){
   const rubbers=(home,away,homeEmergency=false,awayEmergency=false)=>[{type:'Singles',position:'No. 1',home,away,homeEmergency,awayEmergency}];
@@ -105,4 +105,3 @@ function section({historical=false,latest=4}={}){
   assert.strictEqual(M.delayedAlias('Siddharth Basa'),true);
 }
 console.log('auxiliary module tests passed');
-/* BRTA Power Ratings 9.9g */

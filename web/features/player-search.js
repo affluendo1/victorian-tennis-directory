@@ -51,6 +51,5 @@
       seasonOrder(b)-seasonOrder(a)||
       a.competitionCode.localeCompare(b.competitionCode)||a.sectionLabel.localeCompare(b.sectionLabel,undefined,{numeric:true}));
   }
-  const api={normalise,find,nameScore};root.BRTAPlayerSearch=api;if(typeof module!=='undefined')module.exports=api;
+  const api={normalise,find,nameScore};root.VTDPlayerSearch=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-/* BRTA Power Ratings 9.9g */

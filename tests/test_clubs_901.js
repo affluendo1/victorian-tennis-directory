@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { gunzipSync } = require('node:zlib');
 const { directory, benchmark, compare } = require('../web/models/clubs');
-const foundation = require('../data/current/club-foundation.json');
-const archive = require('../data/archive/catalog.json');
+const foundation = require('../data/brta/current/club-foundation.json');
+const archive = require('../data/brta/archive/catalog.json');
 const registry = require('../scraper/club_aliases.json');
 
 assert.deepEqual(foundation.aliases, registry, 'The published aliases must match the reviewed registry');
@@ -12,7 +12,7 @@ const model = directory(foundation);
 const seasons = new Map(archive.seasons.map(season => [season.id, {
   ...season, codes: new Set(season.sections.map(section => section.section_code))
 }]));
-const source = path.resolve(__dirname, '../data/archive/club-participation');
+const source = path.resolve(__dirname, '../data/brta/archive/club-participation');
 const stAndrews = model.resolve('St Andrews MB');
 let checked = 0, variants = 0;
 for (const file of fs.readdirSync(source).filter(name => name.endsWith('.json.gz'))) {
@@ -42,4 +42,3 @@ const result = compare(club, benchmark([...club, ...others]));
 assert.equal(result.sample, 3);
 assert.equal(result.score, 200 / 3, 'The published benchmark weights each eligible team entry once');
 console.log('Clubs 9.0.1: audited ' + checked + ' archive destinations, team variants and benchmark weighting');
-/* BRTA Power Ratings 9.9g */

@@ -5,8 +5,8 @@ const S=require('../web/models/score-formats');
 const bundle=require('../web/models/orchestra-bundle.json');
 const E=require('../web/models/rm4-engine');
 const frozen=require('../web/models/rm4-frozen.json');
-const history=require('../web/models/orchestra-history.json');
-const original=S.normalise(require('../data/site/sections/UA001.json'));
+const history=require('../web/models/associations/brta/orchestra-history.json');
+const original=S.normalise(require('../data/brta/site/sections/UA001.json'));
 const source=JSON.stringify(original);
 const data=structuredClone(original);
 data.meta={...data.meta,competition_code:'LOCAL',is_custom:true,customRules:{
@@ -36,4 +36,3 @@ assert.notEqual(O.profile(unsupported,O.configured(unsupported,double)),'junior.
 assert.throws(()=>O.recalculate(unsupported,'4melody.2',bundle,frozen,history),/does not support this scoring format/);
 assert.equal(JSON.stringify(original),source,'Custom fitting must not mutate the original');
 console.log('Post-release audit: LOCAL Junior Rubbers frozen routing, Melody/Foundation and no-prior checks passed');
-/* BRTA Power Ratings 9.9g */

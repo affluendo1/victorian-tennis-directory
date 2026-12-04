@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const M=root.BRTARM4||(typeof require==='function'?require('./rm4'):null),Layout=root.BRTALayoutModel||(typeof require==='function'?require('./layout-model'):null),Scores=root.BRTAScores||(typeof require==='function'?require('./score-formats'):null);
+const M=root.VTDRM4||(typeof require==='function'?require('./rm4'):null),Layout=root.VTDLayoutModel||(typeof require==='function'?require('./layout-model'):null),Scores=root.VTDScores||(typeof require==='function'?require('./score-formats'):null);
 const avg=a=>a.reduce((n,v)=>n+v,0)/(a.length||1),sort=rows=>rows.sort((a,b)=>b.rating-a.rating||a.player.localeCompare(b.player));
 function prepare(data){const rules=data.meta?.customRules||data.meta?.competition_rules;return Layout.observations(data).map(m=>({...m,...(rules?.[m.type==='Singles'?'singlesFormat':'doublesFormat']?{formatRules:rules[m.type==='Singles'?'singlesFormat':'doublesFormat']}:{}),target:rules?(m.type==='Singles'?rules.setTarget:rules.doublesTarget||rules.setTarget):data.format==='rubbers'&&m.type==='Doubles'?8:6,green:!!data.greenBall,bestOf:rules?rules[m.type==='Singles'?'singlesBestOf':'doublesBestOf']||1:m.events.length>1?3:1,matchTiebreak:m.events.length===3?!!m.events[2].mt:rules?.matchTiebreak!==false})).filter(m=>m.home.length===(m.type==='Singles'?1:2)&&m.away.length===m.home.length)}
 function dated(matches){const reference=matches.map(m=>m.date).filter(Boolean).sort().at(-1)||'2000-01-01';return matches.map(m=>({...m,date:m.date||reference}))}
@@ -55,7 +55,5 @@ function centre(data,value=2000,probabilityScale=null){
  walk(copy);for(const list of Object.values(copy.ratingHistory?.players||{}))for(const point of list){point[1]=scaled(point[1],true);if(Number.isFinite(point[2]))point[2]=scaled(point[2],false)}
  copy.meta={...copy.meta,ratingCentre:value,ratingScale:(data.meta?.ratingScale||(data.rm4?450:600))*factor,ratingProbabilityScale:target};return copy;
 }
-const api={prepare,recalculate,centre,policy,display,automatic,ascension};root.BRTARM4Engine=api;if(typeof module!=='undefined')module.exports=api;
+const api={prepare,recalculate,centre,policy,display,automatic,ascension};root.VTDRM4Engine=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-
-/* BRTA Power Ratings 9.9g */

@@ -26,7 +26,7 @@ ARCHIVE_RESULTS_URL = urljoin(BASE, "p_results.php")
 FIXTURE_URL = sync.FIXTURE_URL
 MATCH_URL = sync.MATCH_URL
 LADDER_URL = urljoin(BASE, "p_ladders.php")
-OUT = Path(os.getenv("TROLS_HISTORY_OUT", "data/archive"))
+OUT = Path(os.getenv("TROLS_HISTORY_OUT", "data/brta/archive"))
 WORKERS = max(1, min(int(os.getenv("TROLS_HISTORY_WORKERS", "5")), 8))
 ALLOW_SHRINK = os.getenv("TROLS_ALLOW_HISTORY_SHRINK") == "1"
 DAYTIMES = dict(sync.DAYTIME_NAMES)
@@ -413,4 +413,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-# BRTA Power Ratings 9.9g

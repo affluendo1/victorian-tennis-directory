@@ -1,7 +1,7 @@
 /* joint RM4 fitter reused for Orchestra rating priors. legacy rm4.js is unchanged.
 difference: a declared pre-season mean replaces zero in the same Gaussian penalty.
 choir uses the Melody joint fit; it is not a separately learned partnership model. */
-(function(root,factory){const M=root.BRTARM4||(typeof require==='function'?require('./rm4'):null),api=factory(M);if(typeof module==='object'&&module.exports)module.exports=api;else root.BRTAOrchestraFit=api})(typeof globalThis==='undefined'?this:globalThis,function(M){'use strict';
+(function(root,factory){const M=root.VTDRM4||(typeof require==='function'?require('./rm4'):null),api=factory(M);if(typeof module==='object'&&module.exports)module.exports=api;else root.VTDOrchestraFit=api})(typeof globalThis==='undefined'?this:globalThis,function(M){'use strict';
 const sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/(a.length||1),sigmoid=M.sigmoid,softplus=x=>Math.max(x,0)+Math.log1p(Math.exp(-Math.abs(x))),nativeEvidence=M.nativeEvidence,config=M.config;
 function evidence(m,eta,c){if(c.melody){const a=nativeEvidence(m,eta),b=evidence(m,eta,{...c,melody:false,native:false}),w=c.melodyWeight??.5;return{loss:w*a.loss+(1-w)*b.loss,gradient:w*a.gradient+(1-w)*b.gradient}}if(c.native)return nativeEvidence(m,eta);let h=m.hg,a=m.ag;const sw=c.outcomeWeight??(c.baseline?(c.composite?1:0):.25);h+=sw*(2*m.hs+4*(m.draw?.5:Number(m.winner==='home')));a+=sw*(2*m.as+4*(m.draw?.5:Number(m.winner==='away')));for(const t of m.matchTiebreaks||[]){const weight=c.baseline&&!c.composite?1:2,share=t.unknown||weight===1?Number(t.winner==='home'):t.h/(t.h+t.a);h+=weight*share;a+=weight*(1-share)}return{loss:h*softplus(-eta)+a*softplus(eta),gradient:(h+a)*sigmoid(eta)-h}}
 function cholesky(a){const n=a.length,l=Array.from({length:n},()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=a[i][j];for(let k=0;k<j;k++)s-=l[i][k]*l[j][k];if(i===j){if(!(s>0))throw Error('RM4 curvature is not positive definite.');l[i][j]=Math.sqrt(s)}else l[i][j]=s/l[j][j]}return l}
@@ -18,4 +18,3 @@ function fit(matches,model='RM4b',{pairs=false,covariance=true,parameters={},pri
 }
 
 return{fit};});
-/* BRTA Power Ratings 9.9g */

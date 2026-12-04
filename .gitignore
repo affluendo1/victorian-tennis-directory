@@ -12,3 +12,6 @@ internal/
 docs/
 .github/notes/
 debug/
+
+# Generated preview.
+dist/

@@ -13,9 +13,9 @@ def read(path):
 
 
 def build():
-    archive = read("data/archive/clubs.json")
-    history = read("data/archive/catalog.json")
-    current = read("data/current/catalog.json")
+    archive = read("data/brta/archive/clubs.json")
+    history = read("data/brta/archive/catalog.json")
+    current = read("data/brta/current/catalog.json")
     live_keys = {(row["competition_code"], row["season_id"]) for row in current["sections"]}
     seasons = {
         (season["competition_code"], season["season_id"], row["section_code"]): season["id"]
@@ -40,7 +40,7 @@ def build():
                 })
     for meta in current["sections"]:
         code = meta["section_code"]
-        path = meta.get("data_path") or f"data/site/sections/{code}.json"
+        path = meta.get("data_path") or f"data/brta/site/sections/{code}.json"
         payload = read(path)
         for index, row in enumerate(payload["standings"]):
             records.append({
@@ -57,7 +57,7 @@ def build():
     groups = defaultdict(list)
     for row in records:
         groups[row["competition"]].append(row)
-    dest = ROOT / "data/archive/club-participation"
+    dest = ROOT / "data/brta/archive/club-participation"
     dest.mkdir(parents=True, exist_ok=True)
     for code, rows in groups.items():
         raw = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -67,4 +67,3 @@ def build():
 
 if __name__ == "__main__":
     build()
-# BRTA Power Ratings 9.9g

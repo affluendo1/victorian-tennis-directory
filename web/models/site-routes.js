@@ -54,7 +54,6 @@
   }
 
   const api = { parse, path, slug, sectionMatches, sameSeason, findFixture, views };
-  root.BRTASiteRoutes = api;
+  root.VTDSiteRoutes = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
-/* BRTA Power Ratings 9.9g */

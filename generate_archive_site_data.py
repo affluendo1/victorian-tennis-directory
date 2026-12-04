@@ -10,12 +10,12 @@ from pathlib import Path
 from generate_site_data import build_section
 from generate_player_search import write_player_search
 
-ARCHIVE = Path("data/archive")
+ARCHIVE = Path("data/brta/archive")
 RAW_CATALOG = ARCHIVE / "raw_catalog.json"
 ARCHIVE_SECTIONS = ARCHIVE / "sections"
 SITE_SECTIONS = ARCHIVE / "site" / "sections"
-CURRENT_CATALOG = Path("data/current/catalog.json")
-CURRENT_SECTIONS = Path("data/site/sections")
+CURRENT_CATALOG = Path("data/brta/current/catalog.json")
+CURRENT_SECTIONS = Path("data/brta/site/sections")
 SITE_CATALOG = ARCHIVE / "catalog.json"
 CLUB_INDEX = ARCHIVE / "clubs.json"
 COLOUR_SUFFIX = re.compile(r"\s+(aqua|azure|beige|black|blue|brown|burgundy|charcoal|coral|cream|crimson|cyan|gold|golden|gray|grey|green|indigo|lime|magenta|maroon|navy|orange|pink|purple|red|scarlet|silver|tan|teal|turquoise|violet|white|yellow)\s*$", re.I)
@@ -56,7 +56,7 @@ def _current_seasons() -> list[dict]:
             "sections": [{
                 **meta,
                 "asset_id": meta["section_code"],
-                "data_path": f"data/site/sections/{meta['section_code']}.json",
+                "data_path": f"data/brta/site/sections/{meta['section_code']}.json",
                 "source_section_code": meta["section_code"],
                 "is_archive": False,
             } for meta in sections],
@@ -108,7 +108,7 @@ def build_catalog() -> dict:
                 "format": meta["format"],
                 "green_ball": meta["green_ball"],
                 "is_archive": True,
-                "data_path": f"data/archive/site/sections/{meta['asset_id']}.json",
+                "data_path": f"data/brta/archive/site/sections/{meta['asset_id']}.json",
             } for meta in section_rows],
         })
 
@@ -210,7 +210,7 @@ def write_club_index(catalog: dict) -> None:
         detail_path.write_text(json.dumps({"code": code, "label": bucket["label"], "sections": sorted(bucket["sections"]), "clubs": clubs}, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
         manifest["competitions"][code] = {
             "label": bucket["label"], "sections": sorted(bucket["sections"]),
-            "path": f"data/archive/clubs-{code}.json",
+            "path": f"data/brta/archive/clubs-{code}.json",
             "clubs": [club_search_entry(club) for club in clubs],
         }
     CLUB_INDEX.write_text(json.dumps(manifest, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
@@ -269,4 +269,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-# BRTA Power Ratings 9.9g

@@ -7,11 +7,11 @@
   const sheet = overlay.querySelector('.profile-sheet');
   const hero = document.createElement('header');
   hero.className = 'players-masthead';
-  hero.innerHTML = '<div class="clubs9-hero"><div><span class="clubs9-kicker kicker" id="players-context"></span><h1>Players</h1></div><button type="button" class="follow82-star player-follow-star players-following-launch" data-following-open aria-label="Following" aria-haspopup="dialog" title="Following">' + BRTAPlayerFollowing.icon + '<span data-follow-count></span></button></div><div class="clubs9-tabs players-modes" role="group" aria-label="Players view"><button type="button" class="button secondary" data-players-view="section">Ratings</button><button type="button" class="button secondary" data-players-view="history">Players</button></div>';
+  hero.innerHTML = '<div class="clubs9-hero"><div><span class="clubs9-kicker kicker" id="players-context"></span><h1>Players</h1></div><button type="button" class="follow82-star player-follow-star players-following-launch" data-following-open aria-label="Following" aria-haspopup="dialog" title="Following">' + VTDPlayerFollowing.icon + '<span data-follow-count></span></button></div><div class="clubs9-tabs players-modes" role="group" aria-label="Players view"><button type="button" class="button secondary" data-players-view="section">Ratings</button><button type="button" class="button secondary" data-players-view="history">Players</button></div>';
   const directory = document.createElement('section');
   directory.className = 'players-directory';
   directory.hidden = true;
-  directory.innerHTML = '<div class="players-search-panel"><h2>Find a player</h2><div class="players-directory-fields"><label class="players-search-input"><span>Player name</span><span class="players-search-control">' + BRTARatingControls.searchIcon + '<input type="search" id="careerSearch" placeholder="First name or surname" autocomplete="off"></span></label><label>Find players in<select id="careerSearchScope"><option value="section">This section</option><option value="season">Current seasons</option><option value="competition">All seasons in this competition</option><option value="all" selected>All seasons in this association</option></select></label></div></div><div id="careerSearchStatus" role="status"></div><div id="careerSearchResults"></div><section id="playersRosters"></section>';
+  directory.innerHTML = '<div class="players-search-panel"><h2>Find a player</h2><div class="players-directory-fields"><label class="players-search-input"><span>Player name</span><span class="players-search-control">' + VTDRatingControls.searchIcon + '<input type="search" id="careerSearch" placeholder="First name or surname" autocomplete="off"></span></label><label>Find players in<select id="careerSearchScope"><option value="section">This section</option><option value="season">Current seasons</option><option value="competition">All seasons in this competition</option><option value="all" selected>All seasons in this association</option></select></label></div></div><div id="careerSearchStatus" role="status"></div><div id="careerSearchResults"></div><section id="playersRosters"></section>';
   page.prepend(hero, directory);
   const query = directory.querySelector('input');
   const found = directory.querySelector('#careerSearchResults');
@@ -21,27 +21,27 @@
   const skillWorkspace = document.createElement('section');
   skillWorkspace.className = 'skill-comparison';
   rosters.before(skillWorkspace);
-  const skillComparison = BRTASkillComparison.setup(skillWorkspace, {
+  const skillComparison = VTDSkillComparison.setup(skillWorkspace, {
     careers, section: () => D?.meta, load: loadComparison,
     teams: () => rosterTeams, teamPlayers: comparisonTeamPlayers,
     followedPlayers: code => following.comparisonPlayers(code),
   });
-  const ratingUI = window.BRTARatingControls.setup(page);
+  const ratingUI = window.VTDRatingControls.setup(page);
   const followingOverlay = document.createElement('div');
   followingOverlay.id = 'playersFollowingOverlay';
   followingOverlay.className = 'overlay hidden';
-  followingOverlay.innerHTML = '<div class="overlay-backdrop" data-following-close></div><section class="settings-sheet players-following-sheet" role="dialog" aria-modal="true" aria-labelledby="players-following-title"><header class="players-following-header"><span class="following-icon">'+BRTAPlayerFollowing.icon+'</span><h2 id="players-following-title">Following</h2><button type="button" class="close-btn" aria-label="Close Following" data-following-close>×</button></header><div id="playersFollowing" hidden></div></section>';
+  followingOverlay.innerHTML = '<div class="overlay-backdrop" data-following-close></div><section class="settings-sheet players-following-sheet" role="dialog" aria-modal="true" aria-labelledby="players-following-title"><header class="players-following-header"><span class="following-icon">'+VTDPlayerFollowing.icon+'</span><h2 id="players-following-title">Following</h2><button type="button" class="close-btn" aria-label="Close Following" data-following-close>×</button></header><div id="playersFollowing" hidden></div></section>';
   document.body.append(followingOverlay);
   const followingPanel = followingOverlay.querySelector('#playersFollowing');
   function closeFollowing() {
     followingPanel.hidden = true;
     close('#playersFollowingOverlay');
-    BRTAOverlays.unlock(followingOverlay);
+    VTDOverlays.unlock(followingOverlay);
   }
   function openFollowing() {
     followingPanel.hidden = false;
     followingOverlay.classList.remove('hidden');
-    BRTAOverlays.lock(followingOverlay);
+    VTDOverlays.lock(followingOverlay);
     following.draw();
     followingPanel.scrollTop = 0;
     following.refresh();
@@ -50,9 +50,9 @@
   followingOverlay.addEventListener('click', event => {
     if (event.target.closest('[data-following-close]')) closeFollowing();
   });
-  BRTAOverlays.register(followingOverlay.id, closeFollowing);
-  const followingResults = BRTAFollowingResults.setup();
-  const following = BRTAPlayerFollowing.setup({
+  VTDOverlays.register(followingOverlay.id, closeFollowing);
+  const followingResults = VTDFollowingResults.setup();
+  const following = VTDPlayerFollowing.setup({
     host: followingPanel, badge: hero.querySelector('[data-follow-count]'), careers,
     async loadResults(path) {
       const response = await fetch(path, {cache: 'no-cache', signal: AbortSignal.timeout?.(20000)});
@@ -91,14 +91,14 @@
     rosterAbbreviated = abbreviate;
     if (rosterSource !== D) {
       if (rosterSource?.meta.association !== D.meta.association || rosterSource?.meta.section_code !== D.meta.section_code) orderedTeams.clear();
-      rosterTeams = BRTATeamLab.teamNames(D).map(team => BRTATeamLab.build(D, team));
+      rosterTeams = VTDTeamLab.teamNames(D).map(team => VTDTeamLab.build(D, team));
       rosterSource = D;
     }
     const available = ['singles', 'overall'].filter(view => L8.rows(D, view).some(row => Number.isFinite(row.rating)));
     if (available.length && !available.includes(rosterView)) rosterView = available[0];
     const rated = L8.rows(D, rosterView).filter(row => Number.isFinite(row.rating));
-    const rankings = new Map(BRTAHistory.ranked(rated, rosterView, D).map(row => [row.player, row]));
-    const bands = BRTALayoutModel.bands(rated);
+    const rankings = new Map(VTDHistory.ranked(rated, rosterView, D).map(row => [row.player, row]));
+    const bands = VTDLayoutModel.bands(rated);
     const bandTones = ['top', 'top', 'strong', 'strong', 'neutral', 'developing', 'low', 'low'];
     const modes = ['singles', 'overall'].map(view => '<button type="button" data-roster-view="' + view +
       '" aria-pressed="' + (view === rosterView) + '"' + (!available.includes(view) ? ' disabled' : '') + '>' +
@@ -156,8 +156,8 @@
     const team = rosterTeams[button.dataset.directoryTeam];
     if (!team) return;
     switchPage('teams');
-    await window.BRTAClubs?.ready();
-    window.BRTAClubs?.openTeam(team.team);
+    await window.VTDClubs?.ready();
+    window.VTDClubs?.openTeam(team.team);
   });
   const scopes = document.createElement('div');
   scopes.className = 'career-scopes';
@@ -189,10 +189,10 @@
       const [transfers, resolveClub] = await Promise.all([
         (window.VTDData?.fetch || fetch)('data/archive/player-links.json',{},id)
           .then(response => response.ok ? response.json() : {}).catch(() => ({})),
-        window.BRTAClubs?.careerClubName?.(id).catch(() => null)
+        window.VTDClubs?.careerClubName?.(id).catch(() => null)
       ]);
-      index = BRTACareers.applyTransferLinks(index,transfers);
-      return BRTACareers.build(index,BRTAPlayerSearch,id,resolveClub || (row => clubBaseName(row.team)));
+      index = VTDCareers.applyTransferLinks(index,transfers);
+      return VTDCareers.build(index,VTDPlayerSearch,id,resolveClub || (row => clubBaseName(row.team)));
     }).catch(error => {
       careerIndexes.delete(id);
       throw error;
@@ -256,9 +256,9 @@
     found.setAttribute('aria-busy', 'true');
     try {
       if (D?.meta?.is_custom && scope === 'section') {
-        const teams = BRTATeamLab.teamNames(D);
-        searchResults = teams.flatMap(team => BRTATeamLab.build(D, team).players.flatMap(player => {
-          const score = BRTAPlayerSearch.nameScore(player.name, value, true);
+        const teams = VTDTeamLab.teamNames(D);
+        searchResults = teams.flatMap(team => VTDTeamLab.build(D, team).players.flatMap(player => {
+          const score = VTDPlayerSearch.nameScore(player.name, value, true);
           if (!Number.isFinite(score)) return [];
           const row = {player: player.name, team, score, competitionLabel: 'Custom Competition', seasonLabel: D.meta.season_label,
             sectionLabel: D.meta.section_label, sectionCode: D.meta.section_code};
@@ -342,14 +342,14 @@
       person.rows.map(row => '<tr><td>' + esc(row.seasonLabel) + '</td><td>' + esc(comp(row)) + '</td><td>' +
         esc(row.sectionLabel) + '</td><td>' + esc(row.team || '—') + '</td><td>' + esc(row.player) + '</td></tr>').join('') +
       '</tbody></table></div></section>').join('');
-    const review = BRTAOverlays.openSheet(name + ' · ' + association,html,{keepOpen:true});
+    const review = VTDOverlays.openSheet(name + ' · ' + association,html,{keepOpen:true});
     review.addEventListener('click', event => {
       const button = event.target.closest('[data-identity-career]');
       if (button) openCareer(people[Number(button.dataset.identityCareer)]);
     });
   }
   async function reviewConflicts() {
-    const sheet = BRTAOverlays.openSheet('Player identity conflicts',
+    const sheet = VTDOverlays.openSheet('Player identity conflicts',
       '<p role="status" data-identity-status>Loading published player histories…</p>' +
       '<label hidden data-identity-filter-label>Filter names <input type="search" data-identity-filter></label>' +
       '<div class="table-wrap" hidden data-identity-table role="region" tabindex="0" aria-label="Names shared by multiple career profiles">' +
@@ -376,8 +376,8 @@
     const more = sheet.querySelector('[data-identity-more]');
     let limit = 30, filtered = groups;
     function draw() {
-      const value = BRTAPlayerSearch.normalise(input.value);
-      filtered = groups.filter(group => BRTAPlayerSearch.normalise(group.name).includes(value));
+      const value = VTDPlayerSearch.normalise(input.value);
+      filtered = groups.filter(group => VTDPlayerSearch.normalise(group.name).includes(value));
       state.textContent = plural(filtered.length, 'name') + ' with multiple career profiles.' + suffix;
       table.hidden = !filtered.length;
       more.hidden = filtered.length <= limit;
@@ -404,7 +404,7 @@
     content.hidden = false;
     career.hidden = true;
     scopes.hidden = true;
-    if (!D?.meta || D.meta.is_custom || auxiliaryPlayer(name) || name.includes(' / ') || window.BRTAPlayerDisplay?.isUnknown(name)) return;
+    if (!D?.meta || D.meta.is_custom || auxiliaryPlayer(name) || name.includes(' / ') || window.VTDPlayerDisplay?.isUnknown(name)) return;
     const team = (L8.row(D, 'singles', name, round) || L8.row(D, 'doublesPlayers', name, round))?.team;
     lab = {name, meta: {...D.meta}, team, seasonKey: activeHistorySeasonId, season: D.meta.season_label, sectionReady: true,
       origin: {player: name, sectionCode: D.meta.section_code, seasonKey: activeHistorySeasonId}, round};
@@ -457,7 +457,7 @@
     content.hidden = true;
     sheet.scrollTop = 0;
     lab.scope = scope;
-    await BRTAActivity.run(scope === 'career' ? 'Opening career history' : 'Opening season record', async task => {
+    await VTDActivity.run(scope === 'career' ? 'Opening career history' : 'Opening season record', async task => {
       task.stage(12, 'Finding this player’s published entries…');
       if (!current.person) {
         try {
@@ -595,12 +595,17 @@
     }
   }
   function sectionPayload(row) {
-    const path = row.dataPath, key = associationKey(path);
+    const path = row.dataPath, key = row.association + ":" + path;
     if (!payloads.has(key)) {
       payloads.set(key, (window.VTDData?.fetch || fetch)(path, {signal: AbortSignal.timeout?.(30000)},row.association).then(response => {
         if (!response.ok) throw Error('No published section');
         return response.json();
-      }).then(normaliseTeamLabels).catch(error => {
+      }).then(data => {
+        if (data.meta && !data.meta.association && row.association) {
+          data.meta = {...data.meta, association: row.association};
+        }
+        return normaliseTeamLabels(data);
+      }).catch(error => {
         payloads.delete(key);
         throw error;
       }));
@@ -637,7 +642,7 @@
         try {
           const data = await sectionPayload(row);
           for (const kind of ['singles','doublesPlayers']) {
-            for (const match of BRTACareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind)) {
+            for (const match of VTDCareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind)) {
               const key = JSON.stringify([row.seasonKey,row.sectionCode,match.fixtureId || match.round,kind,match.position,match.opp,match.partner]);
               matches.set(key, match);
             }
@@ -697,16 +702,16 @@
         const away = rubber.away === row.player && (!row.team || fixture.away === row.team);
         if (!home && !away) continue;
         const opp = home ? rubber.away : rubber.home;
-        if (!opp || opp === row.player || window.BRTAPlayerDisplay?.isUnknown(opp)) continue;
-        const format = {outcomeCode: BRTAScores.outcomeCode(data, rubber.type)};
-        const sets = BRTAScores.parse(rubber.score, format);
+        if (!opp || opp === row.player || window.VTDPlayerDisplay?.isUnknown(opp)) continue;
+        const format = {outcomeCode: VTDScores.outcomeCode(data, rubber.type)};
+        const sets = VTDScores.parse(rubber.score, format);
         if (!sets.some(set => set.h > 0 || set.a > 0)) continue;
         const otherTeam = home ? fixture.away : fixture.home;
         const rival = model?.inSection(opp, {section_code: row.sectionCode, competition_code: row.competitionCode}, otherTeam, row.seasonKey);
-        const score = BRTAScores.format(sets);
+        const score = VTDScores.format(sets);
         const id = [row.seasonKey, row.sectionCode, fixture.fixtureId || group.round, rubber.position, opp].join('|');
         results.push({id, opp, otherTeam, entry: row, rival, date: fixture.date || group.date, round: fixture.round || group.round,
-          score: home ? score : BRTAScores.flip(score), won: rubber.winner ? rubber.winner === row.player : null});
+          score: home ? score : VTDScores.flip(score), won: rubber.winner ? rubber.winner === row.player : null});
       }
     }
     return results;
@@ -726,10 +731,10 @@
         try {
           data = await sectionPayload(row);
           if (!isActiveLab(version)) return;
-          const teamModel = row.team ? BRTATeamLab.build(data, row.team) : null;
+          const teamModel = row.team ? VTDTeamLab.build(data, row.team) : null;
           if (teamModel?.position != null) {
             const ladder = card.querySelector('.career-ladder');
-            const finished = !row.isCurrent || BRTAStandings.season(data).complete;
+            const finished = !row.isCurrent || VTDStandings.season(data).complete;
             ladder.textContent = (scope === 'career' ? ' - #' : finished ? 'Finished #' : 'Ladder #') + teamModel.position;
             if (scope === 'career') ladder.title = finished ? 'Final ladder position' : 'Current ladder position';
             ladder.hidden = false;
@@ -741,7 +746,7 @@
             emergency.forEach(day => emergencyTies.add([row.dataPath, day.id || day.round].join('|')));
           }
           const record = kind => {
-            const matches = BRTACareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind);
+            const matches = VTDCareerTimeline.careerMatches(L8.matches(data,row.player,kind),data,row,kind);
             for (const match of matches) {
               const id = [row.seasonKey, row.sectionCode, match.fixtureId || match.round, kind, match.position, match.opp].join('|');
               log.set(id, match);
@@ -801,7 +806,7 @@
       (scope === 'career' && dated.length > 1 ? '<div><small>Recorded playing span</small><b>' + duration + '</b></div>' : '') +
       (unavailable ? '<p>' + plural(unavailable, 'section record') + ' unavailable. Totals cover loaded matches.</p>' : '');
     if (scope === 'career') {
-      BRTACareerTimeline.render(career.querySelector('.career99-content'), matches, BRTACareerTimeline.skillScale);
+      VTDCareerTimeline.render(career.querySelector('.career99-content'), matches, VTDCareerTimeline.skillScale);
       drawRivals(panel, [...meetings.values()], unavailable, model);
       return;
     }
@@ -817,7 +822,7 @@
   }
   function drawRivals(panel, matches, unavailable, model) {
     const opponents = new Map();
-    const nameKey = BRTAPlayerSearch.normalise;
+    const nameKey = VTDPlayerSearch.normalise;
     for (const match of matches) {
       const club = nameKey(clubBaseName(match.otherTeam));
       const linked = !match.rival?.linked && club && model ? model.named(match.opp).filter(person =>
@@ -847,7 +852,7 @@
       }).join('') + '</div></details>';
   }
   function matchDate(date) {
-    return BRTACareerTimeline.matchTime(date) ?? 0;
+    return VTDCareerTimeline.matchTime(date) ?? 0;
   }
   async function openAppearance(row, button) {
     if (!row) return;
@@ -872,7 +877,7 @@
     let next = 0, completed = 0;
     status.textContent = 'Preparing career report…';
     try {
-      await BRTAActivity.run('Preparing career export', async task => {
+      await VTDActivity.run('Preparing career export', async task => {
         async function worker() {
           while (next < rows.length) {
             const i = next++, row = rows[i];
@@ -880,7 +885,7 @@
               const data = await sectionPayload(row);
               const rated = await sectionPower(row, data, modelName, fits, () => true, true);
               const actualModel = rated ? modelDisplayName(rated.meta?.modelChoice || rated.meta?.predictionModel || modelName) : 'Published section Power';
-              entries[i] = {...BRTACareerReport.extract(data, row, rated || data, actualModel), ratingFallback: !rated};
+              entries[i] = {...VTDCareerReport.extract(data, row, rated || data, actualModel), ratingFallback: !rated};
             } catch {
               entries[i] = {entry: row, unavailable: true};
             }
@@ -891,8 +896,8 @@
         await Promise.all(Array.from({length: Math.min(rows.length, 3)}, worker));
         task.stage(94, 'Writing season summaries and the full match log…');
         await task.paint();
-        const report = BRTACareerReport.compile({...person, name: publicPlayerName(name)}, entries, BRTACareerTimeline.skillScale, modelLabel);
-        BRTAExportUI853.download(BRTACareerReport.html(report), BRTAExport853.slug(name) + '-brta-career.html', 'text/html;charset=utf-8');
+        const report = VTDCareerReport.compile({...person, name: publicPlayerName(name)}, entries, VTDCareerTimeline.skillScale, modelLabel);
+        VTDExportUI853.download(VTDCareerReport.html(report), VTDExport853.slug(name) + '-vtd-career.html', 'text/html;charset=utf-8');
         status.textContent = report.missing || report.missingPower ? 'Downloaded with coverage notes.' : 'Career report downloaded.';
       }, {key: 'career-export', message: 'Loading scorecards and Power histories…'});
     } catch {
@@ -916,12 +921,12 @@
     lab.season = event.target.value;
     chooseScope('season');
   });
-  window.addEventListener('brta-section-ready', skillComparison.contextChanged);
-  window.addEventListener('brta-section-ready',()=>{scopes.querySelector('[data-lab-scope="section"]').textContent=drawTerm();});
-  window.BRTAPlayers = {
+  window.addEventListener('vtd-section-ready', skillComparison.contextChanged);
+  window.addEventListener('vtd-section-ready',()=>{scopes.querySelector('[data-lab-scope="section"]').textContent=drawTerm();});
+  window.VTDPlayers = {
     ready: careers,
     teamGraph: (team,mount) => {
-      const roster = BRTATeamLab.build(D,team);
+      const roster = VTDTeamLab.build(D,team);
       return skillComparison.openTeam(roster,sheet => mount?.(sheet,roster));
     },
     show(view) { setRatingScope(view === 'history' ? 'directory' : 'section'); },
@@ -936,4 +941,3 @@
   };
   syncPage();
 })();
-/* BRTA Power Ratings 9.9g */

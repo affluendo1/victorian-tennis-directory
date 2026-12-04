@@ -1,4 +1,4 @@
-function disciplineCompare(a,b){const first=localStorage.getItem('brta-discipline-order')||'doubles';const kind=r=>/doubles/i.test(r.type||r.label||'')?'doubles':'singles';return Number(kind(a)!==first)-Number(kind(b)!==first)||String(a.position||a.label||'').localeCompare(String(b.position||b.label||''),undefined,{numeric:true})}
+function disciplineCompare(a,b){const first=localStorage.getItem('vtd-discipline-order')||'doubles';const kind=r=>/doubles/i.test(r.type||r.label||'')?'doubles':'singles';return Number(kind(a)!==first)-Number(kind(b)!==first)||String(a.position||a.label||'').localeCompare(String(b.position||b.label||''),undefined,{numeric:true})}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TEAM_COLOURS={
@@ -27,16 +27,16 @@ function normaliseTeamLabels(value){if(Array.isArray(value)){value.forEach(norma
 const associationData = () => window.VTDData?.data() || DATA;
 const associationKey = key => {
   const profile = window.VTDData?.currentProfile();
-  return profile && !profile.bundled ? 'vtd:'+profile.id+':'+key : key;
+  return profile ? 'vtd:'+profile.id+':'+key.replace(/^vtd-/,'') : key;
 };
 let D=null,singles=[],dinds=[],pairs=[],teams=[];
 let committedCatalog=null,committedHistorySeason=null;
 let viewCatalog=associationData().catalog||[],historyCatalog=null,activeHistorySeasonId=null;
 const archiveGlobalRowsCache=new Map();
 let playerSearchIndex=null,playerSearchPromise=null,playerSearchError=null,historySearchLimit=100,historySearchQuery='';
-let showProv=localStorage.getItem('brta-show-provisional')==='1';
-let ratingScope=localStorage.getItem('brta-rating-scope')||'section';
-let theme=localStorage.getItem('brta-theme')||'dark',interfaceMode=localStorage.getItem('brta-interface')||'future',accent=localStorage.getItem('brta-accent')||'black',profilePosition=localStorage.getItem('brta-profile-position')||'right';
+let showProv=localStorage.getItem('vtd-show-provisional')==='1';
+let ratingScope=localStorage.getItem('vtd-rating-scope')||'section';
+let theme=localStorage.getItem('vtd-theme')||'dark',interfaceMode=localStorage.getItem('vtd-interface')||'future',accent=localStorage.getItem('vtd-accent')||'black',profilePosition=localStorage.getItem('vtd-profile-position')||'right';
 let ratingRound=null,focusedSearchPlayer=null;
 let ratingView='singles',resultRound=null,selectedMatch=null,selectedPrediction=null,activePredictionMatch=null,activeProfilePlayer=null,loadingToken=0,roundSimulations={};
 let activePage='results',auxiliaryCache=null,auxiliaryCacheKey='',auxiliaryRevealTimer=0,auxiliaryRevealKey='',auxiliaryReadyKey='',auxiliaryFadeKey='';
@@ -50,7 +50,7 @@ const ratingInfo={
 
 let paletteMode=localStorage.getItem('vtd-palette-mode');
 if(!['default','colour','accent'].includes(paletteMode))
-  paletteMode=localStorage.getItem('brta-accent')?(resolvedDark()?'colour':'accent'):'default';
+  paletteMode=localStorage.getItem('vtd-accent')?(resolvedDark()?'colour':'accent'):'default';
 let higherContrast=localStorage.getItem('vtd-higher-contrast')==='1';
 
 function resolvedDark(){return theme==='dark'||theme==='black-plus'||theme==='neon-plus'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)}
@@ -64,20 +64,20 @@ function historySeasonSections(season){return(season?.sections||[]).map(section=
 function applyTheme(){const root=document.documentElement;root.dataset.theme=theme;root.dataset.accent=accent;root.dataset.interface=interfaceMode;const dark=resolvedDark();root.dataset.paletteMode=paletteMode;root.dataset.higherContrast=String(paletteMode==='colour'&&higherContrast);root.dataset.resolvedTheme=dark?'dark':'light';root.style.backgroundColor='';root.style.colorScheme=dark?'dark':'light';const color=getComputedStyle(root).getPropertyValue('--chrome-color').trim(),chrome=window.CSS?.supports('color',color)?color:(interfaceMode==='future'?(dark?'#101109':'#f3f2e9'):'#173f63');$('#themeColor').content=chrome}
 applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(theme==='auto')applyTheme()});
 function fmtTime(iso){if(!iso)return'Not available';return new Date(iso).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
-function drawTerm(data=D){return data?.meta?.is_custom?'Section':data?.meta?.section_term||window.VTDData?.currentProfile()?.section_term||'Section'}
+function drawTerm(data=D){return data?.meta?.is_custom?'Section':data?.meta?.section_term||window.VTDDirectory?.officialRoute()?.source.section_term||window.VTDData?.currentProfile()?.section_term||'Division'}
 function publicPlayerName(name){
   const names=D?.meta?.playerDisplayNames;
   const label=names&&Object.hasOwn(names,name)?names[name]:name;
-  return window.BRTAPlayerDisplay?.display(label)??String(label??'');
+  return window.VTDPlayerDisplay?.display(label)??String(label??'');
 }
 function personButton(name){return '<button class="person" data-player="'+esc(name)+'">'+esc(publicPlayerName(name))+'</button>'}
 function globalPersonButton(row){return '<button class="person" data-global-player="'+esc(row.player)+'" data-section-code="'+esc(row.sectionCode)+'" data-season-key="'+esc(row.seasonKey||activeHistorySeasonId||'')+'">'+esc(publicPlayerName(row.player))+'</button>'}
 function emergencyPlayerMark(){return '<abbr class="emergency-marker" title="Emergency" aria-label="Emergency">E</abbr>'}
 function resultPerson(name,label=name){const known=singles.some(x=>x.player===name)||dinds.some(x=>x.player===name);return known?'<button class="person" data-player="'+esc(name)+'">'+esc(publicPlayerName(label))+'</button>':'<span class="rubber-name">'+esc(publicPlayerName(label))+'</span>'}
-function close(id,{route=true}={}){const overlay=$(id);if(!overlay)return;overlay.classList.add('hidden');if(id==='#resultOverlay')delete overlay.dataset.followingResults;if(id==='#profileOverlay')$('#profileMatchExplorer')?.classList.add('hidden');if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');if(id==='#predictionOverlay'||id==='#resultOverlay')window.BRTAFixtureDetails?.closeMap(id);if(route)window.BRTARouteUI?.close(id)}
-function switchPage(page){window.VTDDirectory?.showAssociation();const changed=activePage!==page;activePage=page;if(page!=='ratings')cancelAuxiliaryReveal();$$('.main-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='teams')window.BRTAClubs?.mount(D);else window.BRTAClubs?.leave();window.BRTARouteUI?.page();if(changed&&page)racquetClubActivity('tab',page)}
+function close(id,{route=true}={}){const overlay=$(id);if(!overlay)return;overlay.classList.add('hidden');if(id==='#resultOverlay')delete overlay.dataset.followingResults;if(id==='#profileOverlay')$('#profileMatchExplorer')?.classList.add('hidden');if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');if(id==='#predictionOverlay'||id==='#resultOverlay')window.VTDFixtureDetails?.closeMap(id);if(route)window.VTDRouteUI?.close(id)}
+function switchPage(page){window.VTDDirectory?.showAssociation();const changed=activePage!==page;activePage=page;if(page!=='ratings')cancelAuxiliaryReveal();$$('.main-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='teams')window.VTDClubs?.mount(D);else window.VTDClubs?.leave();window.VTDRouteUI?.page();if(changed&&page)racquetClubActivity('tab',page)}
 
-function auxiliaryEnabled(){return !!window.AuxiliaryPortal?.isUnlocked?.()}
+function auxiliaryEnabled(){return !!window.VTDExtras?.enabled()}
 function auxiliarySectionEligible(){return !!(D&&window.AuxiliaryModule?.isHighestSundaySection(D.meta,viewCatalog))}
 function auxiliaryState(){return{extras:auxiliaryEnabled(),page:activePage,scope:ratingScope,view:ratingView,team:$('#teamFilter')?.value||'',query:$('#search')?.value||'',section:D?.meta,sections:viewCatalog}}
 function auxiliarySignature(state=auxiliaryState()){return [D?.meta?.season_id,D?.meta?.section_code,state.extras,state.page,state.scope,state.view,state.team,String(state.query).trim()].join('|')}
@@ -137,7 +137,7 @@ function exportModelAudit(){
     disclaimer:D.meta.is_custom?'Custom section calculated from locally entered scorecards.':'Unofficial analysis. Official-as-entered TROLS scorecards are the source data.',
     section:D.meta,
     model:{
-      version:D.meta.modelChoice||D.meta.predictionModel||(D.meta.ratingModel==='V3B'?'RM3b':'RM3'),rating_parameters:original?{gameScale:1,C:.5,l2:2,fitIntercept:false,singlesOnly:true}:D.rm4?BRTARM4.config[D.rm4.base]:legacy?{gameScale:.75,matchScale:.55,matchWeight:1.8,l2:.75,roundDecay:.9}:{gameScale:.75,l2:5},prediction_calibration:D.rm4?window.BRTARM4Frozen?.ensemble:null,
+      version:D.meta.modelChoice||D.meta.predictionModel||(D.meta.ratingModel==='V3B'?'RM3b':'RM3'),rating_parameters:original?{gameScale:1,C:.5,l2:2,fitIntercept:false,singlesOnly:true}:D.rm4?VTDRM4.config[D.rm4.base]:legacy?{gameScale:.75,matchScale:.55,matchWeight:1.8,l2:.75,roundDecay:.9}:{gameScale:.75,l2:5},prediction_calibration:D.rm4?window.VTDRM4Frozen?.ensemble:null,
       ...(D.meta.ratingModel==='V3B'?{evidence_weights:D.meta.ratingWeights,match_tiebreak_evidence:'2 total game-equivalent units split by points won',uncertainty:'Approximate Hessian uncertainty for correlated composite evidence'}:{}),
       game_probability:original?'logistic(beta_i - beta_j); equivalently 1 / (1 + 10^(-(R_i - R_j) / 400))':D.rm4?'logistic(latent gap); native tiebreak point log-odds = 0.4 * gap':'logistic((theta_i - theta_j) / 0.75)',
       score_likelihood:original?'games_for * log(p) + games_against * log(1 - p)':legacy?'Game likelihood plus 1.8 times match-outcome likelihood':D.rm4?(D.rm4.base==='RM4a'?'Stopped tennis score likelihood with bounded outcome-only tiebreaks':'Games plus 0.25 times set/match evidence, with bounded match-tiebreak evidence'):D.meta.ratingModel==='V3B'?'weighted_home_evidence * log(p) + weighted_away_evidence * log(1 - p)':'games_for * log(p) + games_against * log(1 - p)',
@@ -145,7 +145,7 @@ function exportModelAudit(){
       match_date_weight:original?'1 (no date or round weighting)':legacy?'0.90^(latest_round - round)':'2^(-age_days / 365)',
       regularisation:original?'Sum-form negative log likelihood + (1 / (2 * C)) * sum(beta_i^2), C=0.5':legacy?'L2 penalty: (0.75 / 2) * sum(theta_i^2)':D.rm4?'Correlated singles/doubles Gaussian prior; see rating_parameters':'L2 penalty: (5 / 2) * sum(theta_i^2)',
       ...(D.meta.automatic&&!D.orchestra?{automatic_policy:{ratings:'RM3',live_forecasts:'RM4.1 Ensemble',version:1},rating_parameters:{gameScale:.75,l2:5},game_probability:'RM3 logistic(theta gap / 0.75); live forecasts use the frozen Ensemble',score_likelihood:'Singles and doubles game likelihood; RM3 rules',regularisation:'L2 penalty: (5 / 2) * sum(theta_i^2)'}:{}),
-      ...(D.orchestra?{automatic_policy:{system:'4.2 Orchestra',ratings:D.meta.ratingModel,doubles:D.meta.doublesRatingModel,version:85},rating_parameters:BRTAOrchestra.definition(window.BRTAOrchestraBundle,BRTAOrchestra.profile(D,D.orchestra.matches[0]||{target:6,bestOf:1}),D.meta.ratingModel==='4foundation.2'?'Foundation':'Melody'),prediction_calibration:{version:window.BRTAOrchestraBundle.version,ordinary:window.BRTAOrchestraBundle.ordinary},regularisation:'Correlated Gaussian penalty with eligible pre-season means; original models unchanged',score_likelihood:'Selected native/composite scoring likelihood; see versioned configuration',uncertainty:'Conditional Hessian approximation; historical-link uncertainty not included'}:{}),
+      ...(D.orchestra?{automatic_policy:{system:'4.2 Orchestra',ratings:D.meta.ratingModel,doubles:D.meta.doublesRatingModel,version:85},rating_parameters:VTDOrchestra.definition(window.VTDOrchestraBundle,VTDOrchestra.profile(D,D.orchestra.matches[0]||{target:6,bestOf:1}),D.meta.ratingModel==='4foundation.2'?'Foundation':'Melody'),prediction_calibration:{version:window.VTDOrchestraBundle.version,ordinary:window.VTDOrchestraBundle.ordinary},regularisation:'Correlated Gaussian penalty with eligible pre-season means; original models unchanged',score_likelihood:'Selected native/composite scoring likelihood; see versioned configuration',uncertainty:'Conditional Hessian approximation; historical-link uncertainty not included'}:{}),
       displayed_power:(D.meta.ratingCentre??2000)+' + '+(D.meta.ratingScale||(D.rm4?450:600))+' * fitted strength',
       publication_thresholds:{singles:'4 completed singles rubbers',doubles_pairs:'2 matches',individual_doubles:'4 appearances, 2 distinct partners and identifiable network position (Rubbers sections show partner-dependent evidence)'}
     },
@@ -203,7 +203,7 @@ function setupSelectors(){
     chooseCurrentSection(choiceValue('competitionSelect'));
     return;
   }
-  const saved=custom?(D?.meta?.is_custom?D.meta.section_code:localStorage.getItem('vtd-custom-section')):activeHistorySeasonId?historySectionCode():(layoutDefaultCode()||localStorage.getItem(associationKey('brta-section'))),available=viewCatalog.some(x=>x.section_code===saved);
+  const saved=custom?(D?.meta?.is_custom?D.meta.section_code:localStorage.getItem('vtd-custom-section')):activeHistorySeasonId?historySectionCode():(layoutDefaultCode()||localStorage.getItem(associationKey('vtd-section'))),available=viewCatalog.some(x=>x.section_code===saved);
   const code=available?saved:(activeHistorySeasonId?viewCatalog[0]?.section_code:associationData().defaultSectionCode);
   const rows=viewCatalog.filter(x=>!!x.is_custom===!!custom);
   const meta=rows.find(x=>x.section_code===code)||rows[0];
@@ -218,7 +218,7 @@ function setupSelectors(){
   updateArchiveReturn();
 }
 function defaultSectionMeta(){
-  const catalog=associationData().catalog,preferred=layoutDefaultCode()||localStorage.getItem(associationKey('brta-section'));
+  const catalog=associationData().catalog,preferred=layoutDefaultCode()||localStorage.getItem(associationKey('vtd-section'));
   if(window.VTDData?.currentProfile()?.choose_section_on_open)return catalog.find(row=>row.section_code===preferred);
   return catalog.find(row=>row.section_code===preferred)||catalog.find(row=>row.section_code===associationData().defaultSectionCode)||catalog[0];
 }
@@ -236,7 +236,7 @@ function fillSections(comp,selected,choose=false){
 }
 function loadSection(code,preloadedPayload=null,activity=null,isCurrent=()=>true){
   const open=task=>loadSectionData(code,preloadedPayload,task,isCurrent);
-  return activity?open(activity):BRTAActivity.run('Loading section',open,{priority:1,message:'Getting section data…'});
+  return activity?open(activity):VTDActivity.run('Loading section',open,{priority:1,message:'Getting section data…'});
 }
 async function readSectionPayload(path,task,label,source=window.VTDData?.currentId()){
   const request=window.VTDData&&source!==VTDData.currentId()?VTDData.fetch:fetch;
@@ -244,8 +244,17 @@ async function readSectionPayload(path,task,label,source=window.VTDData?.current
     cache:'no-store',signal:AbortSignal.timeout?.(30000)
   },source);
   if(!response.ok)throw Error('Section data could not be loaded');
+  const profile=window.VTDData?.currentProfile(source);
+  // Older bundled payloads predate association IDs. The selected source
+  // identifies these files before they enter a scoring or model routine.
+  const payload=async response=>{
+    const data=await response.json();
+    if(profile?.bundled&&data.meta&&!data.meta.association)
+      data.meta={...data.meta,association:profile.id,legacy_schedule_defaults:true};
+    return data;
+  };
   const total=Number(response.headers?.get('Content-Length'));
-  if(!response.body||!(total>0)||response.headers.get('Content-Encoding')||typeof TransformStream==='undefined')return response.json();
+  if(!response.body||!(total>0)||response.headers.get('Content-Encoding')||typeof TransformStream==='undefined')return payload(response);
   let loaded=0,previous=15;
   const stream=response.body.pipeThrough(new TransformStream({
     transform(chunk,controller){
@@ -255,7 +264,7 @@ async function readSectionPayload(path,task,label,source=window.VTDData?.current
       controller.enqueue(chunk);
     }
   }));
-  return new Response(stream).json();
+  return payload(new Response(stream));
 }
 async function loadSectionData(code,preloadedPayload,task,isCurrent){
   cancelAuxiliaryReveal();const token=++loadingToken,meta=viewCatalog.find(x=>x.section_code===code);
@@ -301,8 +310,8 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
       const source=VTDData.currentProfile();
       next.meta={...next.meta,association:meta?.association||source?.id,legacy_schedule_defaults:!!source?.bundled};
     }
-    D=BRTAStandings.prepare(next);lab8Context=null;window.eightBandFilter='';focusedSearchPlayer=null;singles=D.singles||[];dinds=D.doublesIndividuals||[];pairs=D.doubles||[];teams=D.teams||[];
-    if(!window.VTDDirectory?.isPreviewing()){if(activeHistorySeasonId){const selection={seasonId:activeHistorySeasonId,sectionCode:code};localStorage.setItem(associationKey('brta-history-selection'),JSON.stringify(selection))}else if(D.meta.is_custom){localStorage.setItem('vtd-custom-section',code);}else{localStorage.removeItem(associationKey('brta-history-selection'));localStorage.setItem(associationKey('brta-section'),code);}}
+    D=VTDStandings.prepare(next);lab8Context=null;window.eightBandFilter='';focusedSearchPlayer=null;singles=D.singles||[];dinds=D.doublesIndividuals||[];pairs=D.doubles||[];teams=D.teams||[];
+    if(!window.VTDDirectory?.isPreviewing()){if(activeHistorySeasonId){const selection={seasonId:activeHistorySeasonId,sectionCode:code};localStorage.setItem(associationKey('vtd-history-selection'),JSON.stringify(selection))}else if(D.meta.is_custom){localStorage.setItem('vtd-custom-section',code);}else{localStorage.removeItem(associationKey('vtd-history-selection'));localStorage.setItem(associationKey('vtd-section'),code);}}
     resultRound=D.results?.[0]?.round??null;selectedMatch=null;selectedPrediction=null;activePredictionMatch=null;roundSimulations={};
     renderChoice('competitionSelect',competitionChoices(viewCatalog),competitionChoiceKey(D.meta));fillSections(competitionChoiceKey(D.meta),code);
     $('#sectionSubtitle').textContent=D.meta.competition_label.replace(' - ',' · ')+' · '+D.meta.section_label;
@@ -315,10 +324,10 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
     window.CustomSections?.bindHeader(D.meta?.is_custom?code:null);renderAll();
     if(activePage==='teams'){
       task.stage(94,'Preparing the Clubs view…');
-      await window.BRTAClubs?.ready();
+      await window.VTDClubs?.ready();
     }
     if(stale())return false;
-    window.BRTARouteUI?.section();
+    window.VTDRouteUI?.section();
     return true;
   }catch(error){
     if(stale())return false;
@@ -336,17 +345,17 @@ async function loadSectionData(code,preloadedPayload,task,isCurrent){
   }
 }
 
-function statusStrip(){const sync=D.sync||{},version=window.BRTAChangelog?.version||'8.2';$('#statusStrip').innerHTML='<button type="button" class="status-check-853" data-check-schedule aria-label="When does the site check for new results?"><b>'+(sync.source==='wdta'?'Snapshot checked':'Last checked')+'</b><span>'+esc(fmtTime(sync.checkedAt))+'</span></button><button type="button" class="status-history-853" data-layout-open="history"><b>History</b><span>Browse seasons</span></button><button type="button" data-changelog-open><b>Version</b><span>'+esc(version)+'</span></button><button type="button" data-layout-open="model"><b>Rating model</b><span>'+modelDisplayName(D.meta?.ratingChoice||D.meta?.predictionModel||selectedRatingModel())+'</span></button>';}
+function statusStrip(){const sync=D.sync||{},version=window.VTDChangelog?.version||'8.2';$('#statusStrip').innerHTML='<button type="button" class="status-check-853" data-check-schedule aria-label="When does the site check for new results?"><b>'+'Last checked'+'</b><span>'+esc(fmtTime(sync.checkedAt))+'</span></button><button type="button" class="status-history-853" data-layout-open="history"><b>History</b><span>Browse seasons</span></button><button type="button" data-changelog-open><b>Version</b><span>'+esc(version)+'</span></button><button type="button" data-layout-open="model"><b>Rating model</b><span>'+modelDisplayName(D.meta?.ratingChoice||D.meta?.predictionModel||selectedRatingModel())+'</span></button>';}
 
-function showSyncToast(){const s=associationData().globalSync||{},check=s.checkedAt;if(!check||localStorage.getItem(associationKey('brta-sync-toast-seen'))===check)return;localStorage.setItem(associationKey('brta-sync-toast-seen'),check);const fresh=!!s.newResultsLastCheck,title=fresh?'Results refreshed':'Results checked',message=fresh?'Official results changed, so the ratings and match pages have been refreshed across this association’s competitions.':'The latest check found no new official results. Everything already published remains up to date.';const toast=document.createElement('div');toast.className='sync-toast '+(fresh?'updated':'checked');toast.innerHTML='<div class="sync-toast-icon">'+(fresh?'✓':'i')+'</div><div><b>'+title+'</b><p>'+message+'</p></div><button class="sync-toast-close" aria-label="Close update">×</button>';const end=()=>{toast.classList.add('leaving');setTimeout(()=>toast.remove(),220)};toast.querySelector('button').onclick=end;$('#syncToastHost').appendChild(toast);setTimeout(end,10000)}
+function showSyncToast(){const s=associationData().globalSync||{},check=s.checkedAt;if(!check||localStorage.getItem(associationKey('vtd-sync-toast-seen'))===check)return;localStorage.setItem(associationKey('vtd-sync-toast-seen'),check);const fresh=!!s.newResultsLastCheck,title=fresh?'Results refreshed':'Results checked',message=fresh?'Official results changed, so the ratings and match pages have been refreshed across this association’s competitions.':'The latest check found no new official results. Everything already published remains up to date.';const toast=document.createElement('div');toast.className='sync-toast '+(fresh?'updated':'checked');toast.innerHTML='<div class="sync-toast-icon">'+(fresh?'✓':'i')+'</div><div><b>'+title+'</b><p>'+message+'</p></div><button class="sync-toast-close" aria-label="Close update">×</button>';const end=()=>{toast.classList.add('leaving');setTimeout(()=>toast.remove(),220)};toast.querySelector('button').onclick=end;$('#syncToastHost').appendChild(toast);setTimeout(end,10000)}
 function teamOptions(){
   const selected=$('#teamFilter').value,names=[...new Set([...singles,...dinds,...pairs].map(x=>x.team).filter(Boolean))].sort();
   if(auxiliaryEnabled()&&auxiliarySectionEligible())names.splice(0,names.length,...window.AuxiliaryModule.teamChoices(names,true));
   $('#teamFilter').innerHTML='<option value="">All teams</option>'+names.map(t=>'<option value="'+esc(t)+'">'+esc(teamLabel(t))+'</option>').join('');
   if(names.includes(selected))$('#teamFilter').value=selected;
 }
-function overallData(){if(D.meta?.singlesOnly)return [];const sm=new Map(singles.map(x=>[x.player,x])),dm=new Map(dinds.map(x=>[x.player,x]));return[...new Set([...sm.keys(),...dm.keys()])].map(player=>{const s=sm.get(player),d=dm.get(player),both=s&&d;return{player,team:s?.team||d?.team||'',rating:both?Math.round((s.rating+d.rating)/2):(s?.rating||d?.rating||1500),se:both?Math.round(Math.hypot(s.se,d.se)/2):(s?.se||d?.se||0),s,d,qualified:!!(s&&s.matches>=BRTAHistory.minimum(D)&&d&&d.qualified)}}).sort((a,b)=>b.rating-a.rating)}
-function currentRows(){const rows=BRTAHistory.withMovement(D,ratingView,ratingRound);return {rows,min:ratingView==='pairs'?2:ratingView==='overall'?0:BRTAHistory.minimum(D),type:ratingView==='singles'?'player':ratingView==='pairs'?'pair':ratingView}}
+function overallData(){if(D.meta?.singlesOnly)return [];const sm=new Map(singles.map(x=>[x.player,x])),dm=new Map(dinds.map(x=>[x.player,x]));return[...new Set([...sm.keys(),...dm.keys()])].map(player=>{const s=sm.get(player),d=dm.get(player),both=s&&d;return{player,team:s?.team||d?.team||'',rating:both?Math.round((s.rating+d.rating)/2):(s?.rating||d?.rating||1500),se:both?Math.round(Math.hypot(s.se,d.se)/2):(s?.se||d?.se||0),s,d,qualified:!!(s&&s.matches>=VTDHistory.minimum(D)&&d&&d.qualified)}}).sort((a,b)=>b.rating-a.rating)}
+function currentRows(){const rows=VTDHistory.withMovement(D,ratingView,ratingRound);return {rows,min:ratingView==='pairs'?2:ratingView==='overall'?0:VTDHistory.minimum(D),type:ratingView==='singles'?'player':ratingView==='pairs'?'pair':ratingView}}
 function rankCell(row){const arrow=row.movement>0?'↑':row.movement<0?'↓':'';return '<span class="rank-position">'+(row.rank??'—')+(arrow?' <span class="rank-arrow '+(row.movement>0?'rank-up':'rank-down')+'" aria-label="Moved '+(row.movement>0?'up':'down')+' '+Math.abs(row.movement)+' spots">'+arrow+'</span>':'')+'</span>'}
 function movementCell(row){const n=row.movement,cls=n>0?'rank-up':n<0?'rank-down':'rank-still',text=n==null?(row.isNew?'New':'—'):n===0?'0':(n>0?'+':'')+n;return '<td class="rank-movement '+cls+'">'+text+'</td>'+ratingChangeCell(row)}
 function ratingPerson(row){return ratingRound==null?personButton(row.player):'<button class="person" data-history-player="'+esc(row.player)+'" data-history-round="'+ratingRound+'">'+esc(publicPlayerName(row.player))+'</button>'}
@@ -354,21 +363,21 @@ function ratingRoundLabel(round){const item=(D.ratingHistory?.rounds||[]).find(r
 function renderRatingRoundNotice(){const box=$('#ratingRoundNotice');box.classList.toggle('hidden',ratingRound==null);box.innerHTML=ratingRound==null?'':'<div><b>'+esc(ratingRoundLabel(ratingRound))+'</b><span>'+esc(historicalRoundDate(ratingRound)||'Date not published by TROLS')+' · '+esc(ratingInfo[ratingView][0])+'</span></div><button type="button" class="button secondary" data-rating-round="latest">Latest ratings</button>'}
 
 function ratingQualified(x,min,type){if(type==='overall')return x.qualified;if(type==='doublesPlayers')return!!x.qualified;return x.matches>=min}
-function bandModel(rows,min,type,view=ratingView,round=ratingRound){return BRTALabModel.performanceBands(D,view,rows,round)}
+function bandModel(rows,min,type,view=ratingView,round=ratingRound){return VTDLabModel.performanceBands(D,view,rows,round)}
 
 function renderBandInfo(model){$('#page-ratings').dataset.bandCount=model.order?.length||model.names?.length||BAND_NAMES.length;$('#bandInfo').innerHTML=model.bounds.length?'<div class="band-info-head"><b>Performance bands</b></div><div class="band-keys">'+(model.order||BAND_NAMES.map((_,i)=>'b'+i)).map(id=>{const i=Number(id.slice(1)),n=model.names[i];return '<button type="button" class="band-key b'+i+(window.eightBandFilter==='b'+i?' selected':'')+'" data-band-choice="b'+i+'" aria-pressed="'+(window.eightBandFilter==='b'+i)+'"><i aria-hidden="true"></i><span><b>'+n+'</b>'+(model.bounds[i]?'<small>'+model.bounds[i]+'</small>':'')+'</span></button>'}).join('')+'</div>':''}
 function bandDivider(cls,model,colspan=10){const i=Number(cls.slice(1));return'<tr class="band-divider '+cls+'"><td colspan="'+colspan+'"><div><i></i><b>'+model.names[i]+'</b>'+(model.bounds[i]?'<span>'+model.bounds[i]+'</span>':'')+'</div></td></tr>'}
 
 function archiveGlobalRowsFromSection(payload,section){
-  const singlesByPlayer=new Map((payload.singles||[]).map(row=>[row.player,row])),doublesByPlayer=new Map(BRTAHistory.rowsAt(payload,'doublesPlayers').map(row=>[row.player,row]));
+  const singlesByPlayer=new Map((payload.singles||[]).map(row=>[row.player,row])),doublesByPlayer=new Map(VTDHistory.rowsAt(payload,'doublesPlayers').map(row=>[row.player,row]));
   return[...new Set([...singlesByPlayer.keys(),...doublesByPlayer.keys()])].map(player=>{
     const s=singlesByPlayer.get(player),d=doublesByPlayer.get(player),both=s&&d;
     return{
       player,team:s?.team||d?.team||'',sectionCode:section.section_code,sectionLabel:payload.meta?.section_label||section.section_label,
       competitionCode:payload.meta?.competition_code||section.competition_code,competitionLabel:payload.meta?.competition_label||section.competition_label||competitionLabel(section.competition_code),
-      singlesRating:s?.rating,singlesSe:s?.se,singlesMatches:s?.matches,singlesQualified:!!(s&&BRTAHistory.qualified(s,'singles',payload)),singlesWins:s?.wins,singlesLosses:s?.losses,singlesGf:s?.gf,singlesGa:s?.ga,
+      singlesRating:s?.rating,singlesSe:s?.se,singlesMatches:s?.matches,singlesQualified:!!(s&&VTDHistory.qualified(s,'singles',payload)),singlesWins:s?.wins,singlesLosses:s?.losses,singlesGf:s?.gf,singlesGa:s?.ga,
       doublesRating:d?.rating,doublesSe:d?.se,doublesMatches:d?.matches,doublesWins:d?.wins,doublesLosses:d?.losses,doublesGf:d?.gf,doublesGa:d?.ga,doublesQualified:!!d?.qualified,doublesStatus:d?.ranking_status,
-      overallRating:both?Math.round((s.rating+d.rating)/2):(s?.rating??d?.rating??null),overallSe:both?Math.round(Math.hypot(s.se||0,d.se||0)/2):(s?.se??d?.se??null),overallQualified:!!(s&&BRTAHistory.qualified(s,'singles',payload)&&d?.qualified)
+      overallRating:both?Math.round((s.rating+d.rating)/2):(s?.rating??d?.rating??null),overallSe:both?Math.round(Math.hypot(s.se||0,d.se||0)/2):(s?.se??d?.se??null),overallQualified:!!(s&&VTDHistory.qualified(s,'singles',payload)&&d?.qualified)
     };
   });
 }
@@ -395,7 +404,7 @@ function archiveGlobalRows(){
     finally{if(activeHistorySeasonId===seasonId&&ratingScope==='all')renderRatings()}
   };
   archiveGlobalRowsCache.set(key,entry);
-  entry.promise=activePage==='ratings'?BRTAActivity.run('Loading season search',load):load();
+  entry.promise=activePage==='ratings'?VTDActivity.run('Loading season search',load):load();
   return entry;
 }
 function globalRatingRows(rows=associationData().globalPlayers||[]){
@@ -416,7 +425,7 @@ async function ensurePlayerSearchIndex(){
       .then(index=>{task?.stage(80,'Preparing player matches…');if(index.version!==1||!Array.isArray(index.entries)||!Array.isArray(index.players)||!Array.isArray(index.sections))throw Error('The history player index is unavailable.');if(source===window.VTDData?.currentId())playerSearchIndex=index;return index})
       .catch(error=>{if(source===window.VTDData?.currentId()){playerSearchError=error;playerSearchPromise=null}return false})
       .finally(()=>{if(ratingScope==='history')renderRatings()});
-    playerSearchPromise=activePage==='ratings'?BRTAActivity.run('Loading player history',load):load();
+    playerSearchPromise=activePage==='ratings'?VTDActivity.run('Loading player history',load):load();
   }
   return playerSearchPromise;
 }
@@ -432,7 +441,7 @@ function renderHistoryPlayerSearch(){
   if(!query){message('Type a player name to search all published history for this association.');return}
   if(playerSearchError){message('Could not load history search. <button type="button" class="button secondary" data-history-search-retry>Try again</button>');return}
   if(!playerSearchIndex){message('Loading the player history index…');ensurePlayerSearchIndex();return}
-  const rows=BRTAPlayerSearch.find(playerSearchIndex,query),visible=rows.slice(0,historySearchLimit);
+  const rows=VTDPlayerSearch.find(playerSearchIndex,query),visible=rows.slice(0,historySearchLimit);
   $('#ratingsDesc').textContent=rows.length+' appearance'+(rows.length===1?'':'s')+' found across '+playerSearchIndex.sections.length+' published sections.';
   const missing=playerSearchIndex.unavailableSections?.length||0;
   if(missing)$('#ratingsHint').textContent+=' '+missing+' sections have not yet been published and could not be searched.';
@@ -489,7 +498,7 @@ function renderRatings(){
   if(D.meta?.is_archive)ratingRound=null;
   renderRatingRoundNotice();if(ratingScope==='history'){cancelAuxiliaryReveal();renderHistoryPlayerSearch();return}if(ratingScope==='all'){cancelAuxiliaryReveal();renderGlobalRatings();return}
   $('#teamFilter').disabled=false;
-  const [title,desc]=ratingInfo[ratingView];$('#ratingsTitle').textContent=title;$('#ratingsDesc').textContent=(ratingView==='singles'?'Singles Power · '+BRTAHistory.minimum(D)+' matches to rank.':desc)+(ratingRound==null?'':' '+ratingRoundLabel(ratingRound)+'.');
+  const [title,desc]=ratingInfo[ratingView];$('#ratingsTitle').textContent=title;$('#ratingsDesc').textContent=(ratingView==='singles'?'Singles Power · '+VTDHistory.minimum(D)+' matches to rank.':desc)+(ratingRound==null?'':' '+ratingRoundLabel(ratingRound)+'.');
   $('#ratingFilters').classList.remove('hidden');$('#ratingsHint').textContent='';
   const {rows,min,type}=currentRows(),q=$('#search').value.trim(),tf=$('#teamFilter').value,band=bandModel(rows,min,type),derived=ratingRound==null?auxiliaryVisibleContext():null;
   const showMovement=!D.meta?.is_archive;
@@ -497,9 +506,9 @@ function renderRatings(){
   const movementHead=showMovement?'<th>Movement</th><th>Power Δ</th>':'';
   const searchable = rows.filter(x => (!tf || x.team === tf) &&
     (ratingQualified(x,min,type) || showProv || ratingRound!=null || x.player===focusedSearchPlayer));
-  const exact = x => Number.isFinite(BRTAPlayerSearch.nameScore(x.player,q));
+  const exact = x => Number.isFinite(VTDPlayerSearch.nameScore(x.player,q));
   const typoSearch = !!q && !derived && !searchable.some(exact);
-  const suggestions = typoSearch ? searchable.filter(x => Number.isFinite(BRTAPlayerSearch.nameScore(x.player,q,true))) : [];
+  const suggestions = typoSearch ? searchable.filter(x => Number.isFinite(VTDPlayerSearch.nameScore(x.player,q,true))) : [];
   if (suggestions.length) $('#ratingsHint').textContent = 'Possible matches for “' + q + '”';
   const suggested = new Set(suggestions);
   renderBandInfo(band);
@@ -525,7 +534,7 @@ function renderRatings(){
 }
 function teamInsight(team){return D.teamInsights?.[team]||{completedTies:0,lineupCount:0,lineupStability:null,lineups:[],pairs:[]}}
 function recordText(row){return row?(row.wins+'–'+row.losses+(row.draws?'–'+row.draws+' D':'')):'No recorded ties'}
-function renderTeams(){if(window.BRTAClubs)window.BRTAClubs.mount(D);else BRTATeamLabUI.renderGrid(D)}
+function renderTeams(){if(window.VTDClubs)window.VTDClubs.mount(D);else VTDTeamLabUI.renderGrid(D)}
 
 function knockoutMatchHTML(match,label,seeds,{data=D,matchLink=null,teamLink=teamName,followed=new Set()}={}){
   const sides=['home','away'].map(side=>{
@@ -537,11 +546,11 @@ function knockoutMatchHTML(match,label,seeds,{data=D,matchLink=null,teamLink=tea
   }).join('');
   const detail=[match.status==='Completed'?match.score||'Result':match.status,match.date?roundDate(match.date,match.dateEstimated):''].filter(Boolean).join(' · ');
   const result=match.fixtureId&&findMatch(match.fixtureId,data);
-  const link=result&&!BRTAStandings.pending(result)?(matchLink?matchLink(result):'<button type="button" class="export-link" data-match-id="'+esc(result.fixtureId)+'">View scorecard</button>'):'';
+  const link=result&&!VTDStandings.pending(result)?(matchLink?matchLink(result):'<button type="button" class="export-link" data-match-id="'+esc(result.fixtureId)+'">View scorecard</button>'):'';
   return '<article class="bracket-match"><header><h4>'+esc(label)+'</h4><small>'+esc(detail)+'</small></header>'+sides+link+'</article>';
 }
 function knockoutDraw(data){
-  const season=BRTAStandings.season(data),k=data.knockout||{};
+  const season=VTDStandings.season(data),k=data.knockout||{};
   const matches=phase=>{
     const pairs=new Map();
     const recorded=phase==='semi_final'?(k.semifinalHistory?.length?k.semifinalHistory:k.semifinals||[]):
@@ -549,8 +558,8 @@ function knockoutDraw(data){
     const actual=[...season.fixtures,...season.results].flatMap(g=>g.fixtures||[]).filter(f=>f.stage===phase&&!fixtureIsBye(f));
     for(const f of [...recorded,...actual]){
       const id=JSON.stringify([f.home,f.away].sort()),previous=pairs.get(id),match=season.playoff(f,phase);
-      if(previous&&!BRTAStandings.pending(previous)&&BRTAStandings.pending(match))continue;
-      pairs.set(id,{...previous,...match,winner:BRTAStandings.pending(match)?null:matchWinner(match,data)||match.winner||previous?.winner});
+      if(previous&&!VTDStandings.pending(previous)&&VTDStandings.pending(match))continue;
+      pairs.set(id,{...previous,...match,winner:VTDStandings.pending(match)?null:matchWinner(match,data)||match.winner||previous?.winner});
     }
     return [...pairs.values()].filter(f=>!actual.length||!['Projected','Awaiting TROLS result'].includes(f.status));
   };
@@ -592,7 +601,7 @@ function knockoutHTML(data, options={}){
     ['Wins · Draws · Losses',record.every(Number.isFinite)?record.join('–'):null],
     ['Games won · lost',[title.gamesFor,title.gamesAgainst].every(Number.isFinite)?title.gamesFor+'–'+title.gamesAgainst:null]
   ].filter(([,value])=>value!=null):[];
-  const remaining=[...prelims,...semis,...finals].filter(BRTAStandings.pending).length;
+  const remaining=[...prelims,...semis,...finals].filter(VTDStandings.pending).length;
   return '<header class="knockout-head"><div><h2>Knockout draw</h2><p>'+(champion?'Finals complete':remaining?'Upcoming matches and published results':'Published finals results')+'</p></div></header>'+
     (champion?'<div class="knockout-champion"><div class="knockout-champion-title">'+trophyIcon+'<div><span>Champion</span><strong>'+(options.teamLink||teamName)(champion)+'</strong></div></div>'+
       (stats.length?'<dl class="knockout-metrics">'+stats.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>':'')+'</div>':'')+
@@ -604,7 +613,7 @@ function knockoutHTML(data, options={}){
     finals.map((f,i)=>knockoutMatchHTML(f,finals.length>1?'Grand final '+(i+1):'Championship match',seeds,context)).join('')+'</div></section>':'')+'</div>';
 }
 function renderKnockout(){ $('#knockoutSummary').innerHTML=knockoutHTML(D); }
-function usesBRTAJuniorRules(data){const m=data.meta||{};return !m.is_custom&&(!m.association||m.association==='brta')&&['AA','UA'].includes(m.competition_code)}
+function usesBRTAJuniorRules(data){const m=data.meta||{};return !m.is_custom&&m.association==='brta'&&['AA','UA'].includes(m.competition_code)}
 function renderStandings(){const rows=D.standings||[],knockout=D.knockout||{},qualifiers=new Set((knockout.qualifiers||[]).map(x=>x.team)),hasSemis=qualifiers.size>=4||knockout.source==='projected';$('#standingsBody').innerHTML=rows.map((x,i)=>{const position=x.officialPosition||i+1,winCount=x.officialWins??x.wins,percent=x.officialPercentage;const cells=D.meta?.is_archive?'<td>'+esc(winCount??'—')+'</td><td><b>'+esc(x.points)+'</b></td><td>'+((percent==null||Number.isNaN(Number(percent)))?'—':Number(percent).toFixed(2)+'%')+'</td>':'<td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.draws+'</td><td>'+x.losses+'</td><td>'+x.rubbersFor+'–'+x.rubbersAgainst+'</td><td>'+x.gamesFor+'–'+x.gamesAgainst+'</td><td><b>'+x.points+'</b></td>';const row='<tr class="'+(qualifiers.has(x.team)?'standing-qualifier':'')+'"><td><b>'+position+'</b></td><td><b>'+teamName(x.team)+'</b></td>'+cells+'</tr>';const cut=i===3&&(rows.length>4||hasSemis)?'<tr class="playoff-cut"><td colspan="'+(D.meta?.is_archive?5:9)+'">Semifinal places · top four</td></tr>':'';return row+cut}).join('');$('#standingsHead').innerHTML=D.meta?.is_archive?'<tr><th>Pos</th><th>Team</th><th>TROLS wins</th><th>Final points</th><th>TROLS %</th></tr>':'<tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Rubbers</th><th>Games</th><th>Pts</th></tr>';renderKnockout();const missing=D.sync?.missingFixtures||0;$('#standingsNote').textContent=D.meta?.is_archive?'Final ladder from TROLS':missing?missing+' result'+(missing===1?'':'s')+' missing':'';$('#standingsCaveat').innerHTML=D.meta?.is_archive?(rows.some(x=>x.standingsSource==='TROLS')?'Final position, wins, points and game percentage are recorded from the TROLS past ladder. Match records are reconstructed from published results.':'TROLS did not publish a final ladder for this section; the displayed standings are reconstructed from its results.'):(missing?'<b>Incomplete:</b> TROLS still has '+missing+' result'+(missing===1?'':'s')+' missing a scorecard. ':'All published results are included. ')+(usesBRTAJuniorRules(D)?'<span>Tied ladder points are ordered by games percentage; washouts and full-team forfeits follow the BRTA Weekend Junior By-Laws.</span>':'');if(D.sync?.sourceWarnings?.length)$('#standingsCaveat').innerHTML+='<br><b>TROLS source discrepancy:</b> '+D.sync.sourceWarnings.map(esc).join(' ')}
 
 function findMatch(id,data=D){for(const round of data.results||[]){const match=round.fixtures.find(x=>x.fixtureId===id);if(match)return match}return null}
@@ -635,7 +644,7 @@ function matchCard(match,{firstTeam,originalHome}={}){
   const homeMeta=complete?(homeWon?'Won · ':'')+(scored?match.homePoints+' pts · ':'')+match.homeGames+' games':scored?(homeWon?'Awarded · ':'')+match.homePoints+' pts':swapped?'Away':'Home';
   const awayMeta=complete?(awayWon?'Won · ':'')+(scored?match.awayPoints+' pts · ':'')+match.awayGames+' games':scored?(awayWon?'Awarded · ':'')+match.awayPoints+' pts':swapped?'Home':'Away';
   const central=complete?match.homeRubbers+'–'+match.awayRubbers:match.status==='Wash Out'?'Washout':match.status==='Forfeited To'||match.status==='Forfeited By'?'Forfeit':match.status;
-  const preview=isPlayoff(match)&&BRTAStandings.pending(match)&&fixtureById(match.fixtureId);
+  const preview=isPlayoff(match)&&VTDStandings.pending(match)&&fixtureById(match.fixtureId);
   return'<button class="result-match" '+(preview?'data-predict-id':'data-match-id')+'="'+esc(match.fixtureId)+'"><span class="result-team '+(homeWon?'won':'')+'"><b>'+teamName(match.home)+'</b><small>'+homeMeta+'</small></span><span class="result-score"><b>'+esc(central)+'</b><small>'+ (complete?'Rubbers':scored?'Team points':'')+'</small></span><span class="result-team '+(awayWon?'won':'')+'"><b>'+teamName(match.away)+'</b><small>'+awayMeta+'</small></span></button>'
 }
 function roundHeading(round,short=false){return CustomSectionModel.roundLabel(round,short)}
@@ -651,13 +660,13 @@ function roundDate(value,estimated=false){
     .format(new Date(value+'T00:00:00Z'))+' (estimated)';
 }
 function canPredictFixture(f,round){
-  return !fixtureIsBye(f)&&(f.status==='Scheduled'||(isPlayoff(f)&&BRTAStandings.pending(f)))&&!findFixtureResult(f,round);
+  return !fixtureIsBye(f)&&(f.status==='Scheduled'||(isPlayoff(f)&&VTDStandings.pending(f)))&&!findFixtureResult(f,round);
 }
-function fixtureIsBye(f){return !!f&&window.BRTAFinalsMath?.bye(f)}
+function fixtureIsBye(f){return !!f&&window.VTDFinalsMath?.bye(f)}
 function byeCard(f){return'<div class="fixture-bye"><small>BYE</small><b>'+teamName(!f.home||/^byes?$/i.test(f.home.trim())?f.away:f.home)+'</b></div>'}
 function renderResults(){const rounds=D.results||[],finals=knockoutDraw(D);$('#resultKnockoutSummary').innerHTML=finals.season.complete||finals.played?knockoutHTML(D,{draw:finals}):'';if(!rounds.length){$('#resultsList').innerHTML='<div class="notice">No published results yet.</div>';return}$('#resultsList').innerHTML=[...rounds].sort((a,b)=>Number(isPlayoff(b))-Number(isPlayoff(a))||(isPlayoff(a)&&isPlayoff(b)?Number(b.stage==='grand_final')-Number(a.stage==='grand_final'):0)).map(round=>{const draw=(D.upcomingFixtures||[]).find(r=>r.round===round.round),byes=(draw?.fixtures||[]).filter(f=>f.status==='Bye');return'<section class="result-round'+(isPlayoff(round)?' result-playoff '+round.stage:'')+'"><header class="result-round-head"><h2>'+esc(roundHeading(round))+'</h2><span>'+esc(roundDate(round.date,round.dateEstimated))+'</span></header><div class="result-round-matches">'+round.fixtures.map(matchCard).join('')+byes.map(byeCard).join('')+'</div></section>'}).join('')}
 function rubberCode(r){const n=String(r.position||'').match(/\d+/)?.[0]||'';return(r.type==='Doubles'?'D':'S')+n}
-function doublesPlayerLabel(name){if(name==='No Player')return 'No Player';if(window.BRTAPlayerDisplay?.isUnknown(name)||/^Unidentified player(?:\s|\()/i.test(name))return 'Unidentified player';const parts=String(name).trim().split(/\s+/);return D.meta?.is_custom&&D.meta.doublesSurnames&&parts.length>1?parts.slice(1).join(' '):parts[0]}
+function doublesPlayerLabel(name){if(name==='No Player')return 'No Player';if(window.VTDPlayerDisplay?.isUnknown(name)||/^Unidentified player(?:\s|\()/i.test(name))return 'Unidentified player';const parts=String(name).trim().split(/\s+/);return D.meta?.is_custom&&D.meta.doublesSurnames&&parts.length>1?parts.slice(1).join(' '):parts[0]}
 function compactDoublesName(name){return String(name).split('/').map(doublesPlayerLabel).join(' / ')}
 function rubberWinnerSide(r){
   const explicit=r.winnerSide||r.winner_side;
@@ -676,7 +685,7 @@ function rubberWinnerSide(r){
 }
 function resultDetailHTML(match,{data=D,followed=null,sectionLabel='',teamLabel=clubTeamButton,playerLabel=resultPerson,ordered=false}={}){
   if(!match)return'<div class="notice">This fixture does not have a scorecard yet.</div>';
-  if(BRTAStandings.pending(match)&&!match.rubbers?.length)return '<div class="result-detail-head"><span>'+esc(roundHeading(match))+
+  if(VTDStandings.pending(match)&&!match.rubbers?.length)return '<div class="result-detail-head"><span>'+esc(roundHeading(match))+
     ' · '+esc(roundDate(match.date,match.dateEstimated))+'</span><h2>'+teamLabel(match.home)+' v '+teamLabel(match.away)+
     '</h2><p>'+esc(match.status)+'</p></div>';
   const complete=match.status==='Completed',scored=match.homePoints!=null&&match.awayPoints!=null,winner=matchWinner(match,data),result=complete?match.homeRubbers+'–'+match.awayRubbers:'—',outcome=winner?esc(winner)+(complete?(match.simulated?' wins the team tie':' won the team tie'):' received the team points'):(match.status==='Wash Out'?'The fixture was recorded as a washout':match.status==='Awaiting continuation'?'Awaiting continuation':complete?'Team tie level':esc(match.status)),pairNames=(name,flags=[])=>String(name).split('/').map((p,i)=>({full:p.trim(),flag:flags[i]})).sort((a,b)=>{if(followed)return 0;const side=String(name)===String(match.rubbers?.find(r=>r.type==='Doubles'&&r.home===name)?.home)?'home':'away',team=match[side],names=lab8OrderedNames(name,team);return names.indexOf(a.full)-names.indexOf(b.full)}).map(({full,flag})=>{return playerLabel(full,followed?full:doublesPlayerLabel(full))+(flag?emergencyPlayerMark():'')}).join(followed?' / ':' <button type="button" class="pair-sep person" data-eight-pair="'+esc(name)+'" data-eight-round="'+(lab8Context?.round??'')+'" aria-label="Open pair lab">/</button> ');
@@ -686,7 +695,7 @@ function resultDetailHTML(match,{data=D,followed=null,sectionLabel='',teamLabel=
   let rows=(match.rubbers||[]).slice().sort((a,b)=>disciplineCompare(a,b)||(a.order??0)-(b.order??0)).map(r=>{const marker=emergency=>emergency?emergencyPlayerMark():'',home=(r.type==='Doubles'?pairNames(r.home,r.homeEmergencies||[]):playerLabel(r.home)+marker(r.homeEmergency)),away=(r.type==='Doubles'?pairNames(r.away,r.awayEmergencies||[]):playerLabel(r.away)+marker(r.awayEmergency));const side=rubberWinnerSide(r),hWon=side==='home',aWon=side==='away',decided=!!side;
     const homeTone=decided?(hWon?'side-won':'side-lost'):'side-neutral',awayTone=decided?(aWon?'side-won':'side-lost'):'side-neutral';
     const score=String(r.score||'—').trim().replace(/(\d|\])\s+(?=(?:\[?(?:\d+\s*[-–:]\s*\d+)|\[TB\s+[WL]\]))/g,'$1, ');
-    const accent=side=>followed?.some(row=>BRTAFollowingResults.matchesPlayer(match,r,side,row))?' followed-rubber-side':'';
+    const accent=side=>followed?.some(row=>VTDFollowingResults.matchesPlayer(match,r,side,row))?' followed-rubber-side':'';
     const highlighted=accent('home')||accent('away');
     return '<tr class="rubber-row rubber-row-854'+(highlighted?' followed-rubber':'')+'" role="row">'
       +'<td role="cell" class="rubber-side rubber-home '+homeTone+accent('home')+'" aria-label="'+esc((ordered?'First team: ':'Home side: ')+(decided?(hWon?'winner':'loser'):'no result')+'. '+r.home)+'" title="'+esc(r.home)+'">'
@@ -703,7 +712,7 @@ function resetResultScroll(match=null){
   $('#resultOverlay .result-scroll').scrollTop=0;
   $('#resultOverlay .result-sheet').scrollTop=0;
 }
-function openMatch(id,{showFixtureDetails=true,firstTeam}={}){const match=findMatch(id);if(match){window.BRTAFixtureDetails?.closeMap('#resultOverlay');delete $('#resultOverlay').dataset.simulated;delete $('#resultOverlay').dataset.followingResults;const edit=$('#resultFixtureEdit');edit.hidden=!D.meta?.is_custom;edit.dataset.editCustomFixture=match.fixtureId;$('#resultOverlay .round84-externalnav')?.remove();$('#resultOverlay .round841-controls')?.remove();selectedMatch=id;const display=BRTAFixtureRecords.orient(match,firstTeam);$('#resultContent').innerHTML=resultDetailHTML(display,{ordered:!!firstTeam});eightRaise($('#resultOverlay'));$('#resultOverlay').classList.remove('hidden');resetResultScroll(match);document.body.classList.add('modal-open');if(showFixtureDetails&&activePage==='fixtures'){const scheduled=fixtureById(id);if(scheduled){const host=$('#resultContent');host.querySelector('.result-detail-head')?.insertAdjacentHTML('afterend',window.BRTAFixtureDetails?.html(scheduled)||'');window.BRTAFixtureDetails?.hydrate(scheduled,host)}}window.BRTARouteUI?.fixture(match,activePage==='fixtures'?'fixtures':'results');return}if(auxiliaryPlayer(activeProfilePlayer))openAuxiliaryMatch(auxiliaryCache.matches.find(row=>row.fixtureId===id))}
+function openMatch(id,{showFixtureDetails=true,firstTeam}={}){const match=findMatch(id);if(match){window.VTDFixtureDetails?.closeMap('#resultOverlay');delete $('#resultOverlay').dataset.simulated;delete $('#resultOverlay').dataset.followingResults;const edit=$('#resultFixtureEdit');edit.hidden=!D.meta?.is_custom;edit.dataset.editCustomFixture=match.fixtureId;$('#resultOverlay .round84-externalnav')?.remove();$('#resultOverlay .round841-controls')?.remove();selectedMatch=id;const display=VTDFixtureRecords.orient(match,firstTeam);$('#resultContent').innerHTML=resultDetailHTML(display,{ordered:!!firstTeam});eightRaise($('#resultOverlay'));$('#resultOverlay').classList.remove('hidden');resetResultScroll(match);document.body.classList.add('modal-open');if(showFixtureDetails&&activePage==='fixtures'){const scheduled=fixtureById(id);if(scheduled){const host=$('#resultContent');host.querySelector('.result-detail-head')?.insertAdjacentHTML('afterend',window.VTDFixtureDetails?.html(scheduled)||'');window.VTDFixtureDetails?.hydrate(scheduled,host)}}window.VTDRouteUI?.fixture(match,activePage==='fixtures'?'fixtures':'results');return}if(auxiliaryPlayer(activeProfilePlayer))openAuxiliaryMatch(auxiliaryCache.matches.find(row=>row.fixtureId===id))}
 function renderFixtureRounds(){
   const rounds=D.upcomingFixtures||[];
   $('#fixturesList').innerHTML=rounds.length?rounds.map(r=>'<section class="fixture-round"><div class="fixture-round-head"><h2>'+esc(roundHeading(r))+'</h2><div class="fixture-round-actions"><span>'+esc(roundDate(r.date,r.dateEstimated))+'</span>'+(r.fixtures.some(f=>canPredictFixture(f,r.round))?'<button type="button" class="button secondary" data-simulate-round="'+esc(r.round)+'">Simulate round</button>':'')+'</div></div><div class="fixture-list">'+r.fixtures.map(f=>{
@@ -718,9 +727,9 @@ function renderFixtureRounds(){
 
 function teamRoster(team){if(D.meta?.is_custom)return (D.customRoster||[]).filter(p=>p.team===team||!p.teamId).sort((a,b)=>(a.team!==team)-(b.team!==team)||a.order-b.order||a.name.localeCompare(b.name)).map(p=>({player:p.name,rating:p.rating,averagePosition:p.order,emergencyOnly:!!p.emergency||p.team!==team}));const rows=[...(D.teamOrderEvidence?.[team]?.players||[])],known=new Set(rows.map(x=>x.player));for(const player of [...singles,...dinds])if(player.team===team&&!known.has(player.player)){rows.push({player:player.player,rating:player.rating,averagePosition:'—',emergencyOnly:false});known.add(player.player)}return rows}
 function orderLineup(team,selected){const evidence=D.teamOrderEvidence?.[team]||{},edges=evidence.precedence||[],remaining=[...selected],roster=evidence.players||[];const before=(a,b)=>edges.filter(e=>e.above===a&&e.below===b).reduce((n,e)=>n+e.count,0),entry=name=>roster.find(x=>x.player===name),avg=name=>entry(name)?.averagePosition??99,emergency=name=>entry(name)?.emergencyOnly?1:0,out=[];while(remaining.length){remaining.sort((a,b)=>{const incomingA=remaining.filter(x=>x!==a).reduce((n,x)=>n+before(x,a),0),incomingB=remaining.filter(x=>x!==b).reduce((n,x)=>n+before(x,b),0);return emergency(a)-emergency(b)||incomingA-incomingB||before(b,a)-before(a,b)||avg(a)-avg(b)||a.localeCompare(b)});out.push(remaining.shift())}return out}
-function isPlayoff(match){return BRTAStandings.stage(D,match)!=='regular'}
+function isPlayoff(match){return VTDStandings.stage(D,match)!=='regular'}
 function predictionNeeded(){const r=D.meta?.customRules||D.meta?.competition_rules;return r?Math.max(r.singlesSlots,r.playersPerTeam??(r.doublesSlots?2:0)):(D.format==='rubbers'?2:4)}
-function defaultSide(team,needed,beforeRound=null){const recorded=BRTALineups.configurations(D,team,beforeRound)[0];if(recorded)return BRTALineups.side(recorded);if(D.meta?.is_custom||D.meta?.competition_rules){const r=D.meta.customRules||D.meta.competition_rules,roster=teamRoster(team).slice(0,r.playersPerTeam??Math.max(r.singlesSlots,2*r.doublesSlots)).map(x=>x.player),order=orderLineup(team,roster);return {draft:roster,singles:order.slice(0,r.singlesSlots),manualOrder:false,doubles:BRTALineups.pairPositions(r,order.length).map(pair=>pair.map(j=>order[j]).filter(Boolean))};}const roster=teamRoster(team).slice(0,needed).map(x=>x.player),order=orderLineup(team,roster);return{draft:roster,singles:order,manualOrder:false,doubles:needed===4?[[order[0],order[1]],[order[2],order[3]]]:[]}}
+function defaultSide(team,needed,beforeRound=null){const recorded=VTDLineups.configurations(D,team,beforeRound)[0];if(recorded)return VTDLineups.side(recorded);if(D.meta?.is_custom||D.meta?.competition_rules){const r=D.meta.customRules||D.meta.competition_rules,roster=teamRoster(team).slice(0,r.playersPerTeam??Math.max(r.singlesSlots,2*r.doublesSlots)).map(x=>x.player),order=orderLineup(team,roster);return {draft:roster,singles:order.slice(0,r.singlesSlots),manualOrder:false,doubles:VTDLineups.pairPositions(r,order.length).map(pair=>pair.map(j=>order[j]).filter(Boolean))};}const roster=teamRoster(team).slice(0,needed).map(x=>x.player),order=orderLineup(team,roster);return{draft:roster,singles:order,manualOrder:false,doubles:needed===4?[[order[0],order[1]],[order[2],order[3]]]:[]}}
 function predictionState(match){const needed=predictionNeeded();if(!selectedPrediction||selectedPrediction.id!==match.fixtureId)selectedPrediction={id:match.fixtureId,home:defaultSide(match.home,needed,match.round),away:defaultSide(match.away,needed,match.round),simulation:null,lineupsOpen:false,scoreEstimates:{}};return selectedPrediction}
 function normaliseSide(team,side,needed){
   const eligible=side.draft,ordered=orderLineup(team,eligible);
@@ -738,21 +747,21 @@ function normaliseSide(team,side,needed){
 }
 function ratingFor(name,discipline){if(!name)return null;const row=(discipline==='doubles'?dinds:singles).find(x=>x.player===name)||singles.find(x=>x.player===name);return row?.rating??(D.meta?.ratingCentre??2000)}
 function predictionRubber(label,home,away,homeRating,awayRating,{rubbersSingles=false}={}){
-  const game=BRTAPrediction.gameProbability(homeRating,awayRating,D.meta?.ratingProbabilityScale||450),greenBall=!!D.greenBall;
-  const targetGames=D.format==='rubbers'&&!rubbersSingles?8:6,p=rubbersSingles?BRTAPrediction.rubbersSinglesWin(game):BRTAPrediction.shortSetWin(game,{greenBall,targetGames});
-  return{label,home,away,p,gameProbability:game,targetGames,bestOf:rubbersSingles?3:1,matchTiebreak:true,scoreDistribution:rubbersSingles?null:BRTAPrediction.shortSetDistribution(game,{greenBall,targetGames})};
+  const game=VTDPrediction.gameProbability(homeRating,awayRating,D.meta?.ratingProbabilityScale||450),greenBall=!!D.greenBall;
+  const targetGames=D.format==='rubbers'&&!rubbersSingles?8:6,p=rubbersSingles?VTDPrediction.rubbersSinglesWin(game):VTDPrediction.shortSetWin(game,{greenBall,targetGames});
+  return{label,home,away,p,gameProbability:game,targetGames,bestOf:rubbersSingles?3:1,matchTiebreak:true,scoreDistribution:rubbersSingles?null:VTDPrediction.shortSetDistribution(game,{greenBall,targetGames})};
 }
 function predictionMath(homeSide,awaySide,includeOutcome=true){
   if(D.meta?.singlesOnly)return null;
-  if(D.meta?.is_custom||D.meta?.competition_rules){const rules=D.meta.customRules||D.meta.competition_rules,rubbers=[];if(!BRTAPrediction.lineupReady(homeSide.singles,awaySide.singles,rules.singlesSlots))return null;
-    for(const type of ['Doubles','Singles'])for(let i=0;i<rules[type==='Singles'?'singlesSlots':'doublesSlots'];i++){const h=type==='Singles'?[homeSide.singles[i]]:homeSide.doubles[i]||[],a=type==='Singles'?[awaySide.singles[i]]:awaySide.doubles[i]||[];if(!BRTAPrediction.lineupReady(h,a,type==='Singles'?1:2)||h.some(p=>a.includes(p)))return null;const discipline=type==='Singles'?'singles':'doubles',hr=h.reduce((n,p)=>n+ratingFor(p,discipline),0)/h.length,ar=a.reduce((n,p)=>n+ratingFor(p,discipline),0)/a.length,game=BRTAPrediction.gameProbability(hr,ar,D.meta?.ratingProbabilityScale||450),bestOf=rules[type==='Singles'?'singlesBestOf':'doublesBestOf'],targetGames=rules[type==='Singles'?'setTarget':'doublesTarget'],distribution=BRTAPrediction.matchDistribution(game,{bestOf,targetGames,matchTiebreak:rules.matchTiebreak!==false});rubbers.push({label:type+' '+(i+1),home:h.join(' / '),away:a.join(' / '),p:distribution.filter(x=>x.homeWin).reduce((n,x)=>n+x.probability,0),gameProbability:game,scoreDistribution:distribution,bestOf,targetGames,matchTiebreak:rules.matchTiebreak!==false});}
+  if(D.meta?.is_custom||D.meta?.competition_rules){const rules=D.meta.customRules||D.meta.competition_rules,rubbers=[];if(!VTDPrediction.lineupReady(homeSide.singles,awaySide.singles,rules.singlesSlots))return null;
+    for(const type of ['Doubles','Singles'])for(let i=0;i<rules[type==='Singles'?'singlesSlots':'doublesSlots'];i++){const h=type==='Singles'?[homeSide.singles[i]]:homeSide.doubles[i]||[],a=type==='Singles'?[awaySide.singles[i]]:awaySide.doubles[i]||[];if(!VTDPrediction.lineupReady(h,a,type==='Singles'?1:2)||h.some(p=>a.includes(p)))return null;const discipline=type==='Singles'?'singles':'doubles',hr=h.reduce((n,p)=>n+ratingFor(p,discipline),0)/h.length,ar=a.reduce((n,p)=>n+ratingFor(p,discipline),0)/a.length,game=VTDPrediction.gameProbability(hr,ar,D.meta?.ratingProbabilityScale||450),bestOf=rules[type==='Singles'?'singlesBestOf':'doublesBestOf'],targetGames=rules[type==='Singles'?'setTarget':'doublesTarget'],distribution=VTDPrediction.matchDistribution(game,{bestOf,targetGames,matchTiebreak:rules.matchTiebreak!==false});rubbers.push({label:type+' '+(i+1),home:h.join(' / '),away:a.join(' / '),p:distribution.filter(x=>x.homeWin).reduce((n,x)=>n+x.probability,0),gameProbability:game,scoreDistribution:distribution,bestOf,targetGames,matchTiebreak:rules.matchTiebreak!==false});}
     if(!includeOutcome)return{rubbers};
-    return {rubbers,...BRTAPrediction.teamOutcome(rubbers,{gamesDecideTies:true,setWinsDecideTies:D.format==='rubbers'||!!D.meta?.competition_rules})};
+    return {rubbers,...VTDPrediction.teamOutcome(rubbers,{gamesDecideTies:true,setWinsDecideTies:D.format==='rubbers'||!!D.meta?.competition_rules})};
   }
 
   const needed=predictionNeeded();
   const home=homeSide.singles,away=awaySide.singles;
-  if(!BRTAPrediction.lineupReady(home,away,needed))return null;
+  if(!VTDPrediction.lineupReady(home,away,needed))return null;
   const rubbers=[],rubbersFormat=D.format==='rubbers';
   if(rubbersFormat){
     rubbers.push(predictionRubber('Doubles',home.join(' / '),away.join(' / '),(ratingFor(home[0],'doubles')+ratingFor(home[1],'doubles'))/2,(ratingFor(away[0],'doubles')+ratingFor(away[1],'doubles'))/2));
@@ -765,7 +774,7 @@ function predictionMath(homeSide,awaySide,includeOutcome=true){
   }
   for(let i=0;i<needed;i++)rubbers.push(predictionRubber('Singles '+(i+1),home[i],away[i],ratingFor(home[i]),ratingFor(away[i]),{rubbersSingles:rubbersFormat}));
   if(!includeOutcome)return{rubbers};
-  const outcome=BRTAPrediction.teamOutcome(rubbers,{gamesDecideTies:!rubbersFormat});
+  const outcome=VTDPrediction.teamOutcome(rubbers,{gamesDecideTies:!rubbersFormat});
   return{rubbers,...outcome};
 }
 function singlesRatingForLineup(name){const rows=D.meta?.competition_rules?.singlesSlots===0?dinds:singles;return rows.find(row=>row.player===name)?.rating??'—'}
@@ -779,22 +788,22 @@ function predictionLineupPicker(team,side,key,needed,history=true){
 function predictionHTML(match){
   const state=predictionState(match),needed=predictionNeeded(),playoff=isPlayoff(match);
   const home=normaliseSide(match.home,state.home,needed),away=normaliseSide(match.away,state.away,needed);
-  const ready=[home,away].every(side=>side.draft.length>=needed&&(D.meta?.is_custom||D.meta?.competition_rules||BRTAPrediction.lineupReady(side.singles,side.singles,needed))),prediction=ready?predictionMath(home,away):null;
-  const chances=prediction?BRTAPrediction.roundedChances([prediction.homeWin,prediction.awayWin,prediction.draw]):[];
+  const ready=[home,away].every(side=>side.draft.length>=needed&&(D.meta?.is_custom||D.meta?.competition_rules||VTDPrediction.lineupReady(side.singles,side.singles,needed))),prediction=ready?predictionMath(home,away):null;
+  const chances=prediction?VTDPrediction.roundedChances([prediction.homeWin,prediction.awayWin,prediction.draw]):[];
   const summary=!prediction?'<div class="notice prediction-not-ready"><b>Draft at least '+needed+' distinct players per team.</b></div>':('<div class="prediction-summary"><div><span>'+teamName(match.home)+'</span><b>'+chances[0]+'%</b></div><div><span>'+teamName(match.away)+'</span><b>'+chances[1]+'%</b></div><div><span>Exact draw</span><b>'+chances[2]+'%</b></div><div><span>Expected rubbers</span><b>'+prediction.rubbers.reduce((n,r)=>n+r.p,0).toFixed(1)+'–'+prediction.rubbers.reduce((n,r)=>n+(r.awayProbability??1-r.p),0).toFixed(1)+'</b></div></div>');
   const projectionNames=(raw,win)=>'<span class="projection822-side '+(win?'favourite':'underdog')+'">'+String(raw).split(' / ').map(name=>personButton(name)).join('<button type="button" class="person pair-sep projection-pair-sep" data-projection-pair="'+esc(raw)+'" aria-label="Open pair lab"> / </button>')+'</span>';
-  const ordered=prediction?BRTAPrediction.orderRubbers(prediction.rubbers,'singles-first'):[];
-  const rows=ordered.map(row=>{const shown=!!state.scoreEstimates?.[row.label],estimate=shown?BRTAPrediction.mostLikelyScore(row,{format:D.format,greenBall:!!D.greenBall}):null;return '<div class="fixture-rubber"><span class="fixture-rubber-id">'+esc((/^Singles/.test(row.label)?'S':'D')+(row.label.match(/\d+/)?.[0]||'1'))+'</span><div class="prediction-rubber">'+projectionNames(row.home,row.p>=(row.awayProbability??1-row.p))+'<button type="button" class="prediction-estimate'+(shown&&!estimate.draw?(estimate.homeWin?' rank-up':' rank-down'):'')+'" data-prediction-estimate="'+esc(row.label)+'" aria-pressed="'+shown+'" aria-label="'+esc((shown?'Show probabilities for ':'Show approximate scoreline for ')+row.label)+'" title="'+(shown?'Show probabilities':'Show approximate scoreline')+'">'+(shown?'~'+esc(estimate.score):BRTAPrediction.roundedChances(row.drawProbability>0?[row.p,row.drawProbability,row.awayProbability]:[row.p,row.awayProbability??1-row.p]).map((p,i,a)=>p+'%'+(a.length===3&&i===1?' draw':'')).join(' – '))+'</button>'+projectionNames(row.away,(row.awayProbability??1-row.p)>=row.p)+'</div></div>'}).join('');
+  const ordered=prediction?VTDPrediction.orderRubbers(prediction.rubbers,'singles-first'):[];
+  const rows=ordered.map(row=>{const shown=!!state.scoreEstimates?.[row.label],estimate=shown?VTDPrediction.mostLikelyScore(row,{format:D.format,greenBall:!!D.greenBall}):null;return '<div class="fixture-rubber"><span class="fixture-rubber-id">'+esc((/^Singles/.test(row.label)?'S':'D')+(row.label.match(/\d+/)?.[0]||'1'))+'</span><div class="prediction-rubber">'+projectionNames(row.home,row.p>=(row.awayProbability??1-row.p))+'<button type="button" class="prediction-estimate'+(shown&&!estimate.draw?(estimate.homeWin?' rank-up':' rank-down'):'')+'" data-prediction-estimate="'+esc(row.label)+'" aria-pressed="'+shown+'" aria-label="'+esc((shown?'Show probabilities for ':'Show approximate scoreline for ')+row.label)+'" title="'+(shown?'Show probabilities':'Show approximate scoreline')+'">'+(shown?'~'+esc(estimate.score):VTDPrediction.roundedChances(row.drawProbability>0?[row.p,row.drawProbability,row.awayProbability]:[row.p,row.awayProbability??1-row.p]).map((p,i,a)=>p+'%'+(a.length===3&&i===1?' draw':'')).join(' – '))+'</button>'+projectionNames(row.away,(row.awayProbability??1-row.p)>=row.p)+'</div></div>'}).join('');
   const simulation=state.simulation?simulationHTML(state.simulation,match.home,match.away):'';
   const lineups='<section class="prediction-lineups" data-prediction-lineups><h3>Choose lineups</h3><div class="lineup-pickers">'+predictionLineupPicker(match.home,home,'home',needed)+predictionLineupPicker(match.away,away,'away',needed)+'</div></section>';
   const verdict=prediction?'<section class="prediction-verdict"><div><span class="kicker">MATCH OUTLOOK</span><h3>'+teamName(Math.max(prediction.homeWin,prediction.awayWin)<.55?'Finely balanced':prediction.homeWin>prediction.awayWin?match.home+' favoured':match.away+' favoured')+'</h3></div></section>':'';
-  return '<div class="fixture-forecast"><div class="overlay-title"><div class="kicker">'+esc(roundHeading(match))+' · FIXTURE OUTLOOK</div><h2>'+teamName(match.home)+' vs '+teamName(match.away)+'</h2></div>'+(window.BRTAFixtureDetails?.html(match)||'')+'<h3>Prediction Centre</h3><div class="prediction-overview">'+summary+verdict+'</div>'+lineups+'<section class="prediction-section"><div class="projection-section-heading"><h3>Rubber projections</h3></div><div class="projection841-switchline"><button type="button" class="projection841-toggle button secondary" data-projection841-toggle aria-pressed="'+(ordered.length>0&&ordered.every(r=>state.scoreEstimates?.[r.label]))+'">'+(ordered.length>0&&ordered.every(r=>state.scoreEstimates?.[r.label])?'Percentages':'Score estimates')+'</button></div><div class="prediction-rubbers">'+rows+'</div></section><div class="simulation-actions"><button type="button" class="button primary" data-run-simulation '+(prediction?'':'disabled')+'>Run Simulation</button></div>'+simulation+(window.BRTARoundSimulation?.predictionControls?.(match)||'')+(window.BRTAFinalsRace?.editorControls(match)||'')+'</div>';
+  return '<div class="fixture-forecast"><div class="overlay-title"><div class="kicker">'+esc(roundHeading(match))+' · FIXTURE OUTLOOK</div><h2>'+teamName(match.home)+' vs '+teamName(match.away)+'</h2></div>'+(window.VTDFixtureDetails?.html(match)||'')+'<h3>Prediction Centre</h3><div class="prediction-overview">'+summary+verdict+'</div>'+lineups+'<section class="prediction-section"><div class="projection-section-heading"><h3>Rubber projections</h3></div><div class="projection841-switchline"><button type="button" class="projection841-toggle button secondary" data-projection841-toggle aria-pressed="'+(ordered.length>0&&ordered.every(r=>state.scoreEstimates?.[r.label]))+'">'+(ordered.length>0&&ordered.every(r=>state.scoreEstimates?.[r.label])?'Percentages':'Score estimates')+'</button></div><div class="prediction-rubbers">'+rows+'</div></section><div class="simulation-actions"><button type="button" class="button primary" data-run-simulation '+(prediction?'':'disabled')+'>Run Simulation</button></div>'+simulation+(window.VTDRoundSimulation?.predictionControls?.(match)||'')+(window.VTDFinalsRace?.editorControls(match)||'')+'</div>';
 
 }
 function fixtureById(id){return(D.upcomingFixtures||[]).flatMap(round=>round.fixtures.map(f=>({...f,round:round.round,date:f.date||round.date,dateEstimated:f.dateEstimated??round.dateEstimated}))).find(f=>f.fixtureId===id)}
 function currentPredictionMatch(){return activePredictionMatch||fixtureById(selectedPrediction?.id)}
 function findFixtureResult(f,round){
-  const official=result=>result&&!(isPlayoff(result)&&BRTAStandings.pending(result));
+  const official=result=>result&&!(isPlayoff(result)&&VTDStandings.pending(result));
   const direct=f.fixtureId?findMatch(f.fixtureId):null;
   if(official(direct))return direct;
   return (D.results||[]).filter(r=>String(r.round)===String(round)).flatMap(r=>r.fixtures)
@@ -802,17 +811,17 @@ function findFixtureResult(f,round){
 }
 let lineup841Cards=[],lineup841Team='';
 function openTeamLineupHistory(team){
- lineup841Cards=BRTALineups.configurations(D,team);lineup841Team=team;
+ lineup841Cards=VTDLineups.configurations(D,team);lineup841Team=team;
  const active=currentPredictionMatch(),canApply=!!selectedPrediction&&active&&(active.home===team||active.away===team);
  const cards=lineup841Cards.map((c,i)=>'<article class="lineup841-card" data-lineup841-card="'+i+'"><header><div class="lineup841-rounds">'+c.appearances.map(a=>'<button type="button" class="export-link" data-lineup-fixture="'+esc(a.fixtureId)+'" title="'+esc(a.label)+'">R'+a.round+'</button>').join(' ')+'</div><button type="button" class="icon821 lineup841-apply" data-lineup841-apply="'+i+'" aria-label="Use lineup '+(i+1)+' in prediction" title="Use this lineup" '+(canApply?'':'disabled')+'>↗</button></header><button type="button" class="lineup841-result" data-lineup-fixture="'+esc(c.appearances.at(-1).fixtureId)+'"><b>'+c.count+' appearance'+(c.count===1?'':'s')+'</b><ol>'+c.singles.map((name,i)=>'<li><span>S'+(i+1)+'</span><strong>'+esc(name)+'</strong></li>').join('')+'</ol><div class="lineup841-pairs">'+c.doubles.map((pair,i)=>'<p><span>D'+(i+1)+'</span><b>'+esc(pair.join(' / '))+'</b></p>').join('')+'</div></button></article>').join('');
  $('#lineupHistoryContent').innerHTML='<div class="overlay-title"><div class="kicker">RECORDED LINEUPS</div><h2>'+teamName(team)+'</h2></div><div class="lineup841-grid">'+(cards||'<p>No complete lineups have been recorded yet.</p>')+'</div>';
  $('#lineupHistoryOverlay').classList.remove('hidden');eightRaise($('#lineupHistoryOverlay'));document.body.classList.add('modal-open');
 }
-function applyRecordedLineup(index){const lineup=lineup841Cards[index],match=currentPredictionMatch();if(!lineup||!selectedPrediction||!match)return;const side=match.home===lineup841Team?'home':match.away===lineup841Team?'away':null;if(!side)return;selectedPrediction[side]=BRTALineups.side(lineup);selectedPrediction.simulation=null;close('#lineupHistoryOverlay');refreshPrediction()}
+function applyRecordedLineup(index){const lineup=lineup841Cards[index],match=currentPredictionMatch();if(!lineup||!selectedPrediction||!match)return;const side=match.home===lineup841Team?'home':match.away===lineup841Team?'away':null;if(!side)return;selectedPrediction[side]=VTDLineups.side(lineup);selectedPrediction.simulation=null;close('#lineupHistoryOverlay');refreshPrediction()}
 
 function refreshPrediction(){const match=currentPredictionMatch();if(match)refreshPredictionFor(match)}
-function openPrediction(id){window.BRTAFinalsRace?.clearEditor();window.BRTAFixtureDetails?.closeMap('#predictionOverlay');delete $('#predictionContent').dataset.roundSetup;const match=fixtureById(id);if(!match||!canPredictFixture(match,match.round))return;
-if(D.meta?.singlesOnly||!predictionEvidenceReady()){activePredictionMatch=match;selectedPrediction=null;$('#predictionContent').innerHTML='<div class="overlay-title"><h2>'+teamName(match.home)+' vs '+teamName(match.away)+'</h2></div>'+(window.BRTAFixtureDetails?.html(match)||'')+(D.meta?.singlesOnly?rm1PredictionNotice():predictionEvidenceNotice());window.BRTAFixtureDetails?.hydrate(match,$('#predictionContent'));$('#predictionOverlay').classList.remove('hidden');document.body.classList.add('modal-open');window.BRTARouteUI?.fixture(match,'fixtures');return;}activePredictionMatch=match;selectedPrediction=null;refreshPredictionFor(match,false);$('#predictionOverlay').classList.remove('hidden');document.body.classList.add('modal-open');window.BRTARouteUI?.fixture(match,'fixtures')}
+function openPrediction(id){window.VTDFinalsRace?.clearEditor();window.VTDFixtureDetails?.closeMap('#predictionOverlay');delete $('#predictionContent').dataset.roundSetup;const match=fixtureById(id);if(!match||!canPredictFixture(match,match.round))return;
+if(D.meta?.singlesOnly||!predictionEvidenceReady()){activePredictionMatch=match;selectedPrediction=null;$('#predictionContent').innerHTML='<div class="overlay-title"><h2>'+teamName(match.home)+' vs '+teamName(match.away)+'</h2></div>'+(window.VTDFixtureDetails?.html(match)||'')+(D.meta?.singlesOnly?rm1PredictionNotice():predictionEvidenceNotice());window.VTDFixtureDetails?.hydrate(match,$('#predictionContent'));$('#predictionOverlay').classList.remove('hidden');document.body.classList.add('modal-open');window.VTDRouteUI?.fixture(match,'fixtures');return;}activePredictionMatch=match;selectedPrediction=null;refreshPredictionFor(match,false);$('#predictionOverlay').classList.remove('hidden');document.body.classList.add('modal-open');window.VTDRouteUI?.fixture(match,'fixtures')}
 function rm1PredictionNotice(){return '<div class="overlay-title"><h2>Prediction Centre</h2></div><p>RM1 supports singles game strength. Choose another model in Settings for fixture predictions.</p><button type="button" class="button secondary" data-layout-open="methodology">Choose model</button>'}
 function openPredictionHome(selectedTeam=''){
   $('#predictionContent').closest('.prediction-sheet').scrollTop=0;
@@ -851,7 +860,7 @@ function refreshPredictionFor(match, preserveScroll=true){
   const overview=host.querySelector('.prediction-overview');
   if(overviewHeight&&overview?.querySelector('.prediction-not-ready'))overview.style.minHeight=overviewHeight+'px';
   if(details?.dataset.fixtureLogistics===match.fixtureId)host.querySelector('[data-fixture-logistics]')?.replaceWith(details);
-  else window.BRTAFixtureDetails?.hydrate(match,host);
+  else window.VTDFixtureDetails?.hydrate(match,host);
 
   const after=sameFixture?controls():[];
   const find=ref=>ref&&after.filter(el=>key(el)===ref.key)[ref.index];
@@ -872,7 +881,7 @@ function runPredictionSimulation(){
   if(!prediction)return;
   const button=$('#predictionContent [data-run-simulation]');
   const top=button?.getBoundingClientRect().top;
-  selectedPrediction.simulation=BRTAPrediction.simulateTie(BRTAPrediction.orderRubbers(prediction.rubbers,'singles-first'),{format:D.format,greenBall:D.greenBall,custom:!!D.meta?.is_custom,setWinsDecideTies:!!D.meta?.competition_rules,order:(D.meta.customRules||D.meta.competition_rules)?.fixtureOrder,teamBonus:D.meta.customRules?.teamBonus??D.meta.competition_rules?.simulationTeamBonus});
+  selectedPrediction.simulation=VTDPrediction.simulateTie(VTDPrediction.orderRubbers(prediction.rubbers,'singles-first'),{format:D.format,greenBall:D.greenBall,custom:!!D.meta?.is_custom,setWinsDecideTies:!!D.meta?.competition_rules,order:(D.meta.customRules||D.meta.competition_rules)?.fixtureOrder,teamBonus:D.meta.customRules?.teamBonus??D.meta.competition_rules?.simulationTeamBonus});
   refreshPrediction();
   const next=$('#predictionContent [data-run-simulation]');
   if(next&&top!=null){
@@ -880,7 +889,7 @@ function runPredictionSimulation(){
     next.focus({preventScroll:true});
   }
 }
-function simulateRound(round){BRTARoundSimulation.open(round)}
+function simulateRound(round){VTDRoundSimulation.open(round)}
 function closeRoundSimulation(round){delete roundSimulations[round];renderFixtures()}
 
 function scoreForPlayer(score,home){return home?String(score):String(score).replace(/(\d+)\s*-\s*(\d+)/g,(_,a,b)=>b+'-'+a)}
@@ -891,9 +900,9 @@ function stat(a,b,c){return'<div class="stat-card"><span>'+a+'</span><b>'+(b??'�
 function historyChart(name,throughRound=null){if(D.meta?.is_archive)return '';const all=D.ratingHistory?.players?.[name]||[],history=throughRound==null?all:all.filter(x=>Number(x[0])<=Number(throughRound));if(history.length<2)return'<p class="small-note">A history line appears after this player has results in two rounds.</p>';const values=history.map(x=>x[1]),lo=Math.min(...values)-30,hi=Math.max(...values)+30,coordinates=history.map((x,index)=>({px:100*(index+.5)/history.length,py:92-(x[1]-lo)*84/(hi-lo||1)})),points=coordinates.map(x=>x.px.toFixed(1)+','+x.py.toFixed(1)).join(' '),markers=coordinates.map(x=>'<circle cx="'+x.px.toFixed(1)+'" cy="'+x.py.toFixed(1)+'" r="1.8"/>').join('');return'<div class="history-chart"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Power history"><polyline points="'+points+'"/>'+markers+'</svg><div class="history-chart-labels" style="grid-template-columns:repeat('+history.length+',minmax(0,1fr))">'+history.map(x=>'<span>R'+x[0]+'<b>'+x[1]+'</b></span>').join('')+'</div></div>'}
 function historicalSnapshot(name,round){const values=D.ratingHistory?.players?.[name]||[];return [...values].reverse().find(x=>Number(x[0])<=Number(round))||null}
 function historicalRoundDate(round){return D.ratingHistory?.rounds?.find(x=>Number(x.round)===Number(round))?.date||''}
-function historicalRows(round){return BRTAHistory.withMovement(D,'singles',round).map(row=>{const previous=historicalSnapshot(row.player,round-1);return {...row,change:previous?row.rating-previous[1]:null}})}
-function openHistoricalTable(round){if(!BRTAHistory.snapshotRounds(D,'singles').some(item=>Number(item.round)===round))return;const rows=historicalRows(round),date=historicalRoundDate(round);$('#playerDetailContent').innerHTML='<div class="overlay-title"><div class="kicker">'+esc(roundNumberHeading(round))+' ratings</div><h2>After '+esc(roundNumberHeading(round))+'</h2><p>'+esc(date)+' · '+esc(D.meta.section_label)+'</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Power</th><th>Movement</th><th>Matches</th>'+uncertaintyHead()+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row.rank?'':'provisional')+'"><td>'+rankCell(row)+'</td><td><button class="person" data-history-player="'+esc(row.player)+'" data-history-round="'+round+'">'+esc(row.player)+'</button></td><td>'+teamName(row.team)+'</td><td><b>'+row.rating+'</b></td>'+movementCell(row)+'<td>'+row.matches+'</td>'+uncertaintyCell(row.se)+'</tr>').join('')+'</tbody></table></div>';$('#playerDetailOverlay').classList.remove('hidden');document.body.classList.add('modal-open')}
-function profileRank(name){const ranked=singles.filter(row=>row.matches>=BRTAHistory.minimum(D)).sort((a,b)=>b.rating-a.rating||a.player.localeCompare(b.player));const index=ranked.findIndex(row=>row.player===name);return index<0?null:index+1}
+function historicalRows(round){return VTDHistory.withMovement(D,'singles',round).map(row=>{const previous=historicalSnapshot(row.player,round-1);return {...row,change:previous?row.rating-previous[1]:null}})}
+function openHistoricalTable(round){if(!VTDHistory.snapshotRounds(D,'singles').some(item=>Number(item.round)===round))return;const rows=historicalRows(round),date=historicalRoundDate(round);$('#playerDetailContent').innerHTML='<div class="overlay-title"><div class="kicker">'+esc(roundNumberHeading(round))+' ratings</div><h2>After '+esc(roundNumberHeading(round))+'</h2><p>'+esc(date)+' · '+esc(D.meta.section_label)+'</p></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Power</th><th>Movement</th><th>Matches</th>'+uncertaintyHead()+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row.rank?'':'provisional')+'"><td>'+rankCell(row)+'</td><td><button class="person" data-history-player="'+esc(row.player)+'" data-history-round="'+round+'">'+esc(row.player)+'</button></td><td>'+teamName(row.team)+'</td><td><b>'+row.rating+'</b></td>'+movementCell(row)+'<td>'+row.matches+'</td>'+uncertaintyCell(row.se)+'</tr>').join('')+'</tbody></table></div>';$('#playerDetailOverlay').classList.remove('hidden');document.body.classList.add('modal-open')}
+function profileRank(name){const ranked=singles.filter(row=>row.matches>=VTDHistory.minimum(D)).sort((a,b)=>b.rating-a.rating||a.player.localeCompare(b.player));const index=ranked.findIndex(row=>row.player===name);return index<0?null:index+1}
 function profileRun(matches){if(!matches.length)return null;const latest=matches[matches.length-1],same=[...matches].reverse().findIndex(match=>match.won!==latest.won);return{won:latest.won,length:same<0?matches.length:same}}
 function profileLongestRun(matches,won){let best=0,current=0;for(const match of matches){current=match.won===won?current+1:0;best=Math.max(best,current)}return best}
 function profileMetric(label,value,detail='',tone=''){return'<div class="lab-metric '+tone+'"><span>'+esc(label)+'</span><b>'+esc(value??'—')+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</div>'}
@@ -966,7 +975,7 @@ function openAuxiliaryBackstory(context){
   $('#playerDetailOverlay').classList.remove('hidden');document.body.classList.add('modal-open');
 }
 function racquetClubActivity(action,target){
-  window.dispatchEvent(new CustomEvent('brta-club-activity',{detail:{action,target}}));
+  window.dispatchEvent(new CustomEvent('vtd-club-activity',{detail:{action,target}}));
 }
 function rainbowPlayerHeading(){
   const heading=$('#profileContent .profile-head h2');
@@ -974,15 +983,15 @@ function rainbowPlayerHeading(){
   racquetClubActivity('player',heading.textContent);
   if(Math.random()>=.01)return;
   heading.classList.add('player-lab-rainbow');
-  window.dispatchEvent(new Event('brta-player-lab-rainbow'));
+  window.dispatchEvent(new Event('vtd-player-lab-rainbow'));
 }
 function openProfile(name){
   if(auxiliaryPlayer(name)){openAuxiliaryProfile(auxiliaryCache);return}
   activeProfilePlayer=name;
   const s=singles.find(row=>row.player===name),d=dinds.find(row=>row.player===name),o=overallData().find(row=>row.player===name),expectation=(D.resultsExpectation?.players||[]).find(row=>row.player===name),matches=playerMatches(name),partners=partnerStats(name),schedule=(D.strengthOfSchedule||[]).find(row=>row.player===name),rank=profileRank(name),cf=confidence(s),history=D.ratingHistory?.players?.[name]||[],insight=playerInsight(name),firstPower=history[0]?.[1],powerChange=s&&firstPower!=null?s.rating-firstPower:null,last=matches.slice(-3),recentWins=last.filter(match=>match.won).length,recentGf=last.reduce((total,match)=>total+match.gf,0),recentGa=last.reduce((total,match)=>total+match.ga,0),gameShare=s&&s.gf+s.ga?100*s.gf/(s.gf+s.ga):null,averageMargin=matches.length?matches.reduce((total,match)=>total+match.gf-match.ga,0)/matches.length:null,run=profileRun(matches),higherRecord=s?profileSplit(matches,match=>(match.oppRating??-Infinity)>s.rating):'—',bestPerformance=[...matches].filter(match=>match.performance!=null).sort((a,b)=>b.performance-a.performance)[0],bestWin=[...matches].filter(match=>match.won&&match.oppRating!=null).sort((a,b)=>b.oppRating-a.oppRating)[0],toughestLoss=[...matches].filter(match=>!match.won&&match.oppRating!=null).sort((a,b)=>b.oppRating-a.oppRating)[0],longestWin=profileLongestRun(matches,true),closest=matches.filter(match=>Math.abs(match.gf-match.ga)<=2).length;
-  const titleTeam=s?.team||d?.team||'',record=s?s.wins+'–'+s.losses:'—',qualifier=s?.matches>=BRTAHistory.minimum(D)?'Ranked':'Provisional',recentText=last.length?recentWins+'–'+(last.length-recentWins):'—';
+  const titleTeam=s?.team||d?.team||'',record=s?s.wins+'–'+s.losses:'—',qualifier=s?.matches>=VTDHistory.minimum(D)?'Ranked':'Provisional',recentText=last.length?recentWins+'–'+(last.length-recentWins):'—';
   let html='<div class="profile-head lab-head"><div><div class="kicker">PLAYER LAB · '+esc(qualifier)+'</div><h2>'+esc(name)+'</h2><p>'+teamName(titleTeam)+'</p></div><span class="confidence '+cf[1]+'"><b>'+cf[0]+(D.meta?.singlesOnly?'':' evidence')+'</b><small>'+esc(s?s.matches+' singles matches'+(Number.isFinite(s.se)?' · ±'+s.se:''):'No singles record')+'</small></span></div>';
-  html+='<section class="lab-hero"><div class="lab-power"><span>Singles Power</span><strong>'+esc(s?.rating??'—')+'</strong><small>'+(rank?'#'+rank+' in '+esc(D.meta.section_label):'Needs '+BRTAHistory.minimum(D)+' singles matches to rank')+'</small></div><div class="lab-hero-grid">'+profileMetric('Record',record,s?s.matches+' completed singles':'No results')+profileMetric('Game share',gameShare==null?'—':Math.round(gameShare)+'%',s?s.gf+'–'+s.ga+' games':'')+profileMetric('Power trend',powerChange==null?'—':(powerChange>=0?'+':'')+powerChange,firstPower!=null?'since first result':'')+profileMetric('Current run',run?(run.won?'W':'L')+run.length:'—',longestWin?'best win streak '+longestWin:'')+'</div></section>';
+  html+='<section class="lab-hero"><div class="lab-power"><span>Singles Power</span><strong>'+esc(s?.rating??'—')+'</strong><small>'+(rank?'#'+rank+' in '+esc(D.meta.section_label):'Needs '+VTDHistory.minimum(D)+' singles matches to rank')+'</small></div><div class="lab-hero-grid">'+profileMetric('Record',record,s?s.matches+' completed singles':'No results')+profileMetric('Game share',gameShare==null?'—':Math.round(gameShare)+'%',s?s.gf+'–'+s.ga+' games':'')+profileMetric('Power trend',powerChange==null?'—':(powerChange>=0?'+':'')+powerChange,firstPower!=null?'since first result':'')+profileMetric('Current run',run?(run.won?'W':'L')+run.length:'—',longestWin?'best win streak '+longestWin:'')+'</div></section>';
   html+='<section class="profile-section lab-section"><div class="lab-section-head"><div><h3>Match insight</h3></div></div><div class="lab-insight-grid">'+profileMetric('Actual wins',expectation?.actualWins??'—',expectation?'Expected '+expectation.expectedWins.toFixed(2)+' wins':'No expectation data')+profileMetric('Wins vs expected',expectation?signed(expectation.winsAboveExpected,2)+' wins':'—',expectation?'Game share '+signed(expectation.gameShareAboveExpected,1)+'% vs expected':'')+profileSchedule(schedule)+profileMetric('vs higher-rated',higherRecord,s?'using current Power as the line':'')+'</div>'+profileMatchupSection(name,matches)+'</section>'+roleSection(insight,name)+matchExplorerSection(matches,s?.rating);
   html+='<div class="lab-layout"><div class="lab-main"><section class="profile-section lab-section"><div class="lab-section-head"><div><h3>Momentum</h3></div><span>'+recentText+' last '+last.length+'</span></div>'+historyChart(name)+'<div class="lab-momentum-grid">'+profileMetric('Last three games',last.length?recentGf+'–'+recentGa:'—',last.length?Math.round(100*recentGf/(recentGf+recentGa))+'% game share':'')+profileMetric('Average margin',averageMargin==null?'—':(averageMargin>=0?'+':'')+averageMargin.toFixed(1),matches.length?'games per match':'')+profileMetric('Close matches',matches.length?closest+'/'+matches.length:'—',matches.length?'within two games':'')+'</div></section>'+performanceSection(insight)+'</div><aside class="lab-side"><section class="profile-section lab-section"><div class="lab-section-head"><div><h3>Headline results</h3></div></div><div class="lab-highlights">'+profileHighlight('Best-rated win',bestWin,bestWin?'Opponent Power '+bestWin.oppRating:'')+profileHighlight('Top performance',bestPerformance,bestPerformance?'Performance '+bestPerformance.performance:'')+profileHighlight('Toughest loss',toughestLoss,toughestLoss?'Opponent Power '+toughestLoss.oppRating:'')+(bestWin||bestPerformance||toughestLoss?'':'<p class="small-note">No comparable singles performances yet.</p>')+'</div></section><section class="profile-section lab-section lab-doubles"><div class="lab-section-head"><div><h3>Doubles</h3><p>Partner-adjusted evidence, including the fitted pair residual.</p></div></div>'+doublesSection(d,partners,o)+'</section></aside></div>';$('#profileContent').innerHTML=html;renderProfileMatchExplorer(matches,s?.rating);rainbowPlayerHeading();
   $('#profileOverlay').classList.remove('hidden');document.body.classList.add('modal-open');
@@ -1046,7 +1055,7 @@ function profileMatchupSection(name,matches,round=null){
 let globalPlayerRequest=0;
 async function openGlobalPlayer(sectionCode,player,seasonKey=''){
   const request=++globalPlayerRequest,sectionRequest=loadingToken;
-  return BRTAActivity.run('Opening Player Lab',async task=>{
+  return VTDActivity.run('Opening Player Lab',async task=>{
   try{
     let catalog=currentCatalog(),season=null;
     if(seasonKey){
@@ -1070,8 +1079,8 @@ async function openGlobalPlayer(sectionCode,player,seasonKey=''){
   },{priority:1,message:'Finding the player’s section…'});
 }
 function switchToPlayerSection(player){
-  ratingScope='section';ratingRound=null;localStorage.setItem('brta-rating-scope','section');
-  $('#search').value=window.BRTAPlayerDisplay?.isUnknown(player)?'':player;$('#teamFilter').value='';focusedSearchPlayer=player;
+  ratingScope='section';ratingRound=null;localStorage.setItem('vtd-rating-scope','section');
+  $('#search').value=window.VTDPlayerDisplay?.isUnknown(player)?'':player;$('#teamFilter').value='';focusedSearchPlayer=player;
   if(!singles.some(row=>row.player===player)&&dinds.some(row=>row.player===player))ratingView='doublesPlayers';
   else ratingView='singles';
   $$('.subtab').forEach(button=>button.classList.toggle('active',button.dataset.rating===ratingView));
@@ -1088,10 +1097,10 @@ function clubBaseName(value){
 }
 function clubTeamButton(name){return '<button type="button" class="club-link" data-club-team="'+esc(name)+'">'+teamName(name)+'</button>'}
 
-function openClubForTeam(team){return window.BRTAClubs?.openTeam(team,'stats')}
+function openClubForTeam(team){return window.VTDClubs?.openTeam(team,'stats')}
 function methodologyHTML(){return'<div class="methodology"><h3>Rating model</h3><p>Expected game probability:</p><div class="equation">p = 1 / (1 + e<sup>−(θᵢ − θⱼ) / 0.75</sup>)</div><p>Match-date weighting and displayed scale:</p><div class="equation">w = 2<sup>− age / 365</sup> &nbsp; · &nbsp; Power = 1500 + 600θ</div><p>Rubbers-format multi-set singles are one contest in the record, while ordinary games and a separately bounded deciding-tiebreak outcome contribute to the likelihood.</p><h3>Individual doubles</h3><div class="equation">θ<sub>team</sub> = (θ<sub>A</sub> + θ<sub>B</sub>) / 2</div><p>Sets and Green Ball need 4 appearances, 2 distinct partners and an identifiable network position. Two-player Rubbers sections show 4+ appearance doubles evidence as partner-dependent.</p><div class="model-export"><b>Calculation audit</b><p>Download this section’s entered rubbers, model settings and fitted rating outputs in a readable JSON file.</p><button id="exportModelAuditBtn" class="button secondary" type="button">Export rating model audit</button></div></div>'}
 function brtaRulesHTML(){return'<div class="brta-rules"><p class="rules-intro">The site applies these 2026 Weekend Junior By-Law rules consistently to every Saturday and Sunday AM section.</p><details open><summary>Team points</summary><p><b>Sets and Green Ball:</b> 4 points for a team win, 2 points each for a draw or undecided tie, plus 1 point for each set won and 0.5 for each uncompleted set.</p><p><b>Rubbers:</b> 2 points for a team win, 1 point each for a draw or undecided tie, plus the same set points.</p></details><details><summary>Formats and deciding a tie</summary><p>Sets and Green Ball use four players per team. Rubbers uses two. Team ties are decided by sets, then games if sets are level. Green Ball is first to six games with no tiebreak, so 5–5 is decided by the next game; Rubbers singles uses two 6-game sets with a 10-point match tiebreak if required.</p></details><details><summary>Washouts, byes and forfeits</summary><p>Byes earn no points. A washout or unfinished home-and-away tie receives the draw points plus 0.5 for every uncompleted set; recorded games still count toward percentage. A complete team forfeit awards the receiving team all available set points, but no game percentage.</p></details><details><summary>Ladder order and corrections</summary><p>Teams are ordered by points, then games-for divided by games-against percentage. A result missing after five business days may be awarded to the visiting team. Eligibility, order-of-merit and duplicate-player breaches can also change an official result; TROLS remains the public source of truth for entered scorecards.</p></details><p class="rules-source">Summary of BRTA Weekend Junior By-Laws (effective 1 January 2026). <a href="https://www.baysidetennis.asn.au/wp-content/uploads/2026/08/BRTA-By-Laws-Weekend-Junior-V4.pdf" target="_blank" rel="noopener">Read the official by-laws</a>.</p></div>'}
-function readHistorySelection(){try{return JSON.parse(localStorage.getItem(associationKey('brta-history-selection'))||'null')}catch{return null}}
+function readHistorySelection(){try{return JSON.parse(localStorage.getItem(associationKey('vtd-history-selection'))||'null')}catch{return null}}
 function historySectionCode(){return readHistorySelection()?.sectionCode||''}
 const historyRequests = new Map();
 async function ensureHistoryCatalog(id=window.VTDData?.currentId()){
@@ -1121,7 +1130,7 @@ async function openHistoryChoice(){
   activeHistorySeasonId=season.is_current?null:season.id;
   viewCatalog=catalog;
   try{
-    return await BRTAActivity.run('Opening '+season.season_label,async task=>{
+    return await VTDActivity.run('Opening '+season.season_label,async task=>{
       if(!await loadSection(section.section_code,null,task)){
         if(info.isConnected)info.textContent='Could not open this section. Check the archive or try again.';
         return false;
@@ -1135,7 +1144,7 @@ function goToCurrentSeason(){
   const catalog=associationData().catalog,target=defaultSectionMeta();
   const code=target?.section_code||associationData().defaultSectionCode;
   activeHistorySeasonId=null;viewCatalog=catalog;
-  return BRTAActivity.run('Returning to the current season',async task=>{
+  return VTDActivity.run('Returning to the current season',async task=>{
     if(!target&&window.VTDData?.currentProfile()?.choose_section_on_open)chooseCurrentSection();
     else if(!await loadSection(code,null,task))return false;
     closeLayoutOverlay();close('#settingsOverlay');switchPage('results');
@@ -1144,11 +1153,11 @@ function goToCurrentSeason(){
 }
 
 function applyProfilePosition(){$('#profileOverlay').dataset.position=profilePosition}
-function switchInterface(target){if(target===interfaceMode)return;localStorage.setItem('brta-interface',target);location.reload()}
-window.BRTASitePreferences={getTheme:()=>theme,setTheme:value=>{theme=value;localStorage.setItem('brta-theme',value);applyTheme()}};
-function renderAll(){document.body.classList.toggle('custom-section',!!D.meta?.is_custom);statusStrip();teamOptions();renderRatings();renderTeams();renderStandings();renderResults();renderFixtures();window.dispatchEvent(new Event('brta-section-ready'))}
+function switchInterface(target){if(target===interfaceMode)return;localStorage.setItem('vtd-interface',target);location.reload()}
+window.VTDSitePreferences={getTheme:()=>theme,setTheme:value=>{theme=value;localStorage.setItem('vtd-theme',value);applyTheme()}};
+function renderAll(){document.body.classList.toggle('custom-section',!!D.meta?.is_custom);statusStrip();teamOptions();renderRatings();renderTeams();renderStandings();renderResults();renderFixtures();window.dispatchEvent(new Event('vtd-section-ready'))}
 
-BRTATeamLabUI.configure({getData:()=>D,escape:esc,teamName,close,showTeams:()=>switchPage('teams'),openMatch:id=>openMatch(id)});
+VTDTeamLabUI.configure({getData:()=>D,escape:esc,teamName,close,showTeams:()=>switchPage('teams'),openMatch:id=>openMatch(id)});
 
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-open-custom-competitions]')){close('#settingsOverlay');if(window.VTDDirectory)void VTDDirectory.openCustom();else window.CustomSections?.open();return}
@@ -1197,7 +1206,7 @@ document.addEventListener('change',e=>{
 function renderRatingOptions(){
   document.querySelectorAll('[data-search-scope]').forEach(button=>button.classList.toggle('selected',button.dataset.searchScope===ratingScope));
   const group=$('.ratings-history-options'),choices=$('#ratingHistoryChoices');
-  const rounds=BRTAHistory.snapshotRounds(D,ratingView).sort((a,b)=>b.round-a.round);
+  const rounds=VTDHistory.snapshotRounds(D,ratingView).sort((a,b)=>b.round-a.round);
   group.hidden=!rounds.length;
   if(!rounds.length){choices.replaceChildren();return;}
   group.querySelector('h3').textContent='Rating History ● '+D.meta.section_label;
@@ -1205,20 +1214,20 @@ function renderRatingOptions(){
 }
 function selectRatingRound(value){
   const round=value==='latest'?null:Number(value);
-  if(round!=null&&!BRTAHistory.snapshotRounds(D,ratingView).some(item=>Number(item.round)===round))return;
-  ratingRound=round;if(ratingRound!=null){ratingScope='section';localStorage.setItem('brta-rating-scope','section')}renderRatings();close('#searchOptionsOverlay')}
-function setRatingScope(value){ratingScope=['all','history','directory'].includes(value)?value:'section';if(!window.VTDDirectory?.isPreviewing())localStorage.setItem('brta-rating-scope',ratingScope);if(ratingScope!=='section'){ratingRound=null;}renderRatings();renderRatingOptions()}
+  if(round!=null&&!VTDHistory.snapshotRounds(D,ratingView).some(item=>Number(item.round)===round))return;
+  ratingRound=round;if(ratingRound!=null){ratingScope='section';localStorage.setItem('vtd-rating-scope','section')}renderRatings();close('#searchOptionsOverlay')}
+function setRatingScope(value){ratingScope=['all','history','directory'].includes(value)?value:'section';if(!window.VTDDirectory?.isPreviewing())localStorage.setItem('vtd-rating-scope',ratingScope);if(ratingScope!=='section'){ratingRound=null;}renderRatings();renderRatingOptions()}
 function openSearchOptions(){if(!D)return;renderRatingOptions();$('#searchOptionsOverlay').classList.remove('hidden');document.body.classList.add('modal-open')}
 
 document.addEventListener('contextmenu',e=>{const schedule=e.target.closest('[data-sos-open]');if(schedule){e.preventDefault();openSchedule()}});
 $$('.main-tab').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
-document.querySelectorAll('.subtab').forEach(b=>b.onclick=()=>{ratingView=b.dataset.rating;window.BRTARouteUI?.rating();if(ratingRound!=null&&!BRTAHistory.snapshotRounds(D,ratingView).some(x=>Number(x.round)===ratingRound))ratingRound=null;if(ratingView==='pairs'&&ratingScope!=='section'){ratingScope='section';if(!window.VTDDirectory?.isPreviewing())localStorage.setItem('brta-rating-scope',ratingScope)}document.querySelectorAll('.subtab').forEach(x=>x.classList.toggle('active',x===b));renderRatings()});
+document.querySelectorAll('.subtab').forEach(b=>b.onclick=()=>{ratingView=b.dataset.rating;window.VTDRouteUI?.rating();if(ratingRound!=null&&!VTDHistory.snapshotRounds(D,ratingView).some(x=>Number(x.round)===ratingRound))ratingRound=null;if(ratingView==='pairs'&&ratingScope!=='section'){ratingScope='section';if(!window.VTDDirectory?.isPreviewing())localStorage.setItem('vtd-rating-scope',ratingScope)}document.querySelectorAll('.subtab').forEach(x=>x.classList.toggle('active',x===b));renderRatings()});
 $('#search').oninput=renderRatings;$('#teamFilter').onchange=()=>renderRatings();$('#settingsBtn').onclick=()=>openSettings();
 $('#profileClose').onclick=()=>close('#profileOverlay');$('#playerDetailClose').onclick=()=>close('#playerDetailOverlay');$('#settingsClose').onclick=()=>close('#settingsOverlay');$('#resultClose').onclick=()=>close('#resultOverlay');
 $('#returnLiveSection').onclick=()=>goToCurrentSeason();
 $('#predictionClose').onclick=()=>close('#predictionOverlay');$('#lineupHistoryClose').onclick=()=>close('#lineupHistoryOverlay');$('#sosClose').onclick=()=>close('#sosOverlay');$('#rivalryClose').onclick=()=>close('#rivalryOverlay');$('#searchOptionsBtn').onclick=openSearchOptions;$('#searchOptionsClose').onclick=()=>close('#searchOptionsOverlay');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.overlay:not(.hidden)').forEach(o=>close('#'+o.id))});
-window.addEventListener('brta-module-toggle',()=>{
+window.addEventListener('vtd-module-toggle',()=>{
   cancelAuxiliaryReveal();
   if(!auxiliaryEnabled()){auxiliaryCache=null;auxiliaryCacheKey='';if(activeProfilePlayer===window.AuxiliaryModule?.CANONICAL){activeProfilePlayer=null;close('#profileOverlay');$('#profileMatchExplorer')?.classList.add('hidden')}}
   if(D){teamOptions();renderRatings()}
@@ -1229,7 +1238,7 @@ window.addEventListener('vtd-association-change',()=>{
   historyCatalog=null;
   playerSearchIndex=playerSearchPromise=playerSearchError=null;
 });
-window.addEventListener('brta-custom-sections-change',()=>{
+window.addEventListener('vtd-custom-sections-change',()=>{
   if(activeHistorySeasonId)return;
   if(window.VTDDirectory?.isCustom()){window.VTDDirectory.refreshCustom();return;}
   const code=D?.meta?.is_custom?D.meta.section_code:null;
@@ -1239,7 +1248,7 @@ window.addEventListener('brta-custom-sections-change',()=>{
     const official=viewCatalog.filter(row=>!row.is_custom);
     const fallback=official.find(row=>row.section_code===layoutDefaultCode())||
       official.find(row=>row.section_code===associationData().defaultSectionCode)||official[0];
-    localStorage.removeItem(associationKey('brta-section'));
+    localStorage.removeItem(associationKey('vtd-section'));
     committedCatalog=null;
     D=null;
     selectedMatch=selectedPrediction=null;
@@ -1252,20 +1261,21 @@ window.addEventListener('brta-custom-sections-change',()=>{
   setupSelectors();
   if(code&&!document.querySelector('#customAdminOverlay:not(.hidden)'))void loadSection(code);
 });
-window.addEventListener('brta-custom-section-open',e=>{if(window.VTDDirectory){void VTDDirectory.openCustom(e.detail);return;}activeHistorySeasonId=null;localStorage.removeItem(associationKey('brta-history-selection'));viewCatalog=currentCatalog();setupSelectors();close('#settingsOverlay');switchPage('results');loadSection(e.detail)});
+window.addEventListener('vtd-custom-section-open',e=>{if(window.VTDDirectory){void VTDDirectory.openCustom(e.detail);return;}activeHistorySeasonId=null;localStorage.removeItem(associationKey('vtd-history-selection'));viewCatalog=currentCatalog();setupSelectors();close('#settingsOverlay');switchPage('results');loadSection(e.detail)});
 async function startApp(){
   applyProfilePosition();
   if(window.VTDDirectory){
     await VTDDirectory.ready;
-    await BRTARouteUI.start(true);
+    await VTDRouteUI.start(true);
     const route=VTDDirectory.officialRoute();
     if(route && route.path!=='about'){
       await VTDDirectory.openOfficial(route.source.id,location.hash);
       return;
     }
+    if(!VTDDirectory.isCustom())return;
   }
   viewCatalog=associationData().catalog;
-  if(!window.VTDDirectory&&await window.BRTARouteUI?.start())return;
+  if(!window.VTDDirectory&&await window.VTDRouteUI?.start())return;
   if(window.VTDDirectory?.isCustom()){if(!VTDDirectory.isEditor())await VTDDirectory.startCustom();return;}
   setupSelectors();showSyncToast();
   const saved=readHistorySelection();
@@ -1288,11 +1298,9 @@ async function startApp(){
     return loadSection(section?.section_code||choiceValue('sectionSelect'),null,task,background?stillAtHome:undefined);
   };
   if(background)await restore(background);
-  else await BRTAActivity.run('Restoring your section',restore,{priority:1,message:'Finding the saved season…'});
+  else await VTDActivity.run('Restoring your section',restore,{priority:1,message:'Finding the saved season…'});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startApp,{once:true});else startApp();
 
 
 document.addEventListener('toggle',event=>{if(event.target.matches?.('[data-prediction-lineups]')&&event.target.isConnected&&selectedPrediction)selectedPrediction.lineupsOpen=event.target.open},true);
-
-/* BRTA Power Ratings 9.9g */

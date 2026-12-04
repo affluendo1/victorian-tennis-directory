@@ -111,7 +111,6 @@
     return {get, inSection, find, named, conflicts, reconcileAppearance};
   }
   const model = {build, applyTransferLinks, appearanceKey, order};
-  root.BRTACareers = model;
+  root.VTDCareers = model;
   if (typeof module !== 'undefined') module.exports = model;
 })(typeof window === 'undefined' ? globalThis : window);
-/* BRTA Power Ratings 9.9g */

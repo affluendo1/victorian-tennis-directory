@@ -15,7 +15,7 @@ from scraper.score_formats import parse_score, format_score, junior_decider_code
 def migrate(root=Path('.'), *, build=False):
     affected = []
     scanned = 0
-    for base in ('data/current/sections', 'data/archive/sections'):
+    for base in ('data/brta/current/sections', 'data/brta/archive/sections'):
         for path in sorted((root / base).glob('*/metadata.json')):
             scanned += 1
             meta = json.loads(path.read_text())
@@ -55,7 +55,7 @@ def migrate(root=Path('.'), *, build=False):
                                  'unknown_point_deciders': unknown, 'actual_point_deciders': actual})
                 if build and 'archive' in base:
                     from generate_site_data import build_section
-                    destination = root / 'data/archive/site/sections' / (meta.get('asset_id', meta['section_code']) + '.json')
+                    destination = root / 'data/brta/archive/site/sections' / (meta.get('asset_id', meta['section_code']) + '.json')
                     if not destination.exists() or json.loads(destination.read_text()).get('meta', {}).get('scoreSchema') != 2 or changed:
                         payload = build_section(meta, sections_dir=root / base)
                         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -78,4 +78,3 @@ if __name__ == '__main__':
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(json.dumps(report, indent=2) + '\n')
     print(f"Scanned {report['sections_scanned']} current/historical sections; {len(report['affected_sections'])} contain match tiebreaks")
-# BRTA Power Ratings 9.9g

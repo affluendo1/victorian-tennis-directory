@@ -103,7 +103,6 @@ const customTie=P.simulateTie(customRubbers,{custom:true,format:'rubbers',rng:()
 const setsTie=P.simulateTie(customRubbers,{custom:true,format:'sets',rng:()=>.5});assert.equal(setsTie.winner,-1);assert.equal(setsTie.homePoints,2);assert.equal(setsTie.awayPoints,7);
 const configured=customRubbers.map(r=>({...r,scoreDistribution:P.matchDistribution(r.gameProbability,r)})),projected=P.teamOutcome(configured,{setWinsDecideTies:true,gamesDecideTies:true});assert.equal(projected.homeWin,1);assert.equal(projected.awayWin,0);
 console.log('Custom match counts, 4/6/8-game sets, best-of-three distributions, simulation and set-based team scoring: passed');
-/* BRTA Power Ratings 9.9g */
 
 const drawnRubber={label:'Doubles 1',p:0,forecastDistribution:[{score:'4-4',homeSets:.5,awaySets:.5,homeGames:4,awayGames:4,homeWin:false,draw:true,probability:1}]};
 const drawnTie=P.simulateTie([drawnRubber],{order:['rubbers','sets','games'],teamBonus:0});

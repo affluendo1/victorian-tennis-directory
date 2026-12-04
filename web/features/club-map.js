@@ -186,7 +186,6 @@
   }
 
   const api = { bounds, inside, markers, mountNetwork };
-  root.BRTAClubMap = api;
+  root.VTDClubMap = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
-/* BRTA Power Ratings 9.9g */

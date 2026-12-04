@@ -1,9 +1,9 @@
 (function (root) {
   'use strict';
-  const calibration = root.VTDMusicCalibration || (typeof require === 'function' ? require('./music-calibration') : null);
-  const wdtaCalibration = root.VTDWDTAMusicCalibration || (typeof require === 'function' ? require('./wdta-music-calibration') : null);
+  const calibration = root.VTDMusicCalibration?.brta || (typeof require === 'function' ? require('./associations/brta/music') : null);
+  const wdtaCalibration = root.VTDMusicCalibration?.wdta || (typeof require === 'function' ? require('./associations/wdta/music') : null);
   const legacyForm = [80, 2, .2, 12];
-  const calibrated = association => !association || association === 'brta';
+  const calibrated = association => association === 'brta';
   const wdtaGrades = ['a', 'a reserve', 'b special', 'b', 'c special', 'c', 'd special', 'd', 'green ball'];
   const wdtaGradeSuffix = /\b(a reserve|[bcd] special|green ball|[abcd])(?: (\d+))?$/;
   const wdtaSectionSuffix = /\bsect(?:ion)? (\d+)([ab])?$/;

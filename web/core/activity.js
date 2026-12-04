@@ -8,7 +8,7 @@
   const pending = new Set();
   let visible, returnFocus, stopGame, frame = 0, shown = 0, target = -1;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const animationsOff = () => reduced.matches || localStorage.getItem('brta-animations') === 'off';
+  const animationsOff = () => reduced.matches || localStorage.getItem('vtd-animations') === 'off';
   function present(value) {
     ring.style.setProperty('--progress', value * 3.6 + 'deg');
     const display = Math.floor(value);
@@ -36,6 +36,15 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function syncGame() {
+    stopGame?.();
+    stopGame = null;
+    if (visible && root.VTDExtras?.enabled()) {
+      stopGame = root.VTDWaitingGame?.mount(overlay, Math.max(0, 3000 - (performance.now() - visible.started)));
+    }
+  }
+  root.addEventListener('vtd-module-toggle', syncGame);
+
   function draw() {
     const next = [...pending].filter(job => job.ready).sort((a, b) => a.priority - b.priority).at(-1);
     if (!next) {
@@ -54,8 +63,8 @@
     }
     const opening = !visible;
     if (visible !== next) {
-      stopGame?.();
-      stopGame = root.BRTAWaitingGame?.mount(overlay, Math.max(0, 3000 - (performance.now() - next.started)));
+      visible = next;
+      syncGame();
       shown = 0;
       target = -1;
       present(0);
@@ -131,6 +140,5 @@
     event.stopImmediatePropagation();
   }, true);
   overlay.addEventListener('wheel', event => event.preventDefault(), { passive: false });
-  root.BRTAActivity = { run };
+  root.VTDActivity = { run };
 })(window);
-/* BRTA Power Ratings 9.9g */

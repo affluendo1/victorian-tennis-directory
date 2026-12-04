@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const PlayerDisplay=root.BRTAPlayerDisplay||(typeof require==='function'?require('./player-display.js'):null);
+  const PlayerDisplay=root.VTDPlayerDisplay||(typeof require==='function'?require('./player-display.js'):null);
   const clone=x=>JSON.parse(JSON.stringify(x)),sum=x=>x.reduce((a,b)=>a+b,0),mean=x=>sum(x)/(x.length||1);
   const sorted=rows=>rows.sort((a,b)=>b.rating-a.rating||a.player.localeCompare(b.player));
   const NO_PLAYER='no-player';
@@ -299,7 +299,7 @@
       const rnd=Number(round.number),sm=singles.filter(m=>m.round<=rnd),dm=doubles.filter(m=>m.round<=rnd);sr=fit(sm,false,false,ratingModel);dr=fit(dm,true,section.format==='rubbers',ratingModel);pr=fit(dm,false,false,ratingModel);const powers=new Map(dr.map(x=>[x.player,x.rating]));pr.forEach(p=>{p.individualAverage=Math.round(mean(p.player.split(' / ').map(n=>powers.get(n)||1500)));p.pairEffect=p.rating-p.individualAverage});ratingHistory.tables[rnd]=sr;doublesRatingHistory.tables[rnd]={pairs:pr,doublesPlayers:dr};ratingHistory.rounds.push({round:rnd,date:dateLabel(round.date),players:sr.length});sr.forEach(p=>(ratingHistory.players[p.player]??=[]).push([rnd,p.rating,p.se,p.matches,p.team]));
     }
     const meta={semifinalPlaces:section.semifinalPlaces??4,section_code:section.id,section_label:section.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(section.season||'Custom season'),season_id:section.id,season_label:section.season||'Custom season',competition_name:(typeof section.competition==='string'&&section.competition.trim())||section.season||'Custom Competition',format:section.format,customRules:{...wdta,singlesSlots:Number(section.singlesSlots),doublesSlots:Number(section.doublesSlots),singlesBestOf:Number(section.singlesBestOf||(section.format==='rubbers'?3:1)),doublesBestOf:Number(section.doublesBestOf||1),setTarget:Number(section.setTarget),doublesTarget:Number(section.doublesTarget||section.setTarget)},ratingModel,ratingWeights:ratingModel==='V3B'?{...V3B_WEIGHTS}:{game:1,setWin:0,matchWin:0,matchTiebreak:RM3_MATCH_TIEBREAK_WEIGHT},doublesSurnames:!!section.doublesSurnames,is_custom:true,latest_round:latest};
-    if(section.sourceSectionCode)meta.playerDisplayNames=(root.BRTAPlayerDisplay||PlayerDisplay)?.copiedNames(section);
+    if(section.sourceSectionCode)meta.playerDisplayNames=(root.VTDPlayerDisplay||PlayerDisplay)?.copiedNames(section);
     const customRoster=section.players.filter(p=>!p.archived).map(p=>({...p,team:tm.get(p.teamId)||'',rating:sr.find(x=>x.player===p.name)?.rating??dr.find(x=>x.player===p.name)?.rating??1500}));
     const teamRows=section.teams.map(t=>{const registered=new Set(customRoster.filter(p=>p.teamId===t.id).map(p=>p.name)),players=sr.filter(x=>registered.has(x.player)),four=players.slice(0,4);return {team:t.name,avg:mean(players.map(x=>x.rating))||1500,best4:mean(four.map(x=>x.rating))||1500,modelled:players.length,ladder:standings.get(t.name).points}});
     const orderEvidence={};section.teams.forEach(t=>orderEvidence[t.name]={players:section.players.filter(p=>p.teamId===t.id&&!p.archived).sort((a,b)=>a.order-b.order).map(p=>({player:p.name,rating:sr.find(x=>x.player===p.name)?.rating||1500,appearances:singles.filter(m=>m.home.includes(p.name)||m.away.includes(p.name)).length,averagePosition:p.order,emergencyOnly:!!p.emergency})),precedence:[]});
@@ -308,5 +308,3 @@
   }
   const api={wdtaPresets,wdtaPreset,wdtaFormat,validate,score,roundStage,roundLabel,fit,build,clone,specialistCompatible,ratingModelFor,attendance,ratingEvidence,V3B_WEIGHTS,RM3_MATCH_TIEBREAK_WEIGHT,NO_PLAYER};root.CustomSectionModel=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-
-/* BRTA Power Ratings 9.9g */

@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const Scores=root.BRTAScores||(typeof require==='function'?require('./score-formats'):null);
+const Scores=root.VTDScores||(typeof require==='function'?require('./score-formats'):null);
 const names=['Apex','Elite','Advanced','Strong','Middle Class','Developing','Struggling','Foundational'];
 function bands(rows){
  const values=rows.map(r=>r.rating).filter(Number.isFinite).sort((a,b)=>a-b);
@@ -85,7 +85,5 @@ function report(data,history,{withoutRatings=false}={}){
  body+='<details><summary>Complete section data (JSON)</summary><pre>'+escape(JSON.stringify(data,null,2))+'</pre></details>';
  return'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Complete '+term+'</title><style>body{font:15px/1.5 Arial,sans-serif;margin:32px;color:#202b35}h1{font-size:26px}h2{border-bottom:2px solid #43596b;margin-top:32px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px;text-align:left;border:1px solid #cbd2d9;white-space:nowrap}th{background:#e9edf1}tr:nth-child(even){background:#f7f8fa}.scroll{overflow:auto}details{margin:16px 0;padding:12px;border:1px solid #cbd2d9}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{body{margin:0}.scroll{overflow:visible}table{font-size:9px}th,td{white-space:normal;padding:3px}}</style>'+body+'</html>';
 }
-const api={names,bands,percentage,sourceDate,evidenceDates,observations,recalculate,report};root.BRTALayoutModel=api;if(typeof module!=='undefined')module.exports=api;
+const api={names,bands,percentage,sourceDate,evidenceDates,observations,recalculate,report};root.VTDLayoutModel=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-
-/* BRTA Power Ratings 9.9g */

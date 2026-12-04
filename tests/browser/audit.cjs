@@ -3,9 +3,9 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'../..');
 const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.stack));
 const dom=new JSDOM(fs.readFileSync(ROOT+'/index.html','utf8'),{url:'https://affluendo1.github.io/victorian-tennis-directory/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
-const w=dom.window;w.localStorage.setItem('brta-onboarding-v1','1');
+const w=dom.window;w.localStorage.setItem('vtd-onboarding-v1','1');
 const closeDOM=require('../fixtures/dom-lifecycle.cjs')(w);
-w.localStorage.setItem('brta-rating-model','RM3');w.localStorage.setItem('brta-rating-centre','1500');
+w.localStorage.setItem('vtd-rating-model','RM3');w.localStorage.setItem('vtd-rating-centre','1500');
 w.scrollTo=()=>{};
 w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
 w.CSS={supports:()=>true};w.structuredClone=structuredClone;w.TextEncoder=TextEncoder;
@@ -19,16 +19,16 @@ w.Element.prototype.animate=function(){return{finished:Promise.resolve(),cancel(
 const canvas={clearRect(){},fillRect(){},scale(){},stroke(){},beginPath(){},moveTo(){},lineTo(){},fillText(){},measureText:s=>({width:String(s).length*12}),save(){},restore(){},translate(){},rotate(){}};
 w.HTMLCanvasElement.prototype.getContext=()=>canvas;w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=function(){};w.HTMLMediaElement.prototype.load=function(){};
 w.confirm=()=>true;
-w.localStorage.setItem('brta-following-v1',JSON.stringify({pins:[null,{},false],pending:[null,{}]}));
+w.localStorage.setItem('vtd-following-v1',JSON.stringify({pins:[null,{},false],pending:[null,{}]}));
 w.DecompressionStream=global.DecompressionStream;w.Response=global.Response;w.Request=global.Request;
 // Exercise a second publication with deliberately overlapping BRTA codes.
-const secondSection=JSON.parse(fs.readFileSync(ROOT+'/data/site/sections/UA006.json','utf8'));
+const secondSection=JSON.parse(fs.readFileSync(ROOT+'/data/brta/site/sections/UA006.json','utf8'));
 Object.assign(secondSection.meta,{
   association:'wdta', competition_label:'WDTA Weekend - Spring 2026', section_label:'Grade Three',
 });
 const secondPath='data/published/wdta/sections/UA006.json';
 w.fetch=async url=>{
-  const relative=new URL(url,w.document.baseURI).pathname.replace('/victorian-tennis-directory/','');
+  const relative=decodeURIComponent(new URL(url,w.document.baseURI).pathname).replace('/victorian-tennis-directory/','');
   const file=path.join(ROOT,relative);
   const json=value=>({ok:true,json:async()=>structuredClone(value)});
   if(relative==='data/associations.json'){
@@ -48,12 +48,12 @@ w.fetch=async url=>{
 };
 w.Worker=require('../fixtures/rating-worker.cjs');
 const ctx=dom.getInternalVMContext();
-for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,new URL(s.src).pathname.replace('/victorian-tennis-directory/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
+for(const s of [...w.document.scripts]){try{vm.runInContext(s.src?fs.readFileSync(path.join(ROOT,decodeURIComponent(new URL(s.src).pathname).replace('/victorian-tennis-directory/','')),'utf8'):s.textContent,ctx,{filename:s.src||'bootstrap'})}catch(e){errors.push(e.stack)}}
 w.addEventListener('error',e=>errors.push(e.error?.stack||e.message));
 const tick=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{await tick();await tick();const assert=require('assert/strict');assert.equal(w.document.querySelector('#ratingsTitle').textContent,'Singles ratings');assert.equal(w.document.querySelectorAll('#ratingBody [data-player]').length,0);
-assert.equal(w.BRTA_RELEASES.find(release=>release.version==='10.0').committedAt,'2026-11-29T19:00:00+11:00');
-assert.equal(w.BRTA_RELEASES[0].version,'10a');
+assert.equal(w.VTD_RELEASES.find(release=>release.version==='10.0').committedAt,'2026-11-29T19:00:00+11:00');
+assert.equal(w.VTD_RELEASES[0].version,'10a');
 console.log('Loaded current section and all feature scripts');
 const click=s=>{assert(w.document.querySelector(s),s);w.document.querySelector(s).focus();w.document.querySelector(s).click()};
 const waitForActivity=async()=>{for(let i=0;i<100&&!w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden');i++)await tick()};
@@ -67,10 +67,10 @@ assert(!w.document.querySelector('#vtdWorkspace').hidden);
 click('#vtdAssociationLabel');await tick();
 assert.equal(w.location.hash,'#brta/about');
 assert(w.document.querySelector('#vtdWorkspace').hidden);
-assert(!w.document.querySelector('#vtdBrtaAbout').hidden);
+assert(!w.document.querySelector('#vtdAssociationAbout').hidden);
 assert.equal(w.document.querySelectorAll('.main-nav .main-tab').length,5);
-assert.equal(w.document.querySelectorAll('#vtdBrtaAbout [data-vtd-competition]').length,7);
-assert.equal(w.document.querySelectorAll('#vtdBrtaAbout details[open]').length,0);
+assert.equal(w.document.querySelectorAll('#vtdAssociationAbout [data-vtd-competition]').length,7);
+assert.equal(w.document.querySelectorAll('#vtdAssociationAbout details[open]').length,0);
 assert.match(w.document.querySelector('[data-brta-music]').textContent,/Saturday AM.*Saturday PM.*Sunday AM/);
 assert.match(w.document.querySelector('[data-brta-music]').textContent,/Wednesday AM/);
 
@@ -87,7 +87,7 @@ assert.equal(w.document.querySelectorAll('#brtaAwardData tbody tr:not([hidden])'
 click('.vtd-award-dialog [data-sheet-close].close-btn');
 click('[data-vtd-return]');await tick();
 assert(!w.document.querySelector('#vtdWorkspace').hidden);
-assert(w.document.querySelector('#vtdBrtaAbout').hidden);
+assert(w.document.querySelector('#vtdAssociationAbout').hidden);
 
 assert.deepEqual([...w.document.querySelectorAll('#competitionOptions [data-choice-value]')].map(el=>el.dataset.choiceValue),
   ['TA','TN','WA','HA','AA','AP','UA']);
@@ -98,17 +98,17 @@ await waitForActivity();click('#settingsBtn');await tick();click('#installBtn');
 click('[data-layout-open="methodology"]');await tick();
 const reference=w.document.querySelector('#layoutOverlay a[download]');
 assert(reference,'Methodology offers the full site reference');
-assert.equal(reference.getAttribute('href'),'BRTA-Power-Ratings-Reference.md');
+assert.equal(reference.getAttribute('href'),'VTD-Technical-Reference.md');
 assert(fs.readFileSync(path.join(ROOT,reference.getAttribute('href')),'utf8').includes('## Frontend architecture'));
 esc();await tick();assert(w.document.querySelector('#layoutOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').inert);console.log('Methodology Escape restores interactive Settings');
 click('[data-studio="theme"]');await tick();esc();await tick();assert(w.document.querySelector('#themeStudioOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));console.log('Theme creator Escape preserves Settings');
 click('[data-changelog-open]');await tick();
-assert.equal(w.document.querySelector('.release-heading h3').textContent,w.BRTA_RELEASES.find(release=>release.size==='major').version);
-assert.equal(w.BRTAChangelog.version,'10a');
+assert.equal(w.document.querySelector('.release-heading h3').textContent,w.VTD_RELEASES.find(release=>release.size==='major').version);
+assert.equal(w.VTDChangelog.version,'10a');
 assert.match(w.document.querySelector('.release-patch').textContent,/Follow-up to 10\.0/);
 assert.equal(w.document.querySelector('.release-heading h3').textContent,'10.0');
 click('#changelog-history-tab');
-assert.equal(w.document.getElementById('release-9.9b').querySelector('.release-name').textContent,w.BRTA_RELEASES.find(release=>release.version==='9.9b').title);
+assert.equal(w.document.getElementById('release-9.9b').querySelector('.release-name').textContent,w.VTD_RELEASES.find(release=>release.version==='9.9b').title);
 esc();await tick();assert(w.document.querySelector('#changelogOverlay').classList.contains('hidden'));assert(!w.document.querySelector('#settingsOverlay').classList.contains('hidden'));console.log('Changelog Escape restores Settings');esc();await tick();
 click('#quickNavigationBtn');await tick();
 const shortcuts=[...w.document.querySelectorAll('#navigationResults [role="option"]')];
@@ -172,7 +172,7 @@ click('[data-latest-result]');await tick();
 assert.equal(resultContent.scrollTop,0,'Opening a result clears the mobile scroll offset.');
 assert.equal(resultSheet.scrollTop,0,'Opening a result clears the desktop scroll offset.');
 esc();await tick();esc();await tick();assert(!w.document.querySelector('.shared-sheet-overlay'));console.log('Latest Round scorecard resets scroll and Escape preserves its parent');
-vm.runInContext("BRTALatestRound.open();BRTAOverlays.openSheet('First child','');BRTAOverlays.openSheet('Replacement child','')",ctx);await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,2);esc();await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,1);esc();await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,0);console.log('Replacing a shared child retains exactly one Latest Round parent');
+vm.runInContext("VTDLatestRound.open();VTDOverlays.openSheet('First child','');VTDOverlays.openSheet('Replacement child','')",ctx);await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,2);esc();await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,1);esc();await tick();assert.equal(w.document.querySelectorAll('.shared-sheet-overlay').length,0);console.log('Replacing a shared child retains exactly one Latest Round parent');
 click('.main-tab[data-page="ratings"]');click('#ratingBody [data-player]');await tick();assert(!w.document.querySelector('#profileOverlay').classList.contains('hidden'));vm.runInContext("openProfile(D.singles[1].player)",ctx);await tick();assert.equal(w.document.querySelector('#profileOverlay .profile-sheet').getAttribute('aria-label'),w.document.querySelector('#profileContent h2').textContent);click('[data-eight-split]');await tick();esc();await tick();assert(w.document.querySelector('#lab8Overlay').classList.contains('hidden'));assert(!w.document.querySelector('#profileOverlay').classList.contains('hidden'));esc();await tick();console.log('Player Lab drilldown Escape preserves lab');
 
 vm.runInContext("openProfile('Jayden Bone')",ctx);
@@ -189,22 +189,22 @@ esc();await tick();
 assert(!career.querySelector('[data-career-metric]'));
 const timeline = w.document.createElement('div');
 const skillEntry = {competitionCode:'UA', seasonKey:'UA:current', seasonLabel:'Spring 2026', sectionCode:'UA006', sectionLabel:'Sets 6'};
-w.BRTACareerTimeline.render(timeline, [{
+w.VTDCareerTimeline.render(timeline, [{
   entry:skillEntry, date:'22 Nov 26', kind:'doublesPlayers', gf:6, ga:2, won:true,
-}], w.BRTACareerTimeline.skillScale);
+}], w.VTDCareerTimeline.skillScale);
 assert.equal(timeline.querySelectorAll('.career99-chart circle').length,1);
 timeline.querySelector('[data-career-discipline="singles"]').click();
 assert(!timeline.querySelector('.career99-chart circle'),'An empty discipline has no artificial skill point');
-const originalDownload=w.BRTAExportUI853.download;
+const originalDownload=w.VTDExportUI853.download;
 let careerDownload;
-w.BRTAExportUI853.download=(...args)=>{careerDownload=args;};
+w.VTDExportUI853.download=(...args)=>{careerDownload=args;};
 click('[data-career-export]');
 for(let i=0;i<450&&!careerDownload;i++)await tick();
-w.BRTAExportUI853.download=originalDownload;
+w.VTDExportUI853.download=originalDownload;
 assert(careerDownload,w.document.querySelector('[data-career-export-status]').textContent);
-assert.equal(careerDownload[1],'jayden-bone-brta-career.html');
+assert.equal(careerDownload[1],'jayden-bone-vtd-career.html');
 const exportedCareer = new w.DOMParser().parseFromString(careerDownload[0],'text/html');
-const careerData = JSON.parse(exportedCareer.querySelector('#brta-career-data').textContent);
+const careerData = JSON.parse(exportedCareer.querySelector('#vtd-career-data').textContent);
 assert.equal(careerData.name,'Jayden Bone');
 assert(careerData.seasons.length>1);
 assert(careerData.records[0][1].recorded>0);
@@ -217,7 +217,7 @@ click('[data-eight-graph="overall"][data-graph-mode="compare"]');
 assert(w.document.querySelector('.lab8-overall .lab-compare-key').textContent.includes('Individual doubles'));
 esc();await tick();
 const custom = require('../test_custom_sections').sample();
-w.CustomSections.openBackup({format:'brta-custom-sections',version:1,sections:[custom]});
+w.CustomSections.openBackup({format:'vtd-custom-sections',version:1,sections:[custom]});
 const original = vm.runInContext('D.meta.section_code',ctx);
 await w.VTDDirectory.openCustom('local-test');
 assert.deepEqual([...w.document.querySelectorAll('#standingsBody [data-club-team]')].map(node=>node.textContent),['A','B']);
@@ -238,9 +238,9 @@ assert.equal(w.document.querySelector('.ca-fixture-tabs > .primary').dataset.id,
 await w.VTDDirectory.openOfficial();
 assert.equal(vm.runInContext('D.meta.section_code',ctx),original);
 console.log('Custom fixture shortcut, standings team names, and dual-series lab chart passed');
-w.localStorage.setItem('brta-animations','off');
+w.localStorage.setItem('vtd-animations','off');
 let finishLoading;
-const pending=w.BRTAActivity.run('Preparing test',async task=>{
+const pending=w.VTDActivity.run('Preparing test',async task=>{
  task.stage(35,'Waiting for data');
  await new Promise(resolve=>finishLoading=resolve);
 });
@@ -251,7 +251,7 @@ await tick();
 assert.equal(w.document.querySelector('#progressPct').textContent,'35%');
 finishLoading();await pending;
 assert(w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden'));
-await w.BRTAActivity.run('Cached test',()=>true);
+await w.VTDActivity.run('Cached test',()=>true);
 assert(w.document.querySelector('#modeSwitchOverlay').classList.contains('hidden'));
 console.log('The wheel follows actual work with animations off and skips instant operations');
 click('[data-players-view="history"]');
@@ -262,7 +262,7 @@ for(let i=0;i<100&&!w.document.querySelector('[data-career-result]');i++)await t
 assert(w.document.querySelector('#careerSearchResults').textContent.includes('Jayden Bone'));
 assert(w.document.querySelector('#careerSearchStatus').textContent.includes('possible matches'));
 for (const [name,count] of [['Egor Barabanov',7],['Ishaan Nagpal',10],['Linuka Chareen Liyanaarachchi',5],['Jayden Beville',3],['Ari Lohia',10]]) {
-  const matches=await w.BRTAPlayers.search(name,'brta');
+  const matches=await w.VTDPlayers.search(name,'brta');
   assert.equal(matches.length,1,name);
   assert.equal(matches[0].rows.length,count,name);
 }
@@ -272,15 +272,15 @@ careerSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
 for(let i=0;i<30&&w.document.querySelector('[data-career-result]');i++)await tick();
 assert(!w.document.querySelector('[data-career-result]'),'Shortening the search clears old selectable results');
 assert(w.document.querySelector('#careerSearchStatus').textContent.includes('at least two'));
-const musicLane = w.BRTACareerTimeline.comparisonCharts([
+const musicLane = w.VTDCareerTimeline.comparisonCharts([
   {row:{seasonLabel:'Spring 2025',competitionLabel:'Sunday AM'},sourcePool:'UA/green',comparison:'UA/green',rating:900,discipline:'overall',count:4},
   {row:{seasonLabel:'Spring 2026',competitionLabel:'Sunday AM'},sourcePool:'UA/open',comparison:'UA/open',rating:1650,discipline:'overall',count:6}
 ]);
 assert.equal((musicLane.match(/<svg /g)||[]).length,1,'Green Ball and open draw share the chart');
 assert.match(musicLane,/Green Ball uses its own rating scale/);
-const clubNickname = await w.BRTAClubs.searchDirectory('Murrumbeena Beasts','brta');
+const clubNickname = await w.VTDClubs.searchDirectory('Murrumbeena Beasts','brta');
 assert.equal(clubNickname[0].name,'Murrumbeena');
-assert.equal((await w.BRTAClubs.searchDirectory('Kings Park Royals','brta'))[0].name,'Kings Park');
+assert.equal((await w.VTDClubs.searchDirectory('Kings Park Royals','brta'))[0].name,'Kings Park');
 console.log('Players directory reports an identifiable typo match');
 const compareIn = w.document.querySelector('[data-skill-competition]');
 assert(!compareIn.closest('details'), 'Competition choice is visible in the workspace');
@@ -331,10 +331,10 @@ assert(!w.document.querySelector('#clubZoneOverlay, #clubPickerOverlay'));
 const ordinaryFetch=w.fetch;
 let clubBackendReads=0;
 w.fetch=async url=>{
-  if(String(url).endsWith('data/archive/clubs-UA.json'))clubBackendReads++;
+  if(String(url).endsWith('data/brta/archive/clubs-UA.json'))clubBackendReads++;
   return ordinaryFetch(url);
 };
-w.dispatchEvent(new w.Event('brta-open-diagnostics'));
+w.dispatchEvent(new w.Event('vtd-open-diagnostics'));
 await tick();
 assert.equal(clubBackendReads,0,'Opening diagnostics does not calculate club totals');
 const consoleInput=w.document.querySelector('#vault-console-input');
@@ -351,9 +351,9 @@ console.log('Club archive stats run on demand in the site console');
 vm.runInContext("openProfile('Jayden Bone')",ctx);
 for(let i=0;i<80&&!w.document.querySelector('#profileContent [data-player-follow]');i++)await tick();
 click('#profileContent [data-player-follow]');await tick();
-assert(JSON.parse(w.localStorage.getItem('brta-association-following-v1')).pins.some(pin=>pin.name==='Jayden Bone'));
+assert(JSON.parse(w.localStorage.getItem('vtd:brta:association-following-v1')).pins.some(pin=>pin.name==='Jayden Bone'));
 esc();await tick();
-w.BRTAPlayers.show('history');
+w.VTDPlayers.show('history');
 const skillGroup = w.document.querySelector('[data-skill-team]');
 skillGroup.value='following';
 skillGroup.dispatchEvent(new w.Event('change',{bubbles:true}));
@@ -404,14 +404,14 @@ assert(w.document.querySelector('#profileContent').textContent.includes('Rubbers
 assert(!w.document.querySelector('#resultContent').textContent.includes('Actual point scores were not recorded'));
 assert([...w.document.querySelectorAll('#resultContent .rubber-score-854')].some(node=>node.textContent.includes(', ')));
 esc();await tick();assert(!w.document.querySelector('#profileOverlay').classList.contains('hidden'));esc();await tick();
-await vm.runInContext("(async()=>{await BRTAClubs.openTeam(D.standings[0].team);await BRTAClubs.ready()})()",ctx);await tick();
+await vm.runInContext("(async()=>{await VTDClubs.openTeam(D.standings[0].team);await VTDClubs.ready()})()",ctx);await tick();
 assert(w.document.querySelector('#teamLabContent > .team822-explorer.expanded'));
 assert(!w.document.querySelector('[data-team822-expand]'));
 console.log('Rubbers records, honest outcome-only scorecards and full Team Explorer expansion passed');
 esc();await tick();
 const local=structuredClone(require('../test_custom_sections.js').sample());
 local.ratingModel='RM4.1 Ensemble';
-const backup={format:'brta-custom-sections',version:1,sections:[local]};
+const backup={format:'vtd-custom-sections',version:1,sections:[local]};
 assert.equal(w.CustomSections.openBackup(backup),true);
 await tick();
 assert(!w.document.querySelector('#customAdminOverlay').classList.contains('hidden'),'Imported local editor opens');
@@ -465,22 +465,22 @@ for(let i=0;i<120&&w.document.querySelector('[data-export-853="complete"]').disa
 assert(w.document.querySelector('#export853Status').textContent.includes('Export ready'),w.document.querySelector('#export853Status').textContent);
 const report=await blobs.at(-1).text();const reportDoc=new w.DOMParser().parseFromString(report,'text/html');const reportData=JSON.parse([...reportDoc.querySelectorAll('pre')].at(-1).textContent);assert.equal(reportData.meta.modelChoice,'RM4.1 Ensemble','Complete report retains the selected ensemble, not only its base ratings');
 // every chooser route works from the nested label, including the Extras-only option.
-esc();await tick();w.localStorage.setItem('brta-module-enabled-v1','1');
+esc();await tick();w.localStorage.setItem('vtd-module-enabled-v1','1');
 click('#exportSectionBtn');await tick();
 assert.equal(w.document.querySelectorAll('[data-export-853]').length,7);
 assert.deepEqual([...w.document.querySelectorAll('.export853-sheet > .export853-choices [data-export-853]')].map(button=>button.getAttribute('data-export-853')),['complete','copy']);
 assert(!w.document.querySelector('.export853-more').open);
 w.document.querySelector('.export853-more').open=true;
-const comparisonBefore=w.BRTAModelComparison.export;let comparisons=0;
-w.BRTAModelComparison.export=async data=>{comparisons++;assert.equal(data.meta.modelChoice,'RM4.1 Ensemble')};
+const comparisonBefore=w.VTDModelComparison.export;let comparisons=0;
+w.VTDModelComparison.export=async data=>{comparisons++;assert.equal(data.meta.modelChoice,'RM4.1 Ensemble')};
 for(const mode of ['csv','technical','markdown','json','comparison']){
  click('[data-export-853="'+mode+'"] b');
  for(let i=0;i<120&&w.document.querySelector('[data-export-853="'+mode+'"]').disabled;i++)await tick();
  assert(w.document.querySelector('#export853Status').textContent.includes('Export ready'),mode+': '+w.document.querySelector('#export853Status').textContent);
  if(mode==='json'){assert(w.document.querySelector('#export853ImportPrompt'));esc();await tick()}
 }
-assert.equal(comparisons,1);w.BRTAModelComparison.export=comparisonBefore;
-esc();await tick();w.localStorage.removeItem('brta-module-enabled-v1');click('#customEditorBtn');await tick();
+assert.equal(comparisons,1);w.VTDModelComparison.export=comparisonBefore;
+esc();await tick();w.localStorage.removeItem('vtd-module-enabled-v1');click('#customEditorBtn');await tick();
 assert(w.document.querySelector('.ca-match-details').open,'View section and return restores the expanded match');
 assert(w.document.querySelector('[data-ca-action="round"][data-id="round-1"]').classList.contains('primary'));
 click('#customAdminOverlay [data-ca-action="close"]');await tick();
@@ -616,7 +616,7 @@ click('#vtdExplorer [data-vtd-up]');
 await until(()=>directoryPath()==='BRTA','Up restores the parent independently of history');
 assert(directoryHost().querySelector('[data-vtd-forward]').disabled);
 await explorerEntry('Sunday AM');
-const sundaySeason=JSON.parse(fs.readFileSync(ROOT+'/data/site/sections/UA006.json','utf8')).meta.season_label;
+const sundaySeason=JSON.parse(fs.readFileSync(ROOT+'/data/brta/site/sections/UA006.json','utf8')).meta.season_label;
 await explorerEntry(sundaySeason);
 await explorerEntry('Sets 3');
 await explorerEntry('Ratings');
@@ -639,6 +639,3 @@ assert.equal(directoryHost().querySelector('[data-vtd-sort]').value,'name');
 esc();
 console.log('Cross-association routes, competition rules and Global Directory workspace restoration passed');
 if(errors.length)throw Error(errors.join('\n'));console.log('No script/runtime errors');closeDOM();})().catch(e=>{console.error(e.stack);console.error(errors);closeDOM();process.exitCode=1});
-
-
-/* BRTA Power Ratings 9.9g */

@@ -5,6 +5,5 @@ function scoped(rows,{scope,seasonKey,sectionCodes=[]}){if(scope==='history')ret
 function search(rows,query){const tokens=String(query||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().split(/[\s/]+/).filter(Boolean);return rows.filter(r=>tokens.every(t=>r.player.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().includes(t)))}
 function needsSection(row,sectionCode,seasonKey){const targetSeason=row.isCurrent||row.isCustom?null:row.seasonKey||null;return !!row.sectionCode&&(row.sectionCode!==sectionCode||targetSeason!==(seasonKey||null))}
 const layouts={square:{w:1200,h:1200,header:.24,footer:.92,columns:1},portrait:{w:1080,h:1440,header:.24,footer:.93,columns:1},story:{w:1080,h:1920,header:.25,footer:.90,columns:1},landscape:{w:1600,h:1000,header:.27,footer:.91,columns:2}};
-const api={blend,decodeIndex,scoped,search,needsSection,layouts};root.BRTARefinement=api;if(typeof module!=='undefined')module.exports=api;
+const api={blend,decodeIndex,scoped,search,needsSection,layouts};root.VTDRefinement=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

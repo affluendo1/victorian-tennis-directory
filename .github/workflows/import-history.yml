@@ -1,4 +1,4 @@
-name: Import TROLS historical seasons
+name: Backfill BRTA historical seasons
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: brta-data-writer-${{ github.ref }}
+  group: vtd-data-writer-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -46,14 +46,14 @@ jobs:
         env:
           TROLS_HISTORY_MISSING_ONLY: "1"
         run: |
-          git config user.name "brta-ratings-bot"
+          git config user.name "vtd-ratings-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for COMP in TA WA HA TN AP AA UA; do
             TROLS_HISTORY_COMPETITIONS="$COMP" python -m scraper.backfill_history
             python generate_archive_site_data.py --missing-only
             python scripts/build_scoreline_index.py archive
             python scripts/build_clubs_index.py
-            git add data/archive
+            git add data/brta/archive
             if ! git diff --cached --quiet; then
               git commit -m "Expand published BRTA history: $COMP"
               git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
@@ -64,5 +64,3 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           for test in tests/*.js; do node "$test"; done
-
-# BRTA Power Ratings 9.9g

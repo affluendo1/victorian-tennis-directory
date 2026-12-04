@@ -216,7 +216,7 @@ options have separate More Settings unlocks and hide when Extras is off.
 
 ## 8.4: fixed display policy and hypothetical ladders
 
-The browser applies `BRTARM4Engine.display` after fitting. All RM4 models use
+The browser applies `VTDRM4Engine.display` after fitting. All RM4 models use
 centre 2000 and scale 765, preserving the Ensemble spread. RM3/RM3b use centre
 1500 and scale 1020. RM2 uses centre 1000 and scale 1020. RM1 uses centre 1000
 and scale 765 per beta. All corresponding probability scales are 765, giving

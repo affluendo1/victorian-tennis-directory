@@ -50,7 +50,7 @@ class ScoreFormatTests(unittest.TestCase):
 
     def test_migration_is_idempotent_and_preserves_official_fixture_totals(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory);folder=root/'data/archive/sections/UA38-UA003';folder.mkdir(parents=True)
+            root = Path(directory);folder=root/'data/brta/archive/sections/UA38-UA003';folder.mkdir(parents=True)
             (folder/'metadata.json').write_text(json.dumps({'format':'rubbers','competition_code':'UA','season_label':'Autumn 2026'}))
             (folder/'singles.csv').write_text('score,home_games,away_games,home_sets,away_sets\n6-4 3-6 6-7,15,17,1,2\n')
             (folder/'doubles.csv').write_text('score,home_games,away_games,home_sets,away_sets\n8-6,8,6,1,0\n')
@@ -72,4 +72,3 @@ class ScoreFormatTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-# BRTA Power Ratings 9.9g

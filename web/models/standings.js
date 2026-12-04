@@ -38,7 +38,7 @@
   const complete=!missing.length&&hasResults&&(k.regularSeasonComplete||roundCount>=expected||
    (lastRound>=expected&&regular.some(f=>Number(f.round)===lastRound)&&draw.length>0)||
    (data.meta?.is_archive&&(playoffFixtures.length||data.standings?.some(r=>r.standingsSource==='TROLS'))));
-  const iso=root.BRTAFixtureRecords?.iso||(typeof require==='function'?require('./fixture-records').iso:()=> '');
+  const iso=root.VTDFixtureRecords?.iso||(typeof require==='function'?require('./fixture-records').iso:()=> '');
   const days=new Map();
   for(const f of regular){const date=iso(f.date);if(date&&Number.isFinite(Number(f.round)))days.set(Number(f.round),Date.parse(date));}
   const day=86400000,dates=[...days].sort((a,b)=>a[0]-b[0]);
@@ -107,6 +107,5 @@
  }
  function rounds(data){return(data.results||[]).filter(g=>counts(data,g)&&(g.fixtures||[]).some(f=>!['Scheduled','Bye','Missing Result'].includes(f.status))).map(g=>({round:Number(g.round),date:g.date,label:g.label||'Round '+g.round})).sort((a,b)=>a.round-b.round)}
  function at(data,round){const names=(data.standings||[]).map(r=>r.team),calendar=rounds(data).filter(g=>g.round<=round),now=calendar.at(-1)?.round,previous=calendar.at(-2)?.round;function snapshot(limit){const rows=new Map(names.map(team=>[team,blank(team)]));let known=true;for(const g of data.results||[])if(Number(g.round)<=limit&&counts(data,g))for(const f of g.fixtures||[])if(counts(data,{...g,...f})){if(!['Scheduled','Bye','Missing Result'].includes(f.status)&&(!Number.isFinite(f.homePoints)||!Number.isFinite(f.awayPoints)))known=false;add(rows,f)}return order([...rows.values()]).map(r=>({...r,points:known?r.points:null,position:known?r.position:null}))}const old=new Map(snapshot(previous??0).map(r=>[r.team,r]));return snapshot(now??0).map(r=>{const before=old.get(r.team);return{...r,positionChange:previous!=null&&r.position!=null&&before.position!=null&&!before.ambiguousPosition?before.position-r.position:null,pointsChange:r.points!=null&&before.points!=null?r.points-before.points:null}})}
- const api={percentage,order,current,project,projectedQualifiers,counts,stage,season,prepare,pending,rounds,at};root.BRTAStandings=api;if(typeof module!=='undefined')module.exports=api;
+ const api={percentage,order,current,project,projectedQualifiers,counts,stage,season,prepare,pending,rounds,at};root.VTDStandings=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

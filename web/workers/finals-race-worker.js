@@ -21,10 +21,10 @@ self.onmessage = ({ data }) => {
         const draw = (trial + rng()) * weight / sampleSize;
         while (pairing < cumulative.length - 1 && draw >= cumulative[pairing]) pairing++;
         const combination = fixture.combinations[pairing];
-        const result = BRTAPrediction.simulateTie(combination.rubbers, { ...options, rng });
+        const result = VTDPrediction.simulateTie(combination.rubbers, { ...options, rng });
         const score = { hp: result.homePoints, ap: result.awayPoints, hg: result.homeGames, ag: result.awayGames,
           ...(options.order ? { winner: result.winner } : {}) };
-        odds[BRTAFinalsMath.outcomeIndex(score)]++;
+        odds[VTDFinalsMath.outcomeIndex(score)]++;
         samples.push({ ...score,
           h: combination.home, a: combination.away, rubberWinners: result.results.map(row => Number(row.homeWon)) });
       }
@@ -34,11 +34,10 @@ self.onmessage = ({ data }) => {
         rubberLabels: fixture.combinations[0].rubbers.map(row => row.label) };
     });
     self.postMessage({ ready: true });
-    const result = BRTAFinalsMath.tally(rows, places, sampled, runs, completed => self.postMessage({ completed }), rng);
+    const result = VTDFinalsMath.tally(rows, places, sampled, runs, completed => self.postMessage({ completed }), rng);
     for (const fixture of result.fixtures) fixture.odds = sampled.find(row => row.id === fixture.id)?.odds;
     self.postMessage({ result });
   } catch (error) {
     self.postMessage({ error: error.message || 'The forecast failed.' });
   }
 };
-/* BRTA Power Ratings 9.9g */

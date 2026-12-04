@@ -34,7 +34,7 @@ const runtime = new Miniflare({
     try {
       const url = new URL(request.url);
       if (url.hostname === 'raw.githubusercontent.com') {
-        return Response.json(url.pathname.endsWith('/wdta-trols-watch.json') ? [entry] : []);
+        return Response.json(url.pathname.endsWith('/data/wdta/watch/trols.json') ? [entry] : []);
       }
       if (url.hostname === 'www.trols.org.au') {
         assert.equal(url.pathname, '/wdta/p_results.php');
@@ -71,7 +71,7 @@ try {
   const invoke = async hours => {
     const result = await worker.scheduled({ cron: '* * * * *', scheduledTime: new Date(+trigger + hours * 3_600_000) });
     assert.equal(result.outcome, 'ok');
-    return kv.get('wdta-state', 'json');
+    return kv.get('vtd:wdta:state', 'json');
   };
   const pending = await invoke(0);
   assert.equal(pending.pending.runId, runId);

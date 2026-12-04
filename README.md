@@ -1,15 +1,15 @@
 # Victorian Tennis Directory
 
-An independent directory for Victorian club tennis results, standings, fixtures and player ratings. BRTA is the first published association. [Open VTD](https://affluendo1.github.io/victorian-tennis-directory/).
+An independent directory for Victorian club tennis results, standings, fixtures and player ratings. Browse BRTA sections and WDTA grades, alongside your own Custom Competitions. [Open VTD](https://affluendo1.github.io/victorian-tennis-directory/).
 
-- Pick a competition and section to see scorecards, the ladder and upcoming fixtures.
-- Use **Players** to browse section ratings or look up a player’s career.
+- Pick a competition and draw to see scorecards, the ladder and upcoming fixtures.
+- Use **Players** to browse draw ratings or look up a player’s career.
 - Use **Clubs** for venues, team stats and participation, or create your own
   section in **Custom Competitions**.
 - See **Settings → Changelog** for release notes.
 
 Melody powers the default ratings and Orchestra handles match predictions. The
-[full site reference](BRTA-Power-Ratings-Reference.md) covers the models, data,
+[full site reference](VTD-Technical-Reference.md) covers the models, data,
 exports and development. It’s also downloadable from **Settings → Methodology**.
 
 ## Run locally
@@ -19,17 +19,15 @@ python -m http.server 8000
 ```
 
 Open [localhost:8000](http://localhost:8000). The site uses the checked-in data
-and requires no frontend build. See the [reference](BRTA-Power-Ratings-Reference.md#run-locally)
+and requires no frontend build. See the [reference](VTD-Technical-Reference.md#run-locally)
 for tests and data regeneration.
 
-Results are sourced from TROLS as entered. BRTA, Tennis Australia and UTR do
-not operate or endorse this project.
+Results are sourced from TROLS as entered. VTD is independent of the associations it covers, Tennis Australia and UTR.
 ## Association configuration
 
 The association registry in
 `data/associations.json` controls Home cards, available routes, names, logos,
-division terminology, data locations and archive searches. Staging entries remain
-unavailable on Home and in the Global Directory.
+division terminology, data locations and archive searches. Staged associations can display an overview on Home while their statistics are prepared.
 
 ### Capture and inspect an association
 
@@ -97,7 +95,7 @@ private preview checkout, install the reviewed data with
 `python -m scraper.vtd_publish --association wdta --bundle /path/to/wdta-trial/bundle`.
 
 For a bounded current-season collection, request native grade codes with
-`--section-codes`. The rehearsal normalizer validates each cohort against its
+`--section-codes`. The WDTA normalizer validates each cohort against its
 declared WDTA score contract and preserves published ladder and fixture totals.
 
 ```sh

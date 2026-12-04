@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium, webkit, devices } = require('playwright');
 const { sample } = require('../test_custom_sections');
 
-const baseURL = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
+const baseURL = process.env.VTD_TEST_URL || 'http://127.0.0.1:8822/';
 const competition = sample();
 competition.ratingModel = 'V3';
 competition.singlesBestOf = 3;
@@ -15,11 +15,11 @@ for (const round of competition.rounds) {
 }
 
 async function openCompetition(page) {
-  await page.addInitScript(() => { localStorage.setItem('brta-rating-model', 'RM3'); localStorage.setItem('brta-onboarding-v1', '1'); });
+  await page.addInitScript(() => { localStorage.setItem('vtd-rating-model', 'RM3'); localStorage.setItem('vtd-onboarding-v1', '1'); });
   await page.goto(baseURL);
   await page.locator('#modeSwitchOverlay').waitFor({state:'hidden'});
   await page.evaluate(async section => {
-    CustomSections.openBackup({ format: 'brta-custom-sections', version: 1, sections: [section] });
+    CustomSections.openBackup({ format: 'vtd-custom-sections', version: 1, sections: [section] });
     await VTDDirectory.openCustom(section.id);
     if (D?.meta?.section_code !== section.id) throw Error('Could not load the custom fixture set');
   }, competition);
@@ -112,4 +112,3 @@ async function checkScorecardAndEditor(page) {
   console.error(error);
   process.exitCode = 1;
 });
-/* BRTA Power Ratings 9.9g */

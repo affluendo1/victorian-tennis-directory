@@ -69,4 +69,3 @@ html[data-animation="off"] .release-arrival { animation: none; outline: 2px soli
   display: inline-block; margin-inline-start: .55em; padding: 2px 5px; border: 1px solid var(--border-color);
   border-radius: 4px; font-size: 10px; font-weight: 750; text-transform: uppercase; color: var(--primary);
 }
-/* BRTA Power Ratings 9.9g */

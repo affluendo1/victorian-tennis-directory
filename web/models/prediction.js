@@ -1,7 +1,7 @@
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
-  else root.BRTAPrediction=api;
+  else root.VTDPrediction=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const RATING_DENOMINATOR=450;
@@ -162,7 +162,7 @@
     if(order){
       const fixtures=rubbers.map(row=>row.scoreDistribution||row.forecastDistribution);
       if(fixtures.every(list=>list?.length)){
-        const formats=globalThis.BRTACompetitionFormats;
+        const formats=globalThis.VTDCompetitionFormats;
         const outcomes=fixtures.map(list=>list.map(item=>({...item,
           homeSets:item.homeSets??Number(item.homeWin),awaySets:item.awaySets??Number(!item.homeWin),
           homeGames:item.homeGames??Math.max(0,item.margin||0),awayGames:item.awayGames??Math.max(0,-(item.margin||0))})));
@@ -223,5 +223,3 @@
     orderRubbers,
   };
 });
-
-/* BRTA Power Ratings 9.9g */

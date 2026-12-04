@@ -62,9 +62,8 @@ const app=script('web/core/app.js');
 assert(app.includes("o.id!=='customAdminOverlay'"),'A stale section load cannot close the Creator');
 assert(app.includes('function rubberWinnerSide(r)'),'Scorecards need a winner-side resolver');
 const exportUI=script('web/features/export-853.js');
-assert(exportUI.includes("BRTAOverlays?.register?.(prompt.id,dismiss)"),'The export prompt must register its Escape callback');
+assert(exportUI.includes("VTDOverlays?.register?.(prompt.id,dismiss)"),'The export prompt must register its Escape callback');
 assert(exportUI.includes("replace(/\\.json$/i,'')"),'Results check must resolve legacy filenames');
 const workflow=script('.github/workflows/sync-trols.yml');
 assert(workflow.includes('.removesuffix(".json")'),'Recorded changed sections must be clean IDs');
 console.log('Post-8.5.4.1 audit: actual attendance, winner-side, editor race, overlay, readable sync IDs and terminology passed');
-/* BRTA Power Ratings 9.9g */

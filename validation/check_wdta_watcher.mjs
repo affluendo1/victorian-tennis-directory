@@ -35,7 +35,7 @@ const env = {
 const request = async (url, options) => {
   const target = new URL(url);
   if (target.hostname === 'raw.githubusercontent.com') {
-    assert(target.pathname.endsWith('/wdta-trols-watch.json'));
+    assert(target.pathname.endsWith('/data/wdta/watch/trols.json'));
     return Response.json(watch);
   }
   if (target.hostname === 'www.trols.org.au') {
@@ -71,11 +71,11 @@ assert.deepEqual(reads, new Set(grades.keys()));
 assert.equal((await observe(ticks)).waitingFor, 1);
 githubStatus = { status: 'completed', conclusion: 'failure' };
 assert.equal((await observe(ticks + 1)).conclusion, 'failure');
-assert.deepEqual(store.get('wdta-state').digests, {});
+assert.deepEqual(store.get('vtd:wdta:state').digests, {});
 assert.equal((await observe(ticks + 3)).dispatched, 2);
 githubStatus.conclusion = 'success';
 assert.equal((await observe(ticks + 4)).finished, 2);
-assert.equal(Object.keys(store.get('wdta-state').digests).length, grades.size);
+assert.equal(Object.keys(store.get('vtd:wdta:state').digests).length, grades.size);
 assert.deepEqual((await observe(ticks + 5)).changed, []);
 
 const [changedKey, [changedGrade]] = [...grades].at(-1);
@@ -90,6 +90,6 @@ let update;
 for (let i = 0; i < ticks + 4 && !update?.dispatched; i++) update = await observe(ticks + 6 + i);
 assert.equal(update.dispatched, 3);
 assert.deepEqual(update.changed, [changedGrade]);
-assert.deepEqual(Object.keys(store.get('wdta-state').pending.digests), [changedKey]);
+assert.deepEqual(Object.keys(store.get('vtd:wdta:state').pending.digests), [changedKey]);
 assert.deepEqual(store.get('state'), { digests: { BRTA: 'unchanged' } });
 console.log(`Confirmed ${tables.size} WDTA grade tables, a full sweep, failure retry, a later changed grade, and BRTA isolation.`);

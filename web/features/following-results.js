@@ -120,12 +120,12 @@
   const signed = value => (value > 0 ? '+' : '') + value;
   const label = slide => [slide.row?.competitionLabel, slide.row?.sectionLabel, slide.round == null ? '' :
     roundHeading(slide.fixture || slide.group || {round: slide.round})].filter(Boolean).join(' · ');
-  const roundsBefore = (data, view, round) => BRTAHistory.rounds(data, view).filter(item => Number(item.round) < round)
+  const roundsBefore = (data, view, round) => VTDHistory.rounds(data, view).filter(item => Number(item.round) < round)
     .map(item => Number(item.round)).sort((a,b)=>b-a);
   function power(data, row, round, view) {
-    const current = BRTAHistory.rounds(data, view).find(item => Number(item.round) === round);
+    const current = VTDHistory.rounds(data, view).find(item => Number(item.round) === round);
     if (!current) return null;
-    const rank = number => BRTAHistory.ranked(BRTAHistory.rowsAt(data, view, number), view, data)
+    const rank = number => VTDHistory.ranked(VTDHistory.rowsAt(data, view, number), view, data)
       .find(value => value.player === row.player);
     const after = rank(round), previous = roundsBefore(data, view, round)[0];
     const before = previous != null ? rank(previous) : null;
@@ -136,7 +136,7 @@
         '#' + before.rank + ' → #' + after.rank : 'Rank #' + after.rank};
   }
   function standing(slide, row) {
-    const team = BRTAStandings.at(slide.data, slide.round).find(item => item.team === row.team);
+    const team = VTDStandings.at(slide.data, slide.round).find(item => item.team === row.team);
     if (!team || team.position == null) return null;
     const movement = team.positionChange == null ? '' : team.positionChange === 0 ? 'Held position' :
       (team.positionChange > 0 ? 'Up ' : 'Down ') + Math.abs(team.positionChange);
@@ -145,7 +145,7 @@
   }
   const buttonFor = (type,name,text,css) => '<button type="button" class="' + css + '" data-follow-' + type + '="' +
     esc(name) + '">' + text + '</button>';
-  const playerLink = (name,text=name) => !name || /^no player$/i.test(name) || BRTAPlayerDisplay?.isUnknown(name) ?
+  const playerLink = (name,text=name) => !name || /^no player$/i.test(name) || VTDPlayerDisplay?.isUnknown(name) ?
     esc(publicPlayerName(text)) : buttonFor('player',name,esc(publicPlayerName(text)),'person');
   const teamLink = name => name && !/^winner of semifinal \d+$/i.test(name) ?
     buttonFor('team',name,teamName(name),'club-link') : teamName(name);
@@ -162,7 +162,7 @@
     const doubles = rubber.type==='Doubles', other = side==='home'?'away':'home';
     const view = doubles?'doublesPlayers':'singles';
     const previous = roundsBefore(slide.data,view,slide.round)[0];
-    const rows = previous==null ? [] : BRTAHistory.rowsAt(slide.data,view,previous);
+    const rows = previous==null ? [] : VTDHistory.rowsAt(slide.data,view,previous);
     const lookup = name => rows.find(row => row.player===name && row.matches>=2 && Number.isFinite(row.rating));
     const average = list => list.length && list.every(Boolean) ? list.reduce((sum,row)=>sum+row.rating,0)/list.length : null;
     const own = participants(rubber,side).map(lookup), away = participants(rubber,other).map(lookup);
@@ -170,9 +170,9 @@
     const scored = !/forfeit|walkover|retir|unfinished/i.test((rubber.status || '')+' '+(rubber.score || '')) && rubber.valid_for_rating!==false;
     let chance = null;
     if (ownPower!=null && awayPower!=null && scored) {
-      const game = BRTAPrediction.gameProbability(ownPower,awayPower,slide.data.meta?.ratingProbabilityScale || 450);
-      chance = slide.data.format==='rubbers'&&!doubles ? BRTAPrediction.rubbersSinglesWin(game) :
-        BRTAPrediction.shortSetWin(game,{greenBall:!!slide.data.greenBall,targetGames:slide.data.format==='rubbers'?8:6});
+      const game = VTDPrediction.gameProbability(ownPower,awayPower,slide.data.meta?.ratingProbabilityScale || 450);
+      chance = slide.data.format==='rubbers'&&!doubles ? VTDPrediction.rubbersSinglesWin(game) :
+        VTDPrediction.shortSetWin(game,{greenBall:!!slide.data.greenBall,targetGames:slide.data.format==='rubbers'?8:6});
     }
     const outcome = scored ? performanceLabel(winner, side, chance) : 'No playing estimate';
     const tone = outcome==='Upset win'||outcome==='Good win'?'positive':outcome==='Below expectation'?'negative':'neutral';
@@ -216,7 +216,7 @@
       delete overlay.dataset.simulated;
       overlay.dataset.followingResults = '';
       overlay.querySelector('#resultFixtureEdit').hidden = true;
-      window.BRTAFixtureDetails?.closeMap('#resultOverlay');
+      window.VTDFixtureDetails?.closeMap('#resultOverlay');
       selectedMatch = null;
       overlay.querySelectorAll('.round841-controls,.round84-externalnav').forEach(element => element.remove());
       const featured = alternate ? slide.players.filter(player => group.players.some(item => item.pin===player.pin)) : group.players;
@@ -238,7 +238,7 @@
         step(-1,'round84-arrow') + step(1,'round84-arrow') + '</nav>');
       overlay.classList.remove('hidden');
       resetResultScroll();
-      BRTARoundSimulation.positionArrows();
+      VTDRoundSimulation.positionArrows();
       document.body.classList.add('modal-open');
     }
     function step(direction) {
@@ -256,14 +256,14 @@
       }
       link.disabled = true;
       try {
-        await BRTAActivity.run('Opening section',async task => {
+        await VTDActivity.run('Opening section',async task => {
           const code = slide.row.sectionCode;
           if (D.meta.section_code!==code || D.meta.is_archive) {
             activeHistorySeasonId=null;
             viewCatalog=currentCatalog();
             if (!await loadSection(code,null,task)) return false;
           }
-          if (link.closest('.follow-standings-sheet')) BRTAOverlays.dismissSheet();
+          if (link.closest('.follow-standings-sheet')) VTDOverlays.dismissSheet();
           close('#resultOverlay');
           if (link.dataset.followTeam) await openClubForTeam(link.dataset.followTeam);
           else if (link.dataset.followMatch) { switchPage('results'); openMatch(link.dataset.followMatch); }
@@ -275,7 +275,7 @@
       const view = standingsView(slide.data,{followed,teamLabel:teamLink,teamLink,
         matchLink: fixture=>buttonFor('match',fixture.fixtureId,'View result','export-link')});
       const title = [slide.row.competitionLabel,slide.row.sectionLabel].filter(Boolean).join(' · ');
-      const sheet = BRTAOverlays.openSheet('Standings · '+title,'<p class="small-note">'+esc(view.note)+'</p>'+
+      const sheet = VTDOverlays.openSheet('Standings · '+title,'<p class="small-note">'+esc(view.note)+'</p>'+
         '<div class="knockout-summary">'+view.knockout+'</div><div class="table-wrap" tabindex="0" role="region" aria-label="Standings table">'+
         '<table><thead>'+view.head+'</thead><tbody>'+view.body+'</tbody></table></div><div class="notice">'+view.caveat+'</div>',
         {className:'follow-standings-sheet'});
@@ -307,13 +307,13 @@
     });
     document.addEventListener('keydown', event => {
       if (!active() || !['ArrowLeft','ArrowRight'].includes(event.key) ||
-          BRTAOverlays.top() !== scorecard() ||
+          VTDOverlays.top() !== scorecard() ||
           !scorecard().contains(document.activeElement)) return;
       event.preventDefault();
       step(event.key === 'ArrowLeft' ? -1 : 1);
       scorecard().querySelector('#resultClose').focus();
     });
-    window.addEventListener('resize', () => { if (active()) BRTARoundSimulation.positionArrows(); });
+    window.addEventListener('resize', () => { if (active()) VTDRoundSimulation.positionArrows(); });
     return {
       open(slides) {
         if (!slides.length) return false;
@@ -327,5 +327,5 @@
       }
     };
   }
-  root.BRTAFollowingResults = {...api, setup};
+  root.VTDFollowingResults = {...api, setup};
 })(typeof window === 'undefined' ? globalThis : window);

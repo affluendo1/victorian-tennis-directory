@@ -1,15 +1,15 @@
 (function(root){
 'use strict';
-const Scores=root.BRTAScores||(typeof require==='function'?require('./score-formats'):null);
+const Scores=root.VTDScores||(typeof require==='function'?require('./score-formats'):null);
 const key=v=>String(v||'').split(/\s*\/\s*/).sort((a,b)=>a.localeCompare(b)).join(' / ');
 const members=v=>String(v||'').split(/\s*\/\s*/).filter(Boolean);
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 function rows(data,view,round=null){
  if(round!=null&&view!=='singles'){const available=Object.keys(data.doublesRatingHistory?.tables||{}).map(Number).filter(r=>r<=round);if(!available.length)return [];round=Math.max(...available)}
- return root.BRTAHistory.rowsAt(data,view,round);
+ return root.VTDHistory.rowsAt(data,view,round);
 }
 function row(data,view,name,round=null){return rows(data,view,round).find(x=>view==='pairs'?key(x.player)===key(name):x.player===name)}
-function rank(data,view,name,round=null){return root.BRTAHistory.ranked(rows(data,view,round),view,data).find(x=>view==='pairs'?key(x.player)===key(name):x.player===name)?.rank??null}
+function rank(data,view,name,round=null){return root.VTDHistory.ranked(rows(data,view,round),view,data).find(x=>view==='pairs'?key(x.player)===key(name):x.player===name)?.rank??null}
 function pairPower(data,pair,round=null){const p=row(data,'pairs',pair,round);if(p)return {rating:p.rating,fallback:false};const values=members(pair).map(n=>row(data,'doublesPlayers',n,round)?.rating);return {rating:values.length===2&&values.every(Number.isFinite)?Math.round(avg(values)):null,fallback:true}}
 function matches(data,name,kind='singles',through=null){const isPair=kind==='pairs',double=kind!=='singles',result=[];
  for(const group of data.results||[])for(const f of group.fixtures||[]){const round=Number(f.round??group.round);if(through!=null&&round>through)continue;
@@ -29,7 +29,7 @@ function matches(data,name,kind='singles',through=null){const isPair=kind==='pai
  }return result.sort((a,b)=>a.round-b.round||a.position-b.position);
 }
 function performanceBands(data,view,list,round=null){
- const base=root.BRTALayoutModel.bands(list);
+ const base=root.VTDLayoutModel.bands(list);
  const order=base.bounds.map((_,i)=>'b'+i),names=base.names.slice(),bounds=base.bounds.slice();
  const qualifications=new Map();
  const ranked=list.filter(entry=>Number.isFinite(entry.rating));
@@ -82,7 +82,7 @@ function performanceBands(data,view,list,round=null){
 function contextData(data,round=null){if(round==null)return data;const filter=groups=>(groups||[]).filter(g=>Number(g.round)<=round);return {...data,singles:rows(data,'singles',round),doubles:rows(data,'pairs',round),doublesIndividuals:rows(data,'doublesPlayers',round),results:filter(data.results),upcomingFixtures:filter(data.upcomingFixtures),teamOrderEvidence:{},playerInsights:{}}}
 function schedule(data,round=null,showProvisional=false){
  const scheduleRows=rows(data,'singles',round).map(entry=>{
-  const provisional=!root.BRTAHistory.qualified(entry,'singles',data);
+  const provisional=!root.VTDHistory.qualified(entry,'singles',data);
   const ratings=matches(data,entry.player,'singles',round)
    .map(match=>row(data,'singles',match.opp,round)?.rating).filter(Number.isFinite);
   return {...entry,averageOpponent:ratings.length?Math.round(avg(ratings)):null,matches:ratings.length,provisional};
@@ -101,7 +101,5 @@ function pressure(ms){
  return {matches:ms.length,fromFiveAll:setRecord(ordinary.filter(s=>Math.max(s.h,s.a)===7&&[5,6].includes(Math.min(s.h,s.a))||Math.max(s.h,s.a)===6&&Math.min(s.h,s.a)===5)),closeSets:setRecord(close),setTiebreaks:setRecord(tb),matchTiebreaks:setRecord(deciders),unknownTiebreaks:deciders.filter(s=>s.unknown).length,afterFirstLost:record(firstLost),afterFirstWon:record(firstWon),straightSets:record(straight),decidingMatches:record(rubbers.filter(m=>m.sets.length>=3)),rubbers:rubbers.length};
 }
 function discipline(data,pair=false){return pair?'pairs':Scores.doublesOnly(data)?'doublesPlayers':'singles'}
-const api={performanceBands,pressure,doublesOnly:Scores.doublesOnly,discipline,key,members,rows,row,rank,pairPower,matches,contextData,schedule,history};root.BRTALabModel=api;if(typeof module!=='undefined')module.exports=api;
+const api={performanceBands,pressure,doublesOnly:Scores.doublesOnly,discipline,key,members,rows,row,rank,pairPower,matches,contextData,schedule,history};root.VTDLabModel=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-
-/* BRTA Power Ratings 9.9g */

@@ -11,7 +11,7 @@ from pathlib import Path
 from hashlib import blake2s
 from player_identity import appearance_evidence, canonical_club, club_key, incompatible, link, normalized, spelling_links, transfer_links
 
-INDEX_PATH = Path('data/archive/player-search.json')
+INDEX_PATH = Path('data/brta/archive/player-search.json')
 ANALYTICS_TOOL = Path(__file__).with_name('tools') / 'player-analytics.py'
 PROJECT_ROOT = Path(__file__).resolve().parent
 
@@ -25,7 +25,7 @@ def read_section(path):
 
 def reference_links(root, occurrences, context, contacts, identities, club_aliases):
     """Use BRTA scorecards to corroborate an otherwise unlinked WDTA move."""
-    base = root / 'data/archive'
+    base = root / 'data/brta/archive'
     source = read_section(base / 'player-search.json')
     if not source:
         return []
@@ -50,7 +50,10 @@ def reference_links(root, occurrences, context, contacts, identities, club_alias
             cards[row['dataPath']].append((key, name, team, identity))
     evidence = defaultdict(list)
     for path, rows in cards.items():
-        payload = read_section(root / path)
+        source_path = Path(path)
+        if source_path.parts[:2] in {('data', 'archive'), ('data', 'site'), ('data', 'current')}:
+            source_path = Path('data', 'brta', *source_path.parts[1:])
+        payload = read_section(root / source_path)
         if not payload:
             continue
         played, peers = appearance_evidence(payload)
@@ -181,7 +184,7 @@ def build_player_search(catalog: dict, root: Path = Path('.'), *, transfers=None
                         for short, full in profile.get('team_abbreviations', {}).items()}
         foundation_path = next((path for path in (root / 'current/club-foundation.json',
                                 root / profile.get('current_base', 'current') / 'club-foundation.json',
-                                root / 'data/current/club-foundation.json')
+                                root / 'data/brta/current/club-foundation.json')
                                 if path.is_file()), None)
         if foundation_path:
             foundation = json.loads(foundation_path.read_text(encoding='utf-8'))
@@ -364,5 +367,4 @@ def write_player_search(catalog: dict) -> dict:
 
 
 if __name__ == '__main__':
-    write_player_search(json.loads(Path('data/archive/catalog.json').read_text(encoding='utf-8')))
-# BRTA Power Ratings 9.9g
+    write_player_search(json.loads(Path('data/brta/archive/catalog.json').read_text(encoding='utf-8')))

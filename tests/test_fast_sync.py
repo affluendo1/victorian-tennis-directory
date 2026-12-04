@@ -14,7 +14,7 @@ class FastSyncTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name) / "UA009"
         root = Path(__file__).resolve().parents[1]
-        copytree(root / "data/current/sections/UA009", self.directory)
+        copytree(root / "data/brta/current/sections/UA009", self.directory)
         self.meta = fast_sync.read_json(self.directory / "metadata.json")
         self.fixtures = sync_trols.read_csv(self.directory / "fixtures.csv")
         self.completed = next(row for row in self.fixtures if row["status"] == "Completed")
@@ -76,4 +76,3 @@ class FastSyncTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# BRTA Power Ratings 9.9g

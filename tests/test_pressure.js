@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-global.BRTAHistory=require('../web/models/rating-history');
+global.VTDHistory=require('../web/models/rating-history');
 const S=require('../web/models/score-formats'),L=require('../web/models/lab-model'),M=require('../web/models/custom-section-model'),Layout=require('../web/models/layout-model');
 const meta={competition_code:'UA',season_label:'Spring 2026',format:'rubbers'};
 assert.equal(S.format(S.parse('6-4 3-6 6-7',{outcomeCode:S.outcomeCode(meta)})),'6-4 3-6 [TB L]');
@@ -19,4 +19,3 @@ console.log('Typed score orientation, outcome-only deciders, bounded RM3/RM3b ev
 assert.deepEqual(M.ratingEvidence(o,'V3',{matchTiebreakWeight:0}),{home:10,away:11});assert.throws(()=>M.ratingEvidence(o,'V3',{matchTiebreakWeight:-1}),/weight/);assert.throws(()=>M.ratingEvidence(o,'V3',{matchTiebreakMode:'invent'}),/outcome/);
 
 assert.deepEqual(L.pressure([{won:true,sets:S.parse('6-5')}]).fromFiveAll,{wins:1,losses:0,total:1});
-/* BRTA Power Ratings 9.9g */

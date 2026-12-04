@@ -1,4 +1,4 @@
-name: Fast TROLS results check
+name: Refresh changed BRTA results
 
 on:
   schedule:
@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: brta-fast-results-${{ github.ref }}
+  group: vtd-fast-results-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +36,9 @@ jobs:
           sparse-checkout: |
             scraper
             scripts
-            data/current
+            data/brta/current
+            data/brta/site
+            data/brta/watch
             data/site
       - uses: actions/setup-python@v5
         with:
@@ -62,7 +64,7 @@ jobs:
           TARGET_SECTIONS: ${{ inputs.sections }}
         shell: bash
         run: |
-          if git diff --quiet -- data/current data/site data.js; then
+          if git diff --quiet -- data/brta/current data/brta/site data/brta/data.js data/brta/watch data/site/trols-watch.json; then
             exit 0
           fi
           for workflow in sync-trols.yml import-history.yml; do
@@ -75,9 +77,9 @@ jobs:
             fi
           done
           base=$(git rev-parse HEAD)
-          git config user.name "brta-ratings-bot"
+          git config user.name "vtd-ratings-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/current data/site data.js
+          git add -- data/brta/current data/brta/site data/brta/data.js data/brta/watch data/site/trols-watch.json
           git commit -m "NEW BRTA RESULTS OUT: fast section refresh"
           if git push origin HEAD:main; then
             exit 0
@@ -89,4 +91,3 @@ jobs:
             exit 0
           fi
           exit 1
-# BRTA Power Ratings 9.9g

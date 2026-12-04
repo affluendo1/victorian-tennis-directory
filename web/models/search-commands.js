@@ -6,6 +6,5 @@ function select(rows,command){const spec=commands[String(command).trim().toLower
  const valid=rows.filter(r=>Number.isFinite(value(r))).map(r=>({...r,commandValue:value(r)})).sort((a,b)=>direction*(a.commandValue-b.commandValue)||(metric==='record'?(direction<0?b.wins-a.wins:b.losses-a.losses):0)||a.player.localeCompare(b.player));
  if(limit===10)return valid.slice(0,10);if(!valid.length)return[];const top=valid[0];return valid.filter(r=>r.commandValue===top.commandValue&&(metric!=='record'||(direction<0?r.wins:r.losses)===(direction<0?top.wins:top.losses)));
 }
-const api={commands,select};root.BRTASearchCommands=api;if(typeof module!=='undefined')module.exports=api;
+const api={commands,select};root.VTDSearchCommands=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

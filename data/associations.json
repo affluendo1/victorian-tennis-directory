@@ -8,7 +8,7 @@
       "section_term": "Section",
       "logo": "assets/associations/brta/logo-vtd.png",
       "status": "published",
-      "catalog": "data.js",
+      "catalog": "data/brta/data.js",
       "release_logo": "assets/associations/brta/logo-vtd.png",
       "abbreviation": "BRTA",
       "bundled": true,
@@ -27,7 +27,11 @@
       "description": "BRTA runs interclub tennis across Melbourne’s south and east, with weekend junior and senior competitions and midweek doubles.",
       "production_collector": "brta",
       "route_default_competition": "UA",
-      "club_directory_url": "https://www.trols.org.au/brta/clubs.php"
+      "club_directory_url": "https://www.trols.org.au/brta/clubs.php",
+      "archive_base": "data/brta/archive/",
+      "current_base": "data/brta/current/",
+      "section_base": "data/brta/site/sections/",
+      "watch_manifest": "data/brta/watch/trols.json"
     },
     {
       "id": "wdta",
@@ -70,14 +74,20 @@
         "Monash Uni": "Monash University",
         "Caulfield Rec.": "Caulfield Recreation"
       },
-      "grade_encoding": "gzip"
+      "grade_encoding": "gzip",
+      "production_collector": "wdta",
+      "watch_manifest": "data/wdta/watch/trols.json"
     },
     {
       "id": "erta",
       "status": "staging",
       "name": "Eastern Region Tennis Association",
       "release_logo": "assets/associations/erta/logo-vtd.png",
-      "source": "trols"
+      "source": "trols",
+      "abbreviation": "ERTA",
+      "preview_overview": true,
+      "description": "Competition draws, results and standings will appear here once ERTA data is ready.",
+      "section_term": "Division"
     },
     {
       "id": "nejta",
@@ -152,5 +162,5 @@
       "status": "archived"
     }
   ],
-  "default_association": "brta"
+  "legacy_route_association": "brta"
 }

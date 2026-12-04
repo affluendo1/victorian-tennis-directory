@@ -1,9 +1,9 @@
 (function(root,factory){
 'use strict';
 const api=factory(root.CustomSectionModel||(typeof require==='function'?require('./custom-section-model.js'):null),
- root.BRTAPlayerDisplay||(typeof require==='function'?require('./player-display.js'):null),
- value=>(root.BRTAFixtureRecords||(typeof require==='function'?require('./fixture-records.js'):null))?.iso(value));
-root.BRTAExport853=api;
+ root.VTDPlayerDisplay||(typeof require==='function'?require('./player-display.js'):null),
+ value=>(root.VTDFixtureRecords||(typeof require==='function'?require('./fixture-records.js'):null))?.iso(value));
+root.VTDExport853=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis,function(Model,PlayerDisplay,fixtureDate){
 'use strict';
@@ -279,8 +279,7 @@ function toBackup(source,now=new Date().toISOString()){
  // fill team registrations inferred from results after all source fixtures have been visited.
  if(roster.length>256||teams.length>64||section.rounds.length>200)throw Error('This section exceeds the local editor limits.');
  Model.validate(section);
- return {format:'brta-custom-sections',version:1,sections:[section]};
+ return {format:'vtd-custom-sections',version:1,sections:[section]};
 }
 return {slug,sets,rows,csv,markdown,toBackup};
 });
-/* BRTA Power Ratings 9.9g */

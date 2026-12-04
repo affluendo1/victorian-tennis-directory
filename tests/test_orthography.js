@@ -1,5 +1,5 @@
 const assert=require('assert');
-const M=require('../web/optional/orthography.js');
+const M=require('../Definitely nothing here/web/optional/orthography.js');
 const B=require('../web/models/layout-model.js');
 const part=(name,key)=>M.analyse(name).parts.find(p=>p.key===key).points;
 // Hand-totalled two-letter example, including composition and deductions.
@@ -52,4 +52,3 @@ assert.equal(JSON.stringify(input),snapshot);
 assert.equal(M.analyse('Zane').score,rows[0].rating);
 assert.equal(B.bands(rows).names.length,M.bandNames.length);
 console.log('Letter model: signed totals, doubled scale, Unicode, quadgraphs, overlap, diminishing repeats, composition, rarity, penalties, ties and isolation passed');
-/* BRTA Power Ratings 9.9g */

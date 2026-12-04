@@ -1,7 +1,7 @@
 (function(){'use strict';let state=null;
  let setup;
  const fixturesFor = round => (D.upcomingFixtures || []).find(row => String(row.round) === String(round));
- const isBye = fixture => window.BRTAFinalsMath?.bye?.(fixture) ?? (fixture.status === 'Bye' || /^(?:bye|byes)$/i.test(fixture.home) || /^(?:bye|byes)$/i.test(fixture.away));
+ const isBye = fixture => window.VTDFinalsMath?.bye?.(fixture) ?? (fixture.status === 'Bye' || /^(?:bye|byes)$/i.test(fixture.home) || /^(?:bye|byes)$/i.test(fixture.away));
  const scheduled = entry => entry.fixtures.filter(fixture => canPredictFixture(fixture, entry.round));
  const byeTeams = entry => entry.fixtures.filter(isBye).map(fixture => fixture.home === 'Bye' ? fixture.away : fixture.home).filter(Boolean);
  const options = () => ({ format: D.format, greenBall: !!D.greenBall, custom: !!D.meta.is_custom,
@@ -20,7 +20,7 @@
      if (lock) {
        sim = { ...lock, winner: Math.sign(lock.homePoints - lock.awayPoints), results: [] };
      } else {
-       sim = BRTAPrediction.simulateTie(BRTAPrediction.orderRubbers(prediction.rubbers, 'singles-first'), options());
+       sim = VTDPrediction.simulateTie(VTDPrediction.orderRubbers(prediction.rubbers, 'singles-first'), options());
      }
      return { ...f, ...sim, fixtureId: 'sim84:' + f.fixtureId, sourceFixtureId: f.fixtureId,
        label: entry.label || 'Round ' + entry.round, status: 'Completed', winner:sim.winner>0?f.home:sim.winner<0?f.away:'', simulated: true, locked: !!lock,
@@ -56,18 +56,18 @@
            ' name="' + key + '" value="' + (lock?.[key] ?? '') + '" ' + (lock ? 'required' : 'disabled') + '></label>').join('') +
          '</div></fieldset>') + '</details>';
      }).join('') + '<p role="alert" data-round-error></p><button class="button primary" type="submit">Simulate round</button></form>';
-   BRTAOverlays.openSheet('Round simulation · ' + roundHeading(entry), form);
+   VTDOverlays.openSheet('Round simulation · ' + roundHeading(entry), form);
  }
 
  function saveLocks(form) {
    const locks = {};
    const entry = fixturesFor(setup.round);
-   const format = BRTALineups.rules(D);
+   const format = VTDLineups.rules(D);
    for (const fieldset of form.querySelectorAll('[data-round-lock]')) {
      if (!fieldset.querySelector('[data-round-lock-toggle]').checked) continue;
      const result = Object.fromEntries([...fieldset.querySelectorAll('input[type=number]')].map(input => [input.name, input.valueAsNumber]));
      const valid = Object.values(result).every(value => Number.isFinite(value) && value >= 0) && result.homeRubbers + result.awayRubbers === format.singles + format.doubles &&
-       result.homePoints <= (window.BRTAFinalsMath.pointsCap(D) || Infinity) && result.awayPoints <= (window.BRTAFinalsMath.pointsCap(D) || Infinity);
+       result.homePoints <= (window.VTDFinalsMath.pointsCap(D) || Infinity) && result.awayPoints <= (window.VTDFinalsMath.pointsCap(D) || Infinity);
      const standard = !D.meta.is_custom && !D.meta.competition_rules && D.format === 'sets';
      const winner = Math.sign(result.homeRubbers - result.awayRubbers || result.homeGames - result.awayGames);
      const correctPoints = !standard || (result.homePoints === result.homeRubbers + (winner > 0 ? 4 : winner === 0 ? 2 : 0) &&
@@ -93,10 +93,10 @@
  function standings() {
    if (!state) return;
    const fixtures = state.fixtures.filter(fixture => !fixture.simulationError);
-   const rows = BRTAStandings.project(D, fixtures);
+   const rows = VTDStandings.project(D, fixtures);
    const missing = state.fixtures.length - fixtures.length;
    const unknown = rows.some(row => row.points == null);
-   const qualifiers = !missing && BRTAStandings.projectedQualifiers(D, state.round, fixtures, rows);
+   const qualifiers = !missing && VTDStandings.projectedQualifiers(D, state.round, fixtures, rows);
    const seeds = qualifiers ? [...qualifiers] : [];
    const bracket = seeds.length===4 ? knockoutHTML({
      ...D, standings:rows, results:[], upcomingFixtures:[],
@@ -104,10 +104,10 @@
    }) : '';
    const changes = rows.filter(row => row.positionChange).map(row => teamName(row.team) +
      (row.positionChange > 0 ? ' up ' : ' down ') + Math.abs(row.positionChange));
-   BRTAOverlays.openSheet('Simulated standings · Round ' + state.round,
+   VTDOverlays.openSheet('Simulated standings · Round ' + state.round,
      '<p class="simulation84-context">After these hypothetical results. Movement compares with the current ladder.</p>' +
      (missing ? '<p>' + missing + ' fixture' + (missing === 1 ? ' was' : 's were') + ' omitted because the lineup was incomplete.</p>' : '') +
-     (!fixtures.some(fixture => BRTAStandings.counts(D, fixture)) ? '<p>No regular-season ladder changes were projected.</p>' : '') +
+     (!fixtures.some(fixture => VTDStandings.counts(D, fixture)) ? '<p>No regular-season ladder changes were projected.</p>' : '') +
      (state.byes?.length ? '<p class="round-bye-summary"><b>Bye:</b> '+state.byes.map(teamName).join(' · ')+' remain unchanged.</p>' : '') +
      (unknown ? '<p>Competition points are published by TROLS for this format. Projected points and positions are unavailable.</p>' : '') +
      (qualifiers ? '<p><b>Projected final standings</b> · Q marks a simulated qualifier.</p>'+bracket : '') +
@@ -127,7 +127,7 @@
    }
    if (!saveLocks(event.target)) return;
    state = build(setup.round);
-   BRTAOverlays.dismissSheet();
+   VTDOverlays.dismissSheet();
    if (state) draw();
  });
  document.addEventListener('change', event => {
@@ -217,7 +217,6 @@
  });
  document.addEventListener('click',e=>{const step=e.target.closest('[data-round84-step]');if(step&&state){state.index=(state.index+Number(step.dataset.round84Step)+state.fixtures.length)%state.fixtures.length;draw();return}if(e.target.closest('[data-round84-rerun]')&&state){const i=state.index;state=build(state.round);if(state){state.index=Math.min(i,state.fixtures.length-1);draw()}return}if(e.target.closest('[data-round84-standings]'))standings()});
  window.addEventListener('resize',()=>{if(state&&$('#resultOverlay').hasAttribute('data-simulated')&&!$('#resultOverlay').classList.contains('hidden'))positionArrows()});
- window.addEventListener('brta-section-ready',()=>{state=null;setup=null;delete $('#resultOverlay').dataset.simulated});
- window.BRTARoundSimulation={open,standings,getState:()=>state,positionArrows};
+ window.addEventListener('vtd-section-ready',()=>{state=null;setup=null;delete $('#resultOverlay').dataset.simulated});
+ window.VTDRoundSimulation={open,standings,getState:()=>state,positionArrows};
 })();
-/* BRTA Power Ratings 9.9g */

@@ -22,7 +22,7 @@
       timer = setTimeout(async () => {
         const sources = await VTDData.published().catch(() => []);
         const searches = await Promise.allSettled(sources.map(async source => {
-          const rows = await (players ? BRTAPlayers.search(query,source.id) : BRTAClubs.searchDirectory(query,source.id));
+          const rows = await (players ? VTDPlayers.search(query,source.id) : VTDClubs.searchDirectory(query,source.id));
           return rows.map(record => ({ source, record }));
         }));
         if (current !== request) return;
@@ -45,10 +45,10 @@
       const match = matches[Number(button.dataset.vtdSearchRow)];
       if (!match) return;
       const { record, source } = match;
-      if (players && source.id === VTDData.currentId()) return BRTAPlayers.open(record);
+      if (players && source.id === VTDData.currentId()) return VTDPlayers.open(record);
       void VTDDirectory.openOfficial(source.id).then(opened => {
         if (!opened) return;
-        return players ? BRTAPlayers.open(record) : BRTAClubs.openDirectoryClub(record);
+        return players ? VTDPlayers.open(record) : VTDClubs.openDirectoryClub(record);
       }).catch(() => { status.textContent = 'Could not open this result. Try again.'; });
     });
   }
@@ -77,8 +77,8 @@
       const result = findFixtureResult(fixture,fixture.round);
       if (result) openMatch(result.fixtureId,options);
       else {
-        const display = BRTAFixtureRecords.orient(fixture,options?.firstTeam);
-        BRTAOverlays.openSheet('Fixture details','<p>'+teamName(display.home)+' v '+teamName(display.away)+'</p><p>'+esc(display.status||'No scorecard published')+'</p>');
+        const display = VTDFixtureRecords.orient(fixture,options?.firstTeam);
+        VTDOverlays.openSheet('Fixture details','<p>'+teamName(display.home)+' v '+teamName(display.away)+'</p><p>'+esc(display.status||'No scorecard published')+'</p>');
       }
     }
   }
@@ -89,7 +89,7 @@
     const matches = rounds.flatMap(row => [...row.matches.values()]);
     const teams = [...new Set(matches.flatMap(row => [row.home,row.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     const section = D;
-    const sheet = BRTAOverlays.openSheet('Fixture finder', '<form class="vtd-fixture-finder"><div class="vtd-versus">'+
+    const sheet = VTDOverlays.openSheet('Fixture finder', '<form class="vtd-fixture-finder"><div class="vtd-versus">'+
       '<label>First team<input name="first" type="search" list="vtdFixtureTeams" required autocomplete="off"></label><strong aria-hidden="true">vs</strong>'+
       '<label>Second team<input name="second" type="search" list="vtdFixtureTeams" required autocomplete="off"></label></div>'+
       '<datalist id="vtdFixtureTeams">'+teams.map(team=>'<option value="'+esc(teamLabel(team))+'"></option>').join('')+'</datalist>'+
@@ -114,7 +114,7 @@
       status.textContent = !first || !second || first===second ? 'Select two different teams from the suggestions.' :
         found.length ? found.length+(found.length===1?' fixture':' fixtures') : 'No meetings found in this section.';
       output.innerHTML = found.map((row,i) => {
-        const card = matchCard(BRTAFixtureRecords.orient(row,first),{firstTeam:first,originalHome:row.home})
+        const card = matchCard(VTDFixtureRecords.orient(row,first),{firstTeam:first,originalHome:row.home})
           .replace(/data-(?:match|predict)-id="[^"]*"/, 'data-vtd-fixture="'+i+'"');
         const round = rounds.find(group=>String(group.round)===String(row.round));
         return '<article><p class="small-note">'+esc(roundHeading(round||row)+' · '+roundDate(row.date))+'</p>'+card+'</article>';
@@ -159,7 +159,7 @@
   function sectionFolders(rows, season, source) {
     return rows.map(meta => folder(meta.section_label, async () => {
       const selection = { meta, rows, season, source };
-      const data = await BRTAActivity.run('Opening '+meta.section_label, async task => {
+      const data = await VTDActivity.run('Opening '+meta.section_label, async task => {
         task.stage(20,'Reading the draw and team list…');
         if (meta.is_custom) return CustomSections.payload(meta.section_code);
         return readSectionPayload(meta.data_path||'data/site/sections/'+meta.section_code+'.json',task,meta.section_label,source.id);
@@ -173,12 +173,12 @@
         folder(roundHeading(round),()=>[...round.matches.values()].map(match=>
           file(displayTeam(match.home)+' v '+displayTeam(match.away),'Fixture',()=>openFile(selection,data, 'fixtures', () => showFixture(match,{showFixtureDetails:false}))))));
       const ratingFiles=[['singles-ratings','singles'],['doubles-ratings','doublesPlayers'],['pair-ratings','pairs'],['overall-ratings','overall']];
-      const visibleRatings=data.meta.association==='wdta'&&BRTAScores.doublesOnly(data)
+      const visibleRatings=data.meta.association==='wdta'&&VTDScores.doublesOnly(data)
         ? ratingFiles.filter(([,view])=>view==='doublesPlayers'||view==='pairs') : ratingFiles;
       return [
         folder('Ratings', () => [
           folder('team-ratings',()=>teams.map(team => file(displayTeam(team),'Rating graph',()=>openFile(selection,data,'ratings',()=>{
-            return BRTAPlayers.teamGraph(team, mountTeamPowerGraph);
+            return VTDPlayers.teamGraph(team, mountTeamPowerGraph);
           })))),
           ...visibleRatings.map(([name,view]) =>
             file(name,'Rating table',()=>openFile(selection,data,'ratings',()=>showRatingView(view)))),
@@ -193,7 +193,7 @@
     const session = preview;
     if (!session) return;
     const current = () => preview === session && location.href === session.origin.url;
-    await BRTAActivity.run('Opening directory entry',async task=>{
+    await VTDActivity.run('Opening directory entry',async task=>{
       if (!meta.is_custom && !await VTDData.select(source.id,current)) return false;
       if (!current()) return false;
       session.changed = true;
@@ -217,7 +217,7 @@
     const view = document.getElementById('page-'+page);
     const marker = document.createComment('Section view');
     view.before(marker);
-    const sheet = BRTAOverlays.openSheet(title,'<div class="vtd-file-content"></div>',{
+    const sheet = VTDOverlays.openSheet(title,'<div class="vtd-file-content"></div>',{
       className:'vtd-file-dialog',keepOpen:true,onDismiss(){
         marker.replaceWith(view);
       }
@@ -226,7 +226,7 @@
   }
 
   function showRatingView(view) {
-    BRTAPlayers.show('section');
+    VTDPlayers.show('section');
     ratingRound=null;
     const button = document.querySelector('#ratingTabs [data-rating="'+view+'"]');
     if (button) button.click();
@@ -235,20 +235,20 @@
   }
 
   async function showTeamView(team) {
-    await BRTAClubs.ready();
-    await BRTAClubs.openTeam(team);
+    await VTDClubs.ready();
+    await VTDClubs.openTeam(team);
     sectionSheet('teams',teamLabel(team));
   }
 
   function mountTeamPowerGraph(sheet, roster) {
     const data = D, team = roster.team;
-    const comparison = BRTASkillComparison;
+    const comparison = VTDSkillComparison;
     const section = document.createElement('article');
     section.className = 'vtd-team-power skill-comparison-graph skill-team-graph';
     section.innerHTML = '<h3>Round-by-round Power</h3><div class="skill-expanded-controls"></div>'+
       '<div class="career99-chart"></div><div data-skill-legend></div>';
     sheet.querySelector('.settings-sheet').append(section);
-    const stages = new Map(fixtureRounds(data).map(row => [Number(row.round), BRTAStandings.stage(data,row)]));
+    const stages = new Map(fixtureRounds(data).map(row => [Number(row.round), VTDStandings.stage(data,row)]));
     const plot = section.querySelector('.career99-chart');
     const controls = section.querySelector('.skill-expanded-controls');
     const legend = section.querySelector('[data-skill-legend]');
@@ -257,26 +257,26 @@
 
     function draw() {
       const view = discipline === 'doubles' ? 'doublesPlayers' : discipline;
-      const rounds = BRTAHistory.rounds(data,view).map(row => Number(row.round)).filter(Number.isFinite);
-      const points = rounds.flatMap(round => BRTAHistory.rowsAt(data,view,round)
+      const rounds = VTDHistory.rounds(data,view).map(row => Number(row.round)).filter(Number.isFinite);
+      const points = rounds.flatMap(round => VTDHistory.rowsAt(data,view,round)
         .filter(row => row.team === team && Number.isFinite(row.rating))
         .map(row => ({id:row.player,round,rating:row.rating})));
       const names = [...new Set([...namesInOrder,...points.map(point => point.id)])];
       const players = names.map(name => ({id:name,name}));
       const axisSlots = [...new Set([...stages.keys(),...rounds])].filter(Number.isFinite).sort((a,b) => a-b);
       const tickLabel = round => {
-        const stage = stages.get(round) || BRTAStandings.stage(data,{round});
+        const stage = stages.get(round) || VTDStandings.stage(data,{round});
         return roundHeading({round,stage},true);
       };
       controls.querySelectorAll('[data-vtd-power-discipline]').forEach(button =>
         button.setAttribute('aria-pressed',String(button.dataset.vtdPowerDiscipline === discipline)));
-      plot.innerHTML = points.length ? BRTACareerTimeline.chart(points,{
+      plot.innerHTML = points.length ? VTDCareerTimeline.chart(points,{
         position:point => point.round, tickLabel, axisSlots, description:'Power by round for '+team,
         seriesKey:point => point.id, seriesLabel:point => point.id, seriesIndex:key => names.indexOf(key), legend:false, zoom:true, tight
       }) : '<p class="skill-chart-empty">No rating snapshots for this discipline.</p>';
       legend.innerHTML = comparison.legend(players, points);
     }
-    controls.innerHTML = (data.meta?.singlesOnly ? '' : BRTACareerTimeline.disciplineButtons(discipline,'data-vtd-power-discipline'))+
+    controls.innerHTML = (data.meta?.singlesOnly ? '' : VTDCareerTimeline.disciplineButtons(discipline,'data-vtd-power-discipline'))+
       '<button type="button" class="button secondary" data-vtd-power-tight aria-pressed="false">Tighter Y-axis</button>';
     controls.addEventListener('click', event => {
       const button = event.target.closest('button');
@@ -294,7 +294,7 @@
     if (preview) return;
     const session = {origin:VTDDirectory.captureWorkspace(),release:VTDDirectory.suppressNavigation(),changed:false};
     preview = session;
-    const sheet = BRTAOverlays.openSheet('Global Directory','<div id="vtdExplorer"></div>',{
+    const sheet = VTDOverlays.openSheet('Global Directory','<div id="vtdExplorer"></div>',{
       className:'vtd-explorer-dialog', keepOpen:true, onDismiss() {
         if (preview === session) preview = null;
         session.release();

@@ -250,11 +250,7 @@ def collect(root, as_of):
         if source["status"] != "published":
             continue
         assoc = source["id"]
-        prefix = (
-            pathlib.Path("data")
-            if source.get("bundled")
-            else pathlib.Path(source["catalog"]).parent
-        )
+        prefix = pathlib.Path(source["catalog"]).parent
         club = clubs(root, prefix)
         catalog = read(root, prefix / "archive/catalog.json")["seasons"]
         for z in catalog:
@@ -594,7 +590,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output",
         type=pathlib.Path,
-        default=pathlib.Path("data/calibration/section-convertor.json"),
+        default=pathlib.Path("Definitely nothing here/data/calibration/section-convertor.json"),
     )
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)

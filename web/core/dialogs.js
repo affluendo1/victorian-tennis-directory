@@ -103,7 +103,5 @@
       event.stopImmediatePropagation();
     }
   },true);
-  root.BRTAOverlays={top,lock,unlock,sync,openSheet,dismissSheet,dismissSheets,register:(id,callback)=>callbacks.set(id,callback)};
+  root.VTDOverlays={top,lock,unlock,sync,openSheet,dismissSheet,dismissSheets,register:(id,callback)=>callbacks.set(id,callback)};
 })(window);
-
-/* BRTA Power Ratings 9.9g */

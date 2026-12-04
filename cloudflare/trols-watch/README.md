@@ -1,4 +1,4 @@
-# TROLS watcher
+# VTD TROLS watcher
 
 The Worker polls the published section result indexes for scheduled matches
 and missing results from today through four calendar days after play in
@@ -29,7 +29,7 @@ when no new data is published. GitHub and Pages take additional time.
 
 The Worker has no public HTTP route. Keep credentials in Worker secrets.
 
-## WDTA trial
+## WDTA current results
 
 WDTA has its own result URL, manifest and KV key. The cursor advances through
 up to 12 grades every 15 minutes, including grades outside the match-day window.
@@ -68,3 +68,15 @@ For the hosted check, wait for a due WDTA grade and match the run ID in the
 Worker log to a successful workflow dispatch on GitHub. Check a subsequent
 Worker invocation acknowledged the finished run and that the scraper report
 shows complete scorecards. The trial workflow stores reports as job artifacts.
+
+
+## Association-scoped state
+
+The watcher reads `data/brta/watch/trols.json` and `data/wdta/watch/trols.json`.
+Publications also write the older manifest paths while the existing deployment
+consumes them. Deploy to the current Worker and reuse its existing KV binding
+to preserve schedules and dispatch permissions. The watcher reads legacy state
+when its scoped key is absent and writes updated state to
+`vtd:brta:state` or `vtd:wdta:state`, with a branch suffix for WDTA proof runs.
+Verify a completed dispatch and the next scheduled tick for each association
+before retiring the legacy paths or renaming the deployed Worker.

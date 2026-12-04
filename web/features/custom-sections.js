@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const STORE='brta-custom-sections-v1',M=root.CustomSectionModel,T=root.CustomSectionTools,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),id=()=>root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const STORE='vtd-custom-sections-v1',M=root.CustomSectionModel,T=root.CustomSectionTools,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),id=()=>root.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const payloadCache=new Map(),editorViews=new Map();
   let rosterText='',rosterReplace=false,rosterRenumber=false,rosterPreview=null;
   let pendingEditorView=null,viewedSectionId=null;
@@ -16,9 +16,9 @@
       // old backups can contain TROLS's internal missing-name codes. match records reference
       // player IDs, so friendly, unique display names leave their results intact.
       for(const s of sections){
-        const used=new Set((s.players||[]).filter(p=>!root.BRTAPlayerDisplay?.isUnknown(p.name)).map(p=>String(p.name).toLowerCase()));
+        const used=new Set((s.players||[]).filter(p=>!root.VTDPlayerDisplay?.isUnknown(p.name)).map(p=>String(p.name).toLowerCase()));
         for(const p of s.players||[]){
-          if(!root.BRTAPlayerDisplay?.isUnknown(p.name))continue;
+          if(!root.VTDPlayerDisplay?.isUnknown(p.name))continue;
           p.noCode=true;
           const team=(s.teams?.find(t=>t.id===p.teamId)?.name||'Unassigned').replace(/\//g,' ').replace(/\s+/g,' ').trim().slice(0,105);
           const label='Unidentified player ('+team+')';
@@ -30,7 +30,7 @@
       return sections;
     }catch(e){throw Error('The saved custom-section data could not be read. Import a backup to restore it.')}
   }
-  function persist(next){localStorage.setItem(STORE,JSON.stringify(next));sections=next;payloadCache.clear();root.dispatchEvent(new Event('brta-custom-sections-change'))}
+  function persist(next){localStorage.setItem(STORE,JSON.stringify(next));sections=next;payloadCache.clear();root.dispatchEvent(new Event('vtd-custom-sections-change'))}
   const metadata=s=>({section_code:s.id,section_label:s.name,competition_code:'LOCAL',competition_label:'Custom Competitions - '+(s.season||'Custom season'),season_id:s.id,season_label:s.season||'Custom season',competition_name:(typeof s.competition==='string'&&s.competition.trim())||s.season||'Custom Competition',is_custom:true});
   function catalog(){if(!enabled())return [];try{return read().map(metadata)}catch(e){return []}}
   function payload(code){const section=read().find(s=>s.id===code);if(!section)throw Error('This custom section is not saved in this browser.');if(!payloadCache.has(code))payloadCache.set(code,M.build(section));return payloadCache.get(code)}
@@ -65,7 +65,7 @@
     if(!inline)document.body.classList.add('modal-open');
     message('');render();
   }
-  const RETURN_VIEW_KEY='brta-editor-return-8541';
+  const RETURN_VIEW_KEY='vtd-editor-return-8541';
   function rememberEditorView(view){
     if(!view?.sectionId)return;
     editorViews.set(view.sectionId,view);
@@ -153,7 +153,7 @@
     if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');
     // the section behind the editor should always be the saved competition just edited.
     if(window.VTDDirectory?.isEditor()){void VTDDirectory.openCustom(exists?code:null);return true;}
-    if(exists)root.dispatchEvent(new CustomEvent('brta-custom-section-open',{detail:code}));
+    if(exists)root.dispatchEvent(new CustomEvent('vtd-custom-section-open',{detail:code}));
     return true;
   }
   function bindSettings(){const host=$('#customAdminSettings');if(!host)return;host.classList.add('hidden');host.innerHTML=''}
@@ -385,8 +385,8 @@
   }
   function makeMatch(type,position,home=[],away=[]){const n=type==='Singles'?1:2,flags=(players,side)=>Array.from({length:n},(_,i)=>{const p=draft.players.find(p=>p.id===players[i]);return !!p&&(p.emergency||p.teamId!==fixture()?.[side+'TeamId'])});return {id:id(),type,position,home:Array.from({length:n},(_,i)=>home[i]||''),away:Array.from({length:n},(_,i)=>away[i]||''),homeEmergencies:flags(home,'home'),awayEmergencies:flags(away,'away'),status:'Scheduled',sets:[{h:'',a:'',mt:false}],winner:''}}
   function referenced(pid){return draft.rounds.some(r=>r.fixtures.some(f=>f.rubbers.some(m=>m.home.includes(pid)||m.away.includes(pid))||f.homeLineup?.includes(pid)||f.awayLineup?.includes(pid)))}
-  function download(value,name){const url=URL.createObjectURL(new Blob([JSON.stringify({format:'brta-custom-sections',version:1,sections:value},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-  async function importFile(file){if(!file||!unlocked||!enabled())return;try{if(file.size>10*1024*1024)throw Error('Backups must be smaller than 10 MB.');const data=await root.BRTAActivity.run('Reading custom section backup',async task=>{const parsed=JSON.parse(await file.text());task.stage(80,'Reading saved competitions…');return parsed;});if(data.format!=='brta-custom-sections'||data.version!==1||!Array.isArray(data.sections))throw Error('Choose a Section Creator JSON backup.');data.sections.forEach(M.validate);const ids=new Set();for(const s of data.sections){if(ids.has(s.id))throw Error('Duplicate section IDs in backup.');ids.add(s.id)}if(!confirm('Import '+data.sections.length+' section(s)? Matching section IDs will be replaced.'))return;let current=[];try{current=read()}catch(e){}persist(current.filter(s=>!ids.has(s.id)).concat(M.clone(data.sections)));dirty=false;draft=null;render();message('Backup imported.')}catch(e){message(e.message,true)}}
+  function download(value,name){const url=URL.createObjectURL(new Blob([JSON.stringify({format:'vtd-custom-sections',version:1,sections:value},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  async function importFile(file){if(!file||!unlocked||!enabled())return;try{if(file.size>10*1024*1024)throw Error('Backups must be smaller than 10 MB.');const data=await root.VTDActivity.run('Reading custom section backup',async task=>{const parsed=JSON.parse(await file.text());task.stage(80,'Reading saved competitions…');return parsed;});if(!['vtd-custom-sections','brta-custom-sections'].includes(data.format)||data.version!==1||!Array.isArray(data.sections))throw Error('Choose a Section Creator JSON backup.');data.sections.forEach(M.validate);const ids=new Set();for(const s of data.sections){if(ids.has(s.id))throw Error('Duplicate section IDs in backup.');ids.add(s.id)}if(!confirm('Import '+data.sections.length+' section(s)? Matching section IDs will be replaced.'))return;let current=[];try{current=read()}catch(e){}persist(current.filter(s=>!ids.has(s.id)).concat(M.clone(data.sections)));dirty=false;draft=null;render();message('Backup imported.')}catch(e){message(e.message,true)}}
   async function click(e){captureRosterForm();const btn=e.target.closest('[data-ca-action]');if(!btn)return;const a=btn.dataset.caAction;if(a==='close'){close();return}if(!unlocked||!enabled())return;message('');const f=fixture(),r=round(),index=Number(btn.dataset.index),side=btn.dataset.side;
     try{
       if(a==='edit-roster-text'||a==='load-roster-text'){rosterText=T.rosterText(draft);rosterReplace=true;rosterPreview=null;render();$('#caRosterBulk').open=true;$('#caBulkPlayers').focus({preventScroll:true});return;}
@@ -401,7 +401,7 @@
       if(a==='new'){if(dirty&&!confirm('Discard unsaved changes?'))return;draft=newSection();rosterText='';rosterPreview=null;tab='setup';roundId=fixtureId=null;dirty=true;render();return}
       if(a==='save'){save();return}if(a==='view'){if(dirty)save();close();return}
 
-      if(a==='import'){$('#caImport').click();return}if(a==='export-all'){download(read(),'my-brta-sections.json');return}if(a==='export'){M.validate(draft);download([draft],(draft.name.replace(/[^a-z0-9]+/gi,'-')||'section')+'.json');return}
+      if(a==='import'){$('#caImport').click();return}if(a==='export-all'){download(read(),'my-vtd-sections.json');return}if(a==='export'){M.validate(draft);download([draft],(draft.name.replace(/[^a-z0-9]+/gi,'-')||'section')+'.json');return}
       if(a==='delete'){if(!confirm('Delete '+draft.name+' from this browser? Export a backup first if you want to keep it.'))return;persist(read().filter(s=>s.id!==draft.id));draft=null;dirty=false;render();return}
       if(a==='tab'){tab=btn.dataset.value;render();return}if(a==='round'){roundId=btn.dataset.id;fixtureId=null;render();return}if(a==='fixture'){fixtureId=btn.dataset.id;render();return}
       if(a==='add-team'){const name=$('#caTeamName').value.trim();if(!name)throw Error('Enter a team name.');draft.teams.push({id:id(),name})}
@@ -467,10 +467,10 @@
       mark();render();
     }catch(error){message(error.message,true)}
   }
-  root.addEventListener('brta-module-toggle',()=>{bindSettings();bindHeader();if(!enabled()){unlocked=false;dirty=false;draft=null;$('#customAdminOverlay')?.classList.add('hidden');root.dispatchEvent(new Event('brta-custom-sections-change'))}else root.dispatchEvent(new Event('brta-custom-sections-change'))});
+  root.addEventListener('vtd-module-toggle',()=>{bindSettings();bindHeader();if(!enabled()){unlocked=false;dirty=false;draft=null;$('#customAdminOverlay')?.classList.add('hidden');root.dispatchEvent(new Event('vtd-custom-sections-change'))}else root.dispatchEvent(new Event('vtd-custom-sections-change'))});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#customAdminOverlay')?.classList.contains('overlay')&&!$('#customAdminOverlay').classList.contains('hidden')){e.stopImmediatePropagation();close()}},true);
   function openBackup(backup){
-    if(backup?.format!=='brta-custom-sections'||backup.version!==1||!Array.isArray(backup.sections)||backup.sections.length!==1)throw Error('Choose a single editable Custom Competitions JSON backup.');
+    if(!['vtd-custom-sections','brta-custom-sections'].includes(backup?.format)||backup.version!==1||!Array.isArray(backup.sections)||backup.sections.length!==1)throw Error('Choose a single editable Custom Competitions JSON backup.');
     const section=backup.sections[0];M.validate(section);
     const previous=read().find(s=>s.id===section.id);
     if(previous&&!confirm('Replace the existing local competition with this exported version?'))return false;
@@ -495,4 +495,3 @@
   }
   root.CustomSections={catalog,payload,canLeave:()=>!dirty||confirm('Leave the editor with unsaved changes?'),openCopy,bindSettings,bindHeader,open,openSection,openFixture,openBackup,metadata,validate:M.validate};
 })(window);
-/* BRTA Power Ratings 9.9g */

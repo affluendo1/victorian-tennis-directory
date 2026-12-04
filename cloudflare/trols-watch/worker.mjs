@@ -1,12 +1,12 @@
 const REPO = "affluendo1/victorian-tennis-directory";
 const GITHUB = `https://api.github.com/repos/${REPO}/actions`;
-const MANIFEST_ROOT = `https://raw.githubusercontent.com/${REPO}/main/data/site/`;
+const SOURCE = `https://raw.githubusercontent.com/${REPO}/`;
 const DAY_MS = 86_400_000;
 const WDTA_TICK_MINUTES = 15;
-const WDTA_TRIAL_INTERVAL = 60 * 60_000;
+const WDTA_REFRESH_INTERVAL = 60 * 60_000;
 const watchers = {
-  brta: { stateKey: "state", manifest: "trols-watch.json", workflow: "fast-results.yml", limit: 24, minutes: 1 },
-  wdta: { stateKey: "wdta-state", manifest: "wdta-trols-watch.json", workflow: "wdta-current-trial.yml", limit: 12, minutes: WDTA_TICK_MINUTES },
+  brta: { legacyStateKey: "state", legacyManifest: "trols-watch.json", workflow: "fast-results.yml", limit: 24, minutes: 1 },
+  wdta: { legacyStateKey: "wdta-state", legacyManifest: "wdta-trols-watch.json", workflow: "wdta-current-trial.yml", limit: 12, minutes: WDTA_TICK_MINUTES },
 };
 const localDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Australia/Melbourne" });
 const manifestKey = ([section, , season]) => `${season}/${section}`;
@@ -67,11 +67,18 @@ async function dispatch(github, workflow, payload) {
   return runId;
 }
 
+async function watchManifest(request, association, ref) {
+  const options = { signal: AbortSignal.timeout(5000) };
+  const root = SOURCE + ref + "/";
+  const response = await request(root + "data/" + association + "/watch/trols.json", options);
+  if (response.status !== 404) return response;
+  return request(root + "data/site/" + watchers[association].legacyManifest, options);
+}
+
 async function scanWDTA(env, now, request, github, state, stateKey) {
   const watcher = watchers.wdta;
   const ref = env.WDTA_WATCH_REF || "main";
-  const manifestURL = `https://raw.githubusercontent.com/${REPO}/${ref}/data/site/${watcher.manifest}`;
-  const manifest = await request(manifestURL, { signal: AbortSignal.timeout(5000) });
+  const manifest = await watchManifest(request, "wdta", ref);
   if (!manifest.ok) throw new Error(`WDTA manifest returned HTTP ${manifest.status}`);
   const entries = await manifest.json();
   const keys = new Set(entries.map(manifestKey));
@@ -127,7 +134,7 @@ async function scanWDTA(env, now, request, github, state, stateKey) {
   report.observed = Object.keys(observed).length;
   report.failed = attempted - report.checked;
   const initialSweepComplete = report.observed === entries.length;
-  const cooledDown = now.getTime() - (lastDispatch ?? 0) >= WDTA_TRIAL_INTERVAL;
+  const cooledDown = now.getTime() - (lastDispatch ?? 0) >= WDTA_REFRESH_INTERVAL;
   if (!pending && !report.finished && report.changed.length && initialSweepComplete && cooledDown) {
     // Keep observations and make the next check retry if dispatch fails.
     try {
@@ -151,8 +158,10 @@ export async function check(env, now, request = fetch, association = "brta") {
   const watcher = watchers[association];
   if (!env.GITHUB_DISPATCH_TOKEN) throw new Error("GITHUB_DISPATCH_TOKEN is missing");
   const ref = association === "wdta" && env.WDTA_WATCH_REF;
-  const stateKey = ref && ref !== "main" ? `${watcher.stateKey}:${ref}` : watcher.stateKey;
-  const state = await env.WATCH_STATE.get(stateKey, "json") ?? {};
+  const suffix = ref && ref !== "main" ? ":" + ref : "";
+  const stateKey = `vtd:${association}:state${suffix}`;
+  const state = await env.WATCH_STATE.get(stateKey, "json") ??
+    await env.WATCH_STATE.get(watcher.legacyStateKey + suffix, "json") ?? {};
   const github = (path, options = {}) => request(GITHUB + path, {
     ...options,
     headers: {
@@ -160,7 +169,7 @@ export async function check(env, now, request = fetch, association = "brta") {
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
       "X-GitHub-Api-Version": "2026-03-10",
-      "User-Agent": "BRTA-TROLS-Watcher",
+      "User-Agent": "VTD-TROLS-Watcher",
     },
     signal: AbortSignal.timeout(8000),
   });
@@ -173,12 +182,12 @@ export async function check(env, now, request = fetch, association = "brta") {
     if (run.status !== "completed") return { waitingFor: state.pending.runId };
     if (run.conclusion === "success") Object.assign(digests, state.pending.digests);
     else console.warn("Targeted sync did not succeed", state.pending.runId, run.conclusion);
-    await env.WATCH_STATE.put(watcher.stateKey, JSON.stringify({ ...state, digests, pending: undefined }));
+    await env.WATCH_STATE.put(stateKey, JSON.stringify({ ...state, digests, pending: undefined }));
     // avoid a second write to the same KV key in the same tick.
     return { finished: state.pending.runId, conclusion: run.conclusion };
   }
 
-  const manifest = await request(MANIFEST_ROOT + watcher.manifest, { signal: AbortSignal.timeout(5000) });
+  const manifest = await watchManifest(request, association, "main");
   if (!manifest.ok) throw new Error(`Manifest returned HTTP ${manifest.status}`);
   const entries = await manifest.json();
   const sections = targets(entries, now, watcher);
@@ -205,7 +214,7 @@ export async function check(env, now, request = fetch, association = "brta") {
   if (!codes.length) return { checked, changed: [] };
 
   const runId = await dispatch(github, watcher.workflow, { ref: "main", inputs: { sections: codes.join(",") } });
-  await env.WATCH_STATE.put(watcher.stateKey, JSON.stringify({ digests, pending: { runId, digests: changed } }));
+  await env.WATCH_STATE.put(stateKey, JSON.stringify({ digests, pending: { runId, digests: changed } }));
   return { checked, changed: codes, dispatched: runId };
 }
 
@@ -214,10 +223,9 @@ export default {
     const now = new Date(event.scheduledTime);
     const run = async association => console.log("TROLS watcher", association, await check(env, now, fetch, association));
     const jobs = [run("brta")];
-    if (env.WDTA_TRIAL_ENABLED === "1" && now.getUTCMinutes() % WDTA_TICK_MINUTES === 0) jobs.push(run("wdta"));
+    if ((env.WDTA_WATCH_ENABLED ?? env.WDTA_TRIAL_ENABLED) === "1" && now.getUTCMinutes() % WDTA_TICK_MINUTES === 0) jobs.push(run("wdta"));
     const results = await Promise.allSettled(jobs);
     const errors = results.filter(result => result.status === "rejected").map(result => result.reason);
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join("; "));
   },
 };
-/* BRTA Power Ratings 9.9g */

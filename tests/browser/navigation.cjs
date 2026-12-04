@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium, webkit, devices } = require('playwright');
-const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
+const base = process.env.VTD_TEST_URL || 'http://127.0.0.1:8822/';
 
 (async () => {
   for (const [engine, device] of [[chromium, 'Pixel 7'], [webkit, 'iPhone 13']]) {
@@ -8,7 +8,7 @@ const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
     try {
       const page = await browser.newPage({ ...devices[device], serviceWorkers: 'block' });
       page.setDefaultTimeout(20000);
-      await page.addInitScript(() => localStorage.setItem('brta-rating-model', 'RM3'));
+      await page.addInitScript(() => localStorage.setItem('vtd-rating-model', 'RM3'));
       await page.goto(base);
       const overlay = page.locator('#navigationOverlay');
       await page.locator('[data-vtd-association="brta"]').click();
@@ -21,7 +21,7 @@ const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
       await overlay.locator('#navigationDefaultSectionOptions').getByRole('option').first().click();
       await overlay.getByRole('button', {name: 'Save default section', exact: true}).click();
       await overlay.waitFor({ state: 'hidden' });
-      assert.equal(await page.evaluate(() => localStorage.getItem('brta-default-section')), chosen.section_code);
+      assert.equal(await page.evaluate(() => localStorage.getItem('vtd:brta:default-section')), chosen.section_code);
       await page.goto(base);
       await page.locator('[data-vtd-association="brta"]').click();
       await page.locator('.result-match').first().waitFor();
@@ -37,7 +37,7 @@ const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
       assert.equal(await searchFocused(), false);
       await overlay.getByRole('button', { name: 'Back to navigation' }).click();
       assert.equal(await searchFocused(), false);
-      const team = await page.evaluate(() => BRTATeamLab.teamNames(D)[0]);
+      const team = await page.evaluate(() => VTDTeamLab.teamNames(D)[0]);
       await search.fill(team);
       await overlay.getByRole('option').filter({ hasText: 'Team · ' }).first().click();
       assert.equal(await overlay.getByRole('heading', { name: team, exact: true }).isVisible(), true);
@@ -85,10 +85,10 @@ const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
       await overlay.waitFor({ state: 'hidden' });
       assert.equal(await page.locator('#page-standings').isVisible(), true);
 
-      const route = await page.evaluate(() => BRTASiteRoutes.path(D.meta, 'results', {}));
+      const route = await page.evaluate(() => VTDSiteRoutes.path(D.meta, 'results', {}));
       const shared = await browser.newPage({ ...devices[device], serviceWorkers: 'block' });
-      await shared.addInitScript(() => localStorage.setItem('brta-rating-model', 'RM3'));
-      await shared.goto(base + '?brta-route=' + encodeURIComponent(route));
+      await shared.addInitScript(() => localStorage.setItem('vtd-rating-model', 'RM3'));
+      await shared.goto(base + '?vtd-route=' + encodeURIComponent(route));
       await shared.locator('.result-match').first().waitFor();
       assert.equal(await shared.locator('#navigationOverlay').isVisible(), false);
       console.log(device + ': first visit, defaults, keyboard navigation and shared links passed');
@@ -97,4 +97,3 @@ const base = process.env.BRTA_TEST_URL || 'http://127.0.0.1:8822/';
     }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
-/* BRTA Power Ratings 9.9g */

@@ -16,6 +16,5 @@ function doublesOnly(data){const m=data.meta||{},rules=m.customRules||m.competit
 function normalise(data){
  for(const group of data.results||[])for(const f of group.fixtures||[])for(const r of f.rubbers||[]){const sets=parse(r.score,{outcomeCode:outcomeCode(data,r.type)});if(sets.some(s=>s.mt)){r.sourceScore=r.sourceScore||r.score;r.score=format(sets);if((data.meta?.scoreSchema||0)<2)data.meta.needsScoreRefit=true}}return data;
 }
-const api={weights,outcomeCode,parse,format,flip,doublesOnly,normalise};root.BRTAScores=api;if(typeof module!=='undefined')module.exports=api;
+const api={weights,outcomeCode,parse,format,flip,doublesOnly,normalise};root.VTDScores=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

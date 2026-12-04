@@ -1,12 +1,12 @@
 (function (root) {
   'use strict';
   const requireLocal = name => typeof module !== 'undefined' ? require(name) : null;
-  const Scores = root.BRTAScores || requireLocal('./score-formats');
-  const Lab = root.BRTALabModel || requireLocal('./lab-model');
-  const History = root.BRTAHistory || requireLocal('./rating-history');
-  const Standings = root.BRTAStandings || requireLocal('./standings');
+  const Scores = root.VTDScores || requireLocal('./score-formats');
+  const Lab = root.VTDLabModel || requireLocal('./lab-model');
+  const History = root.VTDHistory || requireLocal('./rating-history');
+  const Standings = root.VTDStandings || requireLocal('./standings');
   const Music = root.VTDMusic || requireLocal('./music');
-  const Career = root.BRTACareerTimeline || requireLocal('../features/career-history');
+  const Career = root.VTDCareerTimeline || requireLocal('../features/career-history');
   const members = Lab.members;
   const dateValue = match => Career.matchTime(match.date) ?? Infinity;
   const chronological = (a, b) => dateValue(a) - dateValue(b) || (a.round || 0) - (b.round || 0) ||
@@ -92,7 +92,7 @@
     const teamStatus = entry.team ? (data.standings || []).findIndex(row => row.team === entry.team) : -1;
     const team = teamStatus < 0 ? null :
       {...data.standings[teamStatus], position: data.standings[teamStatus].officialPosition || teamStatus + 1,
-        final: !entry.isCurrent || !!data.knockout?.regularSeasonComplete || !!root.BRTAStandings?.season(data).complete};
+        final: !entry.isCurrent || !!data.knockout?.regularSeasonComplete || !!root.VTDStandings?.season(data).complete};
     const prePower = (view, player, pre) => {
       if (!rated || pre == null) return null;
       if (view === 'singles') return History.rowsAt(rated, 'singles', pre).find(row => row.player === player)?.rating ?? null;
@@ -311,10 +311,10 @@
       'Season best wins prioritise the strongest division in each ladder, then available pre-round opponent Power, then game margin. ' +
       'Upsets rank wins by the pre-round Power gap where both estimates are available. Dates from the schedule and winners derived from team scores are labelled.</p>' +
       '<p>Source · <a href="https://affluendo1.github.io/victorian-tennis-directory/">Victorian Tennis Directory</a></p></section></main>' +
-      '<script type="application/json" id="brta-career-data">' + json + '</script></body></html>';
+      '<script type="application/json" id="vtd-career-data">' + json + '</script></body></html>';
   }
 
   const api = {extract, compile, html};
-  root.BRTACareerReport = api;
+  root.VTDCareerReport = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

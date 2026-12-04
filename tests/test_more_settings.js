@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const M=require('../web/optional/parameters');
+const M=require('../Definitely nothing here/web/optional/parameters');
 
 assert.equal(M.translate('Sid Basa'),'Sid Basa');
 assert.equal(M.translate('Find Sid Basa in 2026').includes('Sid Basa'),true);
@@ -59,5 +59,3 @@ assert.equal(M.confirmations[6].phrase,'I accept the paperwork.');
 assert.equal(M.confirmations[7].yes,'I CONFIRM');
 assert.equal(M.confirmations.at(-1).yes,'BACK TO MORE SETTINGS');assert(M.confirmations.some(c=>c.phrase==='I AM STILL HERE'));assert(M.confirmations.every(c=>c.text&&c.yes));
 console.log('More Settings: translation, names, preserved entry phrase, pressure bounds, shuffle permutations and confirmation sequence passed.');
-
-/* BRTA Power Ratings 9.9g */

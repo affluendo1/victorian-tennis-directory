@@ -1,10 +1,10 @@
-(function(){'use strict';const M=BRTAFixtureRecords,KEY='brta-following-v1';let state;try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}state={pins:[],pending:[],notify:true,...state};if(!Array.isArray(state.pins))state.pins=[];if(!Array.isArray(state.pending))state.pending=[];const validPin=p=>p&&p.kind==='player'&&typeof p.name==='string'&&typeof p.scope==='string'&&typeof p.sectionCode==='string';state.pins=state.pins.filter(validPin);state.pending=state.pending.filter(p=>validPin(p)&&Array.isArray(p.matches)&&p.matches.every(m=>m&&typeof m.label==='string'));for(const pin of state.pins)if(!Array.isArray(pin.observations)||pin.observations.some(o=>!o||typeof o.id!=='string'||typeof o.signature!=='string'))pin.observations=null;let checking=false,checked=false,opened=false,navigationRequest=0;
+(function(){'use strict';const M=VTDFixtureRecords,KEY='vtd-following-v1';let state;try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}state={pins:[],pending:[],notify:true,...state};if(!Array.isArray(state.pins))state.pins=[];if(!Array.isArray(state.pending))state.pending=[];const validPin=p=>p&&p.kind==='player'&&typeof p.name==='string'&&typeof p.scope==='string'&&typeof p.sectionCode==='string';state.pins=state.pins.filter(validPin);state.pending=state.pending.filter(p=>validPin(p)&&Array.isArray(p.matches)&&p.matches.every(m=>m&&typeof m.label==='string'));for(const pin of state.pins)if(!Array.isArray(pin.observations)||pin.observations.some(o=>!o||typeof o.id!=='string'||typeof o.signature!=='string'))pin.observations=null;let checking=false,checked=false,opened=false,navigationRequest=0;
 const pinSource = pin => pin.scope.split('|')[3] || 'brta';
 const visiblePin = pin => D?.meta?.is_custom ? pin.isCustom : !pin.isCustom && pinSource(pin) === (window.VTDData?.currentId() || 'brta');
 const persist=()=>localStorage.setItem(KEY,JSON.stringify(state)),pinKey=(kind,name)=>M.key({scope:M.scope(D),kind,name});
 function snapshot(data,pin){if(pin.kind==='team'){const row=(data.standings||[]).find(r=>r.team===pin.name);return row?{record:(row.wins??0)+'–'+(row.draws??0)+'–'+(row.losses??0),points:row.points}:null}const row=(data.singles||[]).find(r=>r.player===pin.name)||(data.doublesIndividuals||[]).find(r=>r.player===pin.name);return row?{rating:row.rating,record:(row.wins??0)+'–'+(row.losses??0)}:null}
 function makePin(kind,name){const meta=viewCatalog.find(s=>s.section_code===D.meta.section_code),pin={kind,name,modelChoice:D.meta.modelChoice||D.meta.predictionModel||(D.meta.ratingModel==='V3B'?'RM3b':'RM3'),ratingCentre:D.meta.ratingCentre??1500,ratingModel:D.meta.ratingModel||'V3',scope:M.scope(D),sectionCode:D.meta.section_code,seasonId:D.meta.season_id,seasonKey:activeHistorySeasonId||'',sectionLabel:D.meta.section_label,competitionLabel:D.meta.competition_label,dataPath:meta?.data_path||'data/site/sections/'+D.meta.section_code+'.json',isCustom:!!D.meta.is_custom,isArchive:!!activeHistorySeasonId||!!D.meta.is_archive};pin.observations=M.observations(D,pin);pin.summary=snapshot(D,pin);return pin}
-function button(kind,name){const on=state.pins.some(p=>M.key(p)===pinKey(kind,name));return '<button class="follow82-star player-follow-star" type="button" data-follow82-kind="'+kind+'" data-follow82-name="'+esc(name)+'" aria-label="'+(on?'Unfollow ':'Follow ')+esc(name)+'" title="'+(on?'Unfollow':'Follow')+'" aria-pressed="'+on+'">'+(window.BRTAPlayerFollowing?.icon||'★')+'</button>'}
+function button(kind,name){const on=state.pins.some(p=>M.key(p)===pinKey(kind,name));return '<button class="follow82-star player-follow-star" type="button" data-follow82-kind="'+kind+'" data-follow82-name="'+esc(name)+'" aria-label="'+(on?'Unfollow ':'Follow ')+esc(name)+'" title="'+(on?'Unfollow':'Follow')+'" aria-pressed="'+on+'">'+(window.VTDPlayerFollowing?.icon||'★')+'</button>'}
 function updateBadge(){const b=$('#following82Open');if(b){b.textContent='★';b.setAttribute('aria-label','Following'+(state.pending.some(visiblePin)?' · '+state.pending.filter(visiblePin).length+' updates':''));b.classList.toggle('has-updates',state.pending.some(visiblePin))}}
 function addLab(){if(!D?.meta?.is_custom)return;const ctx=lab8Context||{name:activeProfilePlayer,pair:false};if(!ctx.name||ctx.pair||$('#profileOverlay').classList.contains('hidden'))return;const head=$('#profileContent .profile-head');if(head&&!$('#profileContent [data-follow82-kind]'))head.querySelector('h2').insertAdjacentHTML('beforeend',button('player',ctx.name))}
 
@@ -18,7 +18,7 @@ const pinStatuses = new WeakMap();
 function open(notifications=false){
  const rows=state.pins.filter(visiblePin).map(p=>'<article class="following84-row"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.sectionLabel)+' · '+esc(p.competitionLabel)+'</p><div class="following84-record">'+(p.summary?'<b>'+esc(p.summary.record)+'</b><span>'+(p.summary.rating!=null?esc(p.summary.rating)+' Power':'')+'</span>':'')+'</div>'+(pinStatuses.has(p)?'<p>'+esc(pinStatuses.get(p))+'</p>':'')+'</div><div class="following84-actions"><button class="button secondary" data-follow82-open="'+esc(M.key(p))+'">'+(pinStatuses.get(p)==='Saved season has ended'?'Find in History':'Player Lab')+'</button><button class="export-link" data-follow82-remove="'+esc(M.key(p))+'">Unfollow</button></div></article>').join('');
  const html='<div class="following84">'+(state.pending.some(visiblePin)?'<section class="following84-updates"><h3>Since your last visit</h3>'+updatesHTML()+'<button class="button secondary" data-follow82-read>Mark as read</button></section>':'')+(notifications?'':'<label class="following84-toggle"><input id="follow821Only" type="checkbox" '+(onlyFollowing?'checked':'')+'><span>Only followed players in Ratings</span></label><div class="following84-list">'+(rows||'<div class="following84-empty"><b>No players followed yet</b><p>Open a Player Lab and select the star to add someone here.</p></div>')+'</div><footer class="following84-footer"><label class="following84-toggle"><input id="follow82Notify" type="checkbox" '+(state.notify?'checked':'')+'><span>Show new results when I return</span></label><button class="button secondary" data-follow82-check>Check for updates</button><p id="follow82Status" role="status">Saved on this device, for each season and section.</p></footer>')+'</div>';
- const overlay=BRTAOverlays.openSheet(notifications?'Following updates':'Following players',html);overlay?.classList.add('following84-overlay');if($('#follow821Only'))$('#follow821Only').onchange=e=>{onlyFollowing=e.target.checked;renderRatings()};if($('#follow82Notify'))$('#follow82Notify').onchange=e=>{state.notify=e.target.checked;persist()}
+ const overlay=VTDOverlays.openSheet(notifications?'Following updates':'Following players',html);overlay?.classList.add('following84-overlay');if($('#follow821Only'))$('#follow821Only').onchange=e=>{onlyFollowing=e.target.checked;renderRatings()};if($('#follow82Notify'))$('#follow82Notify').onchange=e=>{state.notify=e.target.checked;persist()}
 }
 async function dataFor(pin) {
   if (pin.isCustom) {
@@ -38,7 +38,7 @@ async function dataFor(pin) {
 }
 function check(auto=false){
  if(auto)return checkPins(true);
- return BRTAActivity.run('Checking followed players',task=>checkPins(false,task));
+ return VTDActivity.run('Checking followed players',task=>checkPins(false,task));
 }
 async function checkPins(auto, task) {
   if (checking) return;
@@ -134,7 +134,7 @@ async function navigate(key){
  const request=++navigationRequest,sectionRequest=loadingToken;
  const pin=state.pins.find(p=>visiblePin(p)&&M.key(p)===key);
  if(!pin)return;
- return BRTAActivity.run('Opening '+pin.name,async task=>{
+ return VTDActivity.run('Opening '+pin.name,async task=>{
    try{
      const archived = pin.isArchive || pinStatuses.get(pin) === 'Saved season has ended';
      const history=archived?await ensureHistoryCatalog():null;
@@ -151,19 +151,16 @@ async function navigate(key){
      activeHistorySeasonId=season?.id||null;
      viewCatalog=catalog;
      if(!await loadSection(section.section_code,null,task)||request!==navigationRequest)return false;
-     BRTAOverlays.dismissSheet();
-     if(pin.kind==='team'){switchPage('teams');BRTATeamLabUI.open(pin.name);await window.BRTAClubs?.ready()}
+     VTDOverlays.dismissSheet();
+     if(pin.kind==='team'){switchPage('teams');VTDTeamLabUI.open(pin.name);await window.VTDClubs?.ready()}
      else{switchPage('ratings');openProfile(pin.name)}
      return true;
    }catch(error){
-     if(request===navigationRequest)BRTAOverlays.openSheet('Following','<p>'+esc(error.message)+'</p>');
+     if(request===navigationRequest)VTDOverlays.openSheet('Following','<p>'+esc(error.message)+'</p>');
      return false;
    }
  },{priority:1,message:'Finding the saved section…'});
 }
 document.addEventListener('click',e=>{const toggle=e.target.closest('[data-follow82-kind]');if(toggle){const kind=toggle.dataset.follow82Kind;if(kind!=='player')return;const name=toggle.dataset.follow82Name,key=pinKey(kind,name),at=state.pins.findIndex(p=>M.key(p)===key);if(at>=0){state.pins.splice(at,1);state.pending=state.pending.filter(n=>n.key!==key)}else state.pins.push(makePin(kind,name));persist();document.querySelectorAll('[data-follow82-kind]').forEach(b=>{if(b.dataset.follow82Kind===kind&&b.dataset.follow82Name===name)b.outerHTML=button(kind,name)});updateBadge();return}const remove=e.target.closest('[data-follow82-remove]');if(remove){const key=remove.dataset.follow82Remove;state.pins=state.pins.filter(p=>M.key(p)!==key);state.pending=state.pending.filter(p=>p.key!==key);persist();updateBadge();open();return}const nav=e.target.closest('[data-follow82-open]');if(nav){navigate(nav.dataset.follow82Open);return}if(e.target.closest('[data-follow82-read]')){state.pending=state.pending.filter(p=>!visiblePin(p));persist();updateBadge();open();return}if(e.target.closest('[data-follow82-check]'))check()});
-window.addEventListener('brta-section-ready',()=>{updateBadge();if(!checked&&D?.meta?.is_custom){checked=true;check(true)}});updateBadge();document.addEventListener('click',e=>{if(e.target.closest('#searchOptionsBtn')){const host=$('#searchOptionsOverlay .search-options-sheet');if(!host.querySelector('[data-follow821-manage]')){const b=document.createElement('button');b.className='export-link';b.dataset.follow821Manage='';b.textContent='Manage Following';b.onclick=()=>open();host.append(b)}}});window.BRTAFollowing={check,open};
+window.addEventListener('vtd-section-ready',()=>{updateBadge();if(!checked&&D?.meta?.is_custom){checked=true;check(true)}});updateBadge();document.addEventListener('click',e=>{if(e.target.closest('#searchOptionsBtn')){const host=$('#searchOptionsOverlay .search-options-sheet');if(!host.querySelector('[data-follow821-manage]')){const b=document.createElement('button');b.className='export-link';b.dataset.follow821Manage='';b.textContent='Manage Following';b.onclick=()=>open();host.append(b)}}});window.VTDFollowing={check,open};
 })();
-
-
-/* BRTA Power Ratings 9.9g */

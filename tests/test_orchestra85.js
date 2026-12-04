@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),test=require('node:test'),crypto=require('node:crypto');
-const O=require('../web/models/orchestra'),J=require('../web/models/orchestra-fit'),M=require('../web/models/rm4'),E=require('../web/models/rm4-engine'),S=require('../web/models/score-formats'),L=require('../web/models/layout-model'),H=require('../web/models/rating-history'),b=require('../web/models/orchestra-bundle.json'),f=require('../web/models/rm4-frozen.json'),history=require('../web/models/orchestra-history.json'),Worker=require('./fixtures/rating-worker.cjs');
-const data=S.normalise(JSON.parse(fs.readFileSync('data/site/sections/UA009.json'))),matches=E.prepare(data).map(m=>O.configured(data,m)),target={type:'Singles',home:[matches[0].home[0]],away:[matches[0].away[0]],date:'2026-11-08',round:13,target:6,bestOf:1,green:false,matchTiebreak:false,position:'Singles 1'};
+const O=require('../web/models/orchestra'),J=require('../web/models/orchestra-fit'),M=require('../web/models/rm4'),E=require('../web/models/rm4-engine'),S=require('../web/models/score-formats'),L=require('../web/models/layout-model'),H=require('../web/models/rating-history'),b=require('../web/models/orchestra-bundle.json'),f=require('../web/models/rm4-frozen.json'),history=require('../web/models/associations/brta/orchestra-history.json'),Worker=require('./fixtures/rating-worker.cjs');
+const data=S.normalise(JSON.parse(fs.readFileSync('data/brta/site/sections/UA009.json'))),matches=E.prepare(data).map(m=>O.configured(data,m)),target={type:'Singles',home:[matches[0].home[0]],away:[matches[0].away[0]],date:'2026-11-08',round:13,target:6,bestOf:1,green:false,matchTiebreak:false,position:'Singles 1'};
 const result=O.recalculate(data,'4.2 Orchestra',b,f,history);
 test('new joint fitter preserves all four original calculations with zero prior and no parameter override',()=>{
  for(const name of ['RM3','RM3b','RM4a','RM4b'])for(const pairs of [false,true]){
@@ -71,7 +71,6 @@ test('all named models are selectable, and unsupported specialists preserve the 
 test('section exports preserve chosen model and displayed rating rows',()=>{
  const d=E.display(result),html=L.report(d,H);assert(html.includes('4.2 Orchestra'));assert(html.includes(d.singles[0].player));assert(html.includes(String(d.singles[0].rating)));
 });
-/* BRTA Power Ratings 9.9g */
 
 test('WDTA delegates every Orchestra choice to the unchanged RM4.2 baseline', () => {
  const wdta={...data,meta:{...data.meta,association:'wdta'}};
@@ -82,5 +81,5 @@ test('WDTA delegates every Orchestra choice to the unchanged RM4.2 baseline', ()
  const state={...result.orchestra,source:{...result.orchestra.source,meta:wdta.meta}};
  const forecast=O.forecast(state,target,b,f);
  assert.equal(forecast.engine,'RM4.2');
- assert.equal(forecast.fallback,'WDTA calibration pending');
+ assert.equal(forecast.fallback,'Orchestra calibration is unavailable for this grade');
 });

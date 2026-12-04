@@ -85,8 +85,8 @@ class HistoryArchiveTests(unittest.TestCase):
         self.assertIn("AA42", {x["season_option_label"].split()[-1] for x in duplicate_rows})
         paths = {row["sections"][0]["data_path"] for row in duplicate_rows}
         self.assertEqual(paths, {
-            "data/archive/site/sections/AA42-AA001.json",
-            "data/archive/site/sections/AA43-AA001.json",
+            "data/brta/archive/site/sections/AA42-AA001.json",
+            "data/brta/archive/site/sections/AA43-AA001.json",
         })
 
     def test_current_history_entry_follows_the_live_season_label(self):
@@ -332,4 +332,3 @@ class HistoryArchiveTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# BRTA Power Ratings 9.9g

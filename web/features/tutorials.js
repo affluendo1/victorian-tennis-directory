@@ -82,7 +82,7 @@
   const panel = tour.querySelector('.tutorial-callout');
   const spot = tour.querySelector('.tutorial-spotlight');
   let steps = [], position = 0, origin, token = 0, target, example, pending = false, menuFocus;
-  const completed = () => { try { return JSON.parse(localStorage.getItem('brta-tutorials-v1') || '[]'); } catch { return []; } };
+  const completed = () => { try { return JSON.parse(localStorage.getItem('vtd-tutorials-v1') || '[]'); } catch { return []; } };
   function menu() {
     if (origin) finish();
     if (!library.contains(document.activeElement)) {
@@ -95,13 +95,13 @@
       ({ home:'▤',custom:'⚙',start:'⌂',results:'≡',standings:'▤',ratings:'▥',clubs:'⌂',fixtures:'▦',history:'◷',navigation:'⌕' })[topic.id] +
       '</span><span><b>' + topic.title + '</b><small>' + topic.detail + '</small></span>' + (seen.includes(topic.id) ? '<span class="tutorial-done">Completed</span>' : '') + '</button>').join('');
     library.classList.remove('hidden');
-    window.BRTAOverlays.lock(library);
+    window.VTDOverlays.lock(library);
     library.querySelector('.tutorial-library-content').scrollTop = 0;
     library.querySelector('.close-btn').focus({ preventScroll: true });
   }
   function closeLibrary() {
     close('#tutorialLibrary');
-    window.BRTAOverlays.unlock(library);
+    window.VTDOverlays.unlock(library);
     menuFocus?.focus({ preventScroll: true });
   }
   function closeExample() {
@@ -173,12 +173,12 @@
     }
     if (request !== token) return;
     tour.classList.remove('hidden');
-    window.BRTAOverlays.lock(tour);
+    window.VTDOverlays.lock(tour);
     panel.focus({ preventScroll: true });
     try {
-      if (item.topic.page === 'teams') await window.BRTAClubs?.ready();
+      if (item.topic.page === 'teams') await window.VTDClubs?.ready();
       if (request !== token) return;
-      if (item.topic.id === 'ratings') window.BRTAPlayers?.show(detail === 'directory' ? 'history' : 'section');
+      if (item.topic.id === 'ratings') window.VTDPlayers?.show(detail === 'directory' ? 'history' : 'section');
       if (detail && examples[detail]) {
         example = $(examples[detail]);
         example?.setAttribute('data-dialog-preview', '');
@@ -195,7 +195,7 @@
         const button = document.querySelector('.fixture-match[data-predict-id]');
         if (button) openPrediction(button.dataset.predictId);
       }
-      if (detail === 'navigation') window.BRTANavigation.open({ preview: true });
+      if (detail === 'navigation') window.VTDNavigation.open({ preview: true });
       if (request !== token) return;
       if (example) example.style.zIndex = String(Number(tour.style.zIndex) - 1);
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -236,10 +236,10 @@
     pending = false;
     tour.classList.add('hidden');
     closeExample();
-    window.BRTAOverlays.unlock(tour);
+    window.VTDOverlays.unlock(tour);
     if (done) {
       const ids = [...new Set([...completed(), ...steps.map(item => item.topic.id)])];
-      localStorage.setItem('brta-tutorials-v1', JSON.stringify(ids));
+      localStorage.setItem('vtd-tutorials-v1', JSON.stringify(ids));
     }
     const previous = origin;
     origin = null;
@@ -270,8 +270,7 @@
   });
   window.addEventListener('resize', frameTarget);
   document.addEventListener('scroll', layout, true);
-  window.BRTAOverlays.register('tutorialLibrary', closeLibrary);
-  window.BRTAOverlays.register('tutorialTour', () => finish());
-  window.BRTATutorial = { open: menu, active: () => !!origin };
+  window.VTDOverlays.register('tutorialLibrary', closeLibrary);
+  window.VTDOverlays.register('tutorialTour', () => finish());
+  window.VTDTutorial = { open: menu, active: () => !!origin };
 })();
-/* BRTA Power Ratings 9.9g */

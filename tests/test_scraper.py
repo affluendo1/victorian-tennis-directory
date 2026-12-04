@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_csv(name):
-    with (ROOT / "data/current/sections/UA009" / name).open(encoding="utf-8", newline="") as handle:
+    with (ROOT / "data/brta/current/sections/UA009" / name).open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
@@ -371,4 +371,3 @@ class SavedResultsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-# BRTA Power Ratings 9.9g

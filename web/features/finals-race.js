@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const model = BRTAFinalsMath;
+  const model = VTDFinalsMath;
   const depths = [
     { title: 'Quick', runs: 12000, samples: 2400, variants: 6, description: 'Faster forecast with broad lineup coverage' },
     { title: 'Standard', runs: 30000, samples: 6000, variants: 10, description: 'More season and scorecard simulations' }
@@ -11,20 +11,20 @@
   let data, pending, rows, places, caps, team, report, job, selectedRound, planned, scenario = {};
   let pools = new Map(), rubberCache = new Map();
   const snapshots = () => {
-    try { return JSON.parse(localStorage.getItem('brta-finals-race-91') || '{}'); } catch { return {}; }
+    try { return JSON.parse(localStorage.getItem('vtd-finals-race-91') || '{}'); } catch { return {}; }
   };
   const key = () => [
     ...(data.meta.association === 'wdta' ? ['wdta'] : []),
     data.meta.season_id, data.meta.source_section_code || data.meta.section_code,
     data.meta.modelChoice || data.meta.predictionModel,
   ].join(':');
-  const teamPreferenceKey = () => 'brta-finals-team:' +
+  const teamPreferenceKey = () => 'vtd-finals-team:' +
     (data.meta.association === 'wdta' ? 'wdta:' : '') + (data.meta.source_section_code || data.meta.section_code);
   const pct = (value, total) => total ? (100 * value / total).toFixed(2) + '%' : '—';
   const qualification = (row, status) => row.qualifies === 0 && status !== 'Eliminated'
     ? '0 observed' : row.qualifies > 0 && row.qualifies * 100 / report.runs < .01
       ? '<0.01%' : pct(row.qualifies, report.runs);
-  const playedRound = () => BRTAStandings.rounds(data).at(-1)?.round || 0;
+  const playedRound = () => VTDStandings.rounds(data).at(-1)?.round || 0;
   const firstRaceRound = () => model.firstRaceRound(data);
   const teamIndex = () => rows.findIndex(row => row.team === team);
   const inline = () => $('#finalsRaceInline');
@@ -57,8 +57,8 @@
       if (!variants.has(id)) variants.set(id, { side, weight, label: side.draft.join(', ') +
         (side.doubles.length ? ' · ' + side.doubles.map(pair => pair.join(' / ')).join(' · ') : '') });
     }
-    for (const recorded of BRTALineups.configurations(data, teamName, round).slice(0, 10)) {
-      add(BRTALineups.side(recorded), recorded.count);
+    for (const recorded of VTDLineups.configurations(data, teamName, round).slice(0, 10)) {
+      add(VTDLineups.side(recorded), recorded.count);
     }
     const baseline = variants.values().next().value?.side || template;
     add(baseline, 1);
@@ -97,7 +97,7 @@
         if (home.side.draft.some(name => away.side.draft.includes(name))) continue;
         if (++evaluations % 128 === 1) await pause(0);
         if (running.abort.signal.aborted) throw Error('Forecast stopped.');
-        const rubbers = BRTAForecastRubbers(home.side, away.side, fixture, rubberCache);
+        const rubbers = VTDForecastRubbers(home.side, away.side, fixture, rubberCache);
         if (rubbers) combinations.push({ home: i, away: j, weight: home.weight * away.weight, rubbers });
       }
     }
@@ -145,12 +145,12 @@
 
   function snapshotsHTML() {
     const history = snapshots()[key()] || {};
-    const available = BRTAStandings.rounds(data).filter(row => row.round >= firstRaceRound()).reverse();
+    const available = VTDStandings.rounds(data).filter(row => row.round >= firstRaceRound()).reverse();
     if (!available.length) return '';
     const saved = history[selectedRound], last = history[Number(selectedRound) - 1];
-    const records = selectedRound ? BRTAStandings.at(data, Number(selectedRound)) : [];
+    const records = selectedRound ? VTDStandings.at(data, Number(selectedRound)) : [];
     const actual = records.find(row => row.team === team);
-    const previousLadder = selectedRound ? BRTAStandings.at(data, Number(selectedRound) - 1) : [];
+    const previousLadder = selectedRound ? VTDStandings.at(data, Number(selectedRound) - 1) : [];
     const prior = previousLadder.find(row => row.team === team);
     const standingsDelta = actual?.position && prior?.position ? prior.position - actual.position : 0;
     const before = last?.teams.find(row => row.name === team);
@@ -360,8 +360,8 @@
     const today = [local.year, local.month, local.day].join('-');
     return (data.upcomingFixtures || []).some(group => (group.fixtures || []).some(fixture => {
       const name = [group.stage, group.label, fixture.stage, fixture.label].join(' ');
-      const day = BRTAFixtureRecords.iso(fixture.date || group.date);
-      const start = BRTAFixtureRecords.time(fixture.startTime, data.meta.competition_code, data.meta.is_custom?'custom':data.meta.association);
+      const day = VTDFixtureRecords.iso(fixture.date || group.date);
+      const start = VTDFixtureRecords.time(fixture.startTime, data.meta.competition_code, data.meta.is_custom?'custom':data.meta.association);
       return /final|playoff|knockout|\bsf\b/i.test(name) && !model.bye(fixture) && day &&
         (day < today || (day === today && start && start.slice(0, 2) + ':' + start.slice(2, 4) <= local.hour + ':' + local.minute));
     }));
@@ -375,12 +375,12 @@
     pending = model.remaining(data);
     places = Number(data.meta?.semifinalPlaces ?? (!data.meta?.association || data.meta.is_custom || data.meta.legacy_schedule_defaults ? 4 : 0));
     caps = model.pointsCap(data);
-    const eligible = !BRTAStandings.season(data).complete && !model.finalsStarted(data) && !scheduledFinalsUnderway() && data.standings?.length > places && places > 0 &&
+    const eligible = !VTDStandings.season(data).complete && !model.finalsStarted(data) && !scheduledFinalsUnderway() && data.standings?.length > places && places > 0 &&
       playedRound() >= firstRaceRound();
     rows = eligible ? model.bounds(data.standings, pending, caps, places) : [];
     if (!pending.length && rows.length) rows = rows.map((row, index) => {
       const peers = rows.filter(other => Number(other.points) === Number(row.points) &&
-        BRTAStandings.percentage(other) === BRTAStandings.percentage(row));
+        VTDStandings.percentage(other) === VTDStandings.percentage(row));
       const tied = peers.length > 1 && peers.some(peer => rows.indexOf(peer) < places) &&
         peers.some(peer => rows.indexOf(peer) >= places);
       return { ...row, status: tied && !row.officialPosition ? 'Tied at cutoff' :
@@ -421,7 +421,7 @@
     const depth = depths[planned];
     const running = job = { abort: new AbortController() };
     try {
-      await BRTAActivity.run('Running the Numbers', async task => {
+      await VTDActivity.run('Running the Numbers', async task => {
         const fixtures = [];
         let completed = 0;
         let stage = 'Preparing lineups';
@@ -472,7 +472,7 @@
               home: pending[i].home, away: pending[i].away, round: pending[i].round,
               score: Object.entries(row.points).sort((a, b) => b[1] - a[1])[0][0], wins: row.wins
             })) };
-            try { localStorage.setItem('brta-finals-race-91', JSON.stringify(previous)); } catch {}
+            try { localStorage.setItem('vtd-finals-race-91', JSON.stringify(previous)); } catch {}
           }
           render();
           return true;
@@ -577,9 +577,9 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && job) { event.stopImmediatePropagation(); cancel(); }
   }, true);
-  window.addEventListener('brta-section-ready', setUp);
+  window.addEventListener('vtd-section-ready', setUp);
   window.addEventListener('popstate', cancel);
-  window.BRTAFinalsRace = {
+  window.VTDFinalsRace = {
     hint,
     clearEditor() { editing = null; },
     editorControls(match) {
@@ -589,4 +589,3 @@
     }
   };
 })();
-/* BRTA Power Ratings 9.9g */

@@ -15,7 +15,7 @@ class PlayerSearchTests(unittest.TestCase):
         project = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            archive = root / 'data/archive'
+            archive = root / 'data/brta/archive'
             archive.mkdir(parents=True)
             (archive / 'catalog.json').write_text('{"seasons":[]}', encoding='utf-8')
             output = archive / 'player-analytics.json.gz'
@@ -24,7 +24,7 @@ class PlayerSearchTests(unittest.TestCase):
             first = output.read_bytes()
             self.assertEqual(json.loads(gzip.decompress(first))['indexedSections'], 0)
 
-            section = root / 'data/current/sections/UA001'
+            section = root / 'data/brta/current/sections/UA001'
             section.mkdir(parents=True)
             (section / 'singles.csv').write_text(
                 'fixture_id,position,date,round,home_team,away_team,home_player,away_player,'
@@ -205,4 +205,3 @@ class PlayerSearchTests(unittest.TestCase):
             self.assertEqual({row['seasonKey'] for row in index['sections']}, {'AA:2026','UA:2010','UA:2011'})
             self.assertEqual(len(index['unavailableSections']), 3)
             self.assertEqual(index['sections'][1]['dataPath'], 'one.json')
-# BRTA Power Ratings 9.9g

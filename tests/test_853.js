@@ -6,7 +6,7 @@ const {sample}=require('./test_custom_sections.js');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const src=sample();
 const exported=Exports.toBackup(Model.build(src),'2026-11-08T06:00:00.000Z');
-assert.equal(exported.format,'brta-custom-sections');
+assert.equal(exported.format,'vtd-custom-sections');
 assert.equal(exported.version,1);
 assert.equal(exported.sections.length,1);
 const imported=exported.sections[0];
@@ -110,9 +110,9 @@ assert.equal(Model.build(both).results[0].fixtures[0].rubbers.find(r=>r.position
 const publicNameSrc=require('node:fs').readFileSync(require('node:path').join(__dirname,'../web/models/player-display.js'),'utf8');
 const nameWindow={},fakeDocument={readyState:'loading',addEventListener(){}};
 require('node:vm').runInNewContext(publicNameSrc,{window:nameWindow,document:fakeDocument});
-assert.equal(nameWindow.BRTAPlayerDisplay.display('[Unnamed player — TROLS UA009104 home code 4]'),'Unidentified player');
-assert.equal(nameWindow.BRTAPlayerDisplay.isUnknown('[Unnamed player — TROLS UA009104 home code 4]'),true);
-assert.equal(nameWindow.BRTAPlayerDisplay.display('Jack Van Vuure'),'Jack Van Vuure');
+assert.equal(nameWindow.VTDPlayerDisplay.display('[Unnamed player — TROLS UA009104 home code 4]'),'Unidentified player');
+assert.equal(nameWindow.VTDPlayerDisplay.isUnknown('[Unnamed player — TROLS UA009104 home code 4]'),true);
+assert.equal(nameWindow.VTDPlayerDisplay.display('Jack Van Vuure'),'Jack Van Vuure');
 const importedUnknowns=clone(built);
 const unknownTie=importedUnknowns.results[0].fixtures[0];
 const unknownSingles=unknownTie.rubbers.find(r=>r.type==='Singles'&&r.status==='Completed');
@@ -132,7 +132,7 @@ assert.equal(copiedScorecard.rubbers.filter(r=>r.home.includes('Unidentified pla
 assert(!unknownCopy.singles.concat(unknownCopy.doublesIndividuals).some(r=>r.player.startsWith('Unidentified player')));
 const appText=require('node:fs').readFileSync(require('node:path').join(__dirname,'../web/core/app.js'),'utf8');
 assert(appText.includes("if(name==='No Player')return 'No Player'"),'Doubles must show the full No Player label');
-assert(appText.includes("if(window.BRTAPlayerDisplay?.isUnknown(name)"),'Unidentified doubles players must never be shortened to [Unnamed');
+assert(appText.includes("if(window.VTDPlayerDisplay?.isUnknown(name)"),'Unidentified doubles players must never be shortened to [Unnamed');
 const readableSync=require('node:fs').readFileSync(require('node:path').join(__dirname,'../web/features/export-853.js'),'utf8');
 assert(readableSync.includes("data/current/catalog.json"),'Sync overlay should resolve real section names');
 const customSource=require('node:fs').readFileSync(require('node:path').join(__dirname,'../web/features/custom-sections.js'),'utf8');
@@ -146,7 +146,7 @@ assert(!noCodeData.singlesMatches.some(x=>x[2]==='Alice'),'Unidentified TROLS-st
 assert(!Tools.doublesPairs(s,f,'home')[1].includes(Model.NO_PLAYER),'No Player is a placeholder, never a selected pairing checkbox');
 const rubbersSection=clone(s);rubbersSection.format='rubbers';rubbersSection.singlesBestOf=3;rubbersSection.doublesBestOf=1;
 assert.equal(Model.score(singlesForfeit,rubbersSection).score,'0-6 0-6 Forfeit','Rubbers forfeit awards two sets');
-const adultSource=require('../data/site/sections/TN003.json');
+const adultSource=require('../data/brta/site/sections/TN003.json');
 const adultBackup=Exports.toBackup(adultSource,'2026-11-08T06:00:00.000Z').sections[0];
 assert(adultBackup.rounds.some(r=>r.fixtures.some(f=>f.status==='Bye')));
 assert(adultBackup.rounds.every(r=>r.fixtures.every(f=>f.homeTeamId)),'Reverse TROLS byes must be normalised');
@@ -199,4 +199,3 @@ retiredRubber.status='Retired';retiredRubber.score='3-2 ret.';retiredRubber.winn
 const retirementBackup=Exports.toBackup(retirement).sections[0];
 assert.equal(retirementBackup.rounds.find(r=>r.number===4).fixtures[0].rubbers[0].winner,'away');
 console.log('Export refinements: absent slots, No Contest, winner sides, doubles-only rules and calendar order passed');
-/* BRTA Power Ratings 9.9g */

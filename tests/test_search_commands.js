@@ -1,4 +1,3 @@
 const assert=require('assert'),M=require('../web/models/search-commands');
 const rows=Array.from({length:15},(_,i)=>({player:'Player '+i,rating:i<2?2200:2000-i,wins:i===0?5:i===1?8:0,losses:i===0||i===1?0:i,gf:i===0?6:i===1?12:0,ga:i===0||i===1?0:i}));
 assert.equal(M.select(rows,':highest-rating').length,2);assert.equal(M.select(rows,':highest-ratings').length,10);assert.equal(M.select(rows,':lowest-rating')[0].rating,1986);assert.equal(M.select(rows,':best-wl')[0].wins,8);assert.equal(M.select(rows,':worst-wl')[0].losses,14);assert.equal(M.select(rows,':highest-game-percentage').length,2);assert.equal(M.select(rows,':lowest-game-percentage').length,13);assert.equal(M.select(rows,':highest-scores').length,10);assert.equal(M.select(rows,'hello'),null);assert.deepEqual(M.select([{player:'Empty',wins:0,losses:0}],':best-wl'),[]);console.log('Search commands: plural top ten, ties, record tie-breaks, percentages and empty evidence passed');
-/* BRTA Power Ratings 9.9g */

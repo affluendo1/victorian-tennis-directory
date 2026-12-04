@@ -27,15 +27,14 @@
     return{target:width*(.04+random()*.92),v,g,start,duration:1800+random()*200,delay:random()*100,color:palette[Math.floor(random()*palette.length)],rotation:random()*Math.PI*2,spin:(random()-.5)*8,size:small?3:4+random()*4};
   }
   async function cups(parent,{reduced=false,isActive=()=>true}={}){
-    if(reduced||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.localStorage?.getItem('brta-animations')==='off')return;
+    if(reduced||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||root.localStorage?.getItem('vtd-animations')==='off')return;
     const canvas=document.createElement('canvas');canvas.className='ms-confetti-canvas';canvas.setAttribute('aria-hidden','true');parent.append(canvas);
     const width=innerWidth,height=innerHeight,scale=Math.min(devicePixelRatio||1,1.5);canvas.width=width*scale;canvas.height=height*scale;
     const ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return}ctx.scale(scale,scale);
     const run=count=>new Promise(resolve=>{const particles=Array.from({length:count},()=>trajectory(width,height,count===5)),start=performance.now();
-      function frame(now){if(!isActive()||!canvas.isConnected||root.localStorage?.getItem('brta-animations')==='off'){resolve();return}ctx.clearRect(0,0,width,height);let active=false;for(const p of particles){const t=(now-start-p.delay)/p.duration;if(t<0){active=true;continue}if(t>=1)continue;active=true;const x=width*.5+(p.target-width*.5)*t,y=p.start+p.v*t+p.g*t*t;ctx.save();ctx.translate(x,y);ctx.rotate(p.rotation+p.spin*t);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size,p.size,p.size*1.6);ctx.restore()}if(active)requestAnimationFrame(frame);else{ctx.clearRect(0,0,width,height);resolve()}}requestAnimationFrame(frame);
+      function frame(now){if(!isActive()||!canvas.isConnected||root.localStorage?.getItem('vtd-animations')==='off'){resolve();return}ctx.clearRect(0,0,width,height);let active=false;for(const p of particles){const t=(now-start-p.delay)/p.duration;if(t<0){active=true;continue}if(t>=1)continue;active=true;const x=width*.5+(p.target-width*.5)*t,y=p.start+p.v*t+p.g*t*t;ctx.save();ctx.translate(x,y);ctx.rotate(p.rotation+p.spin*t);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size,p.size,p.size*1.6);ctx.restore()}if(active)requestAnimationFrame(frame);else{ctx.clearRect(0,0,width,height);resolve()}}requestAnimationFrame(frame);
     });
     await run(500);if(isActive()){await new Promise(resolve=>setTimeout(resolve,1000));if(isActive())await run(5)}canvas.remove();
   }
-  root.BRTAConfetti=Object.freeze({create,burst,cups,trajectory});
+  root.VTDConfetti=Object.freeze({create,burst,cups,trajectory});
 })(window);
-/* BRTA Power Ratings 9.9g */

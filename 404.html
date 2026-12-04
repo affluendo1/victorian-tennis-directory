@@ -13,22 +13,29 @@
       const canonical = 'https://affluendo1.github.io/victorian-tennis-directory/';
       const legacy = location.pathname.match(/^\/brta-power-ratings(?:\/|$)/i);
       const project = location.pathname.match(/^\/victorian-tennis-directory\//i)?.[0];
-      const path = location.pathname.slice((legacy?.[0] || project || '/').length);
+      const relative = location.pathname.slice((legacy?.[0] || project || '/').length);
+      const path = relative.replace(/^Definitely%20nothing%20here\//i, '');
       const destination = new URL(legacy ? canonical : project || '/', location.origin);
       const link = document.querySelector('a');
       const pastRelease = path.match(/^extras\/past-software\/([a-z]+[0-9]+)(?:\/((?:current|history)\/[a-z0-9][a-z0-9_/-]*))?\/?$/i);
       const sectionRoute = /^(current|history)\/[a-z0-9][a-z0-9_/-]*$/i.test(path);
 
       link.href = destination.href;
-      if (!legacy && !pastRelease && !sectionRoute) return;
+      const oldExtra = relative === path && /^extras\/(?:9013|past-software)(?:\/[a-z0-9.-]+)?\/?$/i.test(path);
+      const oldReference = path === 'BRTA-Power-Ratings-Reference.md';
+      if (!legacy && !pastRelease && !sectionRoute && !oldExtra && !oldReference) return;
       destination.search = location.search;
       destination.hash = location.hash;
       if (pastRelease) {
-        destination.pathname += 'extras/past-software/';
+        destination.pathname += 'Definitely nothing here/extras/past-software/';
         destination.searchParams.set('release', pastRelease[1]);
         if (pastRelease[2]) destination.searchParams.set('route', pastRelease[2]);
+      } else if (oldReference) {
+        destination.pathname += 'VTD-Technical-Reference.md';
+      } else if (oldExtra) {
+        destination.pathname += 'Definitely nothing here/' + path;
       } else if (sectionRoute) {
-        destination.searchParams.set('brta-route', path);
+        destination.searchParams.set('vtd-route', path);
       } else {
         destination.pathname += path;
       }
@@ -39,4 +46,3 @@
   </script>
 </body>
 </html>
-<!-- BRTA Power Ratings 9.9g -->

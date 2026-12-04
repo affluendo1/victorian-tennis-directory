@@ -48,6 +48,5 @@ if(typeof document!=='undefined'){
 }
 const api=Object.freeze({display,isUnknown,scrub,cleanImportedName,copiedNames});
 if(typeof module==='object'&&module.exports)module.exports=api;
-else root.BRTAPlayerDisplay=api;
+else root.VTDPlayerDisplay=api;
 })(typeof window==='undefined'?globalThis:window);
-/* BRTA Power Ratings 9.9g */

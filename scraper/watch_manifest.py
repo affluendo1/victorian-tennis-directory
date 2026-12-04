@@ -23,8 +23,8 @@ def watch_section(meta, payload, *, include_completed=False):
     return None
 
 
-def write_manifest(catalog, section_payloads, path=Path("data/site/trols-watch.json")):
+def write_manifest(catalog, section_payloads, path=Path("data/brta/watch/trols.json")):
     sections = [section for meta in catalog if
                 (section := watch_section(meta, section_payloads[meta["section_code"]]))]
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(sections, separators=(",", ":")) + "\n", encoding="utf-8")
-# BRTA Power Ratings 9.9g

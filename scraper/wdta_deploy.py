@@ -36,6 +36,7 @@ def install(bundle, registry=REGISTRY, *, minimum_history=0, pack_grades=False):
     root = registry.parent.parent
     previous_snapshot = (root / wdta_profile(read_object(registry))['catalog']).parent.resolve()
     base = publish('wdta', bundle, registry, require_history=True)
+    write_json(registry.parent / 'wdta/watch/trols.json', watch)
     write_json(registry.parent / 'site/wdta-trols-watch.json', watch)
     active_snapshot = (root / base).resolve()
     directory = read_object(registry)

@@ -1,4 +1,4 @@
-@import url("./site.css?v=99i");
+@import url("./site.css?v=neutralisation-1");
 :root{
  --display-font:"Arial Narrow",Arial,Helvetica,sans-serif;
  --body-font:Arial,Helvetica,sans-serif;
@@ -143,9 +143,6 @@ html[data-theme="dark"]{
  font-size:10px;
  font-weight:500;
 }
-
-
-/* BRTA Power Ratings 9.9g */
 
 
 html { --surface-brand: #737e89; }

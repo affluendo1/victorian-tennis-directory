@@ -1,10 +1,10 @@
 const assert = require('node:assert/strict');
-global.BRTAScores = require('../web/models/score-formats.js');
+global.VTDScores = require('../web/models/score-formats.js');
 const layout = require('../web/models/layout-model.js');
 const standings = require('../web/models/standings.js');
 const finals = require('../web/models/finals-race.js');
 const routes = require('../web/models/site-routes.js');
-const current = require('../data/site/sections/UA009.json');
+const current = require('../data/brta/site/sections/UA009.json');
 const section = {
   meta: { competition_code: 'UA', season_label: 'Spring 2026', section_label: 'Sets 6' },
   format: 'sets',
@@ -24,8 +24,8 @@ const fs = require('node:fs');
 const worker = { postMessage: message => { if (message.result || message.error) outcome = message; } };
 let outcome;
 vm.runInNewContext(fs.readFileSync(require.resolve('../web/workers/finals-race-worker.js'), 'utf8'), {
-  self: worker, importScripts() {}, BRTAFinalsMath: finals,
-  BRTAPrediction: { simulateTie: ([result]) => result }
+  self: worker, importScripts() {}, VTDFinalsMath: finals,
+  VTDPrediction: { simulateTie: ([result]) => result }
 });
 const scores = [[7,3], [3,7], [5,5], [5,5]];
 worker.onmessage({data: {
@@ -96,9 +96,8 @@ assert.match(routes.path({ ...section.meta, is_archive: true }, 'fixtures', { fi
 assert.equal(routes.path({ is_custom: true }, 'ratings'), '');
 assert.equal(routes.parse('/history/spring-2026/sunday-am/sets-6/clubs/kings-park/participation/').detail[1], 'participation');
 assert.equal(routes.parse('/secret/vault'), null);
-const index = require('../data/archive/scorelines.json');
+const index = require('../data/brta/archive/scorelines.json');
 assert(index.sections > 1500);
 assert(index.scores['6-4'][0] > 1000);
 assert(index.scores['6-4'][1][0] < index.scores['6-4'][2][0]);
 console.log('Finals race math, exact routes and scoreline index passed');
-/* BRTA Power Ratings 9.9g */

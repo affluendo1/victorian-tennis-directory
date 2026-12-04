@@ -43,7 +43,6 @@
  html[data-interface="future"] .overlay .close-btn{min-width:44px;min-height:44px}
  html[data-interface="future"] .site-footer{overflow-wrap:anywhere}
 }
-/* BRTA Power Ratings 9.9g */
 
 .scheme-picker { min-inline-size: 0; border: 0; border-bottom: 1px solid var(--border-color); padding-inline: 0; margin: 1rem 0; }
 .scheme-picker legend { font-weight: 750; padding: 0; }

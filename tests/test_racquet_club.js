@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const M = require('../web/models/racquet-club');
+const M = require('../Definitely nothing here/web/models/racquet-club');
 const odds = M.probabilities();
 assert.equal(M.racquets.length,60);
 assert.equal(new Set(M.racquets.map(r=>r.id)).size,60);
@@ -175,4 +175,3 @@ assert(M.buyFuel(starter,'gel'));
 assert.equal(M.sellFuel(starter,'gel'),90);
 assert.equal(M.sellFuel(starter,'gel'),0);
 console.log('Daily packs, cash rewards, craft-only potions and fuel resale passed.');
-/* BRTA Power Ratings 9.9g */

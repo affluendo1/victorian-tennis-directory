@@ -1,6 +1,6 @@
-window.BRTASkillComparison = (() => {
+window.VTDSkillComparison = (() => {
   'use strict';
-  const storageKey = 'brta-skill-presets-v1';
+  const storageKey = 'vtd-skill-presets-v1';
   const newGraph = () => ({title:'', discipline:'overall', players:[]});
   const music = window.VTDMusic;
   const groupNames = {'UA/open':'Weekend competitions', 'AP/women':'Saturday PM women’s draws',
@@ -17,7 +17,7 @@ window.BRTASkillComparison = (() => {
       const name=esc(player.name);
       return '<li class="skill-name-pill'+(plotted.has(player.id)?'':' no-skill-series')+'">'+
         '<button type="button" class="skill-name" data-skill-highlight="'+i+'" aria-label="Highlight '+name+'">'+
-        '<i aria-hidden="true" style="--series-colour:'+BRTACareerTimeline.colour(i)+'"></i><span>'+name+'</span></button>'+
+        '<i aria-hidden="true" style="--series-colour:'+VTDCareerTimeline.colour(i)+'"></i><span>'+name+'</span></button>'+
         '<span class="skill-name-tooltip" aria-hidden="true">'+name+'</span>'+
         (removable?'<button type="button" class="skill-remove-name" data-skill-action="remove-player" data-skill-player="'+i+'" aria-label="Remove '+name+'">×</button>':'')+
         '</li>';
@@ -85,7 +85,7 @@ window.BRTASkillComparison = (() => {
         (workspace().graphs.length>1?action('Remove graph','remove-graph','aria-label="Remove '+esc(titleFor(graph,i))+'"'):'')+'</div></header>'+
         '<label class="skill-player-picker"><span>Add a player</span><input type="search" autocomplete="off" data-skill-search placeholder="Search by name"></label>'+
         '<div data-skill-candidates role="region" aria-label="Matching players" aria-live="polite"></div>'+
-        '<div>'+BRTACareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+'</div>'+
+        '<div>'+VTDCareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+'</div>'+
         '<div class="career99-chart" data-skill-plot></div><div data-skill-legend></div></article>';
     }
     function searchControls(view, here) {
@@ -140,12 +140,12 @@ window.BRTASkillComparison = (() => {
     function drawGraph(node,graph,code,{zoom=false,tight=false,removable=true}={}) {
       const points=graph.players.flatMap(player=>{
         const data=histories.get(historyKey(player,code))?.data;
-        return data?BRTACareerTimeline.skillHistory(data.matches,undefined,graph.discipline).map(point=>({...point,id:player.id})):[];
+        return data?VTDCareerTimeline.skillHistory(data.matches,undefined,graph.discipline).map(point=>({...point,id:player.id})):[];
       });
       const plot=node.querySelector('[data-skill-plot]');
       const pending=graph.players.some(player=>histories.get(historyKey(player,code))?.pending);
       const unavailable=graph.players.some(player=>histories.get(historyKey(player,code))?.data?.unavailable);
-      plot.innerHTML=points.length?BRTACareerTimeline.comparisonCharts(points,{seriesKey:point=>point.id,
+      plot.innerHTML=points.length?VTDCareerTimeline.comparisonCharts(points,{seriesKey:point=>point.id,
         seriesIndex:key=>graph.players.findIndex(player=>player.id===key),legend:false,zoom,tight,seriesLabel:point=>graph.players.find(player=>player.id===point.id)?.name}):
         '<p class="skill-chart-empty">'+(pending?'Loading match histories…':graph.players.length?'No season ratings for this discipline.':'Add players to compare their season ratings.')+'</p>';
       if (unavailable) plot.insertAdjacentHTML('beforeend','<p class="skill-data-note">Some match histories were unavailable.</p>');
@@ -293,7 +293,7 @@ window.BRTASkillComparison = (() => {
     bindHighlight(host);
     async function openExpanded(title,code,getGraph,isTeam=false,mountExtra) {
       if(expandedSheet?.isConnected)return;
-      const sheet=BRTAOverlays.openSheet(title,'<article class="skill-comparison-graph skill-team-graph">'+
+      const sheet=VTDOverlays.openSheet(title,'<article class="skill-comparison-graph skill-team-graph">'+
         '<div class="skill-expanded-controls" data-skill-expanded-controls></div>'+
         '<div class="career99-chart" data-skill-plot><p class="skill-chart-empty">Loading match histories…</p></div><div data-skill-legend></div></article>',
         {className:'skill-expanded-dialog'});
@@ -307,7 +307,7 @@ window.BRTASkillComparison = (() => {
         if(!sheet.isConnected)return;
         let tight=false;
         node.querySelector('[data-skill-expanded-controls]').innerHTML=
-          BRTACareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+
+          VTDCareerTimeline.disciplineButtons(graph.discipline,'data-skill-discipline')+
           '<button type="button" class="button secondary" data-skill-tight aria-pressed="false">Tighter Y-axis</button>';
         const draw=()=>{if(sheet.isConnected)drawGraph(node,graph,code,{zoom:true,tight,removable:false});};
         sheet.addEventListener('click',event=>{

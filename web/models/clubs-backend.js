@@ -45,6 +45,5 @@
 
   const api = {calculate, summarize};
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.BRTAClubsBackend = api;
+  else root.VTDClubsBackend = api;
 })(globalThis);
-/* BRTA Power Ratings 9.9g */

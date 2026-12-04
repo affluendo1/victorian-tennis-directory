@@ -85,7 +85,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=("archive", "current"), nargs="?")
     scope = parser.parse_args().scope
-    for name, directory in (("archive", "data/archive/site/sections"), ("current", "data/site/sections")):
+    for name, directory in (("archive", "data/brta/archive/site/sections"), ("current", "data/brta/site/sections")):
         if not scope or scope == name:
             print(build((ROOT / directory).glob("*.json"), ROOT / "data" / name / "scorelines.json"), name, "sections indexed")
-# BRTA Power Ratings 9.9g

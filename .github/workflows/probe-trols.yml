@@ -26,4 +26,3 @@ jobs:
           name: trols-probe
           path: debug/trols
           if-no-files-found: warn
-# BRTA Power Ratings 9.9g

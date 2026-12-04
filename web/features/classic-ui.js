@@ -6,6 +6,5 @@
  masthead.hidden=false;
  document.querySelector('.classic-brand-slot').append(document.querySelector('.brand-block'));
  document.querySelector('.classic-actions-slot').append(document.querySelector('.header-actions'));
- const version=document.querySelector('[data-classic-version]');if(version)version.textContent=window.BRTA_RELEASES?.[0]?.version||'';
+ const version=document.querySelector('[data-classic-version]');if(version)version.textContent=window.VTD_RELEASES?.[0]?.version||'';
 })();
-/* BRTA Power Ratings 9.9g */

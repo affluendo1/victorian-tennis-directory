@@ -2,44 +2,44 @@ function modelDisplayName(name){return ({'4melody.2':'4.2 Melody','4foundation.2
 /* layout Overhaul — shared navigation, display preferences and section reports. */
 let layoutOverlayFocus=null;
 const layoutCache=new WeakMap(),layoutSources=new WeakMap();
-function layoutDefaultCode(){const c=localStorage.getItem(associationKey('brta-default-competition')),s=localStorage.getItem(associationKey('brta-default-section'));return currentCatalog().find(x=>x.competition_code===c&&(!s||x.section_code===s))?.section_code||''}
+function layoutDefaultCode(){const c=localStorage.getItem(associationKey('vtd-default-competition')),s=localStorage.getItem(associationKey('vtd-default-section'));return currentCatalog().find(x=>x.competition_code===c&&(!s||x.section_code===s))?.section_code||''}
 let rm4FrozenPromise=null;
-async function ensureRM4Frozen(){if(!rm4FrozenPromise)rm4FrozenPromise=fetch('web/models/rm4-frozen.json?v=8521').then(r=>{if(!r.ok)throw Error('Prediction model unavailable.');return r.json()}).then(b=>window.BRTARM4Frozen=b).catch(e=>{rm4FrozenPromise=null;throw e});return rm4FrozenPromise}
+async function ensureRM4Frozen(){if(!rm4FrozenPromise)rm4FrozenPromise=fetch('web/models/rm4-frozen.json?v=8521').then(r=>{if(!r.ok)throw Error('Prediction model unavailable.');return r.json()}).then(b=>window.VTDRM4Frozen=b).catch(e=>{rm4FrozenPromise=null;throw e});return rm4FrozenPromise}
 let orchestraPromise=null;
-async function ensureOrchestra(){if(!orchestraPromise)orchestraPromise=Promise.all([fetch('web/models/orchestra-bundle.json?v=8543').then(r=>{if(!r.ok)throw Error('Orchestra unavailable.');return r.json()}),fetch('web/models/orchestra-history.json?v=8521').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([bundle,history])=>{window.BRTAOrchestraBundle=bundle;window.BRTAOrchestraHistory=history;return bundle}).catch(e=>{orchestraPromise=null;throw e});return orchestraPromise}
+async function ensureOrchestra(){if(!orchestraPromise)orchestraPromise=Promise.all([fetch('web/models/orchestra-bundle.json?v=8543').then(r=>{if(!r.ok)throw Error('Orchestra unavailable.');return r.json()}),fetch('web/models/associations/brta/orchestra-history.json?v=8521').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([bundle,history])=>{window.VTDOrchestraBundle=bundle;window.VTDOrchestraHistory=history;return bundle}).catch(e=>{orchestraPromise=null;throw e});return orchestraPromise}
 function legacyModelUnlocked(){
  if(!auxiliaryEnabled())return false;
  try{
-  const prefs=JSON.parse(localStorage.getItem('brta-more-settings-v1')||'{}');
+  const prefs=JSON.parse(localStorage.getItem('vtd-more-settings-v1')||'{}');
   return prefs.extraModels ?? [prefs.rm1,prefs.rm2,prefs.ascension].includes(true);
  }catch{return false}
 }
 function rm1Unlocked(){return legacyModelUnlocked('RM1')}
 function rm2Unlocked(){return legacyModelUnlocked('RM2')}
 function ascensionUnlocked(){return legacyModelUnlocked('ascension')}
-function selectedRatingModel(data=D){const saved=localStorage.getItem('brta-rating-model');return (saved==='RM1000 Ascension'?ascensionUnlocked():saved==='RM1'||saved==='RM2'?legacyModelUnlocked(saved):(['4harmony.2','4.2 Orchestra'].includes(saved)&&data?.meta?.association==='wdta'||['RM3','RM3b','RM4a','RM4b','RM4.1 Ensemble','RM4.2','4melody.2','4foundation.2'].includes(saved)))?saved:'4melody.2'}
-function selectedRatingCentre(){return BRTARM4Engine.policy(selectedRatingModel()).centre}
+function selectedRatingModel(data=D){const saved=localStorage.getItem('vtd-rating-model');return (saved==='RM1000 Ascension'?ascensionUnlocked():saved==='RM1'||saved==='RM2'?legacyModelUnlocked(saved):(['4harmony.2','4.2 Orchestra'].includes(saved)&&data?.meta?.association==='wdta'||['RM3','RM3b','RM4a','RM4b','RM4.1 Ensemble','RM4.2','4melody.2','4foundation.2'].includes(saved)))?saved:'4melody.2'}
+function selectedRatingCentre(){return VTDRM4Engine.policy(selectedRatingModel()).centre}
 async function layoutApplyModel(data,model=selectedRatingModel(data),activity=null){
- const source=layoutSources.get(data)||data;data=BRTAScores.normalise(source);
- model=BRTAOrchestra.effectiveModel(data,model);
- const centre=BRTARM4Engine.policy(model).centre,key=model+':'+centre;
+ const source=layoutSources.get(data)||data;data=VTDScores.normalise(source);
+ model=VTDOrchestra.effectiveModel(data,model);
+ const centre=VTDRM4Engine.policy(model).centre,key=model+':'+centre;
  if(layoutCache.get(data)?.model===key)return layoutCache.get(data).result;
- if(BRTAOrchestra.isModel(model))await ensureOrchestra();
- let result=data;if(BRTAOrchestra.isModel(model)||model==='Automatic'||model==='RM1000 Ascension'||model.startsWith('RM4'))await ensureRM4Frozen();
+ if(VTDOrchestra.isModel(model))await ensureOrchestra();
+ let result=data;if(VTDOrchestra.isModel(model)||model==='Automatic'||model==='RM1000 Ascension'||model.startsWith('RM4'))await ensureRM4Frozen();
  activity?.stage(55,'Calculating '+modelDisplayName(model)+' ratings…');
- if(model!=='RM3'||data.meta?.ratingModel==='V3B'||data.meta?.needsScoreRefit){result=await new Promise((resolve,reject)=>{const worker=new Worker('web/workers/rating-worker.js?v=wdta-archive'),timer=setTimeout(()=>{worker.terminate();reject(Error('Rating calculation timed out. Try RM3 in Settings.'))},90000);const finish=()=>{clearTimeout(timer);worker.terminate()};worker.onmessage=e=>{finish();e.data.error?reject(Error(e.data.error)):resolve(e.data.data)};worker.onerror=e=>{finish();reject(Error(e.message||'Could not calculate ratings.'))};worker.postMessage({data,model,orchestraBundle:window.BRTAOrchestraBundle,history:window.BRTAOrchestraHistory})})}
- result=BRTARM4Engine.display({...result,meta:{...result.meta,predictionModel:BRTAOrchestra.isModel(model)?(result.meta?.predictionModel||'4.2 Orchestra'):model}});layoutCache.set(data,{model:key,result});layoutSources.set(result,source);return result;
+ if(model!=='RM3'||data.meta?.ratingModel==='V3B'||data.meta?.needsScoreRefit){result=await new Promise((resolve,reject)=>{const worker=new Worker('web/workers/rating-worker.js?v=neutralisation-1'),timer=setTimeout(()=>{worker.terminate();reject(Error('Rating calculation timed out. Try RM3 in Settings.'))},90000);const finish=()=>{clearTimeout(timer);worker.terminate()};worker.onmessage=e=>{finish();e.data.error?reject(Error(e.data.error)):resolve(e.data.data)};worker.onerror=e=>{finish();reject(Error(e.message||'Could not calculate ratings.'))};worker.postMessage({data,model,orchestraBundle:window.VTDOrchestraBundle,history:window.VTDOrchestraHistory})})}
+ result=VTDRM4Engine.display({...result,meta:{...result.meta,predictionModel:VTDOrchestra.isModel(model)?(result.meta?.predictionModel||'4.2 Orchestra'):model}});layoutCache.set(data,{model:key,result});layoutSources.set(result,source);return result;
 }
 
 function ratingChangeCell(row){const n=row.ratingChange;return '<td class="rating-change '+(n>0?'rank-up':n<0?'rank-down':'rank-still')+'">'+(n==null?'—':(n>0?'+':'')+n)+'</td>'}
 function standingsHeadHTML(){return '<tr><th>#</th><th>Team</th><th>W–D–L</th><th>%</th><th>Pts</th><th>Movement</th><th>Points Δ</th></tr>'}
 function standingsArrow(up){return '<svg class="standings-arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="'+(up?'M7 12V2M3 6l4-4 4 4':'M7 2v10M3 8l4 4 4-4')+'"/></svg>'}
 const finalsBadges={qualified:['Q','Qualified'],semifinal:['SF','Eliminated in semifinal'],final:['F','Grand final qualifier'],finalist:['Finalist','Grand final runner-up'],champion:['Champion','Champion']};
-function standingsRowsHTML(rows,qualifiers=null,{data=D,teamLabel=clubTeamButton,followed=new Set(),finals=null}={}){const cut=data.meta?.semifinalPlaces??(data.meta?.is_custom||!data.meta?.association||data.meta.legacy_schedule_defaults?4:0);return rows.map((r,i)=>{const pct=r.officialPercentage??BRTAStandings.percentage(r),movement=r.positionChange,delta=r.pointsChange,qualified=qualifiers?.has(r.team);const finish=finals?.statuses.get(r.team)||(qualified?'qualified':'');
+function standingsRowsHTML(rows,qualifiers=null,{data=D,teamLabel=clubTeamButton,followed=new Set(),finals=null}={}){const cut=data.meta?.semifinalPlaces??(data.meta?.is_custom||!data.meta?.association||data.meta.legacy_schedule_defaults?4:0);return rows.map((r,i)=>{const pct=r.officialPercentage??VTDStandings.percentage(r),movement=r.positionChange,delta=r.pointsChange,qualified=qualifiers?.has(r.team);const finish=finals?.statuses.get(r.team)||(qualified?'qualified':'');
 const badge=finalsBadges[finish],outside=finals?.season.complete&&finals.qualifiers.size&&!finals.qualifiers.has(r.team);
 const classes=[finish?'standing-'+(finish==='qualified'?'qualifier':finish):'',outside?'standing-out':'',followed.has(r.team)?'followed-standing':''].filter(Boolean);return '<tr'+(classes.length?' class="'+classes.join(' ')+'"':'')+'><td><b>'+(r.position??'—')+'</b></td><td><b>'+teamLabel(r.team)+'</b>'+(badge?' <strong class="finals-status finals-'+finish+'" aria-label="'+badge[1]+'" title="'+badge[1]+'">'+(finish==='champion'?trophyIcon:'')+badge[0]+'</strong>':'')+'</td><td class="standing-record"><span class="rank-up">'+esc(r.officialWins??r.wins??'—')+'</span>–<span class="rank-still">'+esc(r.draws??'—')+'</span>–<span class="rank-down">'+esc(r.losses??'—')+'</span></td><td>'+(Number.isFinite(Number(pct))?Number(pct).toFixed(2):'∞')+'</td><td><b>'+esc(r.points??'—')+'</b></td><td class="'+(movement>0?'rank-up':movement<0?'rank-down':'rank-still')+'">'+(movement==null?'—':movement>0?standingsArrow(true)+' '+movement:movement<0?standingsArrow(false)+' '+Math.abs(movement):'0')+'</td><td class="'+(delta>0?'rank-up':delta<0?'rank-down':'rank-still')+'">'+(delta==null?'—':(delta>0?'+':'')+delta)+'</td></tr>'+(i===cut-1&&rows.length>cut&&(!qualifiers||qualifiers.size===cut&&rows.slice(0,cut).every(row=>qualifiers.has(row.team)))?'<tr class="playoff-cut"><td colspan="7"><span class="sf-wave" aria-hidden="true">∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿∿</span><span>'+standingsArrow(true)+' SF</span></td></tr>':'')}).join('')}
 function standingsView(data,options={}){
- const rows=BRTAStandings.current(data),finals=knockoutDraw(data),{season,qualifiers}=finals;
+ const rows=VTDStandings.current(data),finals=knockoutDraw(data),{season,qualifiers}=finals;
  const played=Math.max(0,...rows.map(r=>Number(r.played)||Number(r.wins||0)+Number(r.draws||0)+Number(r.losses||0)));
  const missing=season.missing;
  let caveat=missing?'<b>Incomplete: '+missing+' scorecard'+(missing===1?'':'s')+' missing.</b> ':'';
@@ -60,7 +60,7 @@ function renderStandings(){
  $('#standingsCaveat').innerHTML=view.caveat;
  $('#knockoutSummary').innerHTML=view.knockout;
 }
-function renderFixtures(){renderFixtureRounds();const host=$('#fixturesList'),sections=[...host.children],past=[];const completed=new Set((D.results||[]).filter(r=>(r.fixtures||[]).every(f=>!BRTAStandings.pending(f)||(!isPlayoff(r)&&f.status!=='Scheduled'))).map(r=>String(r.round)));for(const section of sections){const round=(D.upcomingFixtures||[])[sections.indexOf(section)];if(round&&completed.has(String(round.round)))past.push(section)}if(past.length){const details=document.createElement('details');details.className='previous-rounds';details.innerHTML='<summary>Previous rounds <span>'+past.length+' Played Rounds</span></summary>';host.prepend(details);past.forEach(s=>details.append(s));}}
+function renderFixtures(){renderFixtureRounds();const host=$('#fixturesList'),sections=[...host.children],past=[];const completed=new Set((D.results||[]).filter(r=>(r.fixtures||[]).every(f=>!VTDStandings.pending(f)||(!isPlayoff(r)&&f.status!=='Scheduled'))).map(r=>String(r.round)));for(const section of sections){const round=(D.upcomingFixtures||[])[sections.indexOf(section)];if(round&&completed.has(String(round.round)))past.push(section)}if(past.length){const details=document.createElement('details');details.className='previous-rounds';details.innerHTML='<summary>Previous rounds <span>'+past.length+' Played Rounds</span></summary>';host.prepend(details);past.forEach(s=>details.append(s));}}
 function historyDialogHTML(){return'<div class="history-selects"><label>Competition<select id="historyCompetition"></select></label><label>Season<select id="historySeason"></select></label><label>'+esc(drawTerm())+'<select id="historySection"></select></label></div><p id="historyInfo" role="status">Loading seasons…</p><div class="history-actions"><button class="button primary" id="historyOpenBtn">View selected '+esc(drawTerm().toLowerCase())+'</button><button class="button secondary" id="historyCurrentBtn">Return to current season</button></div>'}
 function associationLaws(profile=window.VTDDirectory?.officialRoute()?.source || window.VTDData?.currentProfile()) {
  if(window.VTDDirectory?.isCustom())return '<div class="settings-group"><h3>Rules for this section</h3><p>The section editor sets the match format, scoring and finals places.</p></div>';
@@ -85,16 +85,16 @@ function associationLawsPanel(){
 function openLayoutOverlay(kind){
  let overlay=$('#layoutOverlay');if(!overlay){overlay=document.createElement('div');overlay.id='layoutOverlay';overlay.className='overlay hidden layout-overlay';document.body.append(overlay)}
  const titles={history:'Season History',methodology:'Rating Methodology',rules:window.VTDDirectory?.isCustom()?'Custom Competition Laws':'Association Laws',model:'Rating model'},method=kind==='methodology'?eightMethodologyHTML():'';
- overlay.innerHTML='<div class="overlay-backdrop" data-layout-close></div><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="layoutTitle"><button class="close-btn" data-layout-close aria-label="Close">×</button><div class="overlay-title"><h2 id="layoutTitle">'+titles[kind]+'</h2></div>'+(kind==='history'?historyDialogHTML():kind==='rules'?associationLawsPanel():kind==='model'?'<div class="settings-group"><p>'+(D?.meta?.association==='wdta'?'Harmony and Orchestra display Melody ratings. Harmony has its own forecasts, and Orchestra uses Baton to choose the prediction model.':'Choose the rating model. Orchestra automatically handles predictions for the frontier family.')+'</p>'+window.BRTAModelFields.html('homeModel')+'</div>':method)+'</section>';
+ overlay.innerHTML='<div class="overlay-backdrop" data-layout-close></div><section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="layoutTitle"><button class="close-btn" data-layout-close aria-label="Close">×</button><div class="overlay-title"><h2 id="layoutTitle">'+titles[kind]+'</h2></div>'+(kind==='history'?historyDialogHTML():kind==='rules'?associationLawsPanel():kind==='model'?'<div class="settings-group"><p>'+(D?.meta?.association==='wdta'?'Harmony and Orchestra display Melody ratings. Harmony has its own forecasts, and Orchestra uses Baton to choose the prediction model.':'Choose the rating model. Orchestra automatically handles predictions for the frontier family.')+'</p>'+window.VTDModelFields.html('homeModel')+'</div>':method)+'</section>';
  if(kind==='rules')for(const button of overlay.querySelectorAll('[data-laws-association]')){
    button.onclick=()=>{
      overlay.querySelector('#associationLawsContent').innerHTML=associationLaws(VTDData.currentProfile(button.dataset.lawsAssociation));
      for(const item of overlay.querySelectorAll('[data-laws-association]'))item.setAttribute('aria-pressed',String(item===button));
    };
  }
- layoutOverlayFocus=document.activeElement;overlay.classList.remove('hidden');BRTAOverlays.lock(overlay);document.body.classList.add('modal-open');overlay.querySelector('button').focus();if(kind==='history')BRTAActivity.run('Loading season history',()=>hydrateHistorySettings(),{message:'Getting the season directory…'});if(kind==='methodology'||kind==='model')eightBindModel();
+ layoutOverlayFocus=document.activeElement;overlay.classList.remove('hidden');VTDOverlays.lock(overlay);document.body.classList.add('modal-open');overlay.querySelector('button').focus();if(kind==='history')VTDActivity.run('Loading season history',()=>hydrateHistorySettings(),{message:'Getting the season directory…'});if(kind==='methodology'||kind==='model')eightBindModel();
 }
-function closeLayoutOverlay(){const o=$('#layoutOverlay');if(!o||o.classList.contains('hidden'))return;o.classList.add('hidden');BRTAOverlays.unlock(o);if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');layoutOverlayFocus?.focus?.({preventScroll:true})}
+function closeLayoutOverlay(){const o=$('#layoutOverlay');if(!o||o.classList.contains('hidden'))return;o.classList.add('hidden');VTDOverlays.unlock(o);if(!document.querySelector('.overlay:not(.hidden)'))document.body.classList.remove('modal-open');layoutOverlayFocus?.focus?.({preventScroll:true})}
 function openSettings(){
  const term=drawTerm();
  const install=$('#installBtn');if(install)$('#installSettingsStash').append(install);
@@ -105,8 +105,8 @@ function openSettings(){
  const colors=classic?'':scheme('colour','Colour scheme','Changes backgrounds, panels and controls.')+
    scheme('accent','Accent scheme','Colours highlights and links on the default background. Pick any swatch to switch instantly.');
 
- $('#settingsContent').innerHTML='<div class="overlay-title"><div class="kicker">SITE SETTINGS</div><h2>Settings</h2></div><div class="settings-group display-settings"><h3>Display</h3><p class="settings-help">Make the site comfortable to read. These preferences are saved on this device.</p><label class="setting-row"><b>Theme</b><select id="themeSelect"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'+colors+'<div class="setting-row"><b>Interface design</b><div class="segmented"><button id="futureModeBtn" class="'+(!classic?'selected':'')+'">Default</button><button id="classicModeBtn" class="'+(classic?'selected':'')+'">Classic</button></div></div><div class="setting-row"><b>Player Lab position</b><div class="segmented">'+[['left','Left'],['center','Centre'],['right','Right']].map(([v,l])=>'<button data-profile-position="'+v+'" class="'+(profilePosition===v?'selected':'')+'">'+l+'</button>').join('')+'</div></div></div>'+(BRTAChangelog?.settingsHTML()||'')+'<div class="settings-grid"><div class="settings-group"><h3>'+esc(term)+'</h3><p class="settings-help">Choose where the website opens. Changing competition clears its default '+esc(term.toLowerCase())+'.</p><label class="default-field"><b>Default Competition</b><select id="defaultCompetition"></select></label><label class="default-field"><b>Default '+esc(term)+'</b><select id="defaultSection"></select></label></div><div class="settings-group"><h3>Ratings & rules</h3><p class="settings-help">Explore how ratings and competition points work, or try another model.</p><div class="settings-action-row"><button class="button secondary" data-layout-open="methodology">Methodology</button><button class="button secondary" data-layout-open="rules">Association Laws</button></div></div></div><div class="settings-group settings-wide" id="installSettingsHost"><h3>App</h3></div><div id="moreSettingsEntry" class="settings-group settings-wide extras-panel '+(on?'':'hidden')+'"><button class="button secondary" data-more-settings>More Settings</button></div><div class="settings-group settings-wide extras-access"><button id="showExtrasBtn" class="button secondary '+(on?'hidden':'')+'">Show Extras</button><button id="hideExtrasBtn" class="button secondary '+(on?'':'hidden')+'">Hide Extras</button></div>';
- if(install)$('#installSettingsHost').append(install);$('#settingsOverlay').classList.remove('hidden');document.body.classList.add('modal-open');$('#themeSelect').value=theme;$('#themeSelect').onchange=e=>{theme=e.target.value;localStorage.setItem('brta-theme',theme);applyTheme()};
+ $('#settingsContent').innerHTML='<div class="overlay-title"><div class="kicker">SITE SETTINGS</div><h2>Settings</h2></div><div class="settings-group display-settings"><h3>Display</h3><p class="settings-help">Make the site comfortable to read. These preferences are saved on this device.</p><label class="setting-row"><b>Theme</b><select id="themeSelect"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'+colors+'<div class="setting-row"><b>Interface design</b><div class="segmented"><button id="futureModeBtn" class="'+(!classic?'selected':'')+'">Default</button><button id="classicModeBtn" class="'+(classic?'selected':'')+'">Classic</button></div></div><div class="setting-row"><b>Player Lab position</b><div class="segmented">'+[['left','Left'],['center','Centre'],['right','Right']].map(([v,l])=>'<button data-profile-position="'+v+'" class="'+(profilePosition===v?'selected':'')+'">'+l+'</button>').join('')+'</div></div></div>'+(VTDChangelog?.settingsHTML()||'')+'<div class="settings-grid"><div class="settings-group"><h3>'+esc(term)+'</h3><p class="settings-help">Choose where the website opens. Changing competition clears its default '+esc(term.toLowerCase())+'.</p><label class="default-field"><b>Default Competition</b><select id="defaultCompetition"></select></label><label class="default-field"><b>Default '+esc(term)+'</b><select id="defaultSection"></select></label></div><div class="settings-group"><h3>Ratings & rules</h3><p class="settings-help">Explore how ratings and competition points work, or try another model.</p><div class="settings-action-row"><button class="button secondary" data-layout-open="methodology">Methodology</button><button class="button secondary" data-layout-open="rules">Association Laws</button></div></div></div><div class="settings-group settings-wide" id="installSettingsHost"><h3>App</h3></div><div id="moreSettingsEntry" class="settings-group settings-wide extras-panel '+(on?'':'hidden')+'"><button class="button secondary" data-more-settings>More Settings</button></div><div class="settings-group settings-wide extras-access"><button id="showExtrasBtn" class="button secondary '+(on?'hidden':'')+'">Show Extras</button><button id="hideExtrasBtn" class="button secondary '+(on?'':'hidden')+'">Hide Extras</button></div>';
+ if(install)$('#installSettingsHost').append(install);$('#settingsOverlay').classList.remove('hidden');document.body.classList.add('modal-open');$('#themeSelect').value=theme;$('#themeSelect').onchange=e=>{theme=e.target.value;localStorage.setItem('vtd-theme',theme);applyTheme()};
  function updatePalette(){
    $$('[data-palette-choice]').forEach(button=>{
      const mode=button.dataset.paletteChoice,value=button.dataset.accentChoice;
@@ -122,7 +122,7 @@ function openSettings(){
    paletteMode=value==='default'?'default':button.dataset.paletteChoice;
    accent=value==='default'?'black':value;
    localStorage.setItem('vtd-palette-mode',paletteMode);
-   localStorage.setItem('brta-accent',accent);
+   localStorage.setItem('vtd-accent',accent);
    applyTheme();updatePalette();
  });
  if($('#paletteContrast'))$('#paletteContrast').onchange=e=>{
@@ -130,9 +130,9 @@ function openSettings(){
  };
  updatePalette();
 
- $$('[data-profile-position]').forEach(b=>b.onclick=()=>{profilePosition=b.dataset.profilePosition;localStorage.setItem('brta-profile-position',profilePosition);applyProfilePosition();$$('[data-profile-position]').forEach(x=>x.classList.toggle('selected',x===b))});$('#classicModeBtn').onclick=()=>switchInterface('classic');$('#futureModeBtn').onclick=()=>switchInterface('future');
- const comps=[...new Map(associationData().catalog.map(x=>[x.competition_code,sectionCompetitionLabel(x)])).entries()],comp=$('#defaultCompetition'),section=$('#defaultSection');comp.innerHTML='<option value="">None</option>'+comps.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');comp.value=localStorage.getItem(associationKey('brta-default-competition'))||'';
- function sections(){const list=associationData().catalog.filter(x=>x.competition_code===comp.value);section.innerHTML='<option value="">None</option>'+list.map(x=>'<option value="'+esc(x.section_code)+'">'+esc(x.section_label)+'</option>').join('');section.disabled=!comp.value;section.value=localStorage.getItem(associationKey('brta-default-section'))||'';}sections();comp.onchange=()=>{localStorage.setItem(associationKey('brta-default-competition'),comp.value);localStorage.removeItem(associationKey('brta-default-section'));sections()};section.onchange=()=>localStorage.setItem(associationKey('brta-default-section'),section.value);
+ $$('[data-profile-position]').forEach(b=>b.onclick=()=>{profilePosition=b.dataset.profilePosition;localStorage.setItem('vtd-profile-position',profilePosition);applyProfilePosition();$$('[data-profile-position]').forEach(x=>x.classList.toggle('selected',x===b))});$('#classicModeBtn').onclick=()=>switchInterface('classic');$('#futureModeBtn').onclick=()=>switchInterface('future');
+ const comps=[...new Map(associationData().catalog.map(x=>[x.competition_code,sectionCompetitionLabel(x)])).entries()],comp=$('#defaultCompetition'),section=$('#defaultSection');comp.innerHTML='<option value="">None</option>'+comps.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');comp.value=localStorage.getItem(associationKey('vtd-default-competition'))||'';
+ function sections(){const list=associationData().catalog.filter(x=>x.competition_code===comp.value);section.innerHTML='<option value="">None</option>'+list.map(x=>'<option value="'+esc(x.section_code)+'">'+esc(x.section_label)+'</option>').join('');section.disabled=!comp.value;section.value=localStorage.getItem(associationKey('vtd-default-section'))||'';}sections();comp.onchange=()=>{localStorage.setItem(associationKey('vtd-default-competition'),comp.value);localStorage.removeItem(associationKey('vtd-default-section'));sections()};section.onchange=()=>localStorage.setItem(associationKey('vtd-default-section'),section.value);
 
  if(window.VTDDirectory?.officialRoute()?.source.id==='wdta'){
   $('#settingsContent .display-settings').insertAdjacentHTML('beforeend',
@@ -146,14 +146,14 @@ function openSettings(){
  window.AuxiliaryPortal?.bindSettings?.();window.CustomSections?.bindSettings();window.AmbientPanel?.bindSettings();$('#settingsClose').focus();
 }
 $('#settingsBtn').onclick=openSettings;// Export section is handled by the unified 8.5.4 chooser.
-$('#provToggle').checked=showProv;$('#provToggle').onchange=e=>{showProv=e.target.checked;localStorage.setItem('brta-show-provisional',showProv?'1':'0');renderRatings()};
+$('#provToggle').checked=showProv;$('#provToggle').onchange=e=>{showProv=e.target.checked;localStorage.setItem('vtd-show-provisional',showProv?'1':'0');renderRatings()};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-layout-open]');if(o)openLayoutOverlay(o.dataset.layoutOpen);if(e.target.closest('[data-layout-close]'))closeLayoutOverlay();if(e.target.closest('[data-layout-settings]'))openSettings()});
 document.addEventListener('keydown',e=>{const o=$('#layoutOverlay');if(!o||o.classList.contains('hidden'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeLayoutOverlay()}if(e.key==='Tab'){const items=[...o.querySelectorAll('button,select,summary,a[href]')].filter(x=>!x.disabled&&x.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&(document.activeElement===first||!o.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!o.contains(document.activeElement))){e.preventDefault();first.focus()}}},true);
 
 // search indexes retain names and records; fit only sections matching the user's query.
 const layoutSearchCache=new Map(),layoutSearchJobs=[];
 let layoutSearchBusy=0,layoutSearchActivity='';
-window.addEventListener('brta-custom-sections-change',()=>layoutSearchCache.clear());
+window.addEventListener('vtd-custom-sections-change',()=>layoutSearchCache.clear());
 function layoutSearchPump(){
  while(layoutSearchBusy<2&&layoutSearchJobs.length){
    const job=layoutSearchJobs.shift();
@@ -191,7 +191,7 @@ function layoutSearchFit(key,code,model){
 
 function layoutSearchRatings(rows){
  // static RM3 index: use the current fixed RM3 display units.
- const indexFactor=BRTARM4Engine.policy('RM3').probabilityScale/450;
+ const indexFactor=VTDRM4Engine.policy('RM3').probabilityScale/450;
  const ratings=['singlesRating','doublesRating','overallRating'];
  rows=rows.map(row=>({...row,...Object.fromEntries(ratings.filter(key=>Number.isFinite(row[key])).map(key=>[key,Math.round(1500+indexFactor*(row[key]-1500))])),...Object.fromEntries(['singlesSe','doublesSe','overallSe'].filter(key=>Number.isFinite(row[key])).map(key=>[key,Math.round(indexFactor*row[key])]))}));
  const model=selectedRatingModel(),query=$('#search').value.trim().toLowerCase();
@@ -209,7 +209,7 @@ function layoutSearchRatings(rows){
  const signature=scope+'|'+query;
  if(activePage==='ratings'&&fits.size&&layoutSearchActivity!==signature){
    layoutSearchActivity=signature;
-   BRTAActivity.run('Calculating search ratings',async task=>{
+   VTDActivity.run('Calculating search ratings',async task=>{
      let completed=0;
      await Promise.all([...fits].map(fit=>fit.then(()=>{
        completed++;
@@ -220,6 +220,3 @@ function layoutSearchRatings(rows){
  }
  return results;
 }
-
-
-/* BRTA Power Ratings 9.9g */

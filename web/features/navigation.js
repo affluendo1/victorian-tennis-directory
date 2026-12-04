@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   const mobile = matchMedia('(max-width: 900px)');
-  const firstVisit = window.BRTAFirstVisit;
+  const firstVisit = window.VTDFirstVisit;
   const linkedVisit = /\/(current|history)\//.test(location.pathname) ||
-    new URLSearchParams(location.search).has('brta-route');
+    ['vtd-route', 'brta-route'].some(key => new URLSearchParams(location.search).has(key));
   const overlay = document.createElement('div');
   overlay.id = 'navigationOverlay';
   overlay.className = 'overlay hidden';
@@ -51,12 +51,12 @@
     clearTimeout(playerTimer);
     input.blur();
     close('#navigationOverlay');
-    if (welcome) localStorage.setItem('brta-onboarding-v1', '1');
+    if (welcome) localStorage.setItem('vtd-onboarding-v1', '1');
     welcome = false;
     demonstration = false;
   }
   function paint() {
-    const query = BRTAPlayerSearch.normalise(input.value);
+    const query = VTDPlayerSearch.normalise(input.value);
     const boundaries = /[^\p{L}\p{N}]+/u;
     const tokens = query.split(boundaries).filter(Boolean);
     function matchesTokens(text) {
@@ -66,8 +66,8 @@
       });
     }
     function matchRank(item) {
-      const label = BRTAPlayerSearch.normalise(item.label);
-      const details = BRTAPlayerSearch.normalise(item.detail);
+      const label = VTDPlayerSearch.normalise(item.label);
+      const details = VTDPlayerSearch.normalise(item.detail);
       if (tokens.length === 0) return item.searchOnly ? Infinity : 0;
       if (label === query) return 0;
       const nextCharacter = label.charAt(query.length);
@@ -124,11 +124,11 @@
     try {
       if (!await loadSection(row.section_code)) throw Error('Could not open this section. Try again.');
       if (saveDefault) {
-        localStorage.setItem(associationKey('brta-default-competition'), row.competition_code);
-        localStorage.setItem(associationKey('brta-default-section'), row.section_code);
+        localStorage.setItem(associationKey('vtd-default-competition'), row.competition_code);
+        localStorage.setItem(associationKey('vtd-default-section'), row.section_code);
       }
       switchPage('results');
-      localStorage.setItem('brta-onboarding-v1', '1');
+      localStorage.setItem('vtd-onboarding-v1', '1');
       update();
       welcome = false;
     } catch (error) {
@@ -137,7 +137,7 @@
       throw error;
     }
   }
-  function guide() { window.BRTATutorial.open(); }
+  function guide() { window.VTDTutorial.open(); }
   const requests = new Map();
   async function json(path) {
     const key = associationKey(path);
@@ -206,7 +206,7 @@
         () => visit(row, season, fixture.status === 'Scheduled' ? 'fixtures' : 'results', () => {
           if (fixtureIsBye(fixture)) return;
           const result = findMatch(fixture.fixtureId);
-          if (result && !BRTAStandings.pending(result)) openMatch(fixture.fixtureId);
+          if (result && !VTDStandings.pending(result)) openMatch(fixture.fixtureId);
           else if (canPredictFixture(fixture, fixture.round)) return openPrediction(fixture.fixtureId);
         })));
     show(team ? team + ' results & fixtures' : 'Results & fixtures', rows, row.season_label + ' · ' + row.section_label, true);
@@ -215,17 +215,17 @@
     show(team, [
       nested('Results & fixtures', 'See this team’s schedule in this competition', () => fixtureList(row, season, data, team)),
       action('Team stats', 'Open the corresponding club page', () => visit(row, season, 'teams', async () => {
-        await window.BRTAClubs.ready();
-        await window.BRTAClubs.openTeam(team, 'stats');
+        await window.VTDClubs.ready();
+        await window.VTDClubs.openTeam(team, 'stats');
       })),
       ...(!row.is_custom ? [action('Club participation', 'Explore this club’s competitions and seasons', () => visit(row, season, 'teams', async () => {
-        await window.BRTAClubs.ready();
-        await window.BRTAClubs.openTeam(team, 'participation');
+        await window.VTDClubs.ready();
+        await window.VTDClubs.openTeam(team, 'participation');
       }))] : [])
     ], [row.season_label, row.section_label].filter(Boolean).join(' · '), true);
   }
   function teamList(row, season, data) {
-    const rows = BRTATeamLab.teamNames(data).map(team =>
+    const rows = VTDTeamLab.teamNames(data).map(team =>
       nested(team, row.section_label, () => teamMenu(team, row, season, data)));
     show('Teams', rows, 'Choose a team in this section.', true);
   }
@@ -314,7 +314,7 @@
   }
   function defaultMenu() {
     const catalog = official();
-    const saved = catalog.find(row => row.section_code === localStorage.getItem(associationKey('brta-default-section')));
+    const saved = catalog.find(row => row.section_code === localStorage.getItem(associationKey('vtd-default-section')));
     const initial = saved || catalog.find(row => row.section_code === D?.meta?.section_code) ||
       catalog.find(row => row.competition_code === D?.meta?.competition_code) || catalog[0];
     show('Default '+drawTerm(), [], 'Choose where the site opens on this device.', true);
@@ -338,8 +338,8 @@
     const clear = defaultForm.querySelector('[data-nav-clear-default]');
     clear.hidden = !layoutDefaultCode() || !window.VTDData?.currentProfile()?.choose_section_on_open;
     clear.onclick = () => {
-      localStorage.removeItem(associationKey('brta-default-competition'));
-      localStorage.removeItem(associationKey('brta-default-section'));
+      localStorage.removeItem(associationKey('vtd-default-competition'));
+      localStorage.removeItem(associationKey('vtd-default-section'));
       update();
       hide();
       toolbar.querySelector('#navigationDefault').focus({preventScroll:true});
@@ -360,20 +360,20 @@
   function commands() {
     const rows = [
       action('Results', 'Scorecards and rounds', () => switchPage('results')),
-      action('Latest Round', 'Recent results and highlights', () => BRTALatestRound.open()),
+      action('Latest Round', 'Recent results and highlights', () => VTDLatestRound.open()),
       action('Standings', 'Section ladder and finals', () => switchPage('standings')),
       action('Fixtures', 'Section draw', () => switchPage('fixtures')),
       action('Prediction Centre', 'Lineups and score estimates', () => openPredictionHome()),
       action('Players', 'Open the Players tab', () => switchPage('ratings')),
       action('Ratings', 'Section rankings and Power', () => {
-        switchPage('ratings'); window.BRTAPlayers?.show('section');
+        switchPage('ratings'); window.VTDPlayers?.show('section');
       }),
       action('Player directory', 'Career search across seasons', () => {
-        switchPage('ratings'); window.BRTAPlayers?.show('history');
+        switchPage('ratings'); window.VTDPlayers?.show('history');
       }),
-      action('Following', 'Starred players and return watches', () => { hide(); switchPage('ratings'); window.BRTAPlayers?.following(); }),
+      action('Following', 'Starred players and return watches', () => { hide(); switchPage('ratings'); window.VTDPlayers?.following(); }),
       action('Clubs', 'Venues, teams and participation', () => switchPage('teams')),
-      action('Find a club', 'Search the club directory', () => { hide(); window.BRTAClubs.openSearch(); }),
+      action('Find a club', 'Search the club directory', () => { hide(); window.VTDClubs.openSearch(); }),
       nested('Current competitions', 'Choose a competition and section', () => {
         const choices = [...new Map(official().map(row => [row.competition_code, sectionCompetitionLabel(row)])).entries()];
         show('Current competitions', choices.map(([code,label]) => nested(label, 'Sections, teams, players and fixtures', () =>
@@ -383,10 +383,10 @@
       nested('This '+drawTerm().toLowerCase(), 'Browse teams, players and fixtures', () => sectionMenu(D.meta, activeHistorySeasonId ? historyCatalog?.seasons.find(season => season.id === activeHistorySeasonId) : null)),
       nested('Clubs across competitions', 'Explore team entries and results', clubDirectory),
       action('Custom Competitions', 'Create or edit a competition', () => window.VTDDirectory ? VTDDirectory.openCustom() : window.CustomSections?.open()),
-      action('Export section', 'Download results or a section report', () => window.BRTAExportUI853.open()),
+      action('Export section', 'Download results or a section report', () => window.VTDExportUI853.open()),
       nested('Default '+drawTerm(), 'Choose where the site opens', defaultMenu),
       action('Settings', 'Theme, model and preferences', () => openSettings()),
-      action('Changelog', 'Version and release history', () => window.BRTAChangelog?.open()),
+      action('Changelog', 'Version and release history', () => window.VTDChangelog?.open()),
       action('Methodology', 'Rating models and full site reference', () => openLayoutOverlay('methodology')),
       action('Rating model', 'Change the Power model', () => openLayoutOverlay('model')),
       action('Tutorial', 'Guided walkthroughs', guide)
@@ -395,14 +395,14 @@
       const data = D;
       const season = activeHistorySeasonId ? historyCatalog?.seasons.find(item => item.id === activeHistorySeasonId) : null;
       const context = sectionCompetitionLabel(data.meta) + ' · ' + data.meta.section_label;
-      for (const team of BRTATeamLab.teamNames(data)) {
+      for (const team of VTDTeamLab.teamNames(data)) {
         rows.push({ ...nested(team, 'Team · ' + context, () => teamMenu(team, data.meta, season, data)), searchOnly: true });
       }
     }
     for (const row of official()) rows.push({...nested(sectionCompetitionLabel(row) + ' · ' + row.section_label, 'Browse this section', () => sectionMenu(row)), searchOnly: true});
     if (D?.meta?.is_custom) for (const player of [...new Map([...(D.singles || []), ...(D.doublesIndividuals || [])].map(row => [row.player,row])).values()])
       rows.push({...action(player.player, 'Player Lab · ' + player.team, () => openProfile(player.player)), searchOnly: true});
-    if (window.AuxiliaryPortal?.isUnlocked?.()) rows.push(action('Diagnostics', 'Extras · local logs and commands', () => window.dispatchEvent(new Event('brta-open-diagnostics'))));
+    if (window.AuxiliaryPortal?.isUnlocked?.()) rows.push(action('Diagnostics', 'Extras · local logs and commands', () => window.dispatchEvent(new Event('vtd-open-diagnostics'))));
     return rows;
   }
   function openNavigation({ preview = false } = {}) {
@@ -414,7 +414,7 @@
     document.body.classList.add('modal-open');
     const rootRows = commands();
     show('Quick navigation', rootRows);
-    if (!preview) window.BRTAPlayers?.ready().catch(() => {});
+    if (!preview) window.VTDPlayers?.ready().catch(() => {});
     if (!preview) clubDirectoryRows(true).then(rows => {
       rootRows.push(...rows);
       if (items === rootRows && !busy && input.value.trim() && !overlay.classList.contains('hidden')) paint();
@@ -461,12 +461,12 @@
     const rootRows = items;
     playerTimer = setTimeout(async () => {
       try {
-        const matches = await window.BRTAPlayers.search(value);
+        const matches = await window.VTDPlayers.search(value);
         if (items !== rootRows || input.value.trim() !== value || overlay.classList.contains('hidden')) return;
         playerRows = matches.map(person => ({
           ...action(publicPlayerName(person.match.player),
             ['Career Lab', person.teams[0], person.seasons[0]].filter(Boolean).join(' · '),
-            () => { hide(); window.BRTAPlayers.open(person, {careerOnly: true}); }),
+            () => { hide(); window.VTDPlayers.open(person, {careerOnly: true}); }),
           typo: person.match.score > 2
         }));
       } catch {
@@ -508,7 +508,7 @@
     } else if (!busy && stack.length) back.click();
     else hide();
   }
-  window.BRTAOverlays?.register('navigationOverlay', backOrClose);
+  window.VTDOverlays?.register('navigationOverlay', backOrClose);
   const button = document.createElement('button');
   button.id = 'quickNavigationBtn';
   button.className = 'button secondary';
@@ -526,7 +526,7 @@
   toolbar.querySelector('#navigationDefault').onclick = () => { openNavigation(); defaultMenu(); };
   toolbar.querySelector('#navigationGuide').onclick = guide;
   function update() {
-    const saved = currentCatalog().find(row => row.section_code === localStorage.getItem(associationKey('brta-default-section')));
+    const saved = currentCatalog().find(row => row.section_code === localStorage.getItem(associationKey('vtd-default-section')));
     toolbar.querySelector('#navigationDefault').title = saved ? 'Default · ' + sectionCompetitionLabel(saved) + ' · ' + saved.section_label : 'Choose where the site opens';
   }
   document.querySelector('#settingsBtn').innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-1 3-3 1-2 5 2 5 3 1 1 3h6l1-3 3-1 2-5-2-5-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span>';
@@ -548,7 +548,7 @@
   document.querySelector('.header-settings-group').append(menuButton);
   function closeHeaderMenu() {
     close('#mobileHeaderMenu');
-    window.BRTAOverlays.unlock(mobileMenu);
+    window.VTDOverlays.unlock(mobileMenu);
     if (mobile.matches) menuButton.focus({ preventScroll: true });
   }
   menuButton.onclick = () => {
@@ -576,20 +576,20 @@
       actions.append(entry);
     }
     mobileMenu.classList.remove('hidden');
-    window.BRTAOverlays.lock(mobileMenu);
+    window.VTDOverlays.lock(mobileMenu);
     mobileMenu.querySelector('button').focus({ preventScroll: true });
   };
   mobileMenu.addEventListener('click', event => {
     if (event.target.closest('[data-header-menu-close]')) closeHeaderMenu();
   });
-  window.BRTAOverlays.register(mobileMenu.id, closeHeaderMenu);
+  window.VTDOverlays.register(mobileMenu.id, closeHeaderMenu);
   mobile.addEventListener('change', () => {
     if (!mobile.matches && !mobileMenu.classList.contains('hidden')) closeHeaderMenu();
   });
   let introduced = false;
   function ready() {
     update();
-    if (introduced || !firstVisit || linkedVisit || localStorage.getItem('brta-onboarding-v1')) return;
+    if (introduced || !firstVisit || linkedVisit || localStorage.getItem('vtd-onboarding-v1')) return;
     if (document.querySelector('.overlay:not(.hidden)')) { setTimeout(ready, 300); return; }
     introduced = true;
     openNavigation();
@@ -600,15 +600,15 @@
       action('Explore this section', 'You can choose a home section at any time above the main tabs', () => {})
     ], 'Start with your competition. Your choice is saved on this device.');
   }
-  window.addEventListener('brta-section-ready', ready);
+  window.addEventListener('vtd-section-ready', ready);
   if (typeof D !== 'undefined' && D) ready();
-  window.BRTANavigation = { open: openNavigation, guide, defaultSection: () => { openNavigation(); defaultMenu(); } };
+  window.VTDNavigation = { open: openNavigation, guide, defaultSection: () => { openNavigation(); defaultMenu(); } };
   window.addEventListener('keydown', event => {
     const shortcut = ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') ||
       (event.shiftKey && event.altKey && (event.code === 'KeyU' || event.key.toLowerCase() === 'u'));
     const escape = event.key === 'Escape' && !event.target.closest?.('input,textarea,select,[contenteditable="true"]') &&
-      !document.querySelector('.overlay:not(.hidden)') && !window.BRTATutorial?.active();
-    if (!shortcut && !escape || window.BRTATutorial?.active()) return;
+      !document.querySelector('.overlay:not(.hidden)') && !window.VTDTutorial?.active();
+    if (!shortcut && !escape || window.VTDTutorial?.active()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;
@@ -616,4 +616,3 @@
     else openNavigation();
   }, true);
 })();
-/* BRTA Power Ratings 9.9g */

@@ -19,10 +19,10 @@ from model import (
     MIN_MATCHES, MIN_DOUBLES_MATCHES, MATCH_TIEBREAK_WEIGHT, centred_covariance, fit_power_ratings,
 )
 
-DATA_DIR = Path("data/current")
+DATA_DIR = Path("data/brta/current")
 SECTIONS_DIR = DATA_DIR / "sections"
-SITE_SECTIONS_DIR = Path("data/site/sections")
-OUT = Path("data.js")
+SITE_SECTIONS_DIR = Path("data/brta/site/sections")
+OUT = Path("data/brta/data.js")
 DEFAULT_SECTION = "UA009"
 INDIVIDUAL_DOUBLES_MIN = 4
 INDIVIDUAL_DOUBLES_MIN_PARTNERS = 2
@@ -1538,7 +1538,7 @@ def build_section(meta, *, sections_dir=None):
                   if meta.get("is_archive") else
                   "Team Power uses every modelled singles player; low-sample ratings are regularised toward the section centre. Standings use official TROLS points and current BRTA scoring rules for unresolved washouts and forfeits.")
     payload={
-        "meta":meta,
+        "meta":{**meta, "association":"brta", "legacy_schedule_defaults":True},
         "singles":srows,
         "doubles":prows,
         "doublesIndividuals":drows,
@@ -1598,6 +1598,8 @@ def main(*, rebuild_sections=None):
             path.write_text(json.dumps(payload,separators=(",",":"),ensure_ascii=False,allow_nan=False)+"\n",encoding="utf-8")
             print(f"Wrote {code}: {len(payload['singles'])} singles ratings")
     write_manifest(catalog, section_payloads)
+    # Keep the deployed monitor supplied until its new configuration is live.
+    write_manifest(catalog, section_payloads, Path("data/site/trols-watch.json"))
     global_players=[]
     for meta in catalog:
         payload=section_payloads[meta["section_code"]]
@@ -1662,4 +1664,3 @@ def main(*, rebuild_sections=None):
 
 if __name__=="__main__":
     main()
-# BRTA Power Ratings 9.9g

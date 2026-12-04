@@ -12,5 +12,3 @@
 document.addEventListener('click',event=>{const button=event.target.closest('[data-width]');if(!button)return;const frame=document.querySelector('iframe');frame.style.width=button.dataset.width+'px';frame.style.height='min('+(button.dataset.width==='320'?568:button.dataset.width==='390'?844:1024)+'px,calc(100dvh - 68px))';for(const b of document.querySelectorAll('[data-width]'))b.setAttribute('aria-pressed',String(b===button))});
 </script>
 </html>
-
-<!-- BRTA Power Ratings 9.9g -->

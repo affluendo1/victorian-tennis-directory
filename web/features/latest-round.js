@@ -75,7 +75,7 @@ function roundAnalysis(round) {
   const priorBands = new Map();
   function priorBand(view, name) {
     if (prior == null) return '';
-    const lab = window.BRTALabModel;
+    const lab = window.VTDLabModel;
     if (!priorBands.has(view)) {
       const rows = lab.rows(D, view, prior);
       const bands = lab.performanceBands(D, view, rows, prior);
@@ -88,28 +88,28 @@ function roundAnalysis(round) {
     for (const rubber of fixture.rubbers || []) {
       if (!rubber.winner || rubber.valid_for_rating === false || (rubber.status && rubber.status !== 'Completed') ||
         /ret|forfeit|walkover|unfinished/i.test(rubber.score || '')) continue;
-      const sets = BRTAScores.parse(rubber.score, { outcomeCode: BRTAScores.outcomeCode(D, rubber.type) }).filter(set => !set.mt);
+      const sets = VTDScores.parse(rubber.score, { outcomeCode: VTDScores.outcomeCode(D, rubber.type) }).filter(set => !set.mt);
       if (!sets.length) continue;
       const homeWon = rubber.winner === rubber.home;
       const diff = sets.reduce((sum, set) => sum + set.h - set.a, 0);
       const games = sets.reduce((sum, set) => sum + set.h + set.a, 0);
       const item = { playerNames: true, homeWon, winner: homeWon ? rubber.home : rubber.away, loser: homeWon ? rubber.away : rubber.home,
-        score: homeWon ? rubber.score : BRTAScores.flip(rubber.score), margin: Math.abs(diff), bagelSets: sets.flatMap((set,index) => set.h === 6 && set.a === 0 ? [{index,home:true}] : set.a === 6 && set.h === 0 ? [{index,home:false}] : []) };
+        score: homeWon ? rubber.score : VTDScores.flip(rubber.score), margin: Math.abs(diff), bagelSets: sets.flatMap((set,index) => set.h === 6 && set.a === 0 ? [{index,home:true}] : set.a === 6 && set.h === 0 ? [{index,home:false}] : []) };
       players.push(item);
       const view = rubber.type === 'Doubles' ? 'pairs' : 'singles';
       const hasBand = (name, band) => priorBand(view, name) === band ||
-        (view === 'pairs' && window.BRTALabModel.members(name).some(player => priorBand('doublesPlayers', player) === band));
+        (view === 'pairs' && window.VTDLabModel.members(name).some(player => priorBand('doublesPlayers', player) === band));
       if (hasBand(item.loser, 'b18')) rareUpsets.push({title:'Zenith upset', item});
       if (hasBand(item.winner, 'b19')) rareUpsets.push({title:'Basement breakthrough', item});
       const isDoubles = rubber.type === 'Doubles';
       const home = power(rubber.home, isDoubles), away = power(rubber.away, isDoubles);
       if (home == null || away == null) continue;
-      const p = BRTAPrediction.gameProbability(home, away, scale);
+      const p = VTDPrediction.gameProbability(home, away, scale);
       const bestOf = rules ? rules[isDoubles ? 'doublesBestOf' : 'singlesBestOf'] : D.format === 'rubbers' && !isDoubles ? 3 : 1;
       const targetGames = rules ? rules[isDoubles ? 'doublesTarget' : 'setTarget'] : D.format === 'rubbers' && isDoubles ? 8 : 6;
       const matchTiebreak = rules?.matchTiebreak !== false;
-      const distribution = bestOf === 1 ? BRTAPrediction.shortSetDistribution(p, { greenBall: options.greenBall, targetGames }) :
-        BRTAPrediction.matchDistribution(p, { bestOf, targetGames, matchTiebreak });
+      const distribution = bestOf === 1 ? VTDPrediction.shortSetDistribution(p, { greenBall: options.greenBall, targetGames }) :
+        VTDPrediction.matchDistribution(p, { bestOf, targetGames, matchTiebreak });
       const win = distribution.reduce((sum, row) => sum + (row.homeWin ? row.probability : 0), 0);
       item.chance = homeWon ? win : 1 - win;
       item.gameChance = p;
@@ -124,7 +124,7 @@ function roundAnalysis(round) {
       margin: Math.abs(fixture.homeGames - fixture.awayGames) };
     teams.push(team);
     if (!rubbers.length || rubbers.length !== fixture.rubbers.length) continue;
-    const outcome = BRTAPrediction.teamOutcome(rubbers, { gamesDecideTies: true,
+    const outcome = VTDPrediction.teamOutcome(rubbers, { gamesDecideTies: true,
       setWinsDecideTies: options.setWinsDecideTies || options.format === 'rubbers' });
     const resultChance = draw ? outcome.draw : homeWon ? outcome.homeWin : outcome.awayWin;
     const label = draw ? 'Pre-round draw chance' : (homeWon ? fixture.home : fixture.away) + ' pre-round win chance';
@@ -152,7 +152,7 @@ function roundAnalysis(round) {
 
 function render() {
   if (!D || !page.closest('.latest-round-overlay')) return;
-  const round = BRTAFixtureRecords.overview(D);
+  const round = VTDFixtureRecords.overview(D);
   const context = '<p id="latestRoundContext" class="small-note">' +
     esc([D.meta.competition_label, D.meta.season_label, D.meta.section_label].filter(Boolean).join(' · ')) + '</p>';
   if (!round) {
@@ -209,7 +209,7 @@ function showLatestRound() {
     existing.querySelector('.close-btn').focus();
     return;
   }
-  const overlay = BRTAOverlays.openSheet('Latest Round', '', {
+  const overlay = VTDOverlays.openSheet('Latest Round', '', {
     className: 'latest-round-overlay',
     keepOpen: true,
     onDismiss: () => page.remove()
@@ -219,7 +219,7 @@ function showLatestRound() {
   restoreScorecardFocus();
 }
 $('#latestRoundBtn').onclick = showLatestRound;
-window.BRTALatestRound = {open: showLatestRound};
+window.VTDLatestRound = {open: showLatestRound};
 document.addEventListener('click', event => {
   const result = event.target.closest('#latestRoundContent [data-latest-result]');
   const prediction = event.target.closest('#latestRoundContent [data-latest-fixture]');
@@ -229,8 +229,6 @@ document.addEventListener('click', event => {
   }
   if (prediction) openPrediction(prediction.dataset.latestFixture);
 });
-window.addEventListener('brta-section-ready', render);
+window.addEventListener('vtd-section-ready', render);
 render();
 })();
-
-/* BRTA Power Ratings 9.9g */

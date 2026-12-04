@@ -105,7 +105,6 @@
   }
 
   const api = { key, directory, position, record, groupSeasons, sectionOrder, benchmark, compare };
-  root.BRTAClubData = api;
+  root.VTDClubData = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
-/* BRTA Power Ratings 9.9g */

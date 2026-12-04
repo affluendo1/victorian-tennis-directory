@@ -323,7 +323,7 @@
     panel.querySelector('[data-career-expand]').addEventListener('click',()=>{
       let discipline=panel.querySelector('[data-career-discipline][aria-pressed="true"]').dataset.careerDiscipline;
       let tight=false;
-      const sheet=BRTAOverlays.openSheet('4.2 Music · Career skill rating','<div class="skill-expanded-controls">'+
+      const sheet=VTDOverlays.openSheet('4.2 Music · Career skill rating','<div class="skill-expanded-controls">'+
         disciplineButtons(discipline,'data-career-expanded-discipline')+
         '<button type="button" class="button secondary" data-skill-tight aria-pressed="false">Tighter Y-axis</button></div>'+
         '<div class="career99-chart" data-career-expanded-chart></div>',{className:'skill-expanded-dialog'});
@@ -347,6 +347,5 @@
     refresh('overall');
   }
 
-  root.BRTACareerTimeline = {...career, chart:timeline, comparisonCharts, render:draw, colour, disciplineButtons};
+  root.VTDCareerTimeline = {...career, chart:timeline, comparisonCharts, render:draw, colour, disciplineButtons};
 })(typeof window === 'undefined' ? globalThis : window);
-/* BRTA Power Ratings 9.9g */

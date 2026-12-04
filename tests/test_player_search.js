@@ -34,4 +34,3 @@ assert.deepEqual(new Set(one.teams),new Set(['Club Aces','Club Beasts','Other Cl
 assert.equal(one.rows.length,3);
 assert.equal(people.get('linked:typo').id,'linked:old');
 assert.deepEqual(people.conflicts().map(({name,ids})=>[name,ids.length]),[['Shared Name',2]]);
-/* BRTA Power Ratings 9.9g */

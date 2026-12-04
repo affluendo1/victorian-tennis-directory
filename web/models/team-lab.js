@@ -130,6 +130,5 @@
     const order=[...chosen].sort((a,b)=>(a.order??a.averagePosition??99)-(b.order??b.averagePosition??99)||a.name.localeCompare(b.name));
     return{singles:order.map(p=>p.name),pairs:best.pairs,roster,finals,limited:limit<extra.length||doubles>3,attempts,provisional:chosen.some(p=>p.singlesEvidence<4),estimatedPairs:best.pairs.some(p=>!p.observed||p.fallback),score:best.score};
   }
-  const api={build,fixtures,teamNames,rules,pairKey,suggest,pairProjection};root.BRTATeamLab=api;if(typeof module!=='undefined')module.exports=api;
+  const api={build,fixtures,teamNames,rules,pairKey,suggest,pairProjection};root.VTDTeamLab=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
-/* BRTA Power Ratings 9.9g */

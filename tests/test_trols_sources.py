@@ -14,8 +14,8 @@ class AssociationPreparationTests(unittest.TestCase):
         self.assertIn('G%20Series%3A4', wdta.identity('section', 'G Series:4', season_id='term/4'))
         with self.assertRaises(ValueError):wdta.identity('section', 'AA001', season_id='')
 
-    def test_only_brta_is_production_enabled_and_legacy_is_separate(self):
-        self.assertEqual([key for key, a in ASSOCIATIONS.items() if a.production_enabled], ['brta'])
+    def test_published_associations_are_production_enabled_and_legacy_is_separate(self):
+        self.assertEqual([key for key, a in ASSOCIATIONS.items() if a.production_enabled], ['brta', 'wdta'])
         self.assertTrue(all(a.collection_enabled for a in ASSOCIATIONS.values()))
         self.assertFalse(ASSOCIATIONS['mdjta'].active)
         self.assertEqual(ASSOCIATIONS['brta'].base_url, 'https://www.trols.org.au/brta/')
@@ -70,4 +70,3 @@ class AssociationPreparationTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
-# BRTA Power Ratings 9.9g

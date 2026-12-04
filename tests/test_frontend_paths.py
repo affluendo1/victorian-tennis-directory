@@ -51,9 +51,7 @@ class FrontendPathsTests(unittest.TestCase):
         for ref in re.findall(r'(?:src|href)="([^"#]+)"', html):
             if not ref.startswith(('http', 'data:', '#')):
                 self.assertIn(ref, shell, ref)
-        for css in [ROOT/'web/styles/future.css', ROOT/'web/styles/style.css', ROOT/'web/optional/ambient.css']:
+        for css in [ROOT/'web/styles/future.css', ROOT/'web/styles/style.css', ROOT/'Definitely nothing here/web/optional/ambient.css']:
             for ref in re.findall(r'@import\s+url\([\'"]?([^\)\'\"]+)', css.read_text()):
                 path, _, query = ref.partition('?')
                 self.assertIn(str((css.parent / path).relative_to(ROOT)) + ('?' + query if query else ''), shell)
-
-# BRTA Power Ratings 9.9g

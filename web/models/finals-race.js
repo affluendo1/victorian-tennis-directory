@@ -19,14 +19,14 @@
         results.set(JSON.stringify([String(group.round), fixture.home, fixture.away]), fixture);
       }
     }
-    return (data.upcomingFixtures || []).filter(group => root.BRTAStandings.counts(data, group))
+    return (data.upcomingFixtures || []).filter(group => root.VTDStandings.counts(data, group))
       .flatMap(group => group.fixtures.map(fixture => ({ ...group, fixtures: undefined, ...fixture })))
       .filter(fixture => !bye(fixture) && ['Scheduled', 'Missing Result'].includes(fixture.status) &&
-        root.BRTAStandings.counts(data, fixture) && !results.has(JSON.stringify([String(fixture.round), fixture.home, fixture.away])));
+        root.VTDStandings.counts(data, fixture) && !results.has(JSON.stringify([String(fixture.round), fixture.home, fixture.away])));
   }
 
   function firstRaceRound(data) {
-    const scheduled = root.BRTAStandings.season(data).lastRound;
+    const scheduled = root.VTDStandings.season(data).lastRound;
     const declared = Number(data.meta?.regular_season_rounds) || 0;
     return Math.max(1, Math.max(scheduled, declared) - 4);
   }
@@ -124,7 +124,7 @@
   function rank(rows, order) {
     return order.map((_, index) => index).sort((a, b) => {
       const pa = rows[a], pb = rows[b];
-      return pb.points - pa.points || root.BRTAStandings.percentage(pb) - root.BRTAStandings.percentage(pa);
+      return pb.points - pa.points || root.VTDStandings.percentage(pb) - root.VTDStandings.percentage(pa);
     });
   }
 
@@ -175,7 +175,7 @@
         let end = start + 1;
         const first = ladder[finish[start]];
         while (end < finish.length && ladder[finish[end]].points === first.points &&
-          root.BRTAStandings.percentage(ladder[finish[end]]) === root.BRTAStandings.percentage(first)) end++;
+          root.VTDStandings.percentage(ladder[finish[end]]) === root.VTDStandings.percentage(first)) end++;
         if (start < places && end > places) unresolvedCutoffs++;
         const share = Math.max(0, Math.min(end, places) - start) / (end - start);
         for (let position = start; position < end; position++) {
@@ -219,7 +219,6 @@
   }
 
   const api = { bye, finalsStarted, remaining, firstRaceRound, pointsCap, bounds, fixtureMatters, finalRoundPaths, outcomeIndex, tally };
-  root.BRTAFinalsMath = api;
+  root.VTDFinalsMath = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
-/* BRTA Power Ratings 9.9g */

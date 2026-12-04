@@ -1,5 +1,5 @@
 const assert=require('assert'),fs=require('fs'),vm=require('vm');
-const M=require('../web/optional/orthography.js');
+const M=require('../Definitely nothing here/web/optional/orthography.js');
 for(const name of ['Anne Anne / Anne Anne','Ashleigh Lee / Anna Brown','李 明 / José Silva']){
  const a=M.analysePair(name);
  assert.equal(a.score,a.members.reduce((n,m)=>n+m.score,0));
@@ -21,11 +21,10 @@ const scopes=['section','all','history'].map(searchScope=>({dataset:{searchScope
 let contextmenu;
 const tabs={children:[],querySelector(){return pairTab},addEventListener(type,fn){contextmenu=fn}};
 const pairTab={after(){}};
-const box={window:{BRTAOrthography:M,addEventListener(){}},ratingView:'orthographicPairs',ratingScope:'all',ratingInfo:{},activePage:'ratings',auxiliaryEnabled:()=>true,renderRatings(){},renderRatingOptions(){},eightMethodologyHTML:()=>'',applyProfilePosition(){},document:{addEventListener(){},createElement:()=>({dataset:{},style:{},isConnected:true,animate:()=>({finished:Promise.resolve()})})},$:s=>s==='#ratingTabs'?tabs:s==='#ratingTabs [data-rating="pairs"]'?pairTab:null,$$:()=>scopes};
-vm.createContext(box);vm.runInContext(fs.readFileSync(require.resolve('../web/optional/lexicon.js'),'utf8'),box);
+const box={window:{VTDOrthography:M,addEventListener(){}},ratingView:'orthographicPairs',ratingScope:'all',ratingInfo:{},activePage:'ratings',auxiliaryEnabled:()=>true,renderRatings(){},renderRatingOptions(){},eightMethodologyHTML:()=>'',applyProfilePosition(){},document:{addEventListener(){},createElement:()=>({dataset:{},style:{},isConnected:true,animate:()=>({finished:Promise.resolve()})})},$:s=>s==='#ratingTabs'?tabs:s==='#ratingTabs [data-rating="pairs"]'?pairTab:null,$$:()=>scopes};
+vm.createContext(box);vm.runInContext(fs.readFileSync(require.resolve('../Definitely nothing here/web/optional/lexicon.js'),'utf8'),box);
 box.renderRatingOptions();assert.equal(box.ratingScope,'all');assert(scopes.every(b=>!b.disabled),'Partnership search exposes every supported scope');
 contextmenu({target:{closest:s=>s==='[data-rating="pairs"]'?{}:null},preventDefault(){}});
 assert(box.eightMethodologyHTML().includes('RM3ultra'),'Pair-first reveal must expose methodology');
 box.ratingView='singles';box.renderRatingOptions();assert(scopes.every(b=>!b.disabled),'Normal scopes must be restored');
 console.log('Pair regressions: independent totals/composition, quadgraphs, ties, highest-score, honest scopes, pair-first methodology and scope restoration passed');
-/* BRTA Power Ratings 9.9g */

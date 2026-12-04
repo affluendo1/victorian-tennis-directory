@@ -223,24 +223,6 @@
   .scoreline-arriving .scoreline-vault-sheet { animation:chamber-appear .55s ease-out both }
 }
 
-@supports (background-clip: text) {
-  .profile-head h2.player-lab-rainbow {
-    background: linear-gradient(90deg, #ff4664, #e69715, #19a85e, #287deb, #a553df, #ff4664);
-    background-size: 200% 100%;
-    background-clip: text;
-    color: transparent;
-    animation: player-lab-rainbow 3s linear infinite;
-  }
-}
-@keyframes player-lab-rainbow { to { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .profile-head h2.player-lab-rainbow { animation: none; }
-}
-html[data-animation="off"] .profile-head h2.player-lab-rainbow { animation: none; }
-@media (forced-colors: active) {
-  .profile-head h2.player-lab-rainbow { background: none; color: CanvasText; }
-}
-
 .result-detail-head .club-link { display: inline; font-weight: 800; text-decoration: underline; text-underline-offset: .18em; }
 .result-detail-head .club-link::after { content: none; }
 #resultOverlay:not(.hidden):has(#resultFixtureEdit:not([hidden])) {

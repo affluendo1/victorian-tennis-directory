@@ -99,3 +99,21 @@ html[data-ms-void] .ms-sheet{background:#020202e8;box-shadow:0 0 90px #000;borde
 .logo-secret-sheet .overlay-title{margin-bottom:0}
 .logo-secret-sheet h2{font-size:clamp(22px,4vw,30px);line-height:1.25}
 .logo-secret-sheet .close-btn{position:absolute}
+
+@supports (background-clip: text) {
+  .profile-head h2.player-lab-rainbow {
+    background: linear-gradient(90deg, #ff4664, #e69715, #19a85e, #287deb, #a553df, #ff4664);
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: player-lab-rainbow 3s linear infinite;
+  }
+}
+@keyframes player-lab-rainbow { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-head h2.player-lab-rainbow { animation: none; }
+}
+html[data-animation="off"] .profile-head h2.player-lab-rainbow { animation: none; }
+@media (forced-colors: active) {
+  .profile-head h2.player-lab-rainbow { background: none; color: CanvasText; }
+}

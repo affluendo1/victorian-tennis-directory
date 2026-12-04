@@ -125,7 +125,7 @@ function lab8Open(name,round=null,pair=false){
  html+='<div class="profile-inline-explorer">'+(!pair?'<h3>Singles matches</h3>'+lab8Rows(single):'')+'<h3>Doubles matches</h3>'+lab8Rows(double,pair?'pairs':'doublesPlayers')+'</div>';
  $('#profileContent').innerHTML=html;$('#profileContent').classList.add('lab8');$('#profileOverlay').classList.remove('hidden');eightRaise($('#profileOverlay'));
  const explorer=$('#profileMatchExplorerContent');explorer.innerHTML='<div class="floating-explorer-head"><div class="kicker">MATCH EXPLORER</div><h3>'+(pair||doublesOnly?double.length+' doubles matches':single.length+' singles match'+(single.length===1?'':'es'))+'</h3></div>'+(!pair?lab8Rows(single):'')+(pair?'':'<h3>'+double.length+' doubles match'+(double.length===1?'':'es')+'</h3>')+lab8Rows(double,pair?'pairs':'doublesPlayers')+'';$('#profileMatchExplorer').classList.remove('hidden');document.body.classList.add('modal-open');lab801Order(single,double,pair);
- if(!pair)rainbowPlayerHeading();
+ if(!pair)window.VTDExtraPlayerHeading?.();
  if(royal)lab8Context.royalMatches=single;
 }
 const originalSinglesProfile=openProfile,originalSinglesHistory=openHistoricalProfile;

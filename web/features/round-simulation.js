@@ -220,3 +220,5 @@
  window.addEventListener('vtd-section-ready',()=>{state=null;setup=null;delete $('#resultOverlay').dataset.simulated});
  window.VTDRoundSimulation={open,standings,getState:()=>state,positionArrows};
 })();
+
+const roundOpen=VTDRoundSimulation.open;VTDRoundSimulation.open=function(round){if(!predictionEvidenceReady(Number(round)-1))return openPredictionHome();return roundOpen(round)};

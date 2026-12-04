@@ -38,8 +38,7 @@
       visible = false;
       rolledSection = null;
       for (const overlay of document.querySelectorAll('.overlay[data-round-zero]')) {
-        if (overlay.querySelector('[data-round-zero-return], [data-round-zero-player]') ||
-            overlay.querySelector('#resultContent .small-note')?.textContent.startsWith('This result')) close('#' + overlay.id);
+        if (overlay.querySelector('[data-round-zero-return], [data-round-zero-context]')) close('#' + overlay.id);
         delete overlay.dataset.roundZero;
       }
     }
@@ -58,9 +57,9 @@
       result.querySelector('.round84-externalnav')?.remove();
       result.querySelector('.round841-controls')?.remove();
       document.querySelector('#resultContent').innerHTML = resultDetailHTML(fixture) +
-        (s.visits < 5 ? '<p class="small-note">' + message + '</p>' +
+        (s.visits < 5 ? '<p class="small-note" data-round-zero-context>' + message + '</p>' +
           (s.visits === 4 ? '<small>Last checked: tomorrow</small>' : '')
-          : '<button type="button" class="export-link" data-round-zero-player>View player</button>');
+          : '<button type="button" class="export-link" data-round-zero-player data-round-zero-context>View player</button>');
       result.dataset.roundZero = '';
       eightRaise(result); result.classList.remove('hidden'); document.body.classList.add('modal-open');
     }

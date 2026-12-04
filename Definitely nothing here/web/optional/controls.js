@@ -205,7 +205,7 @@
   document.addEventListener('pointerout',event=>{if(!event.target.contains(event.relatedTarget))clearTimeout(narratorTimer);});
   document.addEventListener('keydown',event=>{
 
-    if(phase==='closed'||event.target.closest('#msNarrator,.wg-game'))return;
+    if(phase==='closed'||phase==='returning'||event.target.closest('#msNarrator,.wg-game'))return;
     if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();if(phase==='gate')close();else if(phase==='lost')gate();return;}
     if(['shuffle','reveal','confirm-loading'].includes(phase)&&['Tab','Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();return;}
     if(event.key==='Enter'&&event.target.matches('[data-ms="dodge"]')){event.preventDefault();dodge();}

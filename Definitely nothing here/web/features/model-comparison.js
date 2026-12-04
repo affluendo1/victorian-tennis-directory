@@ -15,18 +15,20 @@ async function writeComparison(data,task){
  let html=VTDLayoutModel.report(clean,VTDHistory,{withoutRatings:true});
  let blocks='<h1>Rating model comparison</h1><p>Every model below uses the same section results. '+(source.meta?.is_archive?'':'Round tables use only that round’s available evidence. ')+'Provisional players are included.</p>';
  for(const [index,name] of models.entries()){
+   if(!auxiliaryEnabled())return false;
    const message='Computing '+modelDisplayName(name)+' ('+(index+1)+' of '+models.length+')…';
    if(status)status.textContent=message;
    task.stage(60+Math.floor(30*index/models.length),message);
    blocks+=ratingBlock(await layoutApplyModel(source,name),name);
  }
  if(window.VTDUltraAvailable?.())blocks+=ratingBlock(ultra(await layoutApplyModel(source,'4melody.2')),'RM3ultra');
+ if(!auxiliaryEnabled())return false;
  task.stage(95,'Preparing the report download…');
  html=html.replace('</html>',blocks+'</html>');
  downloadFile(html,(data.meta.section_label+'-rating-model-comparison').replace(/[^\w-]+/g,'-')+'.html','text/html;charset=utf-8');
  if(status)status.textContent='Comparison export ready.';
 }
 $('#exportSectionBtn')?.addEventListener('contextmenu',e=>{if(!auxiliaryEnabled()||document.body.classList.contains('section-loading'))return;e.preventDefault();let o=document.querySelector('#modelComparisonOverlay');if(!o){o=document.createElement('div');o.id='modelComparisonOverlay';o.className='overlay hidden';document.body.append(o)}o.innerHTML='<div class="overlay-backdrop" data-comparison-close></div><section class="settings-sheet" role="dialog" aria-modal="true" aria-label="Section export"><button class="close-btn" data-comparison-close aria-label="Close">×</button><h2>Compare rating models</h2><p>Section facts, then model ratings and round history.</p><button class="button primary" id="comparisonExportGo">Export comparison edition</button><p id="comparisonExportStatus" role="status"></p></section>';o.classList.remove('hidden');VTDOverlays.lock(o);const close=()=>{o.classList.add('hidden');VTDOverlays.unlock(o)};o.querySelectorAll('[data-comparison-close]').forEach(b=>b.onclick=close);VTDOverlays.register(o.id,close);o.querySelector('#comparisonExportGo').onclick=async e=>{e.target.disabled=true;try{await exportComparison()}catch(error){o.querySelector('#comparisonExportStatus').textContent=error.message}finally{e.target.disabled=false}};o.querySelector('#comparisonExportGo').focus()});
-const roundOpen=VTDRoundSimulation.open;VTDRoundSimulation.open=function(round){if(!predictionEvidenceReady(Number(round)-1))return openPredictionHome();return roundOpen(round)};
+window.addEventListener('vtd-module-toggle',()=>{if(!auxiliaryEnabled()&&document.querySelector('#modelComparisonOverlay:not(.hidden)'))close('#modelComparisonOverlay')});
 window.VTDModelComparison={export:exportComparison,stripRatings};
 })();

@@ -23,6 +23,14 @@ def read_section(path):
     return json.loads(gzip.decompress(packed.read_bytes())) if packed.is_file() else None
 
 
+def brta_data_path(path):
+    """Resolve a path from an older, BRTA-owned search index."""
+    path = Path(path)
+    if path.parts[:2] in {('data', 'archive'), ('data', 'site'), ('data', 'current')}:
+        return Path('data', 'brta', *path.parts[1:])
+    return path
+
+
 def reference_links(root, occurrences, context, contacts, identities, club_aliases):
     """Use BRTA scorecards to corroborate an otherwise unlinked WDTA move."""
     base = root / 'data/brta/archive'
@@ -50,10 +58,7 @@ def reference_links(root, occurrences, context, contacts, identities, club_alias
             cards[row['dataPath']].append((key, name, team, identity))
     evidence = defaultdict(list)
     for path, rows in cards.items():
-        source_path = Path(path)
-        if source_path.parts[:2] in {('data', 'archive'), ('data', 'site'), ('data', 'current')}:
-            source_path = Path('data', 'brta', *source_path.parts[1:])
-        payload = read_section(root / source_path)
+        payload = read_section(root / brta_data_path(path))
         if not payload:
             continue
         played, peers = appearance_evidence(payload)

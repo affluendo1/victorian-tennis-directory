@@ -9,6 +9,7 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+from generate_player_search import brta_data_path
 
 import numpy as np
 
@@ -93,7 +94,7 @@ def snapshots():
             continue
         pool, level = tier
         section_levels[i] = level
-        payload = ROOT / row['dataPath']
+        payload = ROOT / brta_data_path(row['dataPath'])
         if payload.is_file():
             published = json.loads(payload.read_bytes())
             for kind, table in [('singles', 'singles'), ('doubles', 'doublesIndividuals')]:
@@ -102,7 +103,7 @@ def snapshots():
                     if len(keys) == 1 and isinstance(record.get('rating'), (int, float)):
                         ratings[kind, i, next(iter(keys))] = (record['rating'], record['matches'])
         zone = 'current' if row['isCurrent'] else 'archive'
-        base = ROOT / 'data' / zone / 'sections' / row['sectionCode']
+        base = ROOT / 'data/brta' / zone / 'sections' / row['sectionCode']
         for discipline, column in [('singles', 'player'), ('doubles', 'pair')]:
             path = base / (discipline + '.csv')
             if not path.exists():

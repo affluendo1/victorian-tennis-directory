@@ -31,7 +31,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: vtd-data-writer-${{ github.ref }}
+  group: vtd-association-refresh-${{ github.ref }}
   queue: max
   cancel-in-progress: false
 

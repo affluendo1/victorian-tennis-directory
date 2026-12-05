@@ -43,6 +43,7 @@ case "$association:$phase" in
     wdta:current|wdta:watch)
         bash scripts/check-wdta-current.sh "$report" --refresh-published --refresh
         python -m scraper.wdta_deploy --bundle "$report/bundle" --minimum-history 1500 --pack-grades
+        python -m scraper.wdta_archive_inventory --check-recent 2023
         ;;
     wdta:history)
         python -m scraper.wdta_archive_inventory --out "$report/inventory.json" --save-source-capture "$report/source.json"

@@ -11,6 +11,13 @@ on:
       sections:
         description: Optional BRTA section codes observed by the watcher
         type: string
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+      sections:
+        type: string
   push:
     branches: [vtd-refresh-proof]
     paths: ['.github/workflows/refresh-associations.yml']
@@ -25,6 +32,7 @@ permissions:
 
 concurrency:
   group: vtd-data-writer-${{ github.ref }}
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -55,12 +63,12 @@ jobs:
           python -m unittest discover -s tests
           for test in tests/*.js; do node "$test"; done
       - name: Publish the validated refresh
-        if: github.ref_name == 'main'
+        if: github.ref == 'refs/heads/main'
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- data/brta data/wdta data/published data/associations.json data/site
+          git add -- data
           if git diff --cached --quiet; then exit 0; fi
           git config user.name vtd-ratings-bot
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -68,9 +76,12 @@ jobs:
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           echo "published=true" >> "$GITHUB_OUTPUT"
-      - name: Verify WDTA publication is available from Pages
+      - name: Verify both published association snapshots
         if: steps.publish.outputs.published == 'true'
-        run: python -m scraper.wdta_deploy --verify 'https://affluendo1.github.io/victorian-tennis-directory/'
+        run: |
+          site=https://affluendo1.github.io/victorian-tennis-directory/
+          python -m scraper.wdta_deploy --verify "$site"
+          python scripts/verify-brta-publication.py "$site"
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4

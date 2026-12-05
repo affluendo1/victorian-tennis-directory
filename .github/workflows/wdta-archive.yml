@@ -1,70 +1,15 @@
-name: Extend the validated WDTA archive
+name: Extend VTD history (previous WDTA archive link)
 
+# Compatibility entry for existing dispatchers and bookmarks.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 18 * * 6'
 
 permissions:
   contents: write
   pages: write
 
-concurrency:
-  group: wdta-current-trial
-  cancel-in-progress: false
-
 jobs:
-  backfill:
-    if: github.ref_name == 'main' && vars.WDTA_PUBLISH_ENABLED == '1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      OPENBLAS_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: python -m pip install -r requirements.txt
-      - name: Collect and validate two past competition seasons
-        id: archive
-        shell: bash
-        run: |
-          trial="$RUNNER_TEMP/wdta-archive"
-          python -m scraper.wdta_archive_inventory --out "$trial/inventory.json" --save-source-capture "$trial/source.json"
-          python -m scraper.wdta_archive_backfill --inventory "$trial/inventory.json" \
-            --all-history --max-seasons 2 --workers 2 --out "$trial/capture"
-          shopt -s nullglob
-          captures=()
-          for manifest in "$trial"/capture/*/wdta/manifest.json; do
-            captures+=("${manifest%/wdta/manifest.json}")
-          done
-          if (( !${#captures[@]} )); then exit 0; fi
-          python -m scraper.wdta_rehearsal --capture "${captures[@]}" --extend-published --out "$trial/bundle"
-          node validation/check_wdta_rehearsal.js "$trial/bundle" --archive-only > "$trial/validation.json"
-          python -m scraper.vtd_publish --association wdta --bundle "$trial/bundle" --check --require-history
-          if [[ "$(node -p "require('$trial/validation.json').revised")" == '0' ]]; then exit 0; fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-      - name: Publish the verified archive batch
-        if: steps.archive.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          bash scripts/publish-wdta-github.sh "$RUNNER_TEMP/wdta-archive/bundle" \
-            'Extend the verified WDTA archive' "$RUNNER_TEMP/wdta-archive/source.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: wdta-archive-review
-          if-no-files-found: ignore
-          path: |
-            ${{ runner.temp }}/wdta-archive/inventory.json
-            ${{ runner.temp }}/wdta-archive/capture/release-plan.json
-            ${{ runner.temp }}/wdta-archive/capture/batch-status.json
-            ${{ runner.temp }}/wdta-archive/validation.json
+  refresh:
+    uses: ./.github/workflows/refresh-associations.yml
+    with:
+      mode: history

@@ -1,94 +1,20 @@
-name: Refresh changed BRTA results
+name: Refresh VTD changed results (previous watcher link)
 
+# Compatibility entry for existing dispatchers and bookmarks.
 on:
-  schedule:
-    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       sections:
-        description: Comma-separated section codes for a targeted check
+        description: Optional BRTA section codes observed by the watcher
         type: string
-        required: false
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/fast-results.yml"
-      - "scripts/build_scoreline_index.py"
 
 permissions:
-  actions: read
   contents: write
-
-concurrency:
-  group: vtd-fast-results-${{ github.ref }}
-  cancel-in-progress: false
+  pages: write
 
 jobs:
-  check:
-    if: github.ref_name == 'main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    env:
-      OPENBLAS_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          sparse-checkout: |
-            scraper
-            scripts
-            data/brta/current
-            data/brta/site
-            data/brta/watch
-            data/site
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install sync dependencies
-        run: pip install -r requirements.txt
-      - name: Check current results and rebuild changed sections
-        env:
-          TARGET_SECTIONS: ${{ inputs.sections }}
-        shell: bash
-        run: |
-          if [ -n "$TARGET_SECTIONS" ]; then
-            python -m scraper.fast_sync --sections "$TARGET_SECTIONS"
-          else
-            python -m scraper.fast_sync
-          fi
-      - name: Refresh current scoreline index
-        run: python scripts/build_scoreline_index.py current
-      - name: Publish changed results
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET_SECTIONS: ${{ inputs.sections }}
-        shell: bash
-        run: |
-          if git diff --quiet -- data/brta/current data/brta/site data/brta/data.js data/brta/watch data/site/trols-watch.json; then
-            exit 0
-          fi
-          for workflow in sync-trols.yml import-history.yml; do
-            active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=20" \
-              --jq '[.workflow_runs[] | select(.status != "completed")] | length')
-            if [ "$active" -ne 0 ]; then
-              echo "A full data workflow is active. Leaving publication to it."
-              if [ -n "$TARGET_SECTIONS" ]; then exit 1; fi
-              exit 0
-            fi
-          done
-          base=$(git rev-parse HEAD)
-          git config user.name "vtd-ratings-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/brta/current data/brta/site data/brta/data.js data/brta/watch data/site/trols-watch.json
-          git commit -m "NEW BRTA RESULTS OUT: fast section refresh"
-          if git push origin HEAD:main; then
-            exit 0
-          fi
-          head=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$head" != "$base" ]; then
-            echo "Main moved during this check. The next check will use the new snapshot."
-            if [ -n "$TARGET_SECTIONS" ]; then exit 1; fi
-            exit 0
-          fi
-          exit 1
+  refresh:
+    uses: ./.github/workflows/refresh-associations.yml
+    with:
+      mode: watch
+      sections: ${{ inputs.sections }}

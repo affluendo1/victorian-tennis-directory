@@ -72,7 +72,8 @@ supports current results and history and its registry entry is published.
 
 Only runs on `main` can publish. A failed collector prevents the shared run
 from replacing the last verified snapshot. The proof branch runs the same
-collectors and validation without publishing.
+collectors and validation without publishing. Earlier refresh workflow links
+forward to the shared workflow.
 
 The BRTA overview includes the official Saturday junior club award snapshot.
 Refresh it with `python -m scraper.brta_awards` before rebuilding. The importer
@@ -88,11 +89,10 @@ bash scripts/check-wdta-current.sh debug/wdta-trial
 The full trial verifies all advertised grades and fixture cards before model
 calibration, then validates the resulting catalogue for publication. Reuse the
 output directory to resume an interrupted capture. Pass `--refresh` for a fresh
-source check. The WDTA workflow validates all current competition selectors,
-grades, linked scorecards and clubs. It runs on a daily schedule and can be
-dispatched by the Worker. The `wdta-10a-proof` branch runs validation only.
-Production publication requires an active published WDTA bundle on `main`,
-`WDTA_PUBLISH_ENABLED=1`, at least 1,500 archived grades, and complete coverage
+source check. The shared workflow validates all current WDTA competition selectors,
+grades, linked scorecards and clubs. It runs daily and can also be
+dispatched by the Worker. Production publication requires an active published
+WDTA bundle on `main`, at least 1,500 archived grades, and complete coverage
 of published historical grades from 2023 onward. The workflow verifies the live
 Pages catalogues, timestamp and every current grade before reporting success.
 

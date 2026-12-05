@@ -1439,6 +1439,8 @@ def result_rounds(fixtures, singles, doubles, rules):
 
 
 def build_section(meta, *, sections_dir=None):
+    if not meta.get("association"):
+        raise ValueError("Section metadata must identify its association")
     meta={**meta, "scoreSchema": 2}
     section_dir=(sections_dir or SECTIONS_DIR)/meta["section_code"]
     singles=pd.read_csv(section_dir/"singles.csv")
@@ -1538,7 +1540,7 @@ def build_section(meta, *, sections_dir=None):
                   if meta.get("is_archive") else
                   "Team Power uses every modelled singles player; low-sample ratings are regularised toward the section centre. Standings use official TROLS points and current BRTA scoring rules for unresolved washouts and forfeits.")
     payload={
-        "meta":{**meta, "association":"brta", "legacy_schedule_defaults":True},
+        "meta":meta,
         "singles":srows,
         "doubles":prows,
         "doublesIndividuals":drows,
@@ -1589,7 +1591,7 @@ def main(*, rebuild_sections=None):
         code=meta["section_code"]
         path=SITE_SECTIONS_DIR/f"{code}.json"
         rebuild=rebuild_sections is None or code in rebuild_sections or not path.exists()
-        payload=build_section(meta) if rebuild else json.loads(path.read_text(encoding="utf-8"))
+        payload=build_section({**meta, "association":"brta", "legacy_schedule_defaults":True}) if rebuild else json.loads(path.read_text(encoding="utf-8"))
         section_payloads[code]=payload
         summary={**meta}
         if payload.get("leader"): summary["leader"]=payload["leader"]

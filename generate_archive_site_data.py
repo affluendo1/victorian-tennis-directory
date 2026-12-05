@@ -232,7 +232,8 @@ def write_archive_payloads(raw: dict, *, missing_only: bool = False) -> int:
         path = SITE_SECTIONS / f"{meta['asset_id']}.json"
         if missing_only and path.exists():
             continue
-        payload = build_section(meta, sections_dir=ARCHIVE_SECTIONS)
+        payload = build_section({**meta, "association": "brta", "legacy_schedule_defaults": True},
+                                sections_dir=ARCHIVE_SECTIONS)
         path.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
         count += 1
         print(f"Wrote {meta['asset_id']}: {len(payload['results'])} results, {len(payload['singles'])} singles ratings")

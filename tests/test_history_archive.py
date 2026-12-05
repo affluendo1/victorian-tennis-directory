@@ -300,7 +300,8 @@ class HistoryArchiveTests(unittest.TestCase):
         ):
             fixtures.append({"date": "" if "date" not in match else match["date"], "notes": "", **match})
 
-        meta = {"competition_code": "UA", "competition_label": "Sunday AM - Spring 2009",
+        meta = {"association": "brta", "legacy_schedule_defaults": True,
+                "competition_code": "UA", "competition_label": "Sunday AM - Spring 2009",
                 "season_id": "UA5", "season_label": "Spring 2009", "section_code": "UA5-UA037",
                 "source_section_code": "UA037", "section_label": "Sets 1", "format": "sets",
                 "green_ball": False, "is_archive": True, "regular_season_rounds": 14,
@@ -322,6 +323,12 @@ class HistoryArchiveTests(unittest.TestCase):
                     writer.writeheader()
                     writer.writerows(rows)
             payload = build_section(meta, sections_dir=Path(tmp))
+            explicit_rules = brta_scoring_rules(meta)
+            wdta_meta = {**meta, "association": "wdta", "competition_rules": explicit_rules}
+            wdta_meta.pop("legacy_schedule_defaults")
+            wdta_payload = build_section(wdta_meta, sections_dir=Path(tmp))
+        self.assertEqual(wdta_payload["meta"]["association"], "wdta")
+        self.assertNotIn("legacy_schedule_defaults", wdta_payload["meta"])
         self.assertEqual(payload["standings"][0]["team"], "A")
         self.assertEqual(payload["standings"][0]["points"], 105)
         self.assertEqual(payload["knockout"]["champion"], "A")

@@ -57,7 +57,8 @@ def migrate(root=Path('.'), *, build=False):
                     from generate_site_data import build_section
                     destination = root / 'data/brta/archive/site/sections' / (meta.get('asset_id', meta['section_code']) + '.json')
                     if not destination.exists() or json.loads(destination.read_text()).get('meta', {}).get('scoreSchema') != 2 or changed:
-                        payload = build_section(meta, sections_dir=root / base)
+                        payload = build_section({**meta, 'association': 'brta', 'legacy_schedule_defaults': True},
+                                                sections_dir=root / base)
                         destination.parent.mkdir(parents=True, exist_ok=True)
                         destination.write_text(json.dumps(payload, separators=(',', ':'), ensure_ascii=False, allow_nan=False) + '\n')
             if changed:

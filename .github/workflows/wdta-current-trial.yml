@@ -1,65 +1,17 @@
-name: Validate and refresh current WDTA data
+name: Refresh VTD current data (previous WDTA link)
 
+# Compatibility entry for existing dispatchers and bookmarks.
 on:
   workflow_dispatch:
-  push:
-    branches: [wdta-10a-proof]
-    paths:
-      - '.github/workflows/wdta-current-trial.yml'
   repository_dispatch:
     types: [wdta_current_trial]
-  schedule:
-    - cron: '27 17 * * *'
 
 permissions:
   contents: write
   pages: write
 
-concurrency:
-  group: wdta-current-trial
-  cancel-in-progress: false
-
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      OPENBLAS_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: python -m pip install -r requirements.txt
-      - name: Validate all advertised competitions, grades and scorecards
-        id: validate
-        shell: bash
-        run: |
-          mode=()
-          if python -c 'import json, sys; sys.exit(not any(s["id"] == "wdta" and s["status"] == "published" for s in json.load(open("data/associations.json"))["associations"]))'; then
-            mode=(--refresh-published)
-            echo 'can_publish=true' >> "$GITHUB_OUTPUT"
-          fi
-          bash scripts/check-wdta-current.sh "$RUNNER_TEMP/wdta-trial" "${mode[@]}" --refresh
-      - name: Publish the validated snapshot and refresh the Pages build
-        if: github.ref_name == 'main' && vars.WDTA_PUBLISH_ENABLED == '1' && steps.validate.outputs.can_publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish-wdta-github.sh "$RUNNER_TEMP/wdta-trial/bundle" 'Refresh validated WDTA results'
-      - name: Upload validation reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wdta-current-validation
-          if-no-files-found: warn
-          path: |
-            ${{ runner.temp }}/wdta-trial/coverage.json
-            ${{ runner.temp }}/wdta-trial/calibration.json
-            ${{ runner.temp }}/wdta-trial/bundle/current/trols-watch.json
-            ${{ runner.temp }}/wdta-trial/bundle/current/last_check.json
+  refresh:
+    uses: ./.github/workflows/refresh-associations.yml
+    with:
+      mode: watch

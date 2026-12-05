@@ -62,9 +62,17 @@ preserves that evidence for scoring and importer review.
    deploying. Each section declares its association, competition rules and
    schedule, including finals stages where applicable.
 
-The scheduled BRTA jobs refresh the established BRTA feed. The independent
-publisher can install or refresh reviewed bundles for other associations. WDTA
-has its own current-season validation workflow and an explicit publishing step.
+**Refresh VTD associations** reads the association registry and runs each
+published association's production adapter. The daily run refreshes all current
+competitions. The weekly history run checks BRTA's historical inventory and
+advances the WDTA archive up to two seasons at a time. The manual `all` mode
+runs both phases. Each phase uses the association's own checks and published
+data format. An association joins this workflow once its production adapter
+supports current results and history and its registry entry is published.
+
+Only runs on `main` can publish. A failed collector prevents the shared run
+from replacing the last verified snapshot. The proof branch runs the same
+collectors and validation without publishing.
 
 The BRTA overview includes the official Saturday junior club award snapshot.
 Refresh it with `python -m scraper.brta_awards` before rebuilding. The importer
@@ -126,8 +134,7 @@ python -m scraper.wdta_archive_backfill --out debug/wdta-archive-captures --targ
 ```
 
 Reuse the output path after an interruption or source rate limit. The weekly
-archive workflow collects two past seasons per batch after production publishing
-is enabled. It uses `--all-history` to continue through every season still
+archive workflow collects two past seasons per batch across the remaining history. It uses `--all-history` to continue through every season still
 listed on TROLS after the 1,500-grade launch target. Each run uploads its
 inventory, remaining-season plan and batch results. It preserves all
 previously published grades and checks new scorecards and model output before
@@ -172,4 +179,4 @@ To audit a release with existing captures, run the trial with `--replay-capture`
 for the reviewed current capture and one `--archive-capture` per past capture.
 This exercises the watcher against captured results and validates the combined
 bundle. For deployment of the optional watcher, see the
-[TROLS watcher setup](cloudflare/trols-watch/README.md#wdta-trial).
+[TROLS watcher setup](cloudflare/trols-watch/README.md).

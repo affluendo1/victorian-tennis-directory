@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const {check} = await import('../cloudflare/trols-watch/worker.mjs');
+  const {check, refreshDispatcher} = await import('../cloudflare/trols-watch/worker.mjs');
   const legacy = {digests: {'season/section': 'confirmed'}, pending: {runId: 42, digests: {'season/section': 'new'}}};
   const state = new Map([['state', legacy], ['wdta-state', {cursor: 2}]]);
   const env = {
@@ -30,5 +30,24 @@ const assert = require('node:assert/strict');
   assert.deepEqual(await check(env, now, manifests, 'brta'), {checked: 0, changed: []});
   assert.match(requests[0], /\/data\/brta\/watch\/trols\.json$/);
   assert.match(requests[1], /\/data\/site\/trols-watch\.json$/);
+  let dispatches = 0;
+  let complete = false;
+  const github = async (path, options) => {
+    if (path.startsWith('/runs/')) {
+      return Response.json({ status: complete ? 'completed' : 'in_progress' });
+    }
+    assert.equal(path, '/workflows/refresh-associations.yml/dispatches');
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(options.body), {
+      ref: 'main', inputs: { mode: 'watch', sections: 'UA001' }, return_run_details: true,
+    });
+    return Response.json({ workflow_run_id: ++dispatches });
+  };
+  const refresh = refreshDispatcher(env);
+  assert.deepEqual(await Promise.all([refresh(github, ['UA001']), refresh(github)]), [1, 1]);
+  assert.equal(dispatches, 1);
+  assert.equal(await refreshDispatcher(env)(github), null);
+  complete = true;
+  assert.equal(await refreshDispatcher(env)(github, ['UA001']), 2);
   console.log('The VTD watcher preserves a pending legacy run, isolates association state and can read a legacy manifest.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

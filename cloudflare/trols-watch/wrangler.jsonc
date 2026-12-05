@@ -1,5 +1,5 @@
 {
-  "name": "brta-trols-watcher",
+  "name": "vtd-trols-watcher",
   "main": "worker.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": false,

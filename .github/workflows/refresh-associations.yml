@@ -1,0 +1,84 @@
+name: Refresh VTD associations
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Data to refresh for every published association
+        type: choice
+        options: [all, current, history, watch]
+        default: all
+      sections:
+        description: Optional BRTA section codes observed by the watcher
+        type: string
+  push:
+    branches: [vtd-refresh-proof]
+    paths: ['.github/workflows/refresh-associations.yml']
+  schedule:
+    - cron: '7 15 * * *'
+      timezone: Australia/Melbourne
+    - cron: '37 18 * * 6'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: vtd-data-writer-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+      MODE: ${{ inputs.mode || (github.event_name == 'push' && 'all' || github.event.schedule == '37 18 * * 6' && 'history' || 'current') }}
+      TARGET_SECTIONS: ${{ inputs.sections }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements.txt
+      - name: Refresh and validate each published association
+        run: bash scripts/refresh-associations.sh "$MODE" "$RUNNER_TEMP/vtd-refresh"
+      - name: Run model, scraper and generator regression tests
+        run: |
+          python -m unittest discover -s tests
+          for test in tests/*.js; do node "$test"; done
+      - name: Publish the validated refresh
+        if: github.ref_name == 'main'
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- data/brta data/wdta data/published data/associations.json data/site
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name vtd-ratings-bot
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh VTD association data ($MODE)"
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: Verify WDTA publication is available from Pages
+        if: steps.publish.outputs.published == 'true'
+        run: python -m scraper.wdta_deploy --verify 'https://affluendo1.github.io/victorian-tennis-directory/'
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: association-refresh-reports
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/vtd-refresh/*/*.json
+            !${{ runner.temp }}/vtd-refresh/*/source.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/release-plan.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/batch-status.json

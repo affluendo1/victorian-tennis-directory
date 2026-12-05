@@ -32,9 +32,9 @@ const runtime = new Miniflare({
       return new Response(await source.text(), {status:source.status});
     }
     assert.equal(url.hostname, 'api.github.com');
-    if (url.pathname.endsWith('/wdta-current-trial.yml/dispatches')) {
+    if (url.pathname.endsWith('/refresh-associations.yml/dispatches')) {
       applications++;
-      assert.deepEqual(await request.json(), {ref:'main'});
+      assert.deepEqual(await request.json(), { ref: 'main', inputs: { mode: 'watch' }, return_run_details: true });
       return Response.json({workflow_run_id:applications});
     }
     assert(url.pathname.endsWith('/runs/' + applications));

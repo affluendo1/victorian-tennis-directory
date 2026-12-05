@@ -172,6 +172,7 @@ def publish(catalog: dict, changes: dict[str, dict], now: datetime) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sections", help="Comma-separated sections for a targeted check")
+    parser.add_argument("--require-complete", action="store_true", help="Fail if any selected index cannot be checked")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     catalog = read_json(source.OUT / "catalog.json")
@@ -202,8 +203,8 @@ def main() -> None:
                     back_off |= isinstance(error, RequestException)
             if back_off:
                 break
-    if explicit and successes != len(targets):
-        raise SystemExit("Not all targeted sections could be checked; retry needed")
+    if (explicit or args.require_complete) and successes != len(targets):
+        raise SystemExit("Not all selected sections could be checked; retry needed")
     if targets and not successes:
         raise SystemExit("No selected section could be checked successfully")
     if changes and not args.dry_run:

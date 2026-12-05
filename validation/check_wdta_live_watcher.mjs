@@ -46,9 +46,9 @@ const runtime = new Miniflare({
         return new Response(await live.text(), { status: live.status });
       }
       assert.equal(url.hostname, 'api.github.com', 'Unexpected Worker request');
-      if (url.pathname.endsWith('/wdta-current-trial.yml/dispatches')) {
+      if (url.pathname.endsWith('/refresh-associations.yml/dispatches')) {
         assert.equal(request.method, 'POST');
-        assert.deepEqual(await request.json(), { ref: 'main' });
+        assert.deepEqual(await request.json(), { ref: 'main', inputs: { mode: 'watch' }, return_run_details: true });
         assert.equal(dispatched, undefined, 'The unchanged grade triggered a second dispatch');
         dispatched = run('python', ['-m', 'scraper.trols_collect', '--associations', 'wdta', '--history', 'current',
           '--section-codes', grade, '--limit-clubs', '0', '--card-workers', '2', '--refresh', '--out', capture], { cwd: repo })

@@ -4,6 +4,8 @@ const SOURCE = `https://raw.githubusercontent.com/${REPO}/`;
 const DAY_MS = 86_400_000;
 const WDTA_TICK_MINUTES = 15;
 const WDTA_REFRESH_INTERVAL = 60 * 60_000;
+const REFRESH_WORKFLOW = "refresh-associations.yml";
+const REFRESH_STATE = "vtd:refresh:pending";
 const watchers = {
   brta: { legacyStateKey: "state", legacyManifest: "trols-watch.json", workflow: "fast-results.yml", limit: 24, minutes: 1 },
   wdta: { legacyStateKey: "wdta-state", legacyManifest: "wdta-trols-watch.json", workflow: "wdta-current-trial.yml", limit: 12, minutes: WDTA_TICK_MINUTES },
@@ -59,12 +61,34 @@ async function observe([section, daytime, season], request, association) {
 
 async function dispatch(github, workflow, payload) {
   const response = await github(`/workflows/${workflow}/dispatches`, {
-    method: "POST", body: JSON.stringify(payload),
+    method: "POST", body: JSON.stringify({ ...payload, return_run_details: true }),
   });
   if (!response.ok) throw new Error(`GitHub dispatch returned HTTP ${response.status}`);
   const { workflow_run_id: runId } = await response.json();
   if (!Number.isSafeInteger(runId)) throw new Error("GitHub dispatch did not return a run ID");
   return runId;
+}
+
+// One shared workflow per tick, even when both monitors have new results. An
+// older run cannot acknowledge observations that were made after it started.
+export function refreshDispatcher(env) {
+  let started;
+  return (github, sections) => {
+    started ??= (async () => {
+      const pending = await env.WATCH_STATE.get(REFRESH_STATE, "json");
+      if (pending) {
+        const response = await github(`/runs/${pending.runId}`);
+        if (!response.ok) throw new Error(`Shared refresh status returned HTTP ${response.status}`);
+        if ((await response.json()).status !== "completed") return null;
+      }
+      const inputs = { mode: "watch" };
+      if (sections?.length) inputs.sections = sections.join(",");
+      const runId = await dispatch(github, REFRESH_WORKFLOW, { ref: "main", inputs });
+      await env.WATCH_STATE.put(REFRESH_STATE, JSON.stringify({ runId }));
+      return runId;
+    })();
+    return started;
+  };
 }
 
 async function watchManifest(request, association, ref) {
@@ -75,7 +99,7 @@ async function watchManifest(request, association, ref) {
   return request(root + "data/site/" + watchers[association].legacyManifest, options);
 }
 
-async function scanWDTA(env, now, request, github, state, stateKey) {
+async function scanWDTA(env, now, request, github, state, stateKey, refresh) {
   const watcher = watchers.wdta;
   const ref = env.WDTA_WATCH_REF || "main";
   const manifest = await watchManifest(request, "wdta", ref);
@@ -138,10 +162,16 @@ async function scanWDTA(env, now, request, github, state, stateKey) {
   if (!pending && !report.finished && report.changed.length && initialSweepComplete && cooledDown) {
     // Keep observations and make the next check retry if dispatch fails.
     try {
-      const runId = await dispatch(github, watcher.workflow, { ref });
-      pending = { runId, digests: changed };
-      lastDispatch = now.getTime();
-      report.dispatched = runId;
+      const runId = ref === "main" && env.VTD_LEGACY_DISPATCH !== "1"
+        ? await refresh(github)
+        : await dispatch(github, watcher.workflow, { ref });
+      if (runId) {
+        pending = { runId, digests: changed };
+        lastDispatch = now.getTime();
+        report.dispatched = runId;
+      } else {
+        report.deferred = true;
+      }
     } catch (error) {
       report.dispatchError = error.message;
     }
@@ -154,7 +184,7 @@ async function scanWDTA(env, now, request, github, state, stateKey) {
   return report;
 }
 
-export async function check(env, now, request = fetch, association = "brta") {
+export async function check(env, now, request = fetch, association = "brta", refresh = refreshDispatcher(env)) {
   const watcher = watchers[association];
   if (!env.GITHUB_DISPATCH_TOKEN) throw new Error("GITHUB_DISPATCH_TOKEN is missing");
   const ref = association === "wdta" && env.WDTA_WATCH_REF;
@@ -173,7 +203,7 @@ export async function check(env, now, request = fetch, association = "brta") {
     },
     signal: AbortSignal.timeout(8000),
   });
-  if (association === "wdta") return scanWDTA(env, now, request, github, state, stateKey);
+  if (association === "wdta") return scanWDTA(env, now, request, github, state, stateKey, refresh);
   const digests = state.digests ?? {};
   if (state.pending) {
     const response = await github(`/runs/${state.pending.runId}`);
@@ -213,7 +243,10 @@ export async function check(env, now, request = fetch, association = "brta") {
   if (sections.length && !checked) throw new Error("No eligible TROLS pages could be read");
   if (!codes.length) return { checked, changed: [] };
 
-  const runId = await dispatch(github, watcher.workflow, { ref: "main", inputs: { sections: codes.join(",") } });
+  const runId = env.VTD_LEGACY_DISPATCH === "1"
+    ? await dispatch(github, watcher.workflow, { ref: "main", inputs: { sections: codes.join(",") } })
+    : await refresh(github, codes);
+  if (!runId) return { checked, changed: codes, deferred: true };
   await env.WATCH_STATE.put(stateKey, JSON.stringify({ digests, pending: { runId, digests: changed } }));
   return { checked, changed: codes, dispatched: runId };
 }
@@ -221,9 +254,10 @@ export async function check(env, now, request = fetch, association = "brta") {
 export default {
   async scheduled(event, env) {
     const now = new Date(event.scheduledTime);
-    const run = async association => console.log("TROLS watcher", association, await check(env, now, fetch, association));
+    const refresh = refreshDispatcher(env);
+    const run = async association => console.log("VTD TROLS watcher", association, await check(env, now, fetch, association, refresh));
     const jobs = [run("brta")];
-    if ((env.WDTA_WATCH_ENABLED ?? env.WDTA_TRIAL_ENABLED) === "1" && now.getUTCMinutes() % WDTA_TICK_MINUTES === 0) jobs.push(run("wdta"));
+    if ((env.WDTA_WATCH_ENABLED ?? env.WDTA_TRIAL_ENABLED ?? "1") === "1" && now.getUTCMinutes() % WDTA_TICK_MINUTES === 0) jobs.push(run("wdta"));
     const results = await Promise.allSettled(jobs);
     const errors = results.filter(result => result.status === "rejected").map(result => result.reason);
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join("; "));

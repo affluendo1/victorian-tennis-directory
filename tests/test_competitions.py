@@ -29,4 +29,27 @@ class ExpandedCompetitionTests(unittest.TestCase):
         for year in range(9, 26):
             self.assertEqual(_season_order(f'Summer {year:02}/{year+1:02}'), _season_order(f'Summer 20{year:02}/{year+1:02}'))
         self.assertEqual(_season_order('Unknown'), 0)
+
+class WdtaArchiveCompetitionTests(unittest.TestCase):
+    def test_saturday_mixed_and_mens_rubbers_in_2019_and_2020(self):
+        from scraper.score_formats import parse_score
+        from scraper.wdta_rehearsal import complete_score, profile_for, rules
+        cases = (
+            ('AP20', 'AP028', 'Mixed Rubbers A 1'),
+            ('AP20', 'AP033', 'Mens Rubbers A 1'),
+            ('AP21', 'AP021', 'Mixed Rubbers A Reserve 1'),
+            ('AP21', 'AP028', 'Mens Rubbers B Special 2'),
+        )
+        for season, grade, name in cases:
+            with self.subTest(season=season, grade=grade):
+                contract = rules(profile_for(grade, 'AP', name, archived_season=season))
+                self.assertEqual((contract['singlesSlots'], contract['doublesSlots']), (0, 4))
+                score = parse_score('6-4 3-6 7-6', outcome_code=True)
+                self.assertTrue(score[-1]['unknown'])
+                self.assertTrue(complete_score(score, contract['doublesFormat']))
+
+        with self.assertRaisesRegex(ValueError, 'AP19/AP028'):
+            profile_for('AP028', 'AP', 'Mixed Rubbers A 1', archived_season='AP19')
+
+
 if __name__=='__main__':unittest.main()

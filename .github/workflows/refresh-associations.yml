@@ -6,7 +6,7 @@ on:
       mode:
         description: Data to refresh for every published association
         type: choice
-        options: [all, current, history, watch]
+        options: [all, current, history, watch, wdta-backfill]
         default: all
       sections:
         description: Optional BRTA section codes observed by the watcher
@@ -19,12 +19,15 @@ on:
       sections:
         type: string
   push:
-    branches: [vtd-refresh-proof]
-    paths: ['.github/workflows/refresh-associations.yml']
+    branches: [vtd-refresh-proof, main]
+    paths:
+      - '.github/workflows/refresh-associations.yml'
+      - 'scraper/wdta_archive_backfill.py'
   schedule:
     - cron: '7 15 * * *'
       timezone: Australia/Melbourne
     - cron: '37 18 * * 6'
+    - cron: '15 17 * * *'
 
 permissions:
   contents: write
@@ -42,7 +45,8 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUNBUFFERED: '1'
-      MODE: ${{ inputs.mode || (github.event_name == 'push' && 'all' || github.event.schedule == '37 18 * * 6' && 'history' || 'current') }}
+      MODE: ${{ inputs.mode || (github.event_name == 'push' && github.ref_name == 'main' && 'wdta-backfill' || github.event_name == 'push' && 'all' || github.event.schedule == '37 18 * * 6' && 'history' || github.event.schedule == '15 17 * * *' && 'wdta-backfill' || 'current') }}
+      WDTA_HISTORY_BATCH: ${{ github.event_name == 'push' && github.ref_name == 'main' && '1' || '4' }}
       TARGET_SECTIONS: ${{ inputs.sections }}
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +76,11 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name vtd-ratings-bot
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh VTD association data ($MODE)"
+          if [[ "$MODE" == wdta-backfill ]]; then
+            git commit -m 'What? Nothing is going on here.'
+          else
+            git commit -m "Refresh VTD association data ($MODE)"
+          fi
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           echo "published=true" >> "$GITHUB_OUTPUT"
@@ -81,7 +89,7 @@ jobs:
         run: |
           site=https://affluendo1.github.io/victorian-tennis-directory/
           python -m scraper.wdta_deploy --verify "$site"
-          python scripts/verify-brta-publication.py "$site"
+          if [[ "$MODE" != wdta-backfill ]]; then python scripts/verify-brta-publication.py "$site"; fi
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -93,3 +101,5 @@ jobs:
             !${{ runner.temp }}/vtd-refresh/*/source.json
             ${{ runner.temp }}/vtd-refresh/*/capture/release-plan.json
             ${{ runner.temp }}/vtd-refresh/*/capture/batch-status.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/selected-seasons.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/format-review.json

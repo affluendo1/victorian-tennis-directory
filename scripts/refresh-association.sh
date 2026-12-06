@@ -48,7 +48,8 @@ case "$association:$phase" in
     wdta:history)
         python -m scraper.wdta_archive_inventory --out "$report/inventory.json" --save-source-capture "$report/source.json"
         python -m scraper.wdta_archive_backfill --inventory "$report/inventory.json" \
-            --all-history --max-seasons 2 --workers 2 --out "$report/capture"
+            --all-history --reviewed-formats "$report/source.json" \
+            --max-seasons "${WDTA_HISTORY_BATCH:-2}" --workers 2 --out "$report/capture"
         shopt -s nullglob
         captures=()
         for manifest in "$report"/capture/*/wdta/manifest.json; do
@@ -62,8 +63,19 @@ case "$association:$phase" in
                 python -m scraper.wdta_deploy --bundle "$report/bundle" --minimum-history 1500 --pack-grades
             fi
         fi
-        python -m scraper.wdta_archive_inventory --source-capture "$report/source.json"
-        python -m scraper.wdta_archive_inventory --check-recent 2023
+        python -m scraper.wdta_archive_inventory --source-capture "$report/source.json" --out "$report/inventory-after.json"
+        python -m scraper.wdta_archive_inventory --out "$report/inventory-after.json" --check-recent 2023
+        python - "$report/inventory-after.json" <<'PYTHON'
+import json
+from pathlib import Path
+import shutil
+import sys
+
+latest = Path(sys.argv[1])
+tracked = Path('data/wdta/archive-inventory.json')
+if not tracked.is_file() or json.loads(latest.read_text())['competitions'] != json.loads(tracked.read_text())['competitions']:
+    shutil.copyfile(latest, tracked)
+PYTHON
         ;;
     *)
         echo "No production refresh adapter for $association ($phase)." >&2

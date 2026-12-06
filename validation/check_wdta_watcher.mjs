@@ -49,9 +49,9 @@ const request = async (url, options) => {
     return new Response(tables.get(key));
   }
   assert.equal(target.hostname, 'api.github.com');
-  if (target.pathname.endsWith('/wdta-current-trial.yml/dispatches')) {
+  if (target.pathname.endsWith('/refresh-associations.yml/dispatches')) {
     assert.equal(options.method, 'POST');
-    assert.deepEqual(JSON.parse(options.body), { ref: 'main' });
+    assert.deepEqual(JSON.parse(options.body), { ref: 'main', inputs: { mode: 'watch' }, return_run_details: true });
     return Response.json({ workflow_run_id: ++dispatches });
   }
   assert(target.pathname.endsWith('/runs/' + dispatches));

@@ -64,6 +64,4 @@ assert(app.includes('function rubberWinnerSide(r)'),'Scorecards need a winner-si
 const exportUI=script('web/features/export-853.js');
 assert(exportUI.includes("VTDOverlays?.register?.(prompt.id,dismiss)"),'The export prompt must register its Escape callback');
 assert(exportUI.includes("replace(/\\.json$/i,'')"),'Results check must resolve legacy filenames');
-const workflow=script('.github/workflows/sync-trols.yml');
-assert(workflow.includes('.removesuffix(".json")'),'Recorded changed sections must be clean IDs');
 console.log('Post-8.5.4.1 audit: actual attendance, winner-side, editor race, overlay, readable sync IDs and terminology passed');

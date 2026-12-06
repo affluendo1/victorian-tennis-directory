@@ -60,7 +60,8 @@ def profile_for(code, competition, label, *, archived_season=None):
     if verified:
         return verified
     name = label.casefold().replace('’', "'")
-    if archived_season in {'AP22', 'AP23', 'AP24', 'AP27', 'AP28'} and re.match(r'^(mixed|mens) rubbers\b', name):
+    if (competition == 'AP' and archived_season in {'AP20', 'AP21', 'AP22', 'AP23', 'AP24', 'AP27', 'AP28'}
+            and re.match(r'^(mixed|mens) rubbers\b', name)):
         return (0, 4, 4, 6, 'decider', FIXTURE_SOURCE)
     if competition in {'AA','UA'} and 'triples' in name:
         return (3,3,3,3,'green' if 'green ball' in name else 'sets',WEEKEND)
@@ -80,7 +81,7 @@ def profile_for(code, competition, label, *, archived_season=None):
         return (3,3,3,3,'sets',NIGHT)
     if competition=='UP' and re.search(r'\bg[ -]series\b',name):
         return (3,3,3,4,'sets','https://www.waverleytennis.asn.au/g-series.html')
-    raise ValueError('WDTA scoring rules have not been reviewed for '+code+' '+label)
+    raise ValueError(f'WDTA scoring rules have not been reviewed for {archived_season or competition}/{code} {label}')
 
 
 def rules(profile):

@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-06T09:34:30.665670+00:00",
+  "checkedAt": "2026-12-06T23:36:44.367848+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -1070,47 +1070,8 @@
           "id": "AP20",
           "label": "Summer 19/20",
           "availableGrades": 38,
-          "importedGrades": 0,
-          "missingGrades": [
-            "AP001",
-            "AP002",
-            "AP003",
-            "AP004",
-            "AP005",
-            "AP006",
-            "AP007",
-            "AP008",
-            "AP009",
-            "AP010",
-            "AP011",
-            "AP012",
-            "AP013",
-            "AP014",
-            "AP015",
-            "AP016",
-            "AP017",
-            "AP018",
-            "AP019",
-            "AP020",
-            "AP021",
-            "AP022",
-            "AP023",
-            "AP024",
-            "AP025",
-            "AP026",
-            "AP027",
-            "AP028",
-            "AP029",
-            "AP030",
-            "AP031",
-            "AP032",
-            "AP033",
-            "AP034",
-            "AP035",
-            "AP036",
-            "AP037",
-            "AP038"
-          ]
+          "importedGrades": 38,
+          "missingGrades": []
         },
         {
           "id": "AP19",
@@ -2661,12 +2622,8 @@
           "id": "MN22",
           "label": "Spring 2019",
           "availableGrades": 3,
-          "importedGrades": 0,
-          "missingGrades": [
-            "MN002",
-            "MN003",
-            "MN004"
-          ]
+          "importedGrades": 3,
+          "missingGrades": []
         },
         {
           "id": "MN21",
@@ -3418,14 +3375,8 @@
           "id": "WA23",
           "label": "Spring 2019",
           "availableGrades": 5,
-          "importedGrades": 0,
-          "missingGrades": [
-            "WA001",
-            "WA002",
-            "WA003",
-            "WA004",
-            "WA005"
-          ]
+          "importedGrades": 5,
+          "missingGrades": []
         },
         {
           "id": "WA22",
@@ -3738,16 +3689,8 @@
           "id": "HA19",
           "label": "2020 - Season 1",
           "availableGrades": 7,
-          "importedGrades": 0,
-          "missingGrades": [
-            "HA001",
-            "HA002",
-            "HA003",
-            "HA004",
-            "HA005",
-            "HA006",
-            "HA007"
-          ]
+          "importedGrades": 7,
+          "missingGrades": []
         },
         {
           "id": "HA18",

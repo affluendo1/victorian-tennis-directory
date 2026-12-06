@@ -52,3 +52,51 @@ integration are still needed before publication.
 
 [TROLS Eastern Region Tennis](https://www.trols.org.au/erta/index.php) ·
 [Eastern Region Tennis handbook](https://ertinc.au/s/ERT-Summer-2026-27-handbook.pdf)
+
+## Reconcile a full current snapshot
+
+The audit compares numeric fixture totals and ladder rows with the captured
+TROLS tables. For the ladder points check, it accounts for full washouts and
+forfeits using the handbook’s point limits. It reports differences and keeps
+the public ladder and the original fixture values intact.
+
+```sh
+for competition in AA AP UA UP; do
+  python -m scraper.trols_collect --associations erta --history current \
+    --competition-codes "$competition" --limit-clubs 0 --card-workers 2 \
+    --out "debug/erta-current-$competition"
+done
+python -m scraper.trols_collect --associations erta --history past \
+  --competition-codes UA --season-ids UA66 --section-codes UA024 \
+  --limit-clubs 0 --out debug/erta-rubbers24-winter
+python -m scraper.erta_verify --require-all-current \
+  --capture debug/erta-current-AA --capture debug/erta-current-AP \
+  --capture debug/erta-current-UA --capture debug/erta-current-UP \
+  --historical-finals debug/erta-rubbers24-winter --out debug/erta-reconciliation
+```
+
+The coverage gate checks every advertised section and linked scorecard in the
+four current competition seasons. It does not require club directory records.
+Summer 2026/27 Sunday AM Rubbers 24 is `UA67/UA024`. Its Winter 2026
+counterpart `UA66/UA024` supplies an independent check for published finals.
+
+### 6 December 2026 verification
+
+The four current competitions passed import with all 117 listed sections,
+1,892 linked scorecards, 1,892 numeric fixture results, 6,438 draw rows and
+873 ladder rows. The handbook-based points check reconciled 871 of 873 team
+rows. In Sunday AM Rubbers 8, the published ladder puts Viewbank at 31.5
+points and St. Marys at 16.0, one point above and below respectively what can
+be reproduced from the public fixture rows and standard washout allocations.
+The staged output preserves the official ladder.
+
+Sunday AM Rubbers 24 passed with all 21 linked scorecards, six washouts, one
+forfeit and eight reconciled points totals. All eight published games
+percentages also matched the fixture game totals. No current finals were
+published. The Winter 2026 sample preserved both semifinals and the grand
+final, where Deepdene beat Box Hill 6–3 on official points despite winning
+fewer games, 18–28. The published ladder marks Deepdene as premier.
+
+The sweep also found that TROLS appends its Late badge inside some result
+team links. The importer records that badge separately and keeps the fixture
+team aligned with the scorecard and ladder.

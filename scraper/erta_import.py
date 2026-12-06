@@ -14,7 +14,7 @@ from .score_formats import format_score, parse_score
 from .sync_trols import (
     attach_draw_ids, clean_team, clean_text, parse_draw_page, parse_results_page,
 )
-from .trols_collect import asset_key, write_json
+from .trols_collect import asset_key, match_reference, parse_results, write_json
 from .trols_sources import ASSOCIATIONS
 from .vtd_stage import ROOT, entity_file, read_json
 
@@ -109,12 +109,30 @@ def capture_html(root, relative):
     return path.read_text(encoding='utf-8')
 
 
+def result_page(html):
+    """Separate TROLS' inline late-entry badge from the official team name."""
+    page = BeautifulSoup(html, 'html.parser')
+    markers = {}
+    for badge in page.select('span.xsb'):
+        if badge.get_text(' ', strip=True).casefold() != 'late':
+            continue
+        anchor = badge.find_parent('a')
+        match_id = match_reference(anchor) if anchor else None
+        if match_id:
+            markers[match_id] = ['Late']
+            badge.decompose()
+    return str(page), markers
+
+
 def normalize_section(root, section, rules):
     code = section['native_id']
-    fixtures, loaded = parse_results_page(capture_html(root, section['results']['raw_path']), code,
-                                          preliminary=True)
+    html, markers = result_page(capture_html(root, section['results']['raw_path']))
+    fixtures, loaded = parse_results_page(html, code, preliminary=True)
     by_id = {row['fixture_id']: row for row in fixtures}
-    source_rows = section['results']['rows']
+    for match_id, values in markers.items():
+        if match_id in by_id:
+            by_id[match_id]['sourceMarkers'] = values
+    source_rows = parse_results(html)
     source_ids = {match_id for row in source_rows for match_id in row['match_ids']}
     source_teams = Counter((clean_team(row['home']), clean_team(row['away'])) for row in source_rows)
     fixture_teams = Counter((row['home_team'], row['away_team']) for row in fixtures)

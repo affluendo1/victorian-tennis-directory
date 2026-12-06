@@ -20,6 +20,9 @@ class ErtaRulesTests(unittest.TestCase):
         self.assertTrue(green['fixedGames'] and orange['fixedGames'])
         self.assertIsNone(green['tiebreakAt'])
         self.assertIsNone(competition_rules('UA', 'Girls 4'))
+        girls = competition_rules('UA', 'Girls 2', section_code='UA037')
+        self.assertEqual(girls['singlesFormat']['regular']['tiebreakAt'], 6)
+        self.assertIsNone(competition_rules('AA', 'Girls 2', section_code='UA037'))
 
     def test_review_rejects_missing_competitions_and_queues_unreviewed_seasons(self):
         current = {'competition_code': 'AA', 'label': 'Current', 'value': 'AA66',

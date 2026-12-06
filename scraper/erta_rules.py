@@ -11,6 +11,11 @@ import re
 
 HANDBOOK = 'https://ertinc.au/s/ERT-Summer-2026-27-handbook.pdf'
 REVIEWED_SEASONS = {'AA': 'AA66', 'AP': 'AP71', 'UA': 'UA67', 'UP': 'UP71'}
+# Each grade produced both 7–5 and 7–6 sets in the Summer 2026/27 TROLS sample.
+REVIEWED_JUNIOR_TIEBREAKS = {
+    'AA': {'AA045', 'AA046'},
+    'UA': {'UA032', 'UA033', 'UA034', 'UA035', 'UA036', 'UA037'},
+}
 
 
 def sets(target=6, *, tiebreak=True, fixed=False):
@@ -30,11 +35,12 @@ def rubbers():
     return {**sets(), 'sets': 3, 'decider': {'kind': 'matchTiebreak', 'target': 10}}
 
 
-def competition_rules(competition, label):
+def competition_rules(competition, label, *, section_code=None):
     """Resolve unambiguous current labels using Appendix C of the handbook."""
     family = re.sub(r'\s+\d+$', '', ' '.join(label.casefold().split()))
     if competition in {'AA', 'UA'}:
-        if family == 'josd':
+        if family == 'josd' or (family in {'boys', 'girls'}
+                                and section_code in REVIEWED_JUNIOR_TIEBREAKS.get(competition, ())):
             slots = (3, 3, 3)
             singles, doubles = sets(), sets()
         elif family == 'jod':
@@ -86,7 +92,7 @@ def review(manifest):
         reviewed = REVIEWED_SEASONS.get(competition) == season['value']
         sections = [
             {'code': section['value'], 'label': section['label'],
-             'rules': competition_rules(competition, section['label']) if reviewed else None}
+             'rules': competition_rules(competition, section['label'], section_code=section['value']) if reviewed else None}
             for section in season['sections']
         ]
         rows.append({'competition': competition, 'season': season['value'], 'sections': sections})

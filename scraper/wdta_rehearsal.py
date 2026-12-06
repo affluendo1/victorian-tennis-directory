@@ -42,6 +42,13 @@ TEAM_ABBREVIATIONS = next(profile['team_abbreviations'] for profile in read_json
 # These grades were checked against their complete TROLS scorecard collections.
 # Section codes are reused, so the exceptions must include the native season.
 ARCHIVED_PROFILES = {
+    # Live historical samples: AA10 41 cards, AA9 39, AP19 82, TN22/TN5 79.
+    ('AA9', 'AA023'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
+    ('AA10', 'AA019'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
+    ('AP19', 'AP018'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
+    ('AP19', 'AP023'): (0, 4, 4, 6, 'decider', FIXTURE_SOURCE),
+    ('TN5', 'TN016'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
+    ('TN22', 'TN008'): (3, 3, 3, 3, 'sets', FIXTURE_SOURCE),
     ('AA11', 'AA018'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
     ('AA11', 'AA019'): (4, 4, 4, 4, 'sets', FIXTURE_SOURCE),
     ('AP28', 'AP036'): (0, 4, 4, 6, 'full', FIXTURE_SOURCE),

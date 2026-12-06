@@ -3,6 +3,16 @@ set -euo pipefail
 
 mode="$1"
 reports="$2"
+if [[ "$mode" == erta-preview ]]; then
+    exec bash scripts/refresh-association.sh erta preview "$reports/erta-preview"
+fi
+if [[ "$mode" == wdta-backfill ]]; then
+    if [[ "$(python -c 'import json; print(any(row["status"] == "published" and row.get("production_collector") == "wdta" for row in json.load(open("data/associations.json"))["associations"]))')" != True ]]; then
+        echo "WDTA publication is not configured." >&2
+        exit 1
+    fi
+    WDTA_HISTORY_BATCH=4 exec bash scripts/refresh-association.sh wdta history "$reports/wdta-history"
+fi
 case "$mode" in
     all) phases=(current history) ;;
     current|watch|history) phases=("$mode") ;;

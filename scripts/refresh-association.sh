@@ -48,7 +48,8 @@ case "$association:$phase" in
     wdta:history)
         python -m scraper.wdta_archive_inventory --out "$report/inventory.json" --save-source-capture "$report/source.json"
         python -m scraper.wdta_archive_backfill --inventory "$report/inventory.json" \
-            --all-history --max-seasons 2 --workers 2 --out "$report/capture"
+            --all-history --reviewed-formats "$report/source.json" \
+            --max-seasons "${WDTA_HISTORY_BATCH:-2}" --workers 2 --out "$report/capture"
         shopt -s nullglob
         captures=()
         for manifest in "$report"/capture/*/wdta/manifest.json; do
@@ -64,6 +65,9 @@ case "$association:$phase" in
         fi
         python -m scraper.wdta_archive_inventory --source-capture "$report/source.json"
         python -m scraper.wdta_archive_inventory --check-recent 2023
+        ;;
+    erta:preview)
+        python -m scraper.erta_refresh --work "$report/capture" --out "$report/publication"
         ;;
     *)
         echo "No production refresh adapter for $association ($phase)." >&2

@@ -86,15 +86,20 @@ def main():
     parser.add_argument('--out', type=Path, default=Path('data/wdta/archive-inventory.json'))
     parser.add_argument('--check-recent', type=int, metavar='YEAR',
                         help='Check the saved inventory for unresolved gaps from this season year onward')
+    parser.add_argument('--check-all', action='store_true',
+                        help='Require coverage of every historical grade TROLS lists with source data')
     args = parser.parse_args()
-    if args.check_recent:
+    if args.check_all or args.check_recent is not None:
         inventory = read_json(args.out)
+        since = args.check_recent if args.check_recent is not None else 0
         unresolved = [f"{season['id']}/{grade}" for competition in inventory['competitions']
-                      for season in competition['seasons'] if season_year(season['label']) >= args.check_recent
+                      for season in competition['seasons'] if season_year(season['label']) >= since
                       for grade in season['missingGrades'] if grade not in season.get('sourceEmptyGrades', [])]
         if unresolved:
-            raise SystemExit('Missing recent WDTA grades: ' + ', '.join(unresolved))
-        print(f'Checked all available WDTA archive grades from {args.check_recent}')
+            example = ', '.join(unresolved[:12])
+            raise SystemExit(f'{len(unresolved)} missing WDTA archive grades. First gaps: {example}')
+        print('Verified coverage of every available WDTA archive grade' if args.check_all
+              else f'Checked all available WDTA archive grades from {since}')
         return
     profile = next(row for row in read_json(REGISTRY)['associations'] if row['id'] == 'wdta')
     catalogue = read_json(REGISTRY.parent.parent / profile['archive_base'] / 'catalog.json')

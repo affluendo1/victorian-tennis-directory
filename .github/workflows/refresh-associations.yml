@@ -6,7 +6,7 @@ on:
       mode:
         description: Data to refresh for every published association
         type: choice
-        options: [all, current, history, watch]
+        options: [all, current, history, watch, erta-preview, wdta-backfill]
         default: all
       sections:
         description: Optional BRTA section codes observed by the watcher
@@ -19,12 +19,15 @@ on:
       sections:
         type: string
   push:
-    branches: [vtd-refresh-proof]
-    paths: ['.github/workflows/refresh-associations.yml']
+    branches: [vtd-refresh-proof, erta-refresh-wdta-archive]
+    paths:
+      - '.github/workflows/refresh-associations.yml'
+      - 'scraper/erta_*.py'
   schedule:
     - cron: '7 15 * * *'
       timezone: Australia/Melbourne
     - cron: '37 18 * * 6'
+    - cron: '15 17 * * *'
 
 permissions:
   contents: write
@@ -37,12 +40,13 @@ concurrency:
 
 jobs:
   refresh:
+    if: inputs.mode != 'erta-preview' && github.ref_name != 'erta-refresh-wdta-archive'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUNBUFFERED: '1'
-      MODE: ${{ inputs.mode || (github.event_name == 'push' && 'all' || github.event.schedule == '37 18 * * 6' && 'history' || 'current') }}
+      MODE: ${{ inputs.mode || (github.event_name == 'push' && 'all' || github.event.schedule == '37 18 * * 6' && 'history' || github.event.schedule == '15 17 * * *' && 'wdta-backfill' || 'current') }}
       TARGET_SECTIONS: ${{ inputs.sections }}
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +85,7 @@ jobs:
         run: |
           site=https://affluendo1.github.io/victorian-tennis-directory/
           python -m scraper.wdta_deploy --verify "$site"
-          python scripts/verify-brta-publication.py "$site"
+          if [[ "$MODE" != wdta-backfill ]]; then python scripts/verify-brta-publication.py "$site"; fi
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -93,3 +97,29 @@ jobs:
             !${{ runner.temp }}/vtd-refresh/*/source.json
             ${{ runner.temp }}/vtd-refresh/*/capture/release-plan.json
             ${{ runner.temp }}/vtd-refresh/*/capture/batch-status.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/selected-seasons.json
+            ${{ runner.temp }}/vtd-refresh/*/capture/format-review.json
+
+  erta-preview:
+    if: inputs.mode == 'erta-preview' || (github.event_name == 'push' && github.ref_name == 'erta-refresh-wdta-archive')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Build and verify ERTA preview data
+        run: bash scripts/refresh-associations.sh erta-preview "$RUNNER_TEMP/vtd-preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erta-preview-publication
+          if-no-files-found: error
+          path: ${{ runner.temp }}/vtd-preview/erta-preview/publication/

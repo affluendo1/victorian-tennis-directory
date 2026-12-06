@@ -1,0 +1,1218 @@
+{
+  "association": "erta",
+  "source": "https://www.trols.org.au/erta/p_results.php",
+  "checked_at_utc": "2026-12-06T09:40:20.704093+00:00",
+  "reviewed_sample": {
+    "competition": "UA",
+    "season": "UA66",
+    "section": "UA024"
+  },
+  "seasons": [
+    {
+      "competition": "AA",
+      "season": "AA65",
+      "label": "Winter 2026",
+      "sections": [
+        {
+          "value": "AA001",
+          "label": "JOSD 1",
+          "selected": false
+        },
+        {
+          "value": "AA002",
+          "label": "JOSD 2",
+          "selected": false
+        },
+        {
+          "value": "AA003",
+          "label": "JOSD 3",
+          "selected": false
+        },
+        {
+          "value": "AA004",
+          "label": "JOSD 4",
+          "selected": false
+        },
+        {
+          "value": "AA005",
+          "label": "JOSD 5",
+          "selected": false
+        },
+        {
+          "value": "AA006",
+          "label": "JOSD 6",
+          "selected": false
+        },
+        {
+          "value": "AA007",
+          "label": "JOSD 7",
+          "selected": false
+        },
+        {
+          "value": "AA008",
+          "label": "JOSD 8",
+          "selected": false
+        },
+        {
+          "value": "AA009",
+          "label": "JOD 9",
+          "selected": false
+        },
+        {
+          "value": "AA010",
+          "label": "JOD 10",
+          "selected": false
+        },
+        {
+          "value": "AA011",
+          "label": "JOD 11",
+          "selected": false
+        },
+        {
+          "value": "AA012",
+          "label": "Rubbers 1",
+          "selected": false
+        },
+        {
+          "value": "AA013",
+          "label": "Rubbers 2",
+          "selected": false
+        },
+        {
+          "value": "AA014",
+          "label": "Rubbers 3",
+          "selected": false
+        },
+        {
+          "value": "AA015",
+          "label": "Rubbers 4",
+          "selected": false
+        },
+        {
+          "value": "AA016",
+          "label": "Rubbers 5",
+          "selected": false
+        },
+        {
+          "value": "AA017",
+          "label": "Rubbers 6",
+          "selected": false
+        },
+        {
+          "value": "AA018",
+          "label": "Rubbers 7",
+          "selected": false
+        },
+        {
+          "value": "AA019",
+          "label": "Rubbers 8",
+          "selected": false
+        },
+        {
+          "value": "AA020",
+          "label": "Rubbers 9",
+          "selected": false
+        },
+        {
+          "value": "AA021",
+          "label": "Rubbers 10",
+          "selected": false
+        },
+        {
+          "value": "AA022",
+          "label": "Rubbers 11",
+          "selected": false
+        },
+        {
+          "value": "AA023",
+          "label": "Rubbers 12",
+          "selected": false
+        },
+        {
+          "value": "AA024",
+          "label": "Rubbers 13",
+          "selected": false
+        },
+        {
+          "value": "AA025",
+          "label": "Rubbers 14",
+          "selected": false
+        },
+        {
+          "value": "AA026",
+          "label": "Rubbers 15",
+          "selected": false
+        },
+        {
+          "value": "AA027",
+          "label": "Rubbers 16",
+          "selected": false
+        },
+        {
+          "value": "AA028",
+          "label": "Rubbers 17",
+          "selected": false
+        },
+        {
+          "value": "AA029",
+          "label": "Rubbers 18",
+          "selected": false
+        },
+        {
+          "value": "AA030",
+          "label": "Rubbers 19",
+          "selected": false
+        },
+        {
+          "value": "AA031",
+          "label": "Rubbers 20",
+          "selected": false
+        },
+        {
+          "value": "AA032",
+          "label": "Rubbers 21",
+          "selected": false
+        },
+        {
+          "value": "AA033",
+          "label": "Rubbers 22",
+          "selected": false
+        },
+        {
+          "value": "AA034",
+          "label": "Rubbers 23",
+          "selected": false
+        },
+        {
+          "value": "AA035",
+          "label": "Rubbers 24",
+          "selected": false
+        },
+        {
+          "value": "AA036",
+          "label": "Rubbers 25",
+          "selected": false
+        },
+        {
+          "value": "AA037",
+          "label": "Rubbers 26",
+          "selected": false
+        },
+        {
+          "value": "AA038",
+          "label": "Rubbers 27",
+          "selected": false
+        },
+        {
+          "value": "AA039",
+          "label": "Rubbers 28",
+          "selected": false
+        },
+        {
+          "value": "AA040",
+          "label": "Rubbers 29",
+          "selected": false
+        },
+        {
+          "value": "AA041",
+          "label": "Rubbers 30",
+          "selected": false
+        },
+        {
+          "value": "AA042",
+          "label": "Rubbers 31",
+          "selected": false
+        },
+        {
+          "value": "AA043",
+          "label": "Rubbers 32",
+          "selected": false
+        },
+        {
+          "value": "AA044",
+          "label": "Rubbers 33",
+          "selected": false
+        },
+        {
+          "value": "AA045",
+          "label": "Rubbers 34",
+          "selected": false
+        },
+        {
+          "value": "AA046",
+          "label": "Boys 1",
+          "selected": false
+        },
+        {
+          "value": "AA047",
+          "label": "Boys 2",
+          "selected": false
+        },
+        {
+          "value": "AA048",
+          "label": "Boys 3",
+          "selected": false
+        },
+        {
+          "value": "AA049",
+          "label": "JDC 1 Green",
+          "selected": false
+        },
+        {
+          "value": "AA050",
+          "label": "JDC 2 Green",
+          "selected": false
+        },
+        {
+          "value": "AA051",
+          "label": "JDC 3 Green",
+          "selected": false
+        },
+        {
+          "value": "AA052",
+          "label": "JDC 4 Green",
+          "selected": false
+        },
+        {
+          "value": "AA053",
+          "label": "JDC 5 Green",
+          "selected": false
+        },
+        {
+          "value": "AA054",
+          "label": "JDC 6 Green",
+          "selected": false
+        },
+        {
+          "value": "AA055",
+          "label": "JDC 7 Orange",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "AA",
+      "season": "AA64",
+      "label": "Summer 25/26",
+      "sections": [
+        {
+          "value": "AA001",
+          "label": "JOSD 1",
+          "selected": false
+        },
+        {
+          "value": "AA002",
+          "label": "JOSD 2",
+          "selected": false
+        },
+        {
+          "value": "AA003",
+          "label": "JOSD 3",
+          "selected": false
+        },
+        {
+          "value": "AA004",
+          "label": "JOSD 4",
+          "selected": false
+        },
+        {
+          "value": "AA005",
+          "label": "JOSD 5",
+          "selected": false
+        },
+        {
+          "value": "AA006",
+          "label": "JOSD 6",
+          "selected": false
+        },
+        {
+          "value": "AA007",
+          "label": "JOSD 7",
+          "selected": false
+        },
+        {
+          "value": "AA008",
+          "label": "JOSD 8",
+          "selected": false
+        },
+        {
+          "value": "AA009",
+          "label": "JOSD 9",
+          "selected": false
+        },
+        {
+          "value": "AA010",
+          "label": "JOD 10",
+          "selected": false
+        },
+        {
+          "value": "AA011",
+          "label": "JOD 11",
+          "selected": false
+        },
+        {
+          "value": "AA012",
+          "label": "Rubbers 1",
+          "selected": false
+        },
+        {
+          "value": "AA013",
+          "label": "Rubbers 2",
+          "selected": false
+        },
+        {
+          "value": "AA014",
+          "label": "Rubbers 3",
+          "selected": false
+        },
+        {
+          "value": "AA015",
+          "label": "Rubbers 4",
+          "selected": false
+        },
+        {
+          "value": "AA016",
+          "label": "Rubbers 5",
+          "selected": false
+        },
+        {
+          "value": "AA017",
+          "label": "Rubbers 6",
+          "selected": false
+        },
+        {
+          "value": "AA018",
+          "label": "Rubbers 7",
+          "selected": false
+        },
+        {
+          "value": "AA019",
+          "label": "Rubbers 8",
+          "selected": false
+        },
+        {
+          "value": "AA020",
+          "label": "Rubbers 9",
+          "selected": false
+        },
+        {
+          "value": "AA021",
+          "label": "Rubbers 10",
+          "selected": false
+        },
+        {
+          "value": "AA022",
+          "label": "Rubbers 11",
+          "selected": false
+        },
+        {
+          "value": "AA023",
+          "label": "Rubbers 12",
+          "selected": false
+        },
+        {
+          "value": "AA024",
+          "label": "Rubbers 13",
+          "selected": false
+        },
+        {
+          "value": "AA025",
+          "label": "Rubbers 14",
+          "selected": false
+        },
+        {
+          "value": "AA026",
+          "label": "Rubbers 15",
+          "selected": false
+        },
+        {
+          "value": "AA027",
+          "label": "Rubbers 16",
+          "selected": false
+        },
+        {
+          "value": "AA028",
+          "label": "Rubbers 17",
+          "selected": false
+        },
+        {
+          "value": "AA029",
+          "label": "Rubbers 18",
+          "selected": false
+        },
+        {
+          "value": "AA030",
+          "label": "Rubbers 19",
+          "selected": false
+        },
+        {
+          "value": "AA031",
+          "label": "Rubbers 20",
+          "selected": false
+        },
+        {
+          "value": "AA032",
+          "label": "Rubbers 21",
+          "selected": false
+        },
+        {
+          "value": "AA033",
+          "label": "Rubbers 22",
+          "selected": false
+        },
+        {
+          "value": "AA034",
+          "label": "Rubbers 23",
+          "selected": false
+        },
+        {
+          "value": "AA035",
+          "label": "Rubbers 24",
+          "selected": false
+        },
+        {
+          "value": "AA036",
+          "label": "Rubbers 25",
+          "selected": false
+        },
+        {
+          "value": "AA037",
+          "label": "Rubbers 26",
+          "selected": false
+        },
+        {
+          "value": "AA038",
+          "label": "Rubbers 27",
+          "selected": false
+        },
+        {
+          "value": "AA039",
+          "label": "Rubbers 28",
+          "selected": false
+        },
+        {
+          "value": "AA040",
+          "label": "Rubbers 29",
+          "selected": false
+        },
+        {
+          "value": "AA041",
+          "label": "Rubbers 30",
+          "selected": false
+        },
+        {
+          "value": "AA042",
+          "label": "Rubbers 31",
+          "selected": false
+        },
+        {
+          "value": "AA043",
+          "label": "Rubbers 32",
+          "selected": false
+        },
+        {
+          "value": "AA044",
+          "label": "Rubbers 33",
+          "selected": false
+        },
+        {
+          "value": "AA045",
+          "label": "Rubbers 34",
+          "selected": false
+        },
+        {
+          "value": "AA046",
+          "label": "Rubbers 35",
+          "selected": false
+        },
+        {
+          "value": "AA047",
+          "label": "Boys 1",
+          "selected": false
+        },
+        {
+          "value": "AA048",
+          "label": "Boys 2",
+          "selected": false
+        },
+        {
+          "value": "AA049",
+          "label": "Boys 3",
+          "selected": false
+        },
+        {
+          "value": "AA050",
+          "label": "JDC 1 Green",
+          "selected": false
+        },
+        {
+          "value": "AA051",
+          "label": "JDC 2 Green",
+          "selected": false
+        },
+        {
+          "value": "AA052",
+          "label": "JDC 3 Green",
+          "selected": false
+        },
+        {
+          "value": "AA053",
+          "label": "JDC 4 Green",
+          "selected": false
+        },
+        {
+          "value": "AA054",
+          "label": "JDC 5 Green",
+          "selected": false
+        },
+        {
+          "value": "AA055",
+          "label": "JDC 6 Orange",
+          "selected": false
+        },
+        {
+          "value": "AA056",
+          "label": "JDC 7 Orange",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "AP",
+      "season": "AP70",
+      "label": "Winter 2026",
+      "sections": [
+        {
+          "value": "AP001",
+          "label": "Open Sets 1",
+          "selected": false
+        },
+        {
+          "value": "AP002",
+          "label": "Open Sets 2",
+          "selected": false
+        },
+        {
+          "value": "AP003",
+          "label": "Open Sets 3",
+          "selected": false
+        },
+        {
+          "value": "AP004",
+          "label": "Open Sets 4",
+          "selected": false
+        },
+        {
+          "value": "AP005",
+          "label": "Open Sets 5",
+          "selected": false
+        },
+        {
+          "value": "AP006",
+          "label": "Open Sets 6",
+          "selected": false
+        },
+        {
+          "value": "AP007",
+          "label": "Open Sets 7",
+          "selected": false
+        },
+        {
+          "value": "AP008",
+          "label": "S/D 1",
+          "selected": false
+        },
+        {
+          "value": "AP009",
+          "label": "S/D 2",
+          "selected": false
+        },
+        {
+          "value": "AP010",
+          "label": "S/D 3",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "AP",
+      "season": "AP69",
+      "label": "Summer 25/26",
+      "sections": [
+        {
+          "value": "AP001",
+          "label": "Open Sets 1",
+          "selected": false
+        },
+        {
+          "value": "AP002",
+          "label": "Open Sets 2",
+          "selected": false
+        },
+        {
+          "value": "AP003",
+          "label": "Open Sets 3",
+          "selected": false
+        },
+        {
+          "value": "AP004",
+          "label": "Open Sets 4",
+          "selected": false
+        },
+        {
+          "value": "AP005",
+          "label": "Open Sets 5",
+          "selected": false
+        },
+        {
+          "value": "AP006",
+          "label": "Open Sets 6",
+          "selected": false
+        },
+        {
+          "value": "AP007",
+          "label": "Open Sets 7",
+          "selected": false
+        },
+        {
+          "value": "AP008",
+          "label": "Open Sets 8",
+          "selected": false
+        },
+        {
+          "value": "AP009",
+          "label": "S/D 1",
+          "selected": false
+        },
+        {
+          "value": "AP010",
+          "label": "S/D 2",
+          "selected": false
+        },
+        {
+          "value": "AP011",
+          "label": "S/D 3",
+          "selected": false
+        },
+        {
+          "value": "AP012",
+          "label": "S/D 4",
+          "selected": false
+        },
+        {
+          "value": "AP013",
+          "label": "S/D 5",
+          "selected": false
+        },
+        {
+          "value": "AP014",
+          "label": "S/D 6",
+          "selected": false
+        },
+        {
+          "value": "AP015",
+          "label": "S/D 7",
+          "selected": false
+        },
+        {
+          "value": "AP016",
+          "label": "S/D 8",
+          "selected": false
+        },
+        {
+          "value": "AP017",
+          "label": "S/D 9",
+          "selected": false
+        },
+        {
+          "value": "AP018",
+          "label": "S/D 10",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "UA",
+      "season": "UA66",
+      "label": "Winter 2026",
+      "sections": [
+        {
+          "value": "UA001",
+          "label": "Rubbers 1",
+          "selected": false
+        },
+        {
+          "value": "UA002",
+          "label": "Rubbers 2",
+          "selected": false
+        },
+        {
+          "value": "UA003",
+          "label": "Rubbers 3",
+          "selected": false
+        },
+        {
+          "value": "UA004",
+          "label": "Rubbers 4",
+          "selected": false
+        },
+        {
+          "value": "UA005",
+          "label": "Rubbers 5",
+          "selected": false
+        },
+        {
+          "value": "UA006",
+          "label": "Rubbers 6",
+          "selected": false
+        },
+        {
+          "value": "UA007",
+          "label": "Rubbers 7",
+          "selected": false
+        },
+        {
+          "value": "UA008",
+          "label": "Rubbers 8",
+          "selected": false
+        },
+        {
+          "value": "UA009",
+          "label": "Rubbers 9",
+          "selected": false
+        },
+        {
+          "value": "UA010",
+          "label": "Rubbers 10",
+          "selected": false
+        },
+        {
+          "value": "UA011",
+          "label": "Rubbers 11",
+          "selected": false
+        },
+        {
+          "value": "UA012",
+          "label": "Rubbers 12",
+          "selected": false
+        },
+        {
+          "value": "UA013",
+          "label": "Rubbers 13",
+          "selected": false
+        },
+        {
+          "value": "UA014",
+          "label": "Rubbers 14",
+          "selected": false
+        },
+        {
+          "value": "UA015",
+          "label": "Rubbers 15",
+          "selected": false
+        },
+        {
+          "value": "UA016",
+          "label": "Rubbers 16",
+          "selected": false
+        },
+        {
+          "value": "UA017",
+          "label": "Rubbers 17",
+          "selected": false
+        },
+        {
+          "value": "UA018",
+          "label": "Rubbers 18",
+          "selected": false
+        },
+        {
+          "value": "UA019",
+          "label": "Rubbers 19",
+          "selected": false
+        },
+        {
+          "value": "UA020",
+          "label": "Rubbers 20",
+          "selected": false
+        },
+        {
+          "value": "UA021",
+          "label": "Rubbers 21",
+          "selected": false
+        },
+        {
+          "value": "UA022",
+          "label": "Rubbers 22",
+          "selected": false
+        },
+        {
+          "value": "UA023",
+          "label": "Rubbers 23",
+          "selected": false
+        },
+        {
+          "value": "UA024",
+          "label": "Rubbers 24",
+          "selected": false
+        },
+        {
+          "value": "UA025",
+          "label": "Rubbers 25",
+          "selected": false
+        },
+        {
+          "value": "UA026",
+          "label": "Rubbers 26",
+          "selected": false
+        },
+        {
+          "value": "UA027",
+          "label": "Rubbers 27",
+          "selected": false
+        },
+        {
+          "value": "UA028",
+          "label": "JOSD 1",
+          "selected": false
+        },
+        {
+          "value": "UA029",
+          "label": "JOSD 2",
+          "selected": false
+        },
+        {
+          "value": "UA030",
+          "label": "JOSD 3",
+          "selected": false
+        },
+        {
+          "value": "UA031",
+          "label": "JOD 4",
+          "selected": false
+        },
+        {
+          "value": "UA032",
+          "label": "Boys 1",
+          "selected": false
+        },
+        {
+          "value": "UA033",
+          "label": "Boys 2",
+          "selected": false
+        },
+        {
+          "value": "UA034",
+          "label": "Boys 3",
+          "selected": false
+        },
+        {
+          "value": "UA035",
+          "label": "Boys 4",
+          "selected": false
+        },
+        {
+          "value": "UA036",
+          "label": "Boys 5",
+          "selected": false
+        },
+        {
+          "value": "UA037",
+          "label": "Girls 1",
+          "selected": false
+        },
+        {
+          "value": "UA038",
+          "label": "Girls 2",
+          "selected": false
+        },
+        {
+          "value": "UA039",
+          "label": "Girls 3",
+          "selected": false
+        },
+        {
+          "value": "UA040",
+          "label": "JDC 1 Green",
+          "selected": false
+        },
+        {
+          "value": "UA041",
+          "label": "JDC 2 Green",
+          "selected": false
+        },
+        {
+          "value": "UA042",
+          "label": "JDC 3 Green",
+          "selected": false
+        },
+        {
+          "value": "UA043",
+          "label": "JDC 4 Green",
+          "selected": false
+        },
+        {
+          "value": "UA044",
+          "label": "JDC 5 Green",
+          "selected": false
+        },
+        {
+          "value": "UA045",
+          "label": "JDC 6 Orange",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "UA",
+      "season": "UA65",
+      "label": "Summer 25/26",
+      "sections": [
+        {
+          "value": "UA001",
+          "label": "Rubbers 1",
+          "selected": false
+        },
+        {
+          "value": "UA002",
+          "label": "Rubbers 2",
+          "selected": false
+        },
+        {
+          "value": "UA003",
+          "label": "Rubbers 3",
+          "selected": false
+        },
+        {
+          "value": "UA004",
+          "label": "Rubbers 4",
+          "selected": false
+        },
+        {
+          "value": "UA005",
+          "label": "Rubbers 5",
+          "selected": false
+        },
+        {
+          "value": "UA006",
+          "label": "Rubbers 6",
+          "selected": false
+        },
+        {
+          "value": "UA007",
+          "label": "Rubbers 7",
+          "selected": false
+        },
+        {
+          "value": "UA008",
+          "label": "Rubbers 8",
+          "selected": false
+        },
+        {
+          "value": "UA009",
+          "label": "Rubbers 9",
+          "selected": false
+        },
+        {
+          "value": "UA010",
+          "label": "Rubbers 10",
+          "selected": false
+        },
+        {
+          "value": "UA011",
+          "label": "Rubbers 11",
+          "selected": false
+        },
+        {
+          "value": "UA012",
+          "label": "Rubbers 12",
+          "selected": false
+        },
+        {
+          "value": "UA013",
+          "label": "Rubbers 13",
+          "selected": false
+        },
+        {
+          "value": "UA014",
+          "label": "Rubbers 14",
+          "selected": false
+        },
+        {
+          "value": "UA015",
+          "label": "Rubbers 15",
+          "selected": false
+        },
+        {
+          "value": "UA016",
+          "label": "Rubbers 16",
+          "selected": false
+        },
+        {
+          "value": "UA017",
+          "label": "Rubbers 17",
+          "selected": false
+        },
+        {
+          "value": "UA018",
+          "label": "Rubbers 18",
+          "selected": false
+        },
+        {
+          "value": "UA019",
+          "label": "Rubbers 19",
+          "selected": false
+        },
+        {
+          "value": "UA020",
+          "label": "Rubbers 20",
+          "selected": false
+        },
+        {
+          "value": "UA021",
+          "label": "Rubbers 21",
+          "selected": false
+        },
+        {
+          "value": "UA022",
+          "label": "Rubbers 22",
+          "selected": false
+        },
+        {
+          "value": "UA023",
+          "label": "Rubbers 23",
+          "selected": false
+        },
+        {
+          "value": "UA024",
+          "label": "Rubbers 24",
+          "selected": false
+        },
+        {
+          "value": "UA025",
+          "label": "JOSD 1",
+          "selected": false
+        },
+        {
+          "value": "UA026",
+          "label": "JOSD 2",
+          "selected": false
+        },
+        {
+          "value": "UA027",
+          "label": "JOSD 3",
+          "selected": false
+        },
+        {
+          "value": "UA028",
+          "label": "JOSD 4",
+          "selected": false
+        },
+        {
+          "value": "UA029",
+          "label": "JOD 5",
+          "selected": false
+        },
+        {
+          "value": "UA030",
+          "label": "Boys 1",
+          "selected": false
+        },
+        {
+          "value": "UA031",
+          "label": "Boys 2",
+          "selected": false
+        },
+        {
+          "value": "UA032",
+          "label": "Boys 3",
+          "selected": false
+        },
+        {
+          "value": "UA033",
+          "label": "Boys 4",
+          "selected": false
+        },
+        {
+          "value": "UA034",
+          "label": "Boys 5",
+          "selected": false
+        },
+        {
+          "value": "UA035",
+          "label": "Boys 6",
+          "selected": false
+        },
+        {
+          "value": "UA036",
+          "label": "Girls 1",
+          "selected": false
+        },
+        {
+          "value": "UA037",
+          "label": "Girls 2",
+          "selected": false
+        },
+        {
+          "value": "UA038",
+          "label": "JDC 1 Green",
+          "selected": false
+        },
+        {
+          "value": "UA039",
+          "label": "JDC 2 Green",
+          "selected": false
+        },
+        {
+          "value": "UA040",
+          "label": "JDC 3 Green",
+          "selected": false
+        },
+        {
+          "value": "UA041",
+          "label": "JDC 4 Green",
+          "selected": false
+        },
+        {
+          "value": "UA042",
+          "label": "JDC 5 Orange",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "competition": "UP",
+      "season": "UP70",
+      "label": "Winter 2026",
+      "sections": [
+        {
+          "value": "UP011",
+          "label": "Sunday OSD 1",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "competition": "UP",
+      "season": "UP69",
+      "label": "Summer 25/26",
+      "sections": [
+        {
+          "value": "UP019",
+          "label": "Sunday OSD 1",
+          "selected": false
+        },
+        {
+          "value": "UP020",
+          "label": "Sunday OSD 2",
+          "selected": false
+        },
+        {
+          "value": "UP021",
+          "label": "Sunday OSD 3",
+          "selected": false
+        }
+      ]
+    }
+  ]
+}

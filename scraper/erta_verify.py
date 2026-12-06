@@ -153,10 +153,13 @@ def verify_current(captures, out, *, require_full=False):
     missing = sorted(expected - observed)
     if require_full:
         unreviewed = advertised - REVIEWED_SEASONS.keys()
+        missing_competitions = REVIEWED_SEASONS.keys() - advertised
         observed_seasons = {season for season, _ in observed}
         advertised_seasons = {REVIEWED_SEASONS[code] for code in advertised if code in REVIEWED_SEASONS}
-        if not advertised or unreviewed or missing or expected != observed or observed_seasons != advertised_seasons:
+        if (unreviewed or missing_competitions or missing or expected != observed
+                or observed_seasons != advertised_seasons):
             raise ValueError(f'Incomplete current ERTA competition coverage. '
+                             f'Missing competitions: {sorted(missing_competitions)}. '
                              f'Unreviewed competitions: {sorted(unreviewed)}. Missing sections: {missing}')
     return {'sections': sections, 'missingSections': missing}
 

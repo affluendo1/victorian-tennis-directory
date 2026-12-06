@@ -152,7 +152,7 @@ def build(source, output, scratch, checked_at, publication):
 
 
 def historical(winter):
-    root = winter / 'erta'
+    root = (winter / 'erta').resolve()
     manifest = read_json(root / 'manifest.json')
     section = entity_file(root, manifest['sections'][0]['path'], 'erta')
     assert (section['native_season_id'], section['native_id']) == ('UA66', 'UA024')

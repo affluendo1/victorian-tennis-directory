@@ -20,7 +20,7 @@ section still needs a check for available draws, ladders, results and scorecards
 python -m scraper.trols_collect --associations erta --history current \
   --limit-sections 2 --limit-matches 4 --limit-clubs 2 --out debug/erta-sample
 python -m scraper.erta_rules debug/erta-sample/erta/manifest.json
-python -m scraper.vtd_stage --association erta --capture debug/erta-sample \
+python -m scraper.erta_import --capture debug/erta-sample \
   --out debug/erta-stage
 python -m scraper.trols_collect --associations erta --history all \
   --limit-sections 0 --limit-clubs 0 --out debug/erta-inventory
@@ -35,10 +35,20 @@ A targeted check of the eight Boys’ and Girls’ sections examined eight
 scorecards per section. Every section recorded both 7–5 and 7–6 sets, so the
 staging map uses tiebreak sets for those exact season and section identifiers.
 
-The next pass needs to compare scorecards for the remaining format families
-and verify incomplete-match, washout and forfeit handling against Appendix D
-and the published ladders. Keep the association in staging until the normalizer and
-the current and historical publication checks pass.
+The ERTA normalizer builds a staging catalogue with published fixtures,
+scorecards, draws and ladders. It keeps official points, games percentages and
+ladder order from TROLS. A fixture with a missing result, washout or forfeit
+keeps that source status and has empty point fields when TROLS supplies no
+allocation. Fixed-game green and orange draws remain drawn sets. A recorded
+deciding tiebreak such as 1–0 or 7–6 after split sets keeps its original text
+and a separate winner marker without adding synthetic game or point totals.
+
+Across a general sample and a targeted format sample, the normalizer checked
+14 current sections and 112 scorecards. These samples cover every current
+format family in the rules report. The catalogue records available and
+collected scorecards separately so partial coverage is visible. Full current
+collection, points and finals reconciliation, historical rules, and ratings
+integration are still needed before publication.
 
 [TROLS Eastern Region Tennis](https://www.trols.org.au/erta/index.php) ·
 [Eastern Region Tennis handbook](https://ertinc.au/s/ERT-Summer-2026-27-handbook.pdf)

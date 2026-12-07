@@ -32,26 +32,28 @@
   "calendar_events": [
     {
       "date": "21 Nov 26",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "28 Nov 26",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "5 Dec 26",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [],
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 59,
-  "completed_fixtures": 33,
+  "completed_fixtures": 34,
   "draw_fixtures": 56,
-  "singles_rubbers": 132,
-  "doubles_rubbers": 66,
+  "singles_rubbers": 136,
+  "doubles_rubbers": 68,
   "latest_round": 17,
-  "validation": "passed",
-  "source_warnings": []
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Fixture game totals do not match rubbers for AA008321: TROLS team total 31-32; complete-score total 31-31. Both published records retained."
+  ]
 }

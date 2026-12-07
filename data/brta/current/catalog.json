@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-05T13:15:24.944962+00:00",
+  "synced_at_utc": "2026-12-07T09:04:56.045506+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -81,25 +81,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 35,
+      "completed_fixtures": 36,
       "draw_fixtures": 56,
-      "singles_rubbers": 70,
-      "doubles_rubbers": 35,
+      "singles_rubbers": 72,
+      "doubles_rubbers": 36,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -141,25 +141,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 43,
+      "completed_fixtures": 44,
       "draw_fixtures": 56,
-      "singles_rubbers": 172,
-      "doubles_rubbers": 86,
+      "singles_rubbers": 176,
+      "doubles_rubbers": 88,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -203,25 +203,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 45,
+      "completed_fixtures": 46,
       "draw_fixtures": 56,
-      "singles_rubbers": 180,
-      "doubles_rubbers": 90,
+      "singles_rubbers": 184,
+      "doubles_rubbers": 92,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -271,25 +271,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 44,
+      "completed_fixtures": 45,
       "draw_fixtures": 56,
-      "singles_rubbers": 176,
-      "doubles_rubbers": 88,
+      "singles_rubbers": 180,
+      "doubles_rubbers": 90,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -334,25 +334,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 45,
+      "completed_fixtures": 46,
       "draw_fixtures": 56,
-      "singles_rubbers": 180,
-      "doubles_rubbers": 90,
+      "singles_rubbers": 184,
+      "doubles_rubbers": 92,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -396,25 +396,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 44,
+      "completed_fixtures": 45,
       "draw_fixtures": 56,
-      "singles_rubbers": 176,
-      "doubles_rubbers": 88,
+      "singles_rubbers": 180,
+      "doubles_rubbers": 90,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -461,28 +461,30 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 33,
+      "completed_fixtures": 34,
       "draw_fixtures": 56,
-      "singles_rubbers": 132,
-      "doubles_rubbers": 66,
+      "singles_rubbers": 136,
+      "doubles_rubbers": 68,
       "latest_round": 17,
-      "validation": "passed",
-      "source_warnings": []
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Fixture game totals do not match rubbers for AA008321: TROLS team total 31-32; complete-score total 31-31. Both published records retained."
+      ]
     },
     {
       "competition_code": "AA",
@@ -518,25 +520,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 35,
+      "completed_fixtures": 36,
       "draw_fixtures": 56,
-      "singles_rubbers": 140,
-      "doubles_rubbers": 70,
+      "singles_rubbers": 144,
+      "doubles_rubbers": 72,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -584,25 +586,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 36,
+      "completed_fixtures": 37,
       "draw_fixtures": 56,
-      "singles_rubbers": 144,
-      "doubles_rubbers": 72,
+      "singles_rubbers": 148,
+      "doubles_rubbers": 74,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -648,21 +650,21 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 46,
-      "completed_fixtures": 34,
+      "completed_fixtures": 35,
       "draw_fixtures": 45,
-      "singles_rubbers": 136,
-      "doubles_rubbers": 68,
+      "singles_rubbers": 140,
+      "doubles_rubbers": 70,
       "latest_round": 16,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -703,21 +705,21 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 46,
-      "completed_fixtures": 32,
+      "completed_fixtures": 33,
       "draw_fixtures": 45,
-      "singles_rubbers": 128,
-      "doubles_rubbers": 64,
+      "singles_rubbers": 132,
+      "doubles_rubbers": 66,
       "latest_round": 16,
       "validation": "passed",
       "source_warnings": []
@@ -756,21 +758,21 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": true,
       "results_loaded_by_trols": null,
       "fixtures": 46,
-      "completed_fixtures": 36,
+      "completed_fixtures": 37,
       "draw_fixtures": 45,
-      "singles_rubbers": 144,
-      "doubles_rubbers": 72,
+      "singles_rubbers": 148,
+      "doubles_rubbers": 74,
       "latest_round": 16,
       "validation": "passed",
       "source_warnings": []
@@ -809,25 +811,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": true,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 37,
+      "completed_fixtures": 38,
       "draw_fixtures": 56,
-      "singles_rubbers": 148,
-      "doubles_rubbers": 74,
+      "singles_rubbers": 152,
+      "doubles_rubbers": 76,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -868,15 +870,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -934,25 +936,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 25,
+      "completed_fixtures": 26,
       "draw_fixtures": 54,
-      "singles_rubbers": 100,
-      "doubles_rubbers": 50,
+      "singles_rubbers": 104,
+      "doubles_rubbers": 52,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -994,25 +996,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 36,
+      "completed_fixtures": 37,
       "draw_fixtures": 56,
-      "singles_rubbers": 144,
-      "doubles_rubbers": 72,
+      "singles_rubbers": 148,
+      "doubles_rubbers": 74,
       "latest_round": 17,
       "validation": "source discrepancies",
       "source_warnings": [
@@ -1066,25 +1068,25 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 59,
-      "completed_fixtures": 32,
+      "completed_fixtures": 33,
       "draw_fixtures": 56,
-      "singles_rubbers": 64,
-      "doubles_rubbers": 32,
+      "singles_rubbers": 66,
+      "doubles_rubbers": 33,
       "latest_round": 17,
       "validation": "passed",
       "source_warnings": []
@@ -1119,11 +1121,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1217,11 +1219,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1320,15 +1322,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1435,15 +1437,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1563,15 +1565,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1684,15 +1686,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1802,15 +1804,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1918,15 +1920,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2036,15 +2038,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2149,15 +2151,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2259,15 +2261,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2378,15 +2380,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2488,15 +2490,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2603,15 +2605,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2715,15 +2717,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2835,15 +2837,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2949,11 +2951,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3047,15 +3049,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3165,15 +3167,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3275,15 +3277,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3393,11 +3395,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3491,11 +3493,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3594,11 +3596,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3689,15 +3691,15 @@
       "calendar_events": [
         {
           "date": "5 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3813,11 +3815,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3910,11 +3912,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4005,15 +4007,15 @@
       "calendar_events": [
         {
           "date": "10 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "17 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "24 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4128,15 +4130,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4262,15 +4264,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4394,15 +4396,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4526,15 +4528,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4668,11 +4670,11 @@
       "calendar_events": [
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4770,15 +4772,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4827,15 +4829,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4886,15 +4888,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4947,15 +4949,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5004,15 +5006,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5061,15 +5063,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5118,15 +5120,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5175,15 +5177,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5232,15 +5234,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5289,15 +5291,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5346,15 +5348,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5406,15 +5408,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5467,15 +5469,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5524,15 +5526,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5581,15 +5583,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5640,15 +5642,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5697,15 +5699,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5754,15 +5756,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5816,15 +5818,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5873,15 +5875,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5930,15 +5932,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5987,15 +5989,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6049,15 +6051,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6106,15 +6108,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6163,15 +6165,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6220,15 +6222,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6283,15 +6285,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6341,11 +6343,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -6457,11 +6459,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -6574,11 +6576,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [

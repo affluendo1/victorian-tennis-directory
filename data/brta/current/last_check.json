@@ -1,17 +1,53 @@
 {
-  "changed_sections": [],
-  "last_positive": {
-    "checked_at_utc": "2026-12-03T09:00:17.396612+00:00",
-    "changed_sections": [],
-    "previous_completed_fixtures": 2828,
-    "completed_fixtures": 2828
-  },
-  "checked_at_utc": "2026-12-05T13:15:29.133508+00:00",
-  "new_results": false,
   "sections": 79,
   "fixtures": 3897,
-  "completed_fixtures": 2828,
-  "singles_rubbers": 8490,
-  "doubles_rubbers": 7057,
-  "validation": "source discrepancies"
+  "completed_fixtures": 2844,
+  "singles_rubbers": 8550,
+  "doubles_rubbers": 7087,
+  "validation": "source discrepancies",
+  "checked_at_utc": "2026-12-07T09:04:56.045506+00:00",
+  "new_results": true,
+  "changed_sections": [
+    "AA002",
+    "AA003",
+    "AA004",
+    "AA005",
+    "AA006",
+    "AA007",
+    "AA008",
+    "AA009",
+    "AA010",
+    "AA011",
+    "AA012",
+    "AA013",
+    "AA014",
+    "AA015",
+    "AA016",
+    "AA017",
+    "AA018"
+  ],
+  "last_positive": {
+    "checked_at_utc": "2026-12-07T09:04:56.045506+00:00",
+    "changed_sections": [
+      "AA002",
+      "AA003",
+      "AA004",
+      "AA005",
+      "AA006",
+      "AA007",
+      "AA008",
+      "AA009",
+      "AA010",
+      "AA011",
+      "AA012",
+      "AA013",
+      "AA014",
+      "AA015",
+      "AA016",
+      "AA017",
+      "AA018"
+    ],
+    "previous_completed_fixtures": 2828,
+    "completed_fixtures": 2844
+  }
 }

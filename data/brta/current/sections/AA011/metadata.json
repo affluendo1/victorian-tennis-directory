@@ -32,21 +32,21 @@
   "calendar_events": [
     {
       "date": "28 Nov 26",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "5 Dec 26",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [],
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 46,
-  "completed_fixtures": 34,
+  "completed_fixtures": 35,
   "draw_fixtures": 45,
-  "singles_rubbers": 136,
-  "doubles_rubbers": 68,
+  "singles_rubbers": 140,
+  "doubles_rubbers": 70,
   "latest_round": 16,
   "validation": "source discrepancies",
   "source_warnings": [

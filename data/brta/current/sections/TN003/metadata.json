@@ -56,7 +56,7 @@
       "wins": 7,
       "points": 79,
       "percentage": 120.24,
-      "marker": ""
+      "marker": "R"
     },
     {
       "position": 2,
@@ -64,7 +64,7 @@
       "wins": 7,
       "points": 76.5,
       "percentage": 128.16,
-      "marker": ""
+      "marker": "P"
     },
     {
       "position": 3,
@@ -110,10 +110,10 @@
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 59,
-  "completed_fixtures": 40,
+  "completed_fixtures": 41,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 240,
+  "doubles_rubbers": 246,
   "latest_round": 17,
   "validation": "source discrepancies",
   "source_warnings": [

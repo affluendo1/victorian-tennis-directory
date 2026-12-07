@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-12-07T09:04:56.045506+00:00",
+  "synced_at_utc": "2026-12-07T15:10:36.514036+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -42,9 +42,9 @@
     }
   },
   "fixtures": 3897,
-  "completed_fixtures": 2844,
+  "completed_fixtures": 2849,
   "singles_rubbers": 8550,
-  "doubles_rubbers": 7087,
+  "doubles_rubbers": 7117,
   "validation": "source discrepancies",
   "source_warnings": [
     {
@@ -1044,5 +1044,5 @@
       "message": "Incomplete TROLS score for WA004061 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
     }
   ],
-  "elapsed_seconds": 94.1
+  "elapsed_seconds": 80.6
 }

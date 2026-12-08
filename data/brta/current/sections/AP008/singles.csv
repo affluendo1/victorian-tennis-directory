@@ -38,7 +38,7 @@ AP008044,24 Oct 26,4,Carmelite,Sandringham,No. 4,Moritz Altrichter,Craig Schwerd
 AP008051,07 Nov 26,5,Tennis World,Sandringham,No. 1,Sam Cassar,Jason Clarke,Sam Cassar,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP008051,07 Nov 26,5,Tennis World,Sandringham,No. 2,Connor Hindle,Gavan Wright,Connor Hindle,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP008051,07 Nov 26,5,Tennis World,Sandringham,No. 3,Andrew Patuto,Mark Creelman,Mark Creelman,1-8,1,8,0,1,Completed,true,false,false,1-8
-AP008051,07 Nov 26,5,Tennis World,Sandringham,No. 4,Wayne Richard Smith,Paul Claxton,Paul Claxton,4-8,4,8,0,1,Completed,true,false,true,4-8
+AP008051,07 Nov 26,5,Tennis World,Sandringham,No. 4,Wayne Richard Smith,Paul Claxton,Paul Claxton,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP008052,07 Nov 26,5,Clarinda,BLTC,No. 1,David James,Bob McCarthy,David James,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP008052,07 Nov 26,5,Clarinda,BLTC,No. 2,Tri Dinh,Grant Burnell,Tri Dinh,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP008052,07 Nov 26,5,Clarinda,BLTC,No. 3,Tung Lam,Joe Livermore,Tung Lam,8-5,8,5,1,0,Completed,true,false,false,8-5
@@ -53,7 +53,7 @@ AP008061,14 Nov 26,6,Mt Eliza Penins,Tennis World,No. 3,Daniel Black,Connor Hind
 AP008061,14 Nov 26,6,Mt Eliza Penins,Tennis World,No. 4,William Ong,Wayne Richard Smith,William Ong,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP008062,14 Nov 26,6,Sandringham,Overport Park,No. 1,Jason Clarke,Leith Scott,Jason Clarke,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP008062,14 Nov 26,6,Sandringham,Overport Park,No. 2,Mark Creelman,William Oakes,Mark Creelman,8-4,8,4,1,0,Completed,true,false,false,8-4
-AP008062,14 Nov 26,6,Sandringham,Overport Park,No. 3,Paul Claxton,Theo Thomas,Paul Claxton,8-3,8,3,1,0,Completed,true,true,true,8-3
+AP008062,14 Nov 26,6,Sandringham,Overport Park,No. 3,Paul Claxton,Theo Thomas,Paul Claxton,8-3,8,3,1,0,Completed,true,false,true,8-3
 AP008062,14 Nov 26,6,Sandringham,Overport Park,No. 4,Craig Schwerdt,Callum Nicholle,Craig Schwerdt,8-1,8,1,1,0,Completed,true,false,true,8-1
 AP008064,14 Nov 26,6,Carmelite,Clarinda,No. 1,Mark Doherty,David James,David James,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP008064,14 Nov 26,6,Carmelite,Clarinda,No. 2,Francis Forbes,Tri Dinh,Francis Forbes,8-4,8,4,1,0,Completed,true,false,false,8-4
@@ -64,7 +64,7 @@ AP008071,21 Nov 26,7,Overport Park,Tennis World,No. 2,Oliver Gordon,Sam Cassar,O
 AP008071,21 Nov 26,7,Overport Park,Tennis World,No. 3,Toby Ulyatt,Connor Hindle,Connor Hindle,6-8,6,8,0,1,Completed,true,true,false,6-8
 AP008071,21 Nov 26,7,Overport Park,Tennis World,No. 4,Charlie Oakes,Thomas Katkus,Thomas Katkus,2-8,2,8,0,1,Completed,true,true,true,2-8
 AP008072,21 Nov 26,7,Mt Eliza Penins,Sandringham,No. 1,Max Parkinson,Mark Creelman,Mark Creelman,4-8,4,8,0,1,Completed,true,false,false,4-8
-AP008072,21 Nov 26,7,Mt Eliza Penins,Sandringham,No. 2,Russell Human,Paul Claxton,Russell Human,8-3,8,3,1,0,Completed,true,false,true,8-3
+AP008072,21 Nov 26,7,Mt Eliza Penins,Sandringham,No. 2,Russell Human,Paul Claxton,Russell Human,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP008072,21 Nov 26,7,Mt Eliza Penins,Sandringham,No. 3,James Cullen,Craig Schwerdt,James Cullen,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP008072,21 Nov 26,7,Mt Eliza Penins,Sandringham,No. 4,Andrew Coletti,Randall Mance,Andrew Coletti,8-3,8,3,1,0,Completed,true,false,true,8-3
 AP008074,21 Nov 26,7,BLTC,Carmelite,No. 1,Ingo Bohlken,Gim Kurti,Gim Kurti,3-8,3,8,0,1,Completed,true,false,false,3-8

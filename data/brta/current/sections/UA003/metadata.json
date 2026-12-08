@@ -47,10 +47,10 @@
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 59,
-  "completed_fixtures": 40,
+  "completed_fixtures": 41,
   "draw_fixtures": 56,
-  "singles_rubbers": 80,
-  "doubles_rubbers": 40,
+  "singles_rubbers": 82,
+  "doubles_rubbers": 41,
   "latest_round": 17,
   "validation": "source discrepancies",
   "source_warnings": [

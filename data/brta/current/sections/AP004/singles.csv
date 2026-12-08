@@ -54,7 +54,7 @@ AP004052,07 Nov 26,5,Altona,BLTC,No. 4,Tanush Thakkar,Grant Harris,Tanush Thakka
 AP004053,07 Nov 26,5,Essendon,Black Rock,No. 1,James Morrow,Tory Dickson,Tory Dickson,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP004053,07 Nov 26,5,Essendon,Black Rock,No. 2,Matt Absolom,Matthew Glico,Matthew Glico,5-8,5,8,0,1,Completed,true,false,true,5-8
 AP004053,07 Nov 26,5,Essendon,Black Rock,No. 3,Joel McLeod,Alexander Henao,Alexander Henao,7-8,7,8,0,1,Completed,true,false,false,7-8
-AP004053,07 Nov 26,5,Essendon,Black Rock,No. 4,Rafael Hernandez,Anthony Angus,Anthony Angus,3-8,3,8,0,1,Completed,true,true,false,3-8
+AP004053,07 Nov 26,5,Essendon,Black Rock,No. 4,Rafael Hernandez,Anthony Angus,Anthony Angus,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP004054,07 Nov 26,5,Carmelite,Hurlingham Park,No. 1,Daniil Levashov,Lucas Valansi,Lucas Valansi,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP004054,07 Nov 26,5,Carmelite,Hurlingham Park,No. 2,Charlie Smit,Hugh Blacket,Hugh Blacket,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP004054,07 Nov 26,5,Carmelite,Hurlingham Park,No. 3,Nathan Crouch-Phan,Tony Schiavello,Nathan Crouch-Phan,8-5,8,5,1,0,Completed,true,false,false,8-5
@@ -70,7 +70,7 @@ AP004062,14 Nov 26,6,Mt Martha,Carmelite,No. 4,Luca Salpietro,Lucas Worrall,Luca
 AP004063,14 Nov 26,6,BLTC,Essendon,No. 1,Juan Sanchez,James Morrow,Juan Sanchez,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP004063,14 Nov 26,6,BLTC,Essendon,No. 2,Warren Kennard,Rudraveer Avasthi,Warren Kennard,8-3,8,3,1,0,Completed,true,false,true,8-3
 AP004063,14 Nov 26,6,BLTC,Essendon,No. 3,Roger Boyd,Joel McLeod,Joel McLeod,6-8,6,8,0,1,Completed,true,false,false,6-8
-AP004063,14 Nov 26,6,BLTC,Essendon,No. 4,James Curtin,Rafael Hernandez,James Curtin,8-2,8,2,1,0,Completed,true,false,true,8-2
+AP004063,14 Nov 26,6,BLTC,Essendon,No. 4,James Curtin,Rafael Hernandez,James Curtin,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP004064,14 Nov 26,6,Black Rock,Altona,No. 1,Tory Dickson,Louis Walter,Tory Dickson,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP004064,14 Nov 26,6,Black Rock,Altona,No. 2,Rob Cvitkovic,Harschil Kaparwan,Harschil Kaparwan,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP004064,14 Nov 26,6,Black Rock,Altona,No. 3,Durham Brown,[Unnamed emergency — TROLS AP004064 away code 3],Durham Brown,8-0,8,0,1,0,Completed,false,false,true,8-0
@@ -85,7 +85,7 @@ AP004072,21 Nov 26,7,Hurlingham Park,Mt Martha,No. 3,Tony Schiavello,William Bur
 AP004072,21 Nov 26,7,Hurlingham Park,Mt Martha,No. 4,Paul Bryner,Luca Salpietro,Luca Salpietro,4-8,4,8,0,1,Completed,true,true,false,4-8
 AP004073,21 Nov 26,7,Altona,Essendon,No. 1,Louis Walter,James Morrow,James Morrow,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP004073,21 Nov 26,7,Altona,Essendon,No. 2,Harschil Kaparwan,Joel McLeod,Harschil Kaparwan,8-0,8,0,1,0,Completed,true,false,false,8-0
-AP004073,21 Nov 26,7,Altona,Essendon,No. 3,Emri Jeka,Rafael Hernandez,Emri Jeka,8-4,8,4,1,0,Completed,true,false,true,8-4
+AP004073,21 Nov 26,7,Altona,Essendon,No. 3,Emri Jeka,Rafael Hernandez,Emri Jeka,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP004073,21 Nov 26,7,Altona,Essendon,No. 4,Tanush Thakkar,Sam McLeod,Tanush Thakkar,8-2,8,2,1,0,Completed,true,false,true,8-2
 AP004074,21 Nov 26,7,BLTC,Black Rock,No. 1,Roger Boyd,Tory Dickson,Tory Dickson,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP004074,21 Nov 26,7,BLTC,Black Rock,No. 2,James Curtin,Rob Cvitkovic,James Curtin,8-6,8,6,1,0,Completed,true,false,false,8-6

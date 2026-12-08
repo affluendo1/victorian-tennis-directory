@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final · if qualified"
+      "label": "Semi Final \u00b7 if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final · if qualified"
+      "label": "Grand Final \u00b7 if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare · if required"
+      "label": "Spare \u00b7 if required"
     }
   ],
   "official_standings": [
@@ -51,10 +51,10 @@
     {
       "position": 2,
       "team": "Hurlingham Park",
-      "wins": 5,
-      "points": 50,
+      "wins": 6,
+      "points": 60,
       "percentage": 114.24,
-      "marker": "*"
+      "marker": ""
     },
     {
       "position": 3,
@@ -102,7 +102,7 @@
       "wins": 2,
       "points": 26,
       "percentage": 73.67,
-      "marker": "*"
+      "marker": ""
     }
   ],
   "green_ball": false,

@@ -15,7 +15,7 @@ AP007041,24 Oct 26,4,Chadstone,Hawthorn,No. 1,Hock Tan / Min Fu,Arlyn Swain / Ge
 AP007041,24 Oct 26,4,Chadstone,Hawthorn,No. 2,Tony Lind / David Nolan,Garth Ebelthite / Bruce Mortimer,Tony Lind / David Nolan,6-2 6-3,12,5,2,0,Completed,true,"[false, true]","[false, false]",6-2 6-3
 AP007042,24 Oct 26,4,BLTC,Kooyong,No. 1,Patrick Francese / Liam Parsons,Luis Kennedy / Nishant Shukla,Luis Kennedy / Nishant Shukla,1-6 3-6,4,12,0,2,Completed,true,"[false, false]","[false, false]",1-6 3-6
 AP007042,24 Oct 26,4,BLTC,Kooyong,No. 2,Lennox Carroll / Tom Carroll,Selim Ahmed / Ross Begley,Selim Ahmed / Ross Begley,3-6 3-6,6,12,0,2,Completed,true,"[false, false]","[false, true]",3-6 3-6
-AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 1,Ryan Behr / Daniel Henquin,Simon Ghattas / Nicholas Charlson,Ryan Behr / Daniel Henquin,6-7 6-0 7-6,19,13,2,1,Completed,true,"[false, true]","[false, false]",6-7 6-0 7-6
+AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 1,Ryan Behr / Daniel Henquin,Simon Ghattas / Nicholas Charlson,Ryan Behr / Daniel Henquin,6-7 6-0 7-6,19,13,2,1,Completed,true,"[false, false]","[false, false]",6-7 6-0 7-6
 AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 2,Nathan Rapoport / Jesse Stowe-Lindner,Harry Boden Fourie / Dante Incani,Harry Boden Fourie / Dante Incani,4-6 1-6,5,12,0,2,Completed,true,"[false, false]","[false, false]",4-6 1-6
 AP007052,07 Nov 26,5,Maccabi,BLTC,No. 1,Ryan Behr / Nathan Rapoport,Patrick Francese / Lennox Carroll,Ryan Behr / Nathan Rapoport,7-5 6-4,13,9,2,0,Completed,true,"[false, false]","[false, false]",7-5 6-4
 AP007052,07 Nov 26,5,Maccabi,BLTC,No. 2,Henry Orner / Steve Bendel,Tom Carroll / Liam Parsons,Henry Orner / Steve Bendel,7-5 6-2,13,7,2,0,Completed,true,"[false, false]","[false, false]",7-5 6-2
@@ -27,11 +27,11 @@ AP007061,14 Nov 26,6,Kooyong,Parkdale,No. 1,Luis Kennedy / Nishant Shukla,Callum
 AP007061,14 Nov 26,6,Kooyong,Parkdale,No. 2,Tyson Kersley / Nicholas Kotros,Simon Ghattas / Nicholas Charlson,Simon Ghattas / Nicholas Charlson,5-7 4-6,9,13,0,2,Completed,true,"[false, false]","[false, false]",5-7 4-6
 AP007063,14 Nov 26,6,BLTC,Chadstone,No. 1,Liam Parsons / Josh Grunberg,Hock Tan / Min Fu,Hock Tan / Min Fu,2-6 3-6,5,12,0,2,Completed,true,"[false, false]","[false, false]",2-6 3-6
 AP007063,14 Nov 26,6,BLTC,Chadstone,No. 2,Julian Catala Prieto / Tom Carroll,Fabio De Sordi / Steven Yip,Fabio De Sordi / Steven Yip,4-6 7-6 6-7,17,19,1,2,Completed,true,"[false, false]","[true, false]",4-6 7-6 6-7
-AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 1,Miles Hancox / Finn Rasmussen,Ryan Behr / Daniel Henquin,Ryan Behr / Daniel Henquin,3-6 2-6,5,12,0,2,Completed,true,"[false, false]","[false, true]",3-6 2-6
+AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 1,Miles Hancox / Finn Rasmussen,Ryan Behr / Daniel Henquin,Ryan Behr / Daniel Henquin,3-6 2-6,5,12,0,2,Completed,true,"[false, false]","[false, false]",3-6 2-6
 AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 2,Mason Hancox / U-zin Goh,Steve Bendel / Arvid Kreimer,Steve Bendel / Arvid Kreimer,0-6 3-6,3,12,0,2,Completed,true,"[false, false]","[false, true]",0-6 3-6
 AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 1,Nate Gordon / Garth Ebelthite,Callum Thompson / Andrew Watterson,Nate Gordon / Garth Ebelthite,6-2 6-2,12,4,2,0,Completed,true,"[false, false]","[false, false]",6-2 6-2
 AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 2,Shih-ern Yao / Daniel Ou,Simon Ghattas / Harry Boden Fourie,Shih-ern Yao / Daniel Ou,5-7 6-2 7-6,18,15,2,1,Completed,true,"[false, true]","[false, false]",5-7 6-2 7-6
-AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 1,Jan Tenenberg / Daniel Henquin,Hock Tan / Jery Chen,Hock Tan / Jery Chen,6-7 1-6,7,13,0,2,Completed,true,"[false, true]","[false, true]",6-7 1-6
+AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 1,Jan Tenenberg / Daniel Henquin,Hock Tan / Jery Chen,Hock Tan / Jery Chen,6-7 1-6,7,13,0,2,Completed,true,"[false, false]","[false, true]",6-7 1-6
 AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 2,Arvid Kreimer / Henry Orner,Robert Datson / Steven Yip,Arvid Kreimer / Henry Orner,6-2 6-1,12,3,2,0,Completed,true,"[true, false]","[false, false]",6-2 6-1
 AP007074,21 Nov 26,7,BLTC,Kings Park,No. 1,Lennox Carroll / Andrew Slesarev,Miles Hancox / Mason Hancox,Miles Hancox / Mason Hancox,4-6 6-3 6-7,16,16,1,2,Completed,true,"[false, false]","[false, false]",4-6 6-3 6-7
 AP007074,21 Nov 26,7,BLTC,Kings Park,No. 2,Julian Catala Prieto / Liam Parsons,U-zin Goh / Finn Rasmussen,Julian Catala Prieto / Liam Parsons,1-6 7-5 7-6,15,17,2,1,Completed,true,"[false, false]","[false, false]",1-6 7-5 7-6

@@ -28,25 +28,25 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final · if qualified"
+      "label": "Semi Final \u00b7 if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final · if qualified"
+      "label": "Grand Final \u00b7 if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare · if required"
+      "label": "Spare \u00b7 if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "BLTC Blue",
-      "wins": 4,
-      "points": 48,
+      "wins": 5,
+      "points": 58,
       "percentage": 167.55,
-      "marker": "*"
+      "marker": ""
     },
     {
       "position": 2,
@@ -70,7 +70,7 @@
       "wins": 4,
       "points": 41,
       "percentage": 110.47,
-      "marker": "*"
+      "marker": ""
     },
     {
       "position": 5,

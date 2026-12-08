@@ -34,7 +34,7 @@ AP007042,24 Oct 26,4,BLTC,Kooyong,No. 4,Julian Catala Prieto,Ross Begley,,4-3,4,
 AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 1,Ryan Behr,Simon Ghattas,,3-0,3,0,1,0,Unfinished,false,false,false,3-0
 AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 2,Nathan Rapoport,Nicholas Charlson,,0-1,0,1,0,1,Unfinished,false,false,false,0-1
 AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 3,Jesse Stowe-Lindner,Harry Boden Fourie,Harry Boden Fourie,1-6,1,6,0,1,Completed,true,false,false,1-6
-AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 4,Daniel Henquin,Dante Incani,,,0,0,0,0,Unfinished,false,true,false,
+AP007043,24 Oct 26,4,Maccabi,Parkdale,No. 4,Daniel Henquin,Dante Incani,,,0,0,0,0,Unfinished,false,false,false,
 AP007052,07 Nov 26,5,Maccabi,BLTC,No. 1,Ryan Behr,Patrick Francese,Ryan Behr,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP007052,07 Nov 26,5,Maccabi,BLTC,No. 2,Henry Orner,Lennox Carroll,Lennox Carroll,5-8,5,8,0,1,Completed,true,false,false,5-8
 AP007052,07 Nov 26,5,Maccabi,BLTC,No. 3,Nathan Rapoport,Tom Carroll,Nathan Rapoport,8-4,8,4,1,0,Completed,true,false,false,8-4
@@ -58,7 +58,7 @@ AP007063,14 Nov 26,6,BLTC,Chadstone,No. 4,Liam Parsons,Min Fu,Liam Parsons,8-6,8
 AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 1,Miles Hancox,Ryan Behr,Miles Hancox,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 2,Mason Hancox,Steve Bendel,Steve Bendel,5-8,5,8,0,1,Completed,true,false,false,5-8
 AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 3,U-zin Goh,Arvid Kreimer,Arvid Kreimer,0-8,0,8,0,1,Completed,true,false,true,0-8
-AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 4,Finn Rasmussen,Daniel Henquin,Finn Rasmussen,8-3,8,3,1,0,Completed,true,false,true,8-3
+AP007064,14 Nov 26,6,Kings Park,Maccabi,No. 4,Finn Rasmussen,Daniel Henquin,Finn Rasmussen,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 1,Nate Gordon,Callum Thompson,Callum Thompson,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 2,Garth Ebelthite,Simon Ghattas,Simon Ghattas,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 3,Shih-ern Yao,Harry Boden Fourie,Shih-ern Yao,8-5,8,5,1,0,Completed,true,false,false,8-5
@@ -66,7 +66,7 @@ AP007071,21 Nov 26,7,Hawthorn,Parkdale,No. 4,Daniel Ou,Andrew Watterson,Daniel O
 AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 1,Arvid Kreimer,Hock Tan,Hock Tan,7-8,7,8,0,1,Completed,true,true,false,7-8
 AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 2,Jan Tenenberg,Robert Datson,Jan Tenenberg,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 3,Henry Orner,Steven Yip,Steven Yip,3-8,3,8,0,1,Completed,true,false,false,3-8
-AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 4,Daniel Henquin,Jery Chen,Jery Chen,0-8,0,8,0,1,Completed,true,true,true,0-8
+AP007073,21 Nov 26,7,Maccabi,Chadstone,No. 4,Daniel Henquin,Jery Chen,Jery Chen,0-8,0,8,0,1,Completed,true,false,true,0-8
 AP007074,21 Nov 26,7,BLTC,Kings Park,No. 1,Lennox Carroll,Miles Hancox,Miles Hancox,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP007074,21 Nov 26,7,BLTC,Kings Park,No. 2,Andrew Slesarev,U-zin Goh,Andrew Slesarev,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP007074,21 Nov 26,7,BLTC,Kings Park,No. 3,Julian Catala Prieto,Mason Hancox,Julian Catala Prieto,8-1,8,1,1,0,Completed,true,false,false,8-1

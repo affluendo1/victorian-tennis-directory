@@ -36,7 +36,7 @@ AP005041,24 Oct 26,4,BLTC,Kooyong Purple,No. 2,Emir Zmak,Mark Teoh,Emir Zmak,8-4
 AP005041,24 Oct 26,4,BLTC,Kooyong Purple,No. 3,Charlie Pettifer,Mark De Stefanis,Charlie Pettifer,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP005041,24 Oct 26,4,BLTC,Kooyong Purple,No. 4,Simon Scott-Branagan,Richie Gee,Richie Gee,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP005042,24 Oct 26,4,Ardrie Park,Tennis World,No. 1,Tom Miller,Michael Johnston,Tom Miller,8-0,8,0,1,0,Completed,true,false,false,8-0
-AP005042,24 Oct 26,4,Ardrie Park,Tennis World,No. 2,Will Nolan,Thomas Josephson,Thomas Josephson,0-8,0,8,0,1,Completed,true,false,true,0-8
+AP005042,24 Oct 26,4,Ardrie Park,Tennis World,No. 2,Will Nolan,Thomas Josephson,Thomas Josephson,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP005042,24 Oct 26,4,Ardrie Park,Tennis World,No. 3,Philip Cassou-Desus,Felipe Sinuela,Felipe Sinuela,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP005042,24 Oct 26,4,Ardrie Park,Tennis World,No. 4,Brandt Kakulas,Jose Ignacio Carrasco,Jose Ignacio Carrasco,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP005043,24 Oct 26,4,Kooyong Green,Royal South Yarra,No. 1,Monty Coller,Ben Giles,Ben Giles,5-8,5,8,0,1,Completed,true,false,false,5-8
@@ -51,7 +51,7 @@ AP005051,07 Nov 26,5,Royal South Yarra,Caulfield Rec,No. 1,Mackenzie Fenton,Mich
 AP005051,07 Nov 26,5,Royal South Yarra,Caulfield Rec,No. 2,Lachlan Kemp,Nathan Kazakevich,Nathan Kazakevich,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP005051,07 Nov 26,5,Royal South Yarra,Caulfield Rec,No. 3,Jed Zheng,Vikrim Prakash,Vikrim Prakash,5-8,5,8,0,1,Completed,true,true,false,5-8
 AP005051,07 Nov 26,5,Royal South Yarra,Caulfield Rec,No. 4,Sam Hill,Gary Slapar,Gary Slapar,2-8,2,8,0,1,Completed,true,false,false,2-8
-AP005052,07 Nov 26,5,Kooyong Green,Ardrie Park,No. 1,Monty Coller,Lachlan Bayley,Monty Coller,8-5,8,5,1,0,Completed,true,false,true,8-5
+AP005052,07 Nov 26,5,Kooyong Green,Ardrie Park,No. 1,Monty Coller,Lachlan Bayley,Monty Coller,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP005052,07 Nov 26,5,Kooyong Green,Ardrie Park,No. 2,Roddy Reynolds,Sam Cohen,Roddy Reynolds,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP005052,07 Nov 26,5,Kooyong Green,Ardrie Park,No. 3,Owen Cooper,Philip Cassou-Desus,Owen Cooper,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP005052,07 Nov 26,5,Kooyong Green,Ardrie Park,No. 4,Chris Hey,Brandt Kakulas,Chris Hey,8-2,8,2,1,0,Completed,true,false,false,8-2
@@ -64,7 +64,7 @@ AP005062,14 Nov 26,6,Caulfield Rec,Kooyong Purple,No. 2,Vikrim Prakash,Adrian Bo
 AP005062,14 Nov 26,6,Caulfield Rec,Kooyong Purple,No. 3,Gary Slapar,Mark Teoh,Gary Slapar,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP005062,14 Nov 26,6,Caulfield Rec,Kooyong Purple,No. 4,Egor Barabanov,Mark De Stefanis,Egor Barabanov,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP005063,14 Nov 26,6,Ardrie Park,BLTC,No. 1,Tom Miller,Miguel Rasguido,Tom Miller,8-1,8,1,1,0,Completed,true,false,false,8-1
-AP005063,14 Nov 26,6,Ardrie Park,BLTC,No. 2,Lachlan Bayley,Emir Zmak,Lachlan Bayley,8-6,8,6,1,0,Completed,true,true,false,8-6
+AP005063,14 Nov 26,6,Ardrie Park,BLTC,No. 2,Lachlan Bayley,Emir Zmak,Lachlan Bayley,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP005063,14 Nov 26,6,Ardrie Park,BLTC,No. 3,Philip Cassou-Desus,Charlie Pettifer,Charlie Pettifer,6-8,6,8,0,1,Completed,true,false,false,6-8
 AP005063,14 Nov 26,6,Ardrie Park,BLTC,No. 4,Brandt Kakulas,Stuart Mac Farlane,Brandt Kakulas,8-4,8,4,1,0,Completed,true,false,true,8-4
 AP005064,14 Nov 26,6,Overport Park,Kooyong Green,No. 1,Josh Adams,Monty Coller,Josh Adams,8-4,8,4,1,0,Completed,true,false,false,8-4
@@ -75,7 +75,7 @@ AP005071,21 Nov 26,7,Kooyong Purple,Royal South Yarra,No. 1,Brad Skinner,Jordan 
 AP005071,21 Nov 26,7,Kooyong Purple,Royal South Yarra,No. 2,Andu Borasaru,Robert Read,Andu Borasaru,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP005071,21 Nov 26,7,Kooyong Purple,Royal South Yarra,No. 3,Martin Warwick,Dean Park,Martin Warwick,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP005071,21 Nov 26,7,Kooyong Purple,Royal South Yarra,No. 4,Scott Porter,Tom Park,Scott Porter,8-3,8,3,1,0,Completed,true,false,false,8-3
-AP005072,21 Nov 26,7,Tennis World,Caulfield Rec,No. 1,Thomas Josephson,Michael Hickey,Thomas Josephson,8-5,8,5,1,0,Completed,true,true,false,8-5
+AP005072,21 Nov 26,7,Tennis World,Caulfield Rec,No. 1,Thomas Josephson,Michael Hickey,Thomas Josephson,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP005072,21 Nov 26,7,Tennis World,Caulfield Rec,No. 2,Felipe Sinuela,Vikrim Prakash,Felipe Sinuela,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP005072,21 Nov 26,7,Tennis World,Caulfield Rec,No. 3,James King,Luke Barton,James King,8-2,8,2,1,0,Completed,true,false,true,8-2
 AP005072,21 Nov 26,7,Tennis World,Caulfield Rec,No. 4,Adnan Nazmuddin Olia,Egor Barabanov,Adnan Nazmuddin Olia,8-3,8,3,1,0,Completed,true,false,false,8-3
@@ -84,14 +84,14 @@ AP005073,21 Nov 26,7,Kooyong Green,BLTC,No. 2,Steve Brookes,Emir Zmak,Emir Zmak,
 AP005073,21 Nov 26,7,Kooyong Green,BLTC,No. 3,Roddy Reynolds,Charlie Pettifer,Charlie Pettifer,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP005073,21 Nov 26,7,Kooyong Green,BLTC,No. 4,Owen Cooper,Simon Scott-Branagan,Owen Cooper,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP005074,21 Nov 26,7,Ardrie Park,Overport Park,No. 1,Tom Miller,Michael Neylan,Tom Miller,8-1,8,1,1,0,Completed,true,false,false,8-1
-AP005074,21 Nov 26,7,Ardrie Park,Overport Park,No. 2,Lachlan Bayley,Oliver Hanson,Oliver Hanson,4-8,4,8,0,1,Completed,true,true,false,4-8
+AP005074,21 Nov 26,7,Ardrie Park,Overport Park,No. 2,Lachlan Bayley,Oliver Hanson,Oliver Hanson,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP005074,21 Nov 26,7,Ardrie Park,Overport Park,No. 3,Sam Cohen,Beno Siebermann,Sam Cohen,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP005074,21 Nov 26,7,Ardrie Park,Overport Park,No. 4,Philip Cassou-Desus,Degan Johnston,Degan Johnston,2-8,2,8,0,1,Completed,true,false,true,2-8
 AP005081,28 Nov 26,8,Overport Park,Kooyong Purple,No. 1,Oliver Hanson,Brad Skinner,Oliver Hanson,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP005081,28 Nov 26,8,Overport Park,Kooyong Purple,No. 2,Josh Adams,James Leong,Josh Adams,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP005081,28 Nov 26,8,Overport Park,Kooyong Purple,No. 3,Michael Neylan,Mark Teoh,Michael Neylan,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP005081,28 Nov 26,8,Overport Park,Kooyong Purple,No. 4,Degan Johnston,Scott Porter,Degan Johnston,8-1,8,1,1,0,Completed,true,true,false,8-1
-AP005082,28 Nov 26,8,BLTC,Tennis World,No. 1,Emir Zmak,Thomas Josephson,Emir Zmak,8-7,8,7,1,0,Completed,true,false,true,8-7
+AP005082,28 Nov 26,8,BLTC,Tennis World,No. 1,Emir Zmak,Thomas Josephson,Emir Zmak,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP005082,28 Nov 26,8,BLTC,Tennis World,No. 2,Miguel Rasguido,James King,Miguel Rasguido,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP005082,28 Nov 26,8,BLTC,Tennis World,No. 3,Kabeer Gursahani,Adnan Nazmuddin Olia,Kabeer Gursahani,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP005082,28 Nov 26,8,BLTC,Tennis World,No. 4,Charlie Pettifer,Nikolas Salazar,Charlie Pettifer,8-2,8,2,1,0,Completed,true,false,true,8-2

@@ -1,6 +1,6 @@
 fixture_id,date,round,home_team,away_team,position,home_player,away_player,winning_player,score,home_games,away_games,home_sets,away_sets,status,valid_for_rating,home_emergency,away_emergency,source_score
 AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 1,Adam Neilands,Dean Metter,Adam Neilands,8-4,8,4,1,0,Completed,true,false,false,8-4
-AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 2,Nick Cookson,Will McLorinan,Will McLorinan,4-8,4,8,0,1,Completed,true,true,false,4-8
+AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 2,Nick Cookson,Will McLorinan,Will McLorinan,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 3,Adam Halliwell,Tom Dubbeld,Adam Halliwell,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 4,Matt Anstee,Ilan Goldsmith,Matt Anstee,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP006022,10 Oct 26,2,Altona,Ormond,No. 1,Ben Chan,Lucas Nenke,Lucas Nenke,0-8,0,8,0,1,Completed,true,false,false,0-8
@@ -49,7 +49,7 @@ AP006044,24 Oct 26,4,Altona,Glen Huntly,No. 3,Xavier Ashlock,Pierre Maziarz,Xavi
 AP006044,24 Oct 26,4,Altona,Glen Huntly,No. 4,Michael Sonephady,Amir Egre,Michael Sonephady,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 1,Mark Loosschilder,Dom Langdon,Dom Langdon,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 2,Adam Neilands,Callum Rankin,Adam Neilands,8-2,8,2,1,0,Completed,true,false,false,8-2
-AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 3,Nick Cookson,Jonathon Bong,Nick Cookson,8-4,8,4,1,0,Completed,true,true,true,8-4
+AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 3,Nick Cookson,Jonathon Bong,Nick Cookson,8-4,8,4,1,0,Completed,true,false,true,8-4
 AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 4,Matt Anstee,Marcus Aparo,Marcus Aparo,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP006053,07 Nov 26,5,Elwood,Altona,No. 1,Marcelo Scalia,Henri De Guzman,Marcelo Scalia,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP006053,07 Nov 26,5,Elwood,Altona,No. 2,James Taylor,Keanu Crosher,Keanu Crosher,6-8,6,8,0,1,Completed,true,false,false,6-8
@@ -89,7 +89,7 @@ AP006074,21 Nov 26,7,Coatesville,Altona,No. 3,Jonathon Bong,Keanu Crosher,Keanu 
 AP006074,21 Nov 26,7,Coatesville,Altona,No. 4,Marcus Aparo,Xavier Ashlock,Xavier Ashlock,4-8,4,8,0,1,Completed,true,false,false,4-8
 AP006084,28 Nov 26,8,Hurlingham Park,Glen Huntly,No. 1,Brad Thomson,Tate Nguyen,Tate Nguyen,6-8,6,8,0,1,Completed,true,false,false,6-8
 AP006084,28 Nov 26,8,Hurlingham Park,Glen Huntly,No. 2,Mark Loosschilder,Pierre Maziarz,Mark Loosschilder,8-3,8,3,1,0,Completed,true,false,false,8-3
-AP006084,28 Nov 26,8,Hurlingham Park,Glen Huntly,No. 3,Nick Cookson,Timothy Kalapoutis,Nick Cookson,8-2,8,2,1,0,Completed,true,true,false,8-2
+AP006084,28 Nov 26,8,Hurlingham Park,Glen Huntly,No. 3,Nick Cookson,Timothy Kalapoutis,Nick Cookson,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP006084,28 Nov 26,8,Hurlingham Park,Glen Huntly,No. 4,Roshen Singh,Amir Egre,Amir Egre,5-8,5,8,0,1,Completed,true,false,false,5-8
 AP006091,05 Dec 26,9,Kings Park,Hurlingham Park,No. 1,Will McLorinan,Shannon Keough,Will McLorinan,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP006091,05 Dec 26,9,Kings Park,Hurlingham Park,No. 2,Tom Dubbeld,Nick Cookson,Nick Cookson,4-8,4,8,0,1,Completed,true,false,false,4-8

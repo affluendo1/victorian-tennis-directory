@@ -1,6 +1,6 @@
 fixture_id,date,round,home_team,away_team,position,home_pair,away_pair,winning_pair,score,home_games,away_games,home_sets,away_sets,status,valid_for_rating,home_emergencies,away_emergencies,source_score
 AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 1,Adam Neilands / Adam Halliwell,Dean Metter / Will McLorinan,Dean Metter / Will McLorinan,3-6 6-3 6-7,15,16,1,2,Completed,true,"[false, false]","[false, false]",3-6 6-3 6-7
-AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 2,Nick Cookson / Matt Anstee,Tom Dubbeld / Ilan Goldsmith,Tom Dubbeld / Ilan Goldsmith,3-6 3-6,6,12,0,2,Completed,true,"[true, false]","[false, false]",3-6 3-6
+AP006021,10 Oct 26,2,Hurlingham Park,Kings Park,No. 2,Nick Cookson / Matt Anstee,Tom Dubbeld / Ilan Goldsmith,Tom Dubbeld / Ilan Goldsmith,3-6 3-6,6,12,0,2,Completed,true,"[false, false]","[false, false]",3-6 3-6
 AP006022,10 Oct 26,2,Altona,Ormond,No. 1,Henri De Guzman / Xavier Ashlock,Henry Clifton / Andrew Lipson,Henry Clifton / Andrew Lipson,4-6 2-6,6,12,0,2,Completed,true,"[false, false]","[false, false]",4-6 2-6
 AP006022,10 Oct 26,2,Altona,Ormond,No. 2,Ben Chan / Adam Stevenson,Lucas Nenke / Steve Gelagin,Lucas Nenke / Steve Gelagin,4-6 6-4 6-7,16,17,1,2,Completed,true,"[false, false]","[false, true]",4-6 6-4 6-7
 AP006023,10 Oct 26,2,Elwood,BLTC,No. 1,Marcelo Scalia / Richard Sharp,Nicholas Alexopoulos / Tom Whitson,Marcelo Scalia / Richard Sharp,4-6 6-0 7-6,17,12,2,1,Completed,true,"[false, false]","[false, false]",4-6 6-0 7-6
@@ -24,7 +24,7 @@ AP006043,24 Oct 26,4,Hurlingham Park,BLTC,No. 2,Mark Loosschilder / Matt Anstee,
 AP006044,24 Oct 26,4,Altona,Glen Huntly,No. 1,Keanu Crosher / Michael Sonephady,Antoine Maziarz / Pierre Maziarz,Antoine Maziarz / Pierre Maziarz,2-6 6-7,8,13,0,2,Completed,true,"[false, false]","[false, false]",2-6 6-7
 AP006044,24 Oct 26,4,Altona,Glen Huntly,No. 2,Henri De Guzman / Xavier Ashlock,Clement Manoury / Amir Egre,Clement Manoury / Amir Egre,2-6 7-5 6-7,15,18,1,2,Completed,true,"[false, false]","[false, false]",2-6 7-5 6-7
 AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 1,Mark Loosschilder / Adam Neilands,Dom Langdon / Callum Rankin,Mark Loosschilder / Adam Neilands,6-1 6-2,12,3,2,0,Completed,true,"[false, false]","[false, false]",6-1 6-2
-AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 2,Nick Cookson / Matt Anstee,Jonathon Bong / Marcus Aparo,Jonathon Bong / Marcus Aparo,6-2 2-6 6-7,14,15,1,2,Completed,true,"[true, false]","[true, false]",6-2 2-6 6-7
+AP006052,07 Nov 26,5,Hurlingham Park,Coatesville,No. 2,Nick Cookson / Matt Anstee,Jonathon Bong / Marcus Aparo,Jonathon Bong / Marcus Aparo,6-2 2-6 6-7,14,15,1,2,Completed,true,"[false, false]","[true, false]",6-2 2-6 6-7
 AP006053,07 Nov 26,5,Elwood,Altona,No. 1,Todd Perkinson / Richard Sharp,Henri De Guzman / Keanu Crosher,Todd Perkinson / Richard Sharp,6-2 6-0,12,2,2,0,Completed,true,"[false, false]","[false, false]",6-2 6-0
 AP006053,07 Nov 26,5,Elwood,Altona,No. 2,James Taylor / Dale O'Neill,Xavier Ashlock / Adam Stevenson,James Taylor / Dale O'Neill,6-1 6-3,12,4,2,0,Completed,true,"[false, false]","[false, false]",6-1 6-3
 AP006054,07 Nov 26,5,Kings Park,Ormond,No. 1,Dean Metter / Tom Dubbeld,Lucas Nenke / Nathan McCracken,Dean Metter / Tom Dubbeld,6-3 6-4,12,7,2,0,Completed,true,"[false, false]","[false, false]",6-3 6-4

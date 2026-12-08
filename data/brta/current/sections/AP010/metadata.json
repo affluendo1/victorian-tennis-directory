@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final · if qualified"
+      "label": "Semi Final \u00b7 if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final · if qualified"
+      "label": "Grand Final \u00b7 if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare · if required"
+      "label": "Spare \u00b7 if required"
     }
   ],
   "official_standings": [
@@ -74,6 +74,14 @@
     },
     {
       "position": 5,
+      "team": "Hawthorn",
+      "wins": 2,
+      "points": 34,
+      "percentage": 70.33,
+      "marker": ""
+    },
+    {
+      "position": 6,
       "team": "Maccabi Green",
       "wins": 2,
       "points": 28,
@@ -81,20 +89,12 @@
       "marker": ""
     },
     {
-      "position": 6,
-      "team": "Hawthorn",
-      "wins": 1,
-      "points": 24,
-      "percentage": 70.33,
-      "marker": "*"
-    },
-    {
       "position": 7,
       "team": "Gardiner",
       "wins": 1,
       "points": 22,
       "percentage": 80.61,
-      "marker": "*"
+      "marker": ""
     }
   ],
   "green_ball": false,

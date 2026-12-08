@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-08T02:41:54.331749+00:00",
+  "synced_at_utc": "2026-12-08T04:40:29.561875+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -2069,6 +2069,14 @@
         },
         {
           "position": 3,
+          "team": "Lauriston",
+          "wins": 3,
+          "points": 41,
+          "percentage": 99.64,
+          "marker": ""
+        },
+        {
+          "position": 4,
           "team": "Highmoor Uniting",
           "wins": 2,
           "points": 34,
@@ -2076,7 +2084,7 @@
           "marker": ""
         },
         {
-          "position": 4,
+          "position": 5,
           "team": "BLTC",
           "wins": 2,
           "points": 34,
@@ -2084,20 +2092,12 @@
           "marker": ""
         },
         {
-          "position": 5,
+          "position": 6,
           "team": "Hurlingham Park",
           "wins": 3,
           "points": 32,
-          "percentage": 124.04,
-          "marker": "*"
-        },
-        {
-          "position": 6,
-          "team": "Lauriston",
-          "wins": 2,
-          "points": 31,
-          "percentage": 90.54,
-          "marker": "*"
+          "percentage": 109.13,
+          "marker": ""
         },
         {
           "position": 7,
@@ -2111,10 +2111,10 @@
       "green_ball": false,
       "results_loaded_by_trols": null,
       "fixtures": 36,
-      "completed_fixtures": 17,
+      "completed_fixtures": 18,
       "draw_fixtures": 56,
-      "singles_rubbers": 68,
-      "doubles_rubbers": 34,
+      "singles_rubbers": 72,
+      "doubles_rubbers": 36,
       "latest_round": 9,
       "validation": "source discrepancies",
       "source_warnings": [

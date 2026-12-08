@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-06T23:36:44.367848+00:00",
+  "checkedAt": "2026-12-08T05:53:37.187228+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -1934,38 +1934,8 @@
           "id": "UA21",
           "label": "Winter 2019",
           "availableGrades": 29,
-          "importedGrades": 0,
-          "missingGrades": [
-            "UA001",
-            "UA002",
-            "UA003",
-            "UA004",
-            "UA005",
-            "UA006",
-            "UA007",
-            "UA008",
-            "UA009",
-            "UA010",
-            "UA011",
-            "UA012",
-            "UA013",
-            "UA014",
-            "UA015",
-            "UA016",
-            "UA017",
-            "UA018",
-            "UA019",
-            "UA020",
-            "UA021",
-            "UA022",
-            "UA023",
-            "UA024",
-            "UA025",
-            "UA026",
-            "UA027",
-            "UA028",
-            "UA029"
-          ]
+          "importedGrades": 29,
+          "missingGrades": []
         },
         {
           "id": "UA20",
@@ -2629,12 +2599,8 @@
           "id": "MN21",
           "label": "Autumn 2019",
           "availableGrades": 3,
-          "importedGrades": 0,
-          "missingGrades": [
-            "MN001",
-            "MN002",
-            "MN003"
-          ]
+          "importedGrades": 3,
+          "missingGrades": []
         },
         {
           "id": "MN20",
@@ -2984,12 +2950,8 @@
           "id": "TN22",
           "label": "Spring 2019",
           "availableGrades": 8,
-          "importedGrades": 0,
+          "importedGrades": 4,
           "missingGrades": [
-            "TN005",
-            "TN006",
-            "TN007",
-            "TN008",
             "TN009",
             "TN010",
             "TN011",
@@ -3382,14 +3344,8 @@
           "id": "WA22",
           "label": "Autumn 2019",
           "availableGrades": 5,
-          "importedGrades": 0,
-          "missingGrades": [
-            "WA001",
-            "WA002",
-            "WA003",
-            "WA004",
-            "WA005"
-          ]
+          "importedGrades": 5,
+          "missingGrades": []
         },
         {
           "id": "WA21",

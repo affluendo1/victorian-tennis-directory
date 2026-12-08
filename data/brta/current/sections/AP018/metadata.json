@@ -28,91 +28,91 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Mordialloc",
-      "wins": 6,
-      "points": 49,
-      "percentage": 134.02,
+      "wins": 7,
+      "points": 55,
+      "percentage": 130.8,
       "marker": ""
     },
     {
       "position": 2,
       "team": "BLTC",
-      "wins": 4,
-      "points": 41,
-      "percentage": 106.31,
+      "wins": 5,
+      "points": 48,
+      "percentage": 107.6,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Elwood Green",
-      "wins": 3,
-      "points": 38,
-      "percentage": 126.49,
+      "team": "Hawthorn",
+      "wins": 4,
+      "points": 41,
+      "percentage": 101.72,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Elwood Yellow",
+      "team": "Elwood Green",
       "wins": 3,
-      "points": 34,
-      "percentage": 117.65,
+      "points": 40,
+      "percentage": 120.63,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Hawthorn",
+      "team": "Elwood Yellow",
       "wins": 3,
-      "points": 30,
-      "percentage": 97.91,
-      "marker": "*"
+      "points": 35,
+      "percentage": 114.0,
+      "marker": ""
     },
     {
       "position": 6,
       "team": "Ormond",
-      "wins": 2,
-      "points": 23,
-      "percentage": 80.58,
+      "wins": 3,
+      "points": 30,
+      "percentage": 83.76,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Tally Ho",
       "wins": 2,
-      "points": 20,
-      "percentage": 93.0,
-      "marker": "*"
+      "points": 25,
+      "percentage": 92.22,
+      "marker": ""
     },
     {
       "position": 8,
       "team": "Parkdale",
       "wins": 0,
-      "points": 13,
-      "percentage": 66.67,
+      "points": 14,
+      "percentage": 68.96,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 23,
+  "fixtures": 36,
+  "completed_fixtures": 27,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 92,
-  "latest_round": 8,
+  "doubles_rubbers": 108,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

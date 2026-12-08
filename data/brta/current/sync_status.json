@@ -1,7 +1,7 @@
 {
   "source": "https://www.trols.org.au/brta/p_results.php",
   "fixture_source": "https://www.trols.org.au/brta/fixture.php",
-  "synced_at_utc": "2026-12-07T15:10:36.514036+00:00",
+  "synced_at_utc": "2026-12-08T02:41:54.331749+00:00",
   "competitions": 7,
   "sections": 79,
   "current_seasons": {
@@ -41,10 +41,10 @@
       "season_label": "Spring 2026"
     }
   },
-  "fixtures": 3897,
-  "completed_fixtures": 2849,
-  "singles_rubbers": 8550,
-  "doubles_rubbers": 7117,
+  "fixtures": 3980,
+  "completed_fixtures": 2917,
+  "singles_rubbers": 8742,
+  "doubles_rubbers": 7293,
   "validation": "source discrepancies",
   "source_warnings": [
     {
@@ -370,6 +370,10 @@
     {
       "section_code": "AP003",
       "message": "Incomplete TROLS score for AP003044 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    },
+    {
+      "section_code": "AP003",
+      "message": "Incomplete TROLS score for AP003092 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
     },
     {
       "section_code": "AP004",

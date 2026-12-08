@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,28 +44,44 @@
       "position": 1,
       "team": "Kooyong Green",
       "wins": 5,
-      "points": 51.5,
-      "percentage": 133.49,
+      "points": 53.5,
+      "percentage": 120.0,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Hurlingham Park",
-      "wins": 4,
-      "points": 43,
-      "percentage": 122.48,
+      "wins": 5,
+      "points": 52,
+      "percentage": 125.08,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Royal South Yarra",
-      "wins": 3,
-      "points": 33,
-      "percentage": 89.23,
+      "team": "Glenvale",
+      "wins": 2,
+      "points": 34.5,
+      "percentage": 95.52,
       "marker": ""
     },
     {
       "position": 4,
+      "team": "Tennis World",
+      "wins": 3,
+      "points": 34,
+      "percentage": 101.75,
+      "marker": ""
+    },
+    {
+      "position": 5,
+      "team": "Royal South Yarra",
+      "wins": 3,
+      "points": 34,
+      "percentage": 85.85,
+      "marker": ""
+    },
+    {
+      "position": 6,
       "team": "Mordialloc",
       "wins": 2,
       "points": 31,
@@ -73,38 +89,22 @@
       "marker": ""
     },
     {
-      "position": 5,
+      "position": 7,
       "team": "Kooyong Purple",
       "wins": 2,
-      "points": 30,
-      "percentage": 93.72,
-      "marker": ""
-    },
-    {
-      "position": 6,
-      "team": "Tennis World",
-      "wins": 2,
-      "points": 26,
-      "percentage": 94.78,
-      "marker": ""
-    },
-    {
-      "position": 7,
-      "team": "Glenvale",
-      "wins": 1,
-      "points": 25.5,
-      "percentage": 82.98,
+      "points": 31,
+      "percentage": 85.67,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 19,
+  "fixtures": 36,
+  "completed_fixtures": 22,
   "draw_fixtures": 56,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 8,
+  "singles_rubbers": 88,
+  "doubles_rubbers": 44,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP016083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",

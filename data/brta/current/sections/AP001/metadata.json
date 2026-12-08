@@ -28,71 +28,71 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Buckley Park",
-      "wins": 5,
-      "points": 53,
-      "percentage": 130.08,
+      "team": "Liston",
+      "wins": 6,
+      "points": 58,
+      "percentage": 107.69,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Liston",
+      "team": "Buckley Park",
       "wins": 5,
-      "points": 50,
-      "percentage": 106.87,
+      "points": 56,
+      "percentage": 125.97,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Altona Black",
-      "wins": 3,
-      "points": 38,
-      "percentage": 95.37,
+      "wins": 4,
+      "points": 47,
+      "percentage": 105.16,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Altona Blue",
-      "wins": 3,
-      "points": 36,
-      "percentage": 108.47,
-      "marker": "*"
+      "team": "Altona Gold",
+      "wins": 4,
+      "points": 41,
+      "percentage": 96.61,
+      "marker": ""
     },
     {
       "position": 5,
-      "team": "Altona Gold",
+      "team": "Altona Blue",
       "wins": 3,
-      "points": 34,
-      "percentage": 96.15,
-      "marker": ""
+      "points": 38,
+      "percentage": 104.84,
+      "marker": "*"
     },
     {
       "position": 6,
       "team": "Essendon",
       "wins": 1,
-      "points": 19,
-      "percentage": 69.71,
+      "points": 20,
+      "percentage": 65.48,
       "marker": "*"
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 24,
-  "completed_fixtures": 20,
+  "fixtures": 27,
+  "completed_fixtures": 23,
   "draw_fixtures": 45,
-  "singles_rubbers": 80,
-  "doubles_rubbers": 40,
-  "latest_round": 8,
+  "singles_rubbers": 92,
+  "doubles_rubbers": 46,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

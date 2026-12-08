@@ -28,91 +28,91 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Elwood",
-      "wins": 6,
-      "points": 61,
-      "percentage": 143.44,
+      "wins": 7,
+      "points": 68,
+      "percentage": 135.27,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "BLTC",
-      "wins": 4,
-      "points": 50,
-      "percentage": 116.96,
+      "team": "Ormond",
+      "wins": 5,
+      "points": 58,
+      "percentage": 129.89,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Ormond",
+      "team": "BLTC",
       "wins": 4,
-      "points": 49,
-      "percentage": 119.58,
+      "points": 53,
+      "percentage": 113.26,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Kings Park",
-      "wins": 2,
-      "points": 35,
-      "percentage": 84.46,
+      "wins": 3,
+      "points": 42,
+      "percentage": 88.0,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Glen Huntly",
-      "wins": 2,
-      "points": 35,
-      "percentage": 79.35,
+      "team": "Coatesville",
+      "wins": 3,
+      "points": 39,
+      "percentage": 86.34,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Hurlingham Park",
       "wins": 3,
-      "points": 34,
-      "percentage": 104.59,
+      "points": 37,
+      "percentage": 103.17,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Coatesville",
+      "team": "Glen Huntly",
       "wins": 2,
-      "points": 31,
-      "percentage": 82.65,
+      "points": 37,
+      "percentage": 81.4,
       "marker": ""
     },
     {
       "position": 8,
       "team": "Altona",
       "wins": 0,
-      "points": 25,
-      "percentage": 82.71,
+      "points": 26,
+      "percentage": 76.37,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 23,
+  "fixtures": 36,
+  "completed_fixtures": 27,
   "draw_fixtures": 56,
-  "singles_rubbers": 92,
-  "doubles_rubbers": 46,
-  "latest_round": 8,
+  "singles_rubbers": 108,
+  "doubles_rubbers": 54,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

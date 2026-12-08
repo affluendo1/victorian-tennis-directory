@@ -28,91 +28,91 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Langwarrin White",
-      "wins": 6,
-      "points": 50,
-      "percentage": 159.72,
+      "wins": 7,
+      "points": 56,
+      "percentage": 153.28,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Victory Park",
-      "wins": 4,
-      "points": 40,
-      "percentage": 120.95,
+      "wins": 5,
+      "points": 46,
+      "percentage": 119.51,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Langwarrin Blue",
-      "wins": 4,
-      "points": 39,
-      "percentage": 130.77,
+      "team": "Pakenham",
+      "wins": 5,
+      "points": 41,
+      "percentage": 99.43,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Pakenham",
+      "team": "Langwarrin Blue",
       "wins": 4,
-      "points": 35,
-      "percentage": 96.23,
+      "points": 40,
+      "percentage": 120.14,
       "marker": ""
     },
     {
       "position": 5,
       "team": "Le Page",
       "wins": 3,
-      "points": 33,
-      "percentage": 105.86,
+      "points": 35,
+      "percentage": 104.69,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Black Rock",
       "wins": 3,
-      "points": 30,
-      "percentage": 75.99,
+      "points": 32,
+      "percentage": 77.04,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Mentone Yellow",
       "wins": 2,
-      "points": 20,
-      "percentage": 82.73,
+      "points": 22,
+      "percentage": 82.04,
       "marker": ""
     },
     {
       "position": 8,
       "team": "Mentone Gold",
-      "wins": 0,
-      "points": 9,
-      "percentage": 60.83,
+      "wins": 1,
+      "points": 16,
+      "percentage": 68.15,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 27,
+  "fixtures": 36,
+  "completed_fixtures": 31,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 108,
-  "latest_round": 8,
+  "doubles_rubbers": 124,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

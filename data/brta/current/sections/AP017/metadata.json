@@ -28,71 +28,71 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Royal South Yarra",
-      "wins": 5,
-      "points": 45.5,
-      "percentage": 153.23,
+      "wins": 6,
+      "points": 52.5,
+      "percentage": 149.33,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Parkdale",
-      "wins": 3,
-      "points": 33,
-      "percentage": 103.33,
+      "team": "Hawthorn",
+      "wins": 4,
+      "points": 38,
+      "percentage": 109.02,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Hawthorn",
-      "wins": 3,
-      "points": 32,
-      "percentage": 109.17,
+      "team": "Overport Park",
+      "wins": 4,
+      "points": 37,
+      "percentage": 95.24,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Overport Park",
+      "team": "Parkdale",
       "wins": 3,
-      "points": 31,
-      "percentage": 93.5,
+      "points": 35,
+      "percentage": 101.94,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Black Rock",
+      "team": "Sth Hawthorn",
       "wins": 2,
-      "points": 25.5,
-      "percentage": 78.07,
+      "points": 27,
+      "percentage": 81.36,
       "marker": ""
     },
     {
       "position": 6,
-      "team": "Sth Hawthorn",
+      "team": "Black Rock",
       "wins": 2,
-      "points": 25,
-      "percentage": 79.53,
+      "points": 26.5,
+      "percentage": 77.81,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 24,
-  "completed_fixtures": 18,
+  "fixtures": 27,
+  "completed_fixtures": 21,
   "draw_fixtures": 45,
   "singles_rubbers": 0,
-  "doubles_rubbers": 72,
-  "latest_round": 8,
+  "doubles_rubbers": 84,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

@@ -28,71 +28,71 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "BLTC Blue",
-      "wins": 5,
-      "points": 54,
-      "percentage": 143.75,
+      "wins": 6,
+      "points": 64,
+      "percentage": 151.81,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Overport Park",
-      "wins": 4,
-      "points": 50,
-      "percentage": 113.41,
+      "wins": 5,
+      "points": 59,
+      "percentage": 121.32,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "BLTC White",
+      "team": "Mt Eliza Penins",
       "wins": 3,
-      "points": 40,
-      "percentage": 101.0,
+      "points": 46,
+      "percentage": 111.38,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Carmelite Blue",
+      "team": "BLTC White",
       "wins": 3,
-      "points": 40,
-      "percentage": 100.0,
+      "points": 42,
+      "percentage": 98.28,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Mt Eliza Penins",
-      "wins": 2,
-      "points": 38,
-      "percentage": 109.6,
+      "team": "Carmelite Blue",
+      "wins": 3,
+      "points": 40,
+      "percentage": 91.17,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Carmelite Red",
       "wins": 0,
-      "points": 18,
-      "percentage": 55.74,
+      "points": 19,
+      "percentage": 55.15,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 24,
-  "completed_fixtures": 19,
+  "fixtures": 27,
+  "completed_fixtures": 22,
   "draw_fixtures": 45,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 8,
+  "singles_rubbers": 88,
+  "doubles_rubbers": 44,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP002041 doubles No. 1: '7-5 2-2'. Missing score not inferred; excluded from ratings and game totals.",

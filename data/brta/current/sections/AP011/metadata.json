@@ -28,40 +28,40 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Beaumaris CC",
-      "wins": 4,
-      "points": 48.5,
-      "percentage": 144.72,
+      "wins": 5,
+      "points": 56.5,
+      "percentage": 134.25,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Highmoor Uniting",
-      "wins": 4,
-      "points": 44.5,
-      "percentage": 118.72,
+      "team": "Overport Park",
+      "wins": 5,
+      "points": 52,
+      "percentage": 122.84,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Overport Park",
+      "team": "Highmoor Uniting",
       "wins": 4,
-      "points": 44,
-      "percentage": 117.53,
+      "points": 46.5,
+      "percentage": 115.81,
       "marker": ""
     },
     {
@@ -74,37 +74,37 @@
     },
     {
       "position": 5,
-      "team": "Tennis World",
-      "wins": 1,
-      "points": 26.5,
-      "percentage": 77.09,
+      "team": "Kooyong",
+      "wins": 2,
+      "points": 30.5,
+      "percentage": 85.76,
       "marker": ""
     },
     {
       "position": 6,
-      "team": "Royal South Yarra",
+      "team": "Tennis World",
       "wins": 1,
-      "points": 24,
-      "percentage": 86.96,
+      "points": 27.5,
+      "percentage": 76.19,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Kooyong",
+      "team": "Royal South Yarra",
       "wins": 1,
-      "points": 21.5,
-      "percentage": 76.98,
+      "points": 26,
+      "percentage": 82.58,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 19,
+  "fixtures": 36,
+  "completed_fixtures": 22,
   "draw_fixtures": 56,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 8,
+  "singles_rubbers": 88,
+  "doubles_rubbers": 44,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP011042 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",

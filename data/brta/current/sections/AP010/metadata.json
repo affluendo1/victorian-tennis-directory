@@ -28,32 +28,32 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Murrumbeena",
-      "wins": 5,
-      "points": 48,
-      "percentage": 141.38,
+      "wins": 6,
+      "points": 57,
+      "percentage": 145.63,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Black Rock",
-      "wins": 4,
-      "points": 42,
-      "percentage": 113.81,
+      "wins": 5,
+      "points": 51,
+      "percentage": 122.3,
       "marker": ""
     },
     {
@@ -68,43 +68,43 @@
       "position": 4,
       "team": "Maccabi Blue",
       "wins": 3,
-      "points": 38,
-      "percentage": 103.92,
+      "points": 39,
+      "percentage": 95.48,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Hawthorn",
-      "wins": 1,
-      "points": 23,
-      "percentage": 76.97,
-      "marker": "*"
+      "team": "Maccabi Green",
+      "wins": 2,
+      "points": 28,
+      "percentage": 83.33,
+      "marker": ""
     },
     {
       "position": 6,
-      "team": "Maccabi Green",
+      "team": "Hawthorn",
       "wins": 1,
-      "points": 20,
-      "percentage": 78.93,
-      "marker": ""
+      "points": 24,
+      "percentage": 70.33,
+      "marker": "*"
     },
     {
       "position": 7,
       "team": "Gardiner",
       "wins": 1,
-      "points": 20,
-      "percentage": 77.44,
+      "points": 22,
+      "percentage": 80.61,
       "marker": "*"
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 18,
+  "fixtures": 36,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 8,
+  "singles_rubbers": 84,
+  "doubles_rubbers": 42,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

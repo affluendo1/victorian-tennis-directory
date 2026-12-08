@@ -28,56 +28,56 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Carmelite",
-      "wins": 5,
-      "points": 48,
-      "percentage": 118.75,
-      "marker": ""
-    },
-    {
-      "position": 2,
       "team": "Clarinda",
-      "wins": 4,
-      "points": 46,
+      "wins": 5,
+      "points": 56,
       "percentage": 108.33,
       "marker": ""
     },
     {
-      "position": 3,
+      "position": 2,
       "team": "Mt Eliza Penins",
+      "wins": 6,
+      "points": 55,
+      "percentage": 155.61,
+      "marker": ""
+    },
+    {
+      "position": 3,
+      "team": "Carmelite",
       "wins": 5,
-      "points": 45,
-      "percentage": 149.21,
+      "points": 48,
+      "percentage": 103.33,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Sandringham",
       "wins": 3,
-      "points": 34,
-      "percentage": 111.58,
+      "points": 36,
+      "percentage": 107.89,
       "marker": ""
     },
     {
       "position": 5,
       "team": "BLTC",
-      "wins": 1,
-      "points": 27,
-      "percentage": 93.09,
+      "wins": 2,
+      "points": 35,
+      "percentage": 95.62,
       "marker": ""
     },
     {
@@ -99,12 +99,12 @@
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 19,
+  "fixtures": 36,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 8,
+  "singles_rubbers": 84,
+  "doubles_rubbers": 42,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals.",

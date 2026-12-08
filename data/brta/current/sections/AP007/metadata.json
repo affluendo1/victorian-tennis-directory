@@ -28,48 +28,48 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Kooyong",
-      "wins": 5,
-      "points": 51.5,
-      "percentage": 143.82,
+      "wins": 6,
+      "points": 59.5,
+      "percentage": 140.28,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Hawthorn",
-      "wins": 4,
-      "points": 46,
-      "percentage": 119.53,
+      "wins": 5,
+      "points": 54,
+      "percentage": 115.13,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Parkdale",
-      "wins": 3,
-      "points": 38,
-      "percentage": 101.79,
+      "wins": 4,
+      "points": 46,
+      "percentage": 102.16,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Chadstone",
       "wins": 2,
-      "points": 34,
-      "percentage": 106.28,
+      "points": 36,
+      "percentage": 104.55,
       "marker": ""
     },
     {
@@ -84,27 +84,27 @@
       "position": 6,
       "team": "Maccabi",
       "wins": 2,
-      "points": 25,
-      "percentage": 92.43,
+      "points": 27,
+      "percentage": 94.12,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Kings Park",
       "wins": 0,
-      "points": 18,
-      "percentage": 68.68,
+      "points": 20,
+      "percentage": 70.51,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 19,
+  "fixtures": 36,
+  "completed_fixtures": 22,
   "draw_fixtures": 56,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 8,
+  "singles_rubbers": 88,
+  "doubles_rubbers": 44,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP007042 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",

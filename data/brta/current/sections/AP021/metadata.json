@@ -28,52 +28,52 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Kooyong",
-      "wins": 5,
-      "points": 45,
-      "percentage": 169.8,
+      "wins": 6,
+      "points": 52,
+      "percentage": 156.72,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Hurlingham Park",
-      "wins": 3,
-      "points": 39,
-      "percentage": 139.15,
+      "wins": 4,
+      "points": 47,
+      "percentage": 152.45,
       "marker": ""
     },
     {
       "position": 3,
       "team": "St Louis de Mont",
       "wins": 5,
-      "points": 39,
-      "percentage": 101.39,
+      "points": 40,
+      "percentage": 99.1,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Fitzroy",
-      "wins": 2,
-      "points": 30,
-      "percentage": 92.82,
+      "team": "Legend Park",
+      "wins": 3,
+      "points": 35,
+      "percentage": 92.25,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Legend Park",
+      "team": "Fitzroy",
       "wins": 2,
-      "points": 28,
-      "percentage": 87.73,
+      "points": 31,
+      "percentage": 90.77,
       "marker": ""
     },
     {
@@ -81,18 +81,18 @@
       "team": "Port Melbourne",
       "wins": 0,
       "points": 10,
-      "percentage": 57.19,
+      "percentage": 53.87,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 24,
-  "completed_fixtures": 18,
+  "fixtures": 27,
+  "completed_fixtures": 21,
   "draw_fixtures": 45,
   "singles_rubbers": 0,
-  "doubles_rubbers": 72,
-  "latest_round": 8,
+  "doubles_rubbers": 84,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

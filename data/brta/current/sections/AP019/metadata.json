@@ -28,36 +28,52 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Kings Park",
-      "wins": 5,
-      "points": 45,
-      "percentage": 151.8,
+      "wins": 6,
+      "points": 51,
+      "percentage": 140.41,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Highmoor Uniting",
-      "wins": 5,
-      "points": 37,
-      "percentage": 137.02,
+      "wins": 6,
+      "points": 44,
+      "percentage": 138.06,
       "marker": ""
     },
     {
       "position": 3,
+      "team": "Hurlingham Park",
+      "wins": 3,
+      "points": 32,
+      "percentage": 97.2,
+      "marker": ""
+    },
+    {
+      "position": 4,
+      "team": "Parkdale",
+      "wins": 3,
+      "points": 29,
+      "percentage": 86.94,
+      "marker": ""
+    },
+    {
+      "position": 5,
       "team": "Coatesville",
       "wins": 2,
       "points": 28,
@@ -65,46 +81,30 @@
       "marker": ""
     },
     {
-      "position": 4,
-      "team": "Parkdale",
-      "wins": 3,
-      "points": 28,
-      "percentage": 90.7,
-      "marker": ""
-    },
-    {
-      "position": 5,
-      "team": "Hurlingham Park",
-      "wins": 2,
-      "points": 25,
-      "percentage": 88.26,
-      "marker": ""
-    },
-    {
       "position": 6,
       "team": "Port Melbourne",
       "wins": 2,
-      "points": 22,
-      "percentage": 80.84,
+      "points": 24,
+      "percentage": 83.26,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Elwood",
       "wins": 0,
-      "points": 7,
-      "percentage": 63.49,
+      "points": 8,
+      "percentage": 64.07,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 18,
+  "fixtures": 36,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 72,
-  "latest_round": 8,
+  "doubles_rubbers": 84,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

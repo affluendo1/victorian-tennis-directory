@@ -31,10 +31,10 @@ draw-ap011-r8-beaumaris-cc-east-malvern,28 Nov 26,8,regular,Round 8,Beaumaris CC
 draw-ap011-r8-bye-kooyong,28 Nov 26,8,regular,Round 8,Bye,Kooyong,pending-ap011-r8-bye-kooyong,,Bye,
 draw-ap011-r8-overport-park-highmoor-uniting,28 Nov 26,8,regular,Round 8,Overport Park,Highmoor Uniting,AP011082,,Overport Park,
 draw-ap011-r8-tennis-world-royal-south-yarra,28 Nov 26,8,regular,Round 8,Tennis World,Royal South Yarra,AP011083,,Tennis World,
-draw-ap011-r9-east-malvern-bye,5 Dec 26,9,regular,Round 9,East Malvern,Bye,,,East Malvern,
-draw-ap011-r9-highmoor-uniting-beaumaris-cc,5 Dec 26,9,regular,Round 9,Highmoor Uniting,Beaumaris CC,,,Royal Ave,Royal Ave
-draw-ap011-r9-kooyong-tennis-world,5 Dec 26,9,regular,Round 9,Kooyong,Tennis World,,,Kooyong,
-draw-ap011-r9-royal-south-yarra-overport-park,5 Dec 26,9,regular,Round 9,Royal South Yarra,Overport Park,,,Royal South Yarra,
+draw-ap011-r9-east-malvern-bye,5 Dec 26,9,regular,Round 9,East Malvern,Bye,pending-ap011-r9-east-malvern-bye,,East Malvern,
+draw-ap011-r9-highmoor-uniting-beaumaris-cc,5 Dec 26,9,regular,Round 9,Highmoor Uniting,Beaumaris CC,AP011092,,Royal Ave,Royal Ave
+draw-ap011-r9-kooyong-tennis-world,5 Dec 26,9,regular,Round 9,Kooyong,Tennis World,AP011094,,Kooyong,
+draw-ap011-r9-royal-south-yarra-overport-park,5 Dec 26,9,regular,Round 9,Royal South Yarra,Overport Park,AP011093,,Royal South Yarra,
 draw-ap011-r10-beaumaris-cc-royal-south-yarra,12 Dec 26,10,regular,Round 10,Beaumaris CC,Royal South Yarra,,,Beaumaris CC,
 draw-ap011-r10-bye-highmoor-uniting,12 Dec 26,10,regular,Round 10,Bye,Highmoor Uniting,,,Bye,
 draw-ap011-r10-overport-park-kooyong,12 Dec 26,10,regular,Round 10,Overport Park,Kooyong,,,Overport Park,

@@ -28,56 +28,56 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "BLTC Blue",
-      "wins": 3,
-      "points": 40,
-      "percentage": 176.92,
+      "wins": 4,
+      "points": 48,
+      "percentage": 167.55,
       "marker": "*"
     },
     {
       "position": 2,
-      "team": "BLTC White",
-      "wins": 2,
-      "points": 40,
-      "percentage": 137.75,
+      "team": "Altona",
+      "wins": 4,
+      "points": 42,
+      "percentage": 124.68,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Royal South Yarra",
-      "wins": 4,
-      "points": 40,
-      "percentage": 130.46,
-      "marker": "*"
-    },
-    {
-      "position": 4,
-      "team": "East Malvern Blue",
+      "team": "BLTC White",
       "wins": 2,
-      "points": 38,
-      "percentage": 130.57,
+      "points": 42,
+      "percentage": 122.84,
       "marker": ""
     },
     {
+      "position": 4,
+      "team": "Royal South Yarra",
+      "wins": 4,
+      "points": 41,
+      "percentage": 110.47,
+      "marker": "*"
+    },
+    {
       "position": 5,
-      "team": "Altona",
-      "wins": 3,
-      "points": 33,
-      "percentage": 111.82,
+      "team": "East Malvern Blue",
+      "wins": 2,
+      "points": 39,
+      "percentage": 111.11,
       "marker": ""
     },
     {
@@ -91,20 +91,20 @@
     {
       "position": 7,
       "team": "BLTC Light",
-      "wins": 0,
-      "points": 10,
-      "percentage": 24.14,
+      "wins": 1,
+      "points": 19,
+      "percentage": 39.51,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 16,
+  "fixtures": 36,
+  "completed_fixtures": 19,
   "draw_fixtures": 56,
-  "singles_rubbers": 64,
-  "doubles_rubbers": 32,
-  "latest_round": 8,
+  "singles_rubbers": 76,
+  "doubles_rubbers": 38,
+  "latest_round": 9,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP013041 singles No. 1: '1-1'. Missing score not inferred; excluded from ratings and game totals.",

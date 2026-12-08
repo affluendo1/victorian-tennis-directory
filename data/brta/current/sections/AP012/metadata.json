@@ -28,64 +28,64 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Mentone",
-      "wins": 5,
-      "points": 53,
-      "percentage": 152.58,
+      "wins": 6,
+      "points": 60,
+      "percentage": 143.95,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Mordialloc",
-      "wins": 4,
-      "points": 40,
-      "percentage": 138.75,
+      "wins": 5,
+      "points": 49,
+      "percentage": 139.49,
       "marker": "*"
     },
     {
       "position": 3,
       "team": "Royal Ave",
-      "wins": 4,
-      "points": 36,
-      "percentage": 192.44,
+      "wins": 5,
+      "points": 44,
+      "percentage": 186.76,
       "marker": "*"
     },
     {
       "position": 4,
       "team": "Le Page",
       "wins": 3,
-      "points": 36,
-      "percentage": 90.36,
+      "points": 38,
+      "percentage": 85.1,
       "marker": ""
     },
     {
       "position": 5,
       "team": "St Louis de Mont Blue",
       "wins": 2,
-      "points": 26,
-      "percentage": 69.74,
+      "points": 27,
+      "percentage": 69.77,
       "marker": ""
     },
     {
       "position": 6,
       "team": "BLTC",
       "wins": 2,
-      "points": 20,
-      "percentage": 83.9,
+      "points": 23,
+      "percentage": 84.7,
       "marker": ""
     },
     {
@@ -99,12 +99,12 @@
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 32,
-  "completed_fixtures": 18,
+  "fixtures": 36,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 8,
+  "singles_rubbers": 84,
+  "doubles_rubbers": 42,
+  "latest_round": 9,
   "validation": "passed",
   "source_warnings": []
 }

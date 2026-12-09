@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-08T15:31:28.827976+00:00",
+  "synced_at_utc": "2026-12-09T17:56:06.832841+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -1147,18 +1147,18 @@
         },
         {
           "position": 3,
-          "team": "Altona Blue",
-          "wins": 4,
-          "points": 48,
-          "percentage": 104.84,
-          "marker": ""
-        },
-        {
-          "position": 4,
           "team": "Altona Black",
           "wins": 4,
           "points": 47,
           "percentage": 105.16,
+          "marker": ""
+        },
+        {
+          "position": 4,
+          "team": "Altona Blue",
+          "wins": 3,
+          "points": 43,
+          "percentage": 104.84,
           "marker": ""
         },
         {
@@ -1173,7 +1173,7 @@
           "position": 6,
           "team": "Essendon",
           "wins": 1,
-          "points": 20,
+          "points": 25,
           "percentage": 65.48,
           "marker": ""
         }
@@ -1461,8 +1461,8 @@
         {
           "position": 2,
           "team": "Hurlingham Park",
-          "wins": 6,
-          "points": 60,
+          "wins": 5,
+          "points": 55,
           "percentage": 114.24,
           "marker": ""
         },
@@ -1500,18 +1500,18 @@
         },
         {
           "position": 7,
-          "team": "Carmelite",
-          "wins": 1,
-          "points": 28,
-          "percentage": 76.59,
+          "team": "Essendon",
+          "wins": 2,
+          "points": 31,
+          "percentage": 73.67,
           "marker": ""
         },
         {
           "position": 8,
-          "team": "Essendon",
-          "wins": 2,
-          "points": 26,
-          "percentage": 73.67,
+          "team": "Carmelite",
+          "wins": 1,
+          "points": 28,
+          "percentage": 76.59,
           "marker": ""
         }
       ],

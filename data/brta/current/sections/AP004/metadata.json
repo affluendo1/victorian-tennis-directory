@@ -51,8 +51,8 @@
     {
       "position": 2,
       "team": "Hurlingham Park",
-      "wins": 6,
-      "points": 60,
+      "wins": 5,
+      "points": 55,
       "percentage": 114.24,
       "marker": ""
     },
@@ -90,18 +90,18 @@
     },
     {
       "position": 7,
-      "team": "Carmelite",
-      "wins": 1,
-      "points": 28,
-      "percentage": 76.59,
+      "team": "Essendon",
+      "wins": 2,
+      "points": 31,
+      "percentage": 73.67,
       "marker": ""
     },
     {
       "position": 8,
-      "team": "Essendon",
-      "wins": 2,
-      "points": 26,
-      "percentage": 73.67,
+      "team": "Carmelite",
+      "wins": 1,
+      "points": 28,
+      "percentage": 76.59,
       "marker": ""
     }
   ],

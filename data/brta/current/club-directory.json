@@ -861,21 +861,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Ian Martin",
-          "phone": "0419 366 251",
-          "email": "imartin2@bigpond.net.au"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "Craig Jendra",
           "phone": "0409 434 403 0409 434 403",
           "email": "craig_jendra@hotmail.com"
         },
         {
-          "role": "Mid-Week Convenor",
-          "name": "Georgina Fanshaw",
-          "phone": "",
-          "email": "gfanshaw6@gmail.com"
+          "role": "Senior Convenor",
+          "name": "Ian Martin",
+          "phone": "0419 366 251",
+          "email": "imartin2@bigpond.net.au"
         },
         {
           "role": "Mid-Week Convenor",
@@ -884,15 +878,21 @@
           "email": "stephgib56@gmail.com"
         },
         {
-          "role": "Online Entry-Only",
-          "name": "Team Manager",
+          "role": "Mid-Week Convenor",
+          "name": "Georgina Fanshaw",
           "phone": "",
-          "email": ""
+          "email": "gfanshaw6@gmail.com"
         },
         {
           "role": "Online Entry-Only",
           "name": "Hock Oon Tan",
           "phone": "0487 197 391",
+          "email": ""
+        },
+        {
+          "role": "Online Entry-Only",
+          "name": "Team Manager",
+          "phone": "",
           "email": ""
         }
       ],
@@ -2265,15 +2265,15 @@
         },
         {
           "role": "Senior Convenor",
-          "name": "Mike Lee",
-          "phone": "",
-          "email": "MLee@jmichel.com.au"
-        },
-        {
-          "role": "Senior Convenor",
           "name": "John Malakasiotis",
           "phone": "0418258147",
           "email": "John.m@hptc.org.au"
+        },
+        {
+          "role": "Senior Convenor",
+          "name": "Mike Lee",
+          "phone": "",
+          "email": "MLee@jmichel.com.au"
         }
       ],
       "websites": [

@@ -1,21 +1,23 @@
 {
+  "changed_sections": [
+    "AP003",
+    "AP004"
+  ],
+  "last_positive": {
+    "checked_at_utc": "2026-12-10T19:38:31.157604+00:00",
+    "changed_sections": [
+      "AP003",
+      "AP004"
+    ],
+    "previous_completed_fixtures": 2936,
+    "completed_fixtures": 2936
+  },
+  "checked_at_utc": "2026-12-10T19:38:31.157617+00:00",
+  "new_results": true,
   "sections": 79,
   "fixtures": 3980,
   "completed_fixtures": 2936,
   "singles_rubbers": 8814,
   "doubles_rubbers": 7329,
-  "validation": "source discrepancies",
-  "checked_at_utc": "2026-12-10T09:20:01.091466+00:00",
-  "new_results": true,
-  "changed_sections": [
-    "AP003"
-  ],
-  "last_positive": {
-    "checked_at_utc": "2026-12-10T09:20:01.091466+00:00",
-    "changed_sections": [
-      "AP003"
-    ],
-    "previous_completed_fixtures": 2936,
-    "completed_fixtures": 2936
-  }
+  "validation": "source discrepancies"
 }

@@ -519,3 +519,9 @@ html[data-theme="light"]:is([data-accent="black"],[data-accent="purple"],[data-a
   .vtd-award-search input { min-height:44px; font-size:1rem; }
   .vtd-search-table .person { min-height:38px; }
 }
+
+/* Accent fills stay vivid, while small type blends into a legible foreground. */
+html[data-resolved-theme="light"]:not([data-interface="classic"]) :is(.kicker,.release-latest-label,#exportSectionBtn){
+  color:color-mix(in srgb,var(--primary) 28%,var(--text-color));
+}
+#ratingsTitle{font-size:clamp(18px,2.4vw,23px);margin:0}

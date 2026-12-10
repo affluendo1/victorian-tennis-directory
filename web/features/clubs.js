@@ -433,7 +433,7 @@
   async function showRecords(id, task) {
     if (!catalog) return;
     const request = ++recordRevision;
-    task.stage(36, 'Getting participation and ladder records…');
+    task?.stage(36, 'Getting participation and ladder records…');
     const index = await loadRecords(requestedCodes());
     if (revision !== id || request !== recordRevision) return false;
     recordIndex = index;
@@ -758,11 +758,11 @@
     if (!shell || !data || activePage !== 'teams') return;
     const id = ++revision;
     mapAbort?.abort();
-    pendingView = VTDActivity.run('Loading Clubs', async task => {
+    pendingView = (async () => {
       try {
         if (!localClub() || searchOpen) {
-          task.stage(10, 'Getting the club directory…');
           if (!directory || !catalog) {
+            shell.innerHTML = '<p class="clubs9-note" role="status">Loading club directory…</p>';
             await prepare();
             if (revision !== id) return false;
             sectionClubs = sectionTeams();
@@ -800,16 +800,15 @@
           bindChoice('clubHistoryCompetition', filters, historyCompetition, changeHistory);
         }
         const mapReady = panel === 'overview' && mapScope === 'section' ? map(id) : null;
-        await showRecords(id, task);
+        await showRecords(id);
         if (revision !== id) return false;
-        task.stage(85, 'Preparing the club view…');
         await (panel === 'overview' && mapScope !== 'section' ? map(id) : mapReady);
         return revision === id;
       } catch (error) {
         if (revision === id) shell.insertAdjacentHTML('beforeend', '<p role="alert">' + escape(error.message) + '</p>');
         return false;
       }
-    }, { key: 'clubs-view' });
+    })();
     return pendingView;
   }
 
@@ -926,7 +925,9 @@
   }
   async function openDirectoryClub(club) {
     switchPage('teams');
+    const request = revision;
     await pendingView;
+    if (revision !== request || activePage !== 'teams') return false;
     return select(club);
   }
 

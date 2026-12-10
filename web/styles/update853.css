@@ -19,12 +19,11 @@
 #logoSecretOverlay .logo-secret-sheet{position:relative;padding:28px 66px 30px 28px!important}
 #logoSecretOverlay .logo-secret-sheet .close-btn{position:absolute!important;right:14px!important;top:14px!important;margin:0!important;transform:none!important;z-index:10}
 #logoSecretOverlay .logo-secret-sheet .overlay-title{margin-right:0;max-width:100%}
-#statusStrip .status-history-853{position:relative;cursor:pointer;border:1px solid var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--surface-raised));box-shadow:0 2px 8px #00000010;transition:transform .16s,background .16s,box-shadow .16s}
-#statusStrip .status-history-853:after{content:'›';font-size:22px;position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.75}
-#statusStrip .status-history-853:hover{background:color-mix(in srgb,var(--primary) 14%,var(--surface-raised));box-shadow:0 5px 17px #00000019;transform:translateY(-1px)}
-#statusStrip .status-check-853{cursor:pointer;border:1px solid transparent;background:transparent;text-align:left;transition:border-color .15s,background .15s}
-#statusStrip .status-check-853:hover{border-color:var(--border-color);background:color-mix(in srgb,currentColor 3%,transparent)}
-#statusStrip .status-check-853:focus-visible,#statusStrip .status-history-853:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+#statusStrip button{cursor:pointer;transition:background .15s}
+#statusStrip button:hover{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+#statusStrip button:focus-visible{outline:2px solid color-mix(in srgb,var(--primary) 39%,var(--text-color));outline-offset:-3px}
+#statusStrip .status-history-853{position:relative;padding-inline-end:32px}
+#statusStrip .status-history-853:after{content:'›';font-size:19px;position:absolute;right:13px;top:50%;transform:translateY(-50%);opacity:.7}
 .ca-setup-shell{display:grid;gap:17px}
 .ca-setup-hero{padding:22px 25px;border:1px solid var(--border-color);background:color-mix(in srgb,var(--primary) 5%,var(--surface-raised));border-radius:14px}
 .ca-setup-hero span{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--muted-color)}

@@ -55,6 +55,7 @@
     overlay.querySelectorAll('[role="tabpanel"]').forEach(panel => {
       panel.hidden = panel.id !== 'changelog-'+name;
     });
+    overlay.querySelector('.changelog-panels').scrollTop = 0;
   }
 
   function pastButton(release) {

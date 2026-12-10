@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
   pages: write
 
 concurrency:
@@ -84,7 +85,14 @@ jobs:
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           echo "published=true" >> "$GITHUB_OUTPUT"
-      - name: Verify both published association snapshots
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Wait for GitHub Pages to deploy
+        if: steps.publish.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.publish.outputs.revision }}
+        run: bash scripts/wait-for-pages.sh "$GITHUB_REPOSITORY" "$REVISION"
+      - name: Verify the published association snapshots
         if: steps.publish.outputs.published == 'true'
         run: |
           site=https://affluendo1.github.io/victorian-tennis-directory/

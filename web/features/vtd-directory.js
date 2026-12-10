@@ -164,6 +164,8 @@
     }
     const term = source?.section_term || (custom ? 'Section' : 'Division');
     document.getElementById('vtdSectionTerm').textContent = term;
+    document.getElementById('sectionOptions').setAttribute('aria-label', term);
+    document.querySelector('.section-picker').setAttribute('aria-label', 'Competition and '+term.toLowerCase());
     document.getElementById('exportSectionBtn').textContent = 'Export '+term.toLowerCase();
     const defaultButton = document.getElementById('navigationDefault');
     if(defaultButton)defaultButton.textContent = 'Default '+term;

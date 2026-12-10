@@ -1,6 +1,8 @@
 """Confirm Pages is serving this job's BRTA catalogue and heartbeat."""
 
 import argparse
+import hashlib
+import time
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -16,11 +18,22 @@ def main():
         "data/brta/watch/trols.json",
         "data/brta/archive/catalog.json",
     )
-    for path in paths:
-        response = requests.get(urljoin(site, path), timeout=20)
-        response.raise_for_status()
-        if response.content != Path(path).read_bytes():
-            raise SystemExit(f"Pages BRTA file differs from the validated refresh: {path}")
+    deadline = time.monotonic() + 180
+    with requests.Session() as session:
+        for path in paths:
+            expected = Path(path).read_bytes()
+            revision = hashlib.sha256(expected).hexdigest()[:16]
+            while True:
+                try:
+                    response = session.get(urljoin(site, path), params={"v": revision}, timeout=20)
+                    response.raise_for_status()
+                    if response.content != expected:
+                        raise ValueError("different bytes from the validated refresh")
+                    break
+                except (ValueError, requests.RequestException) as error:
+                    if time.monotonic() >= deadline:
+                        raise SystemExit(f"Pages BRTA verification failed for {path}: {error}") from error
+                    time.sleep(5)
     print("Verified the BRTA heartbeat, current watch list and historical catalogue in Pages.")
 
 

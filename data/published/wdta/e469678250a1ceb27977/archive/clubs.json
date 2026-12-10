@@ -1,7 +1,7 @@
 {
   "competitions": {
     "AA": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-AA.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-AA.json",
       "label": "Saturday AM",
       "clubs": [
         {
@@ -368,7 +368,7 @@
       ]
     },
     "AP": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-AP.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-AP.json",
       "label": "Saturday PM",
       "clubs": [
         {
@@ -743,7 +743,7 @@
       ]
     },
     "UA": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-UA.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-UA.json",
       "label": "Sunday AM",
       "clubs": [
         {
@@ -1066,7 +1066,7 @@
       ]
     },
     "UP": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-UP.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-UP.json",
       "label": "Sunday PM",
       "clubs": [
         {
@@ -1078,7 +1078,7 @@
       ]
     },
     "MN": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-MN.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-MN.json",
       "label": "Monday Night",
       "clubs": [
         {
@@ -1176,7 +1176,7 @@
       ]
     },
     "TN": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-TN.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-TN.json",
       "label": "Tuesday Night",
       "clubs": [
         {
@@ -1332,7 +1332,7 @@
       ]
     },
     "WA": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-WA.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-WA.json",
       "label": "Wednesday AM",
       "clubs": [
         {
@@ -1397,6 +1397,7 @@
         "Mid Week Mens A Reserve",
         "Mid Week Mens A Reserve 1",
         "Mid Week Mens B 1",
+        "Mid Week Mens B 2",
         "Mid Week Mens B Special 1",
         "Mid Week Mens C 1",
         "Mid Week Mens C Special 1",
@@ -1409,7 +1410,7 @@
       ]
     },
     "HA": {
-      "path": "data/published/wdta/48d52afed685b1b3dde3/archive/clubs-HA.json",
+      "path": "data/published/wdta/e469678250a1ceb27977/archive/clubs-HA.json",
       "label": "Thursday AM",
       "clubs": [
         {

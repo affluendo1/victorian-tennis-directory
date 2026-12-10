@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-10T07:07:00.138735+00:00",
+  "checkedAt": "2026-12-10T21:23:44.052783+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -3190,14 +3190,8 @@
           "id": "WA21",
           "label": "Spring 2018",
           "availableGrades": 5,
-          "importedGrades": 0,
-          "missingGrades": [
-            "WA001",
-            "WA002",
-            "WA003",
-            "WA004",
-            "WA005"
-          ]
+          "importedGrades": 5,
+          "missingGrades": []
         },
         {
           "id": "WA20",

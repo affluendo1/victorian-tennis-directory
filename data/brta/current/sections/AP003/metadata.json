@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,16 +44,16 @@
       "position": 1,
       "team": "Willy Central",
       "wins": 5,
-      "points": 53,
-      "percentage": 112.5,
+      "points": 52,
+      "percentage": 107.97,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Black Rock",
       "wins": 4,
-      "points": 49,
-      "percentage": 122.37,
+      "points": 50,
+      "percentage": 129.38,
       "marker": ""
     },
     {

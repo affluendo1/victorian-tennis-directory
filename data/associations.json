@@ -58,9 +58,9 @@
       "logo": "assets/associations/wdta/logo.png",
       "status": "published",
       "release_logo": "assets/associations/wdta/logo-vtd.png",
-      "catalog": "data/published/wdta/6699b5842a669372f4c7/catalog.json",
-      "archive_base": "data/published/wdta/6699b5842a669372f4c7/archive/",
-      "current_base": "data/published/wdta/6699b5842a669372f4c7/current/",
+      "catalog": "data/published/wdta/76d847e84ad9c1247ac6/catalog.json",
+      "archive_base": "data/published/wdta/76d847e84ad9c1247ac6/archive/",
+      "current_base": "data/published/wdta/76d847e84ad9c1247ac6/current/",
       "team_abbreviations": {
         "N'hill P'wood": "Notting Hill Pinewood",
         "W'Lane Mulgrave": "Whites Lane Mulgrave",

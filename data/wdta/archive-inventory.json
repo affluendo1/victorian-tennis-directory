@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-11T08:44:16.861690+00:00",
+  "checkedAt": "2026-12-12T09:01:04.161563+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -123,51 +123,8 @@
           "id": "AA18",
           "label": "Winter 2018",
           "availableGrades": 42,
-          "importedGrades": 0,
-          "missingGrades": [
-            "AA001",
-            "AA002",
-            "AA003",
-            "AA004",
-            "AA005",
-            "AA006",
-            "AA007",
-            "AA008",
-            "AA009",
-            "AA010",
-            "AA011",
-            "AA012",
-            "AA013",
-            "AA014",
-            "AA015",
-            "AA016",
-            "AA017",
-            "AA018",
-            "AA020",
-            "AA021",
-            "AA022",
-            "AA023",
-            "AA024",
-            "AA025",
-            "AA026",
-            "AA027",
-            "AA028",
-            "AA029",
-            "AA030",
-            "AA031",
-            "AA032",
-            "AA033",
-            "AA034",
-            "AA035",
-            "AA036",
-            "AA037",
-            "AA038",
-            "AA039",
-            "AA040",
-            "AA041",
-            "AA042",
-            "AA043"
-          ]
+          "importedGrades": 42,
+          "missingGrades": []
         },
         {
           "id": "AA17",
@@ -1829,37 +1786,8 @@
           "id": "UA18",
           "label": "Summer 17/18",
           "availableGrades": 28,
-          "importedGrades": 0,
-          "missingGrades": [
-            "UA001",
-            "UA002",
-            "UA003",
-            "UA004",
-            "UA005",
-            "UA006",
-            "UA007",
-            "UA008",
-            "UA009",
-            "UA011",
-            "UA012",
-            "UA013",
-            "UA014",
-            "UA015",
-            "UA016",
-            "UA017",
-            "UA018",
-            "UA019",
-            "UA020",
-            "UA021",
-            "UA022",
-            "UA023",
-            "UA024",
-            "UA025",
-            "UA026",
-            "UA027",
-            "UA028",
-            "UA029"
-          ]
+          "importedGrades": 28,
+          "missingGrades": []
         },
         {
           "id": "UA17",
@@ -2428,13 +2356,8 @@
           "id": "MN19",
           "label": "Autumn 2018",
           "availableGrades": 4,
-          "importedGrades": 0,
-          "missingGrades": [
-            "MN002",
-            "MN003",
-            "MN004",
-            "MN005"
-          ]
+          "importedGrades": 4,
+          "missingGrades": []
         },
         {
           "id": "MN18",
@@ -2798,16 +2721,13 @@
           "id": "TN19",
           "label": "Autumn 2018",
           "availableGrades": 8,
-          "importedGrades": 0,
+          "importedGrades": 3,
           "missingGrades": [
             "TN006",
             "TN007",
             "TN008",
             "TN009",
-            "TN010",
-            "TN011",
-            "TN012",
-            "TN013"
+            "TN010"
           ]
         },
         {

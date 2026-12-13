@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-13T07:08:16.339519+00:00",
+  "checkedAt": "2026-12-13T07:55:59.690244+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -2272,13 +2272,8 @@
           "id": "MN18",
           "label": "Spring 2017",
           "availableGrades": 4,
-          "importedGrades": 0,
-          "missingGrades": [
-            "MN001",
-            "MN002",
-            "MN003",
-            "MN004"
-          ]
+          "importedGrades": 4,
+          "missingGrades": []
         },
         {
           "id": "MN17",
@@ -2643,16 +2638,12 @@
           "id": "TN18",
           "label": "Spring 2017",
           "availableGrades": 8,
-          "importedGrades": 0,
+          "importedGrades": 4,
           "missingGrades": [
             "TN006",
             "TN007",
             "TN008",
-            "TN009",
-            "TN010",
-            "TN011",
-            "TN012",
-            "TN013"
+            "TN009"
           ]
         },
         {
@@ -2998,13 +2989,8 @@
           "id": "WA19",
           "label": "Spring 2017",
           "availableGrades": 4,
-          "importedGrades": 0,
-          "missingGrades": [
-            "WA001",
-            "WA002",
-            "WA003",
-            "WA004"
-          ]
+          "importedGrades": 4,
+          "missingGrades": []
         },
         {
           "id": "WA18",
@@ -3294,16 +3280,8 @@
           "id": "HA15",
           "label": "2018 - Season 1",
           "availableGrades": 7,
-          "importedGrades": 0,
-          "missingGrades": [
-            "HA001",
-            "HA002",
-            "HA003",
-            "HA004",
-            "HA005",
-            "HA006",
-            "HA007"
-          ]
+          "importedGrades": 7,
+          "missingGrades": []
         },
         {
           "id": "HA14",

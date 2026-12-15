@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,15 +44,15 @@
       "position": 1,
       "team": "Kooyong",
       "wins": 6,
-      "points": 59,
-      "percentage": 215.65,
+      "points": 64.5,
+      "percentage": 220.65,
       "marker": ""
     },
     {
       "position": 2,
       "team": "East Malvern Blue",
       "wins": 4,
-      "points": 51,
+      "points": 56,
       "percentage": 132.03,
       "marker": ""
     },
@@ -60,12 +60,20 @@
       "position": 3,
       "team": "BLTC Blue",
       "wins": 3,
-      "points": 39,
+      "points": 44,
       "percentage": 94.54,
       "marker": ""
     },
     {
       "position": 4,
+      "team": "BLTC White",
+      "wins": 4,
+      "points": 41.5,
+      "percentage": 87.22,
+      "marker": ""
+    },
+    {
+      "position": 5,
       "team": "Chadstone",
       "wins": 3,
       "points": 37.5,
@@ -73,38 +81,30 @@
       "marker": ""
     },
     {
-      "position": 5,
-      "team": "BLTC White",
-      "wins": 3,
-      "points": 33.5,
-      "percentage": 82.65,
-      "marker": ""
-    },
-    {
       "position": 6,
       "team": "East Malvern Navy",
       "wins": 1,
-      "points": 27,
-      "percentage": 75.68,
+      "points": 29,
+      "percentage": 77.01,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Tennis World",
       "wins": 0,
-      "points": 23,
-      "percentage": 73.53,
+      "points": 27.5,
+      "percentage": 70.39,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 22,
+  "fixtures": 40,
+  "completed_fixtures": 25,
   "draw_fixtures": 56,
-  "singles_rubbers": 88,
-  "doubles_rubbers": 44,
-  "latest_round": 9,
+  "singles_rubbers": 100,
+  "doubles_rubbers": 50,
+  "latest_round": 10,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP015041 singles No. 1: '4-4'. Missing score not inferred; excluded from ratings and game totals.",
@@ -115,6 +115,17 @@
     "Incomplete TROLS score for AP015082 singles No. 1: '3-3'. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP015082 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP015082 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
-    "Incomplete TROLS score for AP015082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+    "Incomplete TROLS score for AP015082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015104 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015104 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015104 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015104 singles No. 4: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015103 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP015104 doubles No. 1: '1-6 5-5'. Missing score not inferred; excluded from ratings and game totals."
   ]
 }

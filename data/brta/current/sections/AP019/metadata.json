@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -52,59 +52,62 @@
       "position": 2,
       "team": "Highmoor Uniting",
       "wins": 6,
-      "points": 44,
-      "percentage": 138.06,
+      "points": 47,
+      "percentage": 132.0,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Hurlingham Park",
       "wins": 3,
-      "points": 32,
-      "percentage": 97.2,
+      "points": 37,
+      "percentage": 99.63,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Parkdale",
+      "team": "Coatesville",
       "wins": 3,
-      "points": 29,
-      "percentage": 86.94,
+      "points": 36,
+      "percentage": 138.92,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Coatesville",
-      "wins": 2,
-      "points": 28,
-      "percentage": 125.9,
+      "team": "Parkdale",
+      "wins": 3,
+      "points": 29,
+      "percentage": 80.66,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Port Melbourne",
       "wins": 2,
-      "points": 24,
-      "percentage": 83.26,
+      "points": 26,
+      "percentage": 86.07,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Elwood",
-      "wins": 0,
-      "points": 8,
-      "percentage": 64.07,
+      "wins": 1,
+      "points": 14,
+      "percentage": 68.86,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 21,
+  "fixtures": 40,
+  "completed_fixtures": 24,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 84,
-  "latest_round": 9,
-  "validation": "passed",
-  "source_warnings": []
+  "doubles_rubbers": 96,
+  "latest_round": 10,
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP019104 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP019104 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

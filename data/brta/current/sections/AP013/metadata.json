@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,7 +44,7 @@
       "position": 1,
       "team": "BLTC Blue",
       "wins": 5,
-      "points": 58,
+      "points": 63,
       "percentage": 167.55,
       "marker": ""
     },
@@ -52,7 +52,7 @@
       "position": 2,
       "team": "Altona",
       "wins": 4,
-      "points": 42,
+      "points": 47,
       "percentage": 124.68,
       "marker": ""
     },
@@ -60,7 +60,7 @@
       "position": 3,
       "team": "BLTC White",
       "wins": 2,
-      "points": 42,
+      "points": 47,
       "percentage": 122.84,
       "marker": ""
     },
@@ -68,15 +68,15 @@
       "position": 4,
       "team": "Royal South Yarra",
       "wins": 4,
-      "points": 41,
-      "percentage": 110.47,
+      "points": 46.5,
+      "percentage": 111.36,
       "marker": ""
     },
     {
       "position": 5,
       "team": "East Malvern Blue",
       "wins": 2,
-      "points": 39,
+      "points": 44,
       "percentage": 111.11,
       "marker": ""
     },
@@ -84,8 +84,8 @@
       "position": 6,
       "team": "East Malvern Navy",
       "wins": 0,
-      "points": 23,
-      "percentage": 59.5,
+      "points": 27.5,
+      "percentage": 61.19,
       "marker": ""
     },
     {
@@ -99,17 +99,28 @@
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 19,
+  "fixtures": 40,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
-  "singles_rubbers": 76,
-  "doubles_rubbers": 38,
-  "latest_round": 9,
+  "singles_rubbers": 84,
+  "doubles_rubbers": 42,
+  "latest_round": 10,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP013041 singles No. 1: '1-1'. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP013041 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP013082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
-    "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+    "Incomplete TROLS score for AP013101 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013101 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013101 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013101 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013101 doubles No. 1: '5-7 2-3'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP013103 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
   ]
 }

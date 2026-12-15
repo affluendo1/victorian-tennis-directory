@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -52,61 +52,64 @@
       "position": 2,
       "team": "Kooyong",
       "wins": 4,
-      "points": 49,
-      "percentage": 166.67,
+      "points": 54.5,
+      "percentage": 167.33,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Lauriston",
       "wins": 3,
-      "points": 41,
-      "percentage": 99.64,
+      "points": 44,
+      "percentage": 98.12,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Highmoor Uniting",
-      "wins": 2,
-      "points": 34,
-      "percentage": 84.92,
+      "wins": 3,
+      "points": 41,
+      "percentage": 89.32,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "BLTC",
-      "wins": 2,
-      "points": 34,
-      "percentage": 83.84,
+      "team": "Hurlingham Park",
+      "wins": 4,
+      "points": 40,
+      "percentage": 111.03,
       "marker": ""
     },
     {
       "position": 6,
-      "team": "Hurlingham Park",
-      "wins": 3,
-      "points": 32,
-      "percentage": 109.13,
+      "team": "BLTC",
+      "wins": 2,
+      "points": 38.5,
+      "percentage": 81.08,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Albert Park",
       "wins": 1,
-      "points": 24,
-      "percentage": 64.33,
+      "points": 26,
+      "percentage": 66.67,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 18,
+  "fixtures": 40,
+  "completed_fixtures": 21,
   "draw_fixtures": 56,
-  "singles_rubbers": 72,
-  "doubles_rubbers": 36,
-  "latest_round": 9,
+  "singles_rubbers": 84,
+  "doubles_rubbers": 42,
+  "latest_round": 10,
   "validation": "source discrepancies",
   "source_warnings": [
+    "Incomplete TROLS score for AP009103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP009103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP009103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
     "Incomplete TROLS score for AP009061 doubles No. 1: '6-6'. Missing score not inferred; excluded from ratings and game totals.",
     "Fixture game totals do not match rubbers for AP009061: TROLS team total 33-43; complete-score total 27-46. Both published records retained."
   ]

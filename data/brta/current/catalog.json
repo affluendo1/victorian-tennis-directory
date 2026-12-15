@@ -1,5 +1,5 @@
 {
-  "synced_at_utc": "2026-12-14T20:49:12.003190+00:00",
+  "synced_at_utc": "2026-12-15T00:28:59.217187+00:00",
   "competitions": {
     "AA": "Saturday AM - Spring 2026",
     "AP": "Saturday PM - Summer 2026/27",
@@ -81,15 +81,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -141,15 +141,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -203,15 +203,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -271,15 +271,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -334,15 +334,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -396,15 +396,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -461,15 +461,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -520,15 +520,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -586,15 +586,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -650,11 +650,11 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -705,11 +705,11 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -758,11 +758,11 @@
       "calendar_events": [
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -811,15 +811,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -870,15 +870,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -936,15 +936,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -996,15 +996,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -1068,15 +1068,15 @@
       "calendar_events": [
         {
           "date": "21 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "28 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "5 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -1121,32 +1121,40 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Liston",
-          "wins": 6,
-          "points": 58,
+          "wins": 7,
+          "points": 68,
           "percentage": 107.69,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Buckley Park",
-          "wins": 5,
-          "points": 56,
+          "wins": 6,
+          "points": 66,
           "percentage": 125.97,
           "marker": ""
         },
         {
           "position": 3,
+          "team": "Altona Blue",
+          "wins": 4,
+          "points": 51,
+          "percentage": 107.74,
+          "marker": ""
+        },
+        {
+          "position": 4,
           "team": "Altona Black",
           "wins": 4,
           "points": 47,
@@ -1154,19 +1162,11 @@
           "marker": ""
         },
         {
-          "position": 4,
-          "team": "Altona Blue",
-          "wins": 3,
-          "points": 43,
-          "percentage": 104.84,
-          "marker": ""
-        },
-        {
           "position": 5,
           "team": "Altona Gold",
           "wins": 4,
-          "points": 41,
-          "percentage": 96.61,
+          "points": 43,
+          "percentage": 94.19,
           "marker": ""
         },
         {
@@ -1180,12 +1180,12 @@
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 27,
-      "completed_fixtures": 23,
+      "fixtures": 30,
+      "completed_fixtures": 24,
       "draw_fixtures": 45,
-      "singles_rubbers": 92,
-      "doubles_rubbers": 46,
-      "latest_round": 9,
+      "singles_rubbers": 96,
+      "doubles_rubbers": 48,
+      "latest_round": 10,
       "validation": "passed",
       "source_warnings": []
     },
@@ -1219,52 +1219,52 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
-          "team": "BLTC Blue",
+          "team": "Overport Park",
           "wins": 6,
-          "points": 64,
-          "percentage": 151.81,
+          "points": 68,
+          "percentage": 126.64,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Overport Park",
-          "wins": 5,
-          "points": 59,
-          "percentage": 121.32,
+          "team": "BLTC Blue",
+          "wins": 6,
+          "points": 67,
+          "percentage": 143.52,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Mt Eliza Penins",
-          "wins": 3,
-          "points": 46,
-          "percentage": 111.38,
+          "wins": 4,
+          "points": 56,
+          "percentage": 125.0,
           "marker": ""
         },
         {
           "position": 4,
           "team": "BLTC White",
-          "wins": 3,
-          "points": 42,
-          "percentage": 98.28,
+          "wins": 4,
+          "points": 49,
+          "percentage": 98.01,
           "marker": ""
         },
         {
           "position": 5,
           "team": "Carmelite Blue",
           "wins": 3,
-          "points": 40,
-          "percentage": 91.17,
+          "points": 41,
+          "percentage": 86.7,
           "marker": ""
         },
         {
@@ -1272,18 +1272,18 @@
           "team": "Carmelite Red",
           "wins": 0,
           "points": 19,
-          "percentage": 55.15,
+          "percentage": 51.4,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 27,
-      "completed_fixtures": 22,
+      "fixtures": 30,
+      "completed_fixtures": 25,
       "draw_fixtures": 45,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP002041 doubles No. 1: '7-5 2-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1322,52 +1322,60 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Willy Central",
-          "wins": 5,
-          "points": 52,
-          "percentage": 107.97,
+          "wins": 6,
+          "points": 60,
+          "percentage": 108.77,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Black Rock",
           "wins": 4,
-          "points": 50,
-          "percentage": 129.38,
+          "points": 52,
+          "percentage": 116.85,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Mt Eliza Penins",
+          "team": "Liston Red",
           "wins": 4,
-          "points": 37,
-          "percentage": 93.04,
+          "points": 43,
+          "percentage": 114.5,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Liston Red",
-          "wins": 3,
-          "points": 35,
-          "percentage": 109.57,
+          "team": "BLTC",
+          "wins": 2,
+          "points": 42,
+          "percentage": 103.19,
           "marker": ""
         },
         {
           "position": 5,
+          "team": "Mt Eliza Penins",
+          "wins": 4,
+          "points": 39,
+          "percentage": 92.29,
+          "marker": ""
+        },
+        {
+          "position": 6,
           "team": "Maccabi",
           "wins": 2,
           "points": 34,
@@ -1375,30 +1383,22 @@
           "marker": ""
         },
         {
-          "position": 6,
-          "team": "BLTC",
-          "wins": 1,
-          "points": 32,
-          "percentage": 89.31,
-          "marker": ""
-        },
-        {
           "position": 7,
           "team": "Liston Blue",
           "wins": 2,
           "points": 30,
-          "percentage": 108.64,
+          "percentage": 94.67,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 22,
+      "fixtures": 40,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP003044 singles No. 1: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1438,72 +1438,72 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Mt Martha",
-          "wins": 5,
-          "points": 61,
-          "percentage": 122.62,
+          "wins": 6,
+          "points": 70,
+          "percentage": 127.78,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Hurlingham Park",
+          "team": "BLTC",
           "wins": 5,
-          "points": 55,
-          "percentage": 114.24,
+          "points": 60,
+          "percentage": 118.39,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "BLTC",
-          "wins": 4,
-          "points": 50,
-          "percentage": 108.21,
+          "team": "Hurlingham Park",
+          "wins": 5,
+          "points": 58,
+          "percentage": 108.5,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Black Rock",
-          "wins": 3,
-          "points": 48,
-          "percentage": 124.72,
+          "wins": 4,
+          "points": 57,
+          "percentage": 132.53,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Highmoor Uniting",
+          "team": "Altona",
           "wins": 4,
-          "points": 44,
-          "percentage": 98.62,
+          "points": 50,
+          "percentage": 95.43,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Altona",
-          "wins": 3,
-          "points": 43,
-          "percentage": 90.34,
+          "team": "Highmoor Uniting",
+          "wins": 4,
+          "points": 45,
+          "percentage": 91.85,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Essendon",
           "wins": 2,
-          "points": 31,
-          "percentage": 73.67,
+          "points": 32,
+          "percentage": 71.59,
           "marker": ""
         },
         {
@@ -1511,18 +1511,18 @@
           "team": "Carmelite",
           "wins": 1,
           "points": 28,
-          "percentage": 76.59,
+          "percentage": 70.65,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 29,
+      "fixtures": 40,
+      "completed_fixtures": 33,
       "draw_fixtures": 56,
-      "singles_rubbers": 116,
-      "doubles_rubbers": 58,
-      "latest_round": 9,
+      "singles_rubbers": 132,
+      "doubles_rubbers": 66,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP004044 singles No. 1: '3-0'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1566,91 +1566,91 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
-          "team": "Caulfield Rec",
-          "wins": 6,
-          "points": 64,
-          "percentage": 114.53,
+          "team": "Overport Park",
+          "wins": 5,
+          "points": 67,
+          "percentage": 147.27,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Overport Park",
-          "wins": 4,
-          "points": 58,
-          "percentage": 145.19,
+          "team": "Caulfield Rec",
+          "wins": 6,
+          "points": 66,
+          "percentage": 113.22,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Kooyong Green",
           "wins": 6,
-          "points": 56,
-          "percentage": 109.32,
+          "points": 58,
+          "percentage": 104.07,
           "marker": ""
         },
         {
           "position": 4,
           "team": "BLTC",
-          "wins": 3,
-          "points": 49,
-          "percentage": 112.66,
+          "wins": 4,
+          "points": 57,
+          "percentage": 110.28,
           "marker": ""
         },
         {
           "position": 5,
           "team": "Tennis World",
-          "wins": 3,
-          "points": 43,
-          "percentage": 100.92,
+          "wins": 4,
+          "points": 51,
+          "percentage": 105.52,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Royal South Yarra",
-          "wins": 3,
-          "points": 34,
-          "percentage": 76.64,
+          "team": "Ardrie Park",
+          "wins": 4,
+          "points": 39,
+          "percentage": 85.5,
           "marker": ""
         },
         {
           "position": 7,
-          "team": "Ardrie Park",
+          "team": "Royal South Yarra",
           "wins": 3,
-          "points": 31,
-          "percentage": 82.97,
+          "points": 35,
+          "percentage": 74.84,
           "marker": ""
         },
         {
           "position": 8,
           "team": "Kooyong Purple",
           "wins": 0,
-          "points": 25,
-          "percentage": 81.22,
+          "points": 27,
+          "percentage": 82.48,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 30,
+      "fixtures": 40,
+      "completed_fixtures": 34,
       "draw_fixtures": 56,
-      "singles_rubbers": 120,
-      "doubles_rubbers": 60,
-      "latest_round": 9,
+      "singles_rubbers": 136,
+      "doubles_rubbers": 68,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP005041 doubles No. 2: '6-4 2-2'. Missing score not inferred; excluded from ratings and game totals.",
@@ -1687,91 +1687,91 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Elwood",
-          "wins": 7,
-          "points": 68,
-          "percentage": 135.27,
+          "wins": 8,
+          "points": 76,
+          "percentage": 133.54,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Ormond",
           "wins": 5,
-          "points": 58,
-          "percentage": 129.89,
+          "points": 59,
+          "percentage": 120.5,
           "marker": ""
         },
         {
           "position": 3,
           "team": "BLTC",
           "wins": 4,
-          "points": 53,
-          "percentage": 113.26,
+          "points": 55,
+          "percentage": 108.62,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Kings Park",
-          "wins": 3,
-          "points": 42,
-          "percentage": 88.0,
+          "wins": 4,
+          "points": 50,
+          "percentage": 91.19,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Coatesville",
-          "wins": 3,
-          "points": 39,
-          "percentage": 86.34,
+          "team": "Hurlingham Park",
+          "wins": 4,
+          "points": 46,
+          "percentage": 105.92,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Hurlingham Park",
+          "team": "Coatesville",
           "wins": 3,
-          "points": 37,
-          "percentage": 103.17,
+          "points": 41,
+          "percentage": 87.0,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Glen Huntly",
           "wins": 2,
-          "points": 37,
-          "percentage": 81.4,
+          "points": 39,
+          "percentage": 81.41,
           "marker": ""
         },
         {
           "position": 8,
           "team": "Altona",
-          "wins": 0,
-          "points": 26,
-          "percentage": 76.37,
+          "wins": 1,
+          "points": 34,
+          "percentage": 80.99,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 27,
+      "fixtures": 40,
+      "completed_fixtures": 31,
       "draw_fixtures": 56,
-      "singles_rubbers": 108,
-      "doubles_rubbers": 54,
-      "latest_round": 9,
+      "singles_rubbers": 124,
+      "doubles_rubbers": 62,
+      "latest_round": 10,
       "validation": "passed",
       "source_warnings": []
     },
@@ -1805,15 +1805,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -1821,24 +1821,24 @@
           "position": 1,
           "team": "Kooyong",
           "wins": 6,
-          "points": 59.5,
-          "percentage": 140.28,
+          "points": 64.5,
+          "percentage": 140.85,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Hawthorn",
-          "wins": 5,
-          "points": 54,
-          "percentage": 115.13,
+          "wins": 6,
+          "points": 62,
+          "percentage": 117.48,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Parkdale",
-          "wins": 4,
-          "points": 46,
-          "percentage": 102.16,
+          "wins": 5,
+          "points": 55,
+          "percentage": 105.99,
           "marker": ""
         },
         {
@@ -1851,44 +1851,48 @@
         },
         {
           "position": 5,
-          "team": "BLTC",
+          "team": "Maccabi",
           "wins": 2,
-          "points": 27.5,
-          "percentage": 87.12,
+          "points": 32,
+          "percentage": 91.92,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Maccabi",
+          "team": "BLTC",
           "wins": 2,
-          "points": 27,
-          "percentage": 94.12,
+          "points": 29.5,
+          "percentage": 85.26,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Kings Park",
           "wins": 0,
-          "points": 20,
-          "percentage": 70.51,
+          "points": 21,
+          "percentage": 71.08,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 22,
+      "fixtures": 40,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP007042 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP007042 singles No. 4: '4-3'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP007043 singles No. 1: '3-0'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP007043 singles No. 2: '0-1'. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for AP007043 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP007043 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP007102 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP007102 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP007102 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP007102 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -1921,44 +1925,52 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
-          "team": "Clarinda",
-          "wins": 5,
-          "points": 56,
-          "percentage": 108.33,
+          "team": "Mt Eliza Penins",
+          "wins": 7,
+          "points": 62,
+          "percentage": 149.24,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Mt Eliza Penins",
-          "wins": 6,
-          "points": 55,
-          "percentage": 155.61,
+          "team": "Clarinda",
+          "wins": 5,
+          "points": 59,
+          "percentage": 104.84,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Carmelite",
           "wins": 5,
-          "points": 48,
-          "percentage": 103.33,
+          "points": 51,
+          "percentage": 100.3,
           "marker": ""
         },
         {
           "position": 4,
+          "team": "BLTC",
+          "wins": 3,
+          "points": 43,
+          "percentage": 106.2,
+          "marker": ""
+        },
+        {
+          "position": 5,
           "team": "Sandringham",
           "wins": 3,
           "points": 36,
@@ -1966,38 +1978,30 @@
           "marker": ""
         },
         {
-          "position": 5,
-          "team": "BLTC",
-          "wins": 2,
-          "points": 35,
-          "percentage": 95.62,
-          "marker": ""
-        },
-        {
           "position": 6,
           "team": "Tennis World",
-          "wins": 1,
-          "points": 25,
-          "percentage": 81.85,
+          "wins": 2,
+          "points": 32,
+          "percentage": 87.58,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Overport Park",
           "wins": 0,
-          "points": 15,
-          "percentage": 58.52,
+          "points": 17,
+          "percentage": 56.39,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 21,
+      "fixtures": 40,
+      "completed_fixtures": 24,
       "draw_fixtures": 56,
-      "singles_rubbers": 84,
-      "doubles_rubbers": 42,
-      "latest_round": 9,
+      "singles_rubbers": 96,
+      "doubles_rubbers": 48,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals.",
@@ -2039,15 +2043,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2063,61 +2067,64 @@
           "position": 2,
           "team": "Kooyong",
           "wins": 4,
-          "points": 49,
-          "percentage": 166.67,
+          "points": 54.5,
+          "percentage": 167.33,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Lauriston",
           "wins": 3,
-          "points": 41,
-          "percentage": 99.64,
+          "points": 44,
+          "percentage": 98.12,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Highmoor Uniting",
-          "wins": 2,
-          "points": 34,
-          "percentage": 84.92,
+          "wins": 3,
+          "points": 41,
+          "percentage": 89.32,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "BLTC",
-          "wins": 2,
-          "points": 34,
-          "percentage": 83.84,
+          "team": "Hurlingham Park",
+          "wins": 4,
+          "points": 40,
+          "percentage": 111.03,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Hurlingham Park",
-          "wins": 3,
-          "points": 32,
-          "percentage": 109.13,
+          "team": "BLTC",
+          "wins": 2,
+          "points": 38.5,
+          "percentage": 81.08,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Albert Park",
           "wins": 1,
-          "points": 24,
-          "percentage": 64.33,
+          "points": 26,
+          "percentage": 66.67,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 18,
+      "fixtures": 40,
+      "completed_fixtures": 21,
       "draw_fixtures": 56,
-      "singles_rubbers": 72,
-      "doubles_rubbers": 36,
-      "latest_round": 9,
+      "singles_rubbers": 84,
+      "doubles_rubbers": 42,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
+        "Incomplete TROLS score for AP009103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP009103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP009103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP009061 doubles No. 1: '6-6'. Missing score not inferred; excluded from ratings and game totals.",
         "Fixture game totals do not match rubbers for AP009061: TROLS team total 33-43; complete-score total 27-46. Both published records retained."
       ]
@@ -2152,83 +2159,83 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Murrumbeena",
-          "wins": 6,
-          "points": 57,
-          "percentage": 145.63,
+          "wins": 7,
+          "points": 65,
+          "percentage": 145.92,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Black Rock",
-          "wins": 5,
-          "points": 51,
-          "percentage": 122.3,
+          "wins": 6,
+          "points": 59,
+          "percentage": 124.59,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Coatesville",
-          "wins": 3,
-          "points": 39,
-          "percentage": 110.41,
+          "team": "Maccabi Blue",
+          "wins": 4,
+          "points": 48,
+          "percentage": 103.79,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Maccabi Blue",
+          "team": "Coatesville",
           "wins": 3,
-          "points": 39,
-          "percentage": 95.48,
+          "points": 40,
+          "percentage": 98.58,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Hawthorn",
+          "team": "Maccabi Green",
           "wins": 2,
-          "points": 34,
-          "percentage": 70.33,
+          "points": 30,
+          "percentage": 81.82,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Maccabi Green",
-          "wins": 2,
-          "points": 28,
-          "percentage": 83.33,
+          "team": "Gardiner",
+          "wins": 1,
+          "points": 29,
+          "percentage": 78.99,
           "marker": ""
         },
         {
           "position": 7,
-          "team": "Gardiner",
+          "team": "Hawthorn",
           "wins": 1,
-          "points": 22,
-          "percentage": 80.61,
+          "points": 29,
+          "percentage": 70.33,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 21,
+      "fixtures": 40,
+      "completed_fixtures": 24,
       "draw_fixtures": 56,
-      "singles_rubbers": 84,
-      "doubles_rubbers": 42,
-      "latest_round": 9,
+      "singles_rubbers": 96,
+      "doubles_rubbers": 48,
+      "latest_round": 10,
       "validation": "passed",
       "source_warnings": []
     },
@@ -2262,32 +2269,32 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Beaumaris CC",
-          "wins": 5,
-          "points": 56.5,
-          "percentage": 134.25,
+          "wins": 6,
+          "points": 64.5,
+          "percentage": 136.36,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Overport Park",
-          "wins": 5,
-          "points": 52,
-          "percentage": 122.84,
+          "wins": 6,
+          "points": 60,
+          "percentage": 121.11,
           "marker": ""
         },
         {
@@ -2301,44 +2308,44 @@
         {
           "position": 4,
           "team": "East Malvern",
-          "wins": 2,
-          "points": 31,
-          "percentage": 93.81,
+          "wins": 3,
+          "points": 41,
+          "percentage": 110.92,
           "marker": ""
         },
         {
           "position": 5,
           "team": "Kooyong",
           "wins": 2,
-          "points": 30.5,
-          "percentage": 85.76,
+          "points": 32.5,
+          "percentage": 86.32,
           "marker": ""
         },
         {
           "position": 6,
-          "team": "Tennis World",
+          "team": "Royal South Yarra",
           "wins": 1,
-          "points": 27.5,
-          "percentage": 76.19,
+          "points": 28,
+          "percentage": 79.87,
           "marker": ""
         },
         {
           "position": 7,
-          "team": "Royal South Yarra",
+          "team": "Tennis World",
           "wins": 1,
-          "points": 26,
-          "percentage": 82.58,
+          "points": 27.5,
+          "percentage": 69.97,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 22,
+      "fixtures": 40,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP011042 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
@@ -2381,23 +2388,23 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Mentone",
-          "wins": 6,
-          "points": 60,
+          "wins": 7,
+          "points": 70,
           "percentage": 143.95,
           "marker": ""
         },
@@ -2412,33 +2419,33 @@
         {
           "position": 3,
           "team": "Royal Ave",
-          "wins": 5,
-          "points": 44,
-          "percentage": 186.76,
+          "wins": 6,
+          "points": 52.5,
+          "percentage": 188.24,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Le Page",
-          "wins": 3,
-          "points": 38,
-          "percentage": 85.1,
+          "wins": 4,
+          "points": 46,
+          "percentage": 93.79,
           "marker": ""
         },
         {
           "position": 5,
           "team": "St Louis de Mont Blue",
           "wins": 2,
-          "points": 27,
-          "percentage": 69.77,
+          "points": 29,
+          "percentage": 68.36,
           "marker": ""
         },
         {
           "position": 6,
           "team": "BLTC",
           "wins": 2,
-          "points": 23,
-          "percentage": 84.7,
+          "points": 24.5,
+          "percentage": 81.33,
           "marker": ""
         },
         {
@@ -2452,14 +2459,18 @@
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 21,
+      "fixtures": 40,
+      "completed_fixtures": 23,
       "draw_fixtures": 56,
-      "singles_rubbers": 84,
-      "doubles_rubbers": 42,
-      "latest_round": 9,
-      "validation": "passed",
-      "source_warnings": []
+      "singles_rubbers": 92,
+      "doubles_rubbers": 46,
+      "latest_round": 10,
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Incomplete TROLS score for AP012102 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP012102 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP012102 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals."
+      ]
     },
     {
       "competition_code": "AP",
@@ -2491,15 +2502,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2507,7 +2518,7 @@
           "position": 1,
           "team": "BLTC Blue",
           "wins": 5,
-          "points": 58,
+          "points": 63,
           "percentage": 167.55,
           "marker": ""
         },
@@ -2515,7 +2526,7 @@
           "position": 2,
           "team": "Altona",
           "wins": 4,
-          "points": 42,
+          "points": 47,
           "percentage": 124.68,
           "marker": ""
         },
@@ -2523,7 +2534,7 @@
           "position": 3,
           "team": "BLTC White",
           "wins": 2,
-          "points": 42,
+          "points": 47,
           "percentage": 122.84,
           "marker": ""
         },
@@ -2531,15 +2542,15 @@
           "position": 4,
           "team": "Royal South Yarra",
           "wins": 4,
-          "points": 41,
-          "percentage": 110.47,
+          "points": 46.5,
+          "percentage": 111.36,
           "marker": ""
         },
         {
           "position": 5,
           "team": "East Malvern Blue",
           "wins": 2,
-          "points": 39,
+          "points": 44,
           "percentage": 111.11,
           "marker": ""
         },
@@ -2547,8 +2558,8 @@
           "position": 6,
           "team": "East Malvern Navy",
           "wins": 0,
-          "points": 23,
-          "percentage": 59.5,
+          "points": 27.5,
+          "percentage": 61.19,
           "marker": ""
         },
         {
@@ -2562,18 +2573,29 @@
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 19,
+      "fixtures": 40,
+      "completed_fixtures": 21,
       "draw_fixtures": 56,
-      "singles_rubbers": 76,
-      "doubles_rubbers": 38,
-      "latest_round": 9,
+      "singles_rubbers": 84,
+      "doubles_rubbers": 42,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP013041 singles No. 1: '1-1'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP013041 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP013082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP013101 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013101 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013101 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013101 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013082 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013101 doubles No. 1: '5-7 2-3'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP013103 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -2606,15 +2628,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2628,14 +2650,30 @@
         },
         {
           "position": 2,
-          "team": "Hawthorn",
-          "wins": 5,
-          "points": 46,
-          "percentage": 115.66,
+          "team": "Kooyong",
+          "wins": 4,
+          "points": 51,
+          "percentage": 94.27,
           "marker": ""
         },
         {
           "position": 3,
+          "team": "Hawthorn",
+          "wins": 5,
+          "points": 48,
+          "percentage": 110.58,
+          "marker": ""
+        },
+        {
+          "position": 4,
+          "team": "BLTC Blue",
+          "wins": 3,
+          "points": 47,
+          "percentage": 112.12,
+          "marker": ""
+        },
+        {
+          "position": 5,
           "team": "Lauriston",
           "wins": 4,
           "points": 43,
@@ -2643,26 +2681,10 @@
           "marker": ""
         },
         {
-          "position": 4,
-          "team": "BLTC Blue",
-          "wins": 3,
-          "points": 41,
-          "percentage": 109.03,
-          "marker": ""
-        },
-        {
-          "position": 5,
-          "team": "Kooyong",
-          "wins": 3,
-          "points": 41,
-          "percentage": 94.27,
-          "marker": ""
-        },
-        {
           "position": 6,
           "team": "Royal South Yarra",
-          "wins": 0,
-          "points": 23,
+          "wins": 1,
+          "points": 33,
           "percentage": 60.47,
           "marker": ""
         },
@@ -2677,15 +2699,17 @@
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 21,
+      "fixtures": 40,
+      "completed_fixtures": 22,
       "draw_fixtures": 56,
-      "singles_rubbers": 84,
-      "doubles_rubbers": 42,
-      "latest_round": 9,
+      "singles_rubbers": 88,
+      "doubles_rubbers": 44,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
-        "Incomplete TROLS score for AP014043 singles No. 1: '3-0'. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP014043 singles No. 1: '3-0'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP014104 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP014104 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -2718,15 +2742,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2734,15 +2758,15 @@
           "position": 1,
           "team": "Kooyong",
           "wins": 6,
-          "points": 59,
-          "percentage": 215.65,
+          "points": 64.5,
+          "percentage": 220.65,
           "marker": ""
         },
         {
           "position": 2,
           "team": "East Malvern Blue",
           "wins": 4,
-          "points": 51,
+          "points": 56,
           "percentage": 132.03,
           "marker": ""
         },
@@ -2750,12 +2774,20 @@
           "position": 3,
           "team": "BLTC Blue",
           "wins": 3,
-          "points": 39,
+          "points": 44,
           "percentage": 94.54,
           "marker": ""
         },
         {
           "position": 4,
+          "team": "BLTC White",
+          "wins": 4,
+          "points": 41.5,
+          "percentage": 87.22,
+          "marker": ""
+        },
+        {
+          "position": 5,
           "team": "Chadstone",
           "wins": 3,
           "points": 37.5,
@@ -2763,38 +2795,30 @@
           "marker": ""
         },
         {
-          "position": 5,
-          "team": "BLTC White",
-          "wins": 3,
-          "points": 33.5,
-          "percentage": 82.65,
-          "marker": ""
-        },
-        {
           "position": 6,
           "team": "East Malvern Navy",
           "wins": 1,
-          "points": 27,
-          "percentage": 75.68,
+          "points": 29,
+          "percentage": 77.01,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Tennis World",
           "wins": 0,
-          "points": 23,
-          "percentage": 73.53,
+          "points": 27.5,
+          "percentage": 70.39,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 22,
+      "fixtures": 40,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP015041 singles No. 1: '4-4'. Missing score not inferred; excluded from ratings and game totals.",
@@ -2805,7 +2829,18 @@
         "Incomplete TROLS score for AP015082 singles No. 1: '3-3'. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP015082 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP015082 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for AP015082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP015082 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015104 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015104 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015104 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015104 singles No. 4: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 doubles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015103 doubles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP015104 doubles No. 1: '1-6 5-5'. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -2838,52 +2873,60 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
-          "team": "Kooyong Green",
-          "wins": 5,
-          "points": 53.5,
-          "percentage": 120.0,
+          "team": "Hurlingham Park",
+          "wins": 6,
+          "points": 59,
+          "percentage": 124.42,
           "marker": ""
         },
         {
           "position": 2,
-          "team": "Hurlingham Park",
+          "team": "Kooyong Green",
           "wins": 5,
-          "points": 52,
-          "percentage": 125.08,
+          "points": 58.5,
+          "percentage": 117.71,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Glenvale",
-          "wins": 2,
-          "points": 34.5,
-          "percentage": 95.52,
+          "team": "Tennis World",
+          "wins": 4,
+          "points": 42,
+          "percentage": 103.42,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Tennis World",
-          "wins": 3,
-          "points": 34,
-          "percentage": 101.75,
+          "team": "Glenvale",
+          "wins": 2,
+          "points": 37.5,
+          "percentage": 93.48,
           "marker": ""
         },
         {
           "position": 5,
+          "team": "Mordialloc",
+          "wins": 2,
+          "points": 36,
+          "percentage": 89.63,
+          "marker": ""
+        },
+        {
+          "position": 6,
           "team": "Royal South Yarra",
           "wins": 3,
           "points": 34,
@@ -2891,35 +2934,31 @@
           "marker": ""
         },
         {
-          "position": 6,
-          "team": "Mordialloc",
-          "wins": 2,
-          "points": 31,
-          "percentage": 88.03,
-          "marker": ""
-        },
-        {
           "position": 7,
           "team": "Kooyong Purple",
           "wins": 2,
-          "points": 31,
+          "points": 33,
           "percentage": 85.67,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 22,
+      "fixtures": 40,
+      "completed_fixtures": 25,
       "draw_fixtures": 56,
-      "singles_rubbers": 88,
-      "doubles_rubbers": 44,
-      "latest_round": 9,
+      "singles_rubbers": 100,
+      "doubles_rubbers": 50,
+      "latest_round": 10,
       "validation": "source discrepancies",
       "source_warnings": [
         "Incomplete TROLS score for AP016083 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
         "Incomplete TROLS score for AP016083 singles No. 2: '0-2'. Missing score not inferred; excluded from ratings and game totals.",
-        "Incomplete TROLS score for AP016083 singles No. 4: '0-1'. Missing score not inferred; excluded from ratings and game totals."
+        "Incomplete TROLS score for AP016083 singles No. 4: '0-1'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP016101 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP016101 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP016101 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP016101 singles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
       ]
     },
     {
@@ -2952,11 +2991,11 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -2964,61 +3003,63 @@
           "position": 1,
           "team": "Royal South Yarra",
           "wins": 6,
-          "points": 52.5,
-          "percentage": 149.33,
+          "points": 54.5,
+          "percentage": 147.54,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Hawthorn",
-          "wins": 4,
-          "points": 38,
-          "percentage": 109.02,
+          "wins": 5,
+          "points": 45,
+          "percentage": 112.84,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Overport Park",
+          "team": "Parkdale",
           "wins": 4,
-          "points": 37,
-          "percentage": 95.24,
+          "points": 42,
+          "percentage": 104.05,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Parkdale",
-          "wins": 3,
-          "points": 35,
-          "percentage": 101.94,
+          "team": "Overport Park",
+          "wins": 4,
+          "points": 38,
+          "percentage": 91.92,
           "marker": ""
         },
         {
           "position": 5,
           "team": "Sth Hawthorn",
           "wins": 2,
-          "points": 27,
-          "percentage": 81.36,
+          "points": 32,
+          "percentage": 81.19,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Black Rock",
           "wins": 2,
-          "points": 26.5,
-          "percentage": 77.81,
+          "points": 27.5,
+          "percentage": 78.3,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 27,
-      "completed_fixtures": 21,
+      "fixtures": 30,
+      "completed_fixtures": 24,
       "draw_fixtures": 45,
       "singles_rubbers": 0,
-      "doubles_rubbers": 84,
-      "latest_round": 9,
-      "validation": "passed",
-      "source_warnings": []
+      "doubles_rubbers": 96,
+      "latest_round": 10,
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Fixture game totals do not match rubbers for AP017103: TROLS team total 19-24; complete-score total 25-24. Both published records retained."
+      ]
     },
     {
       "competition_code": "AP",
@@ -3050,15 +3091,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3068,30 +3109,30 @@
           "wins": 7,
           "points": 55,
           "percentage": 130.8,
-          "marker": ""
+          "marker": "*"
         },
         {
           "position": 2,
           "team": "BLTC",
-          "wins": 5,
-          "points": 48,
-          "percentage": 107.6,
+          "wins": 6,
+          "points": 54,
+          "percentage": 110.14,
           "marker": ""
         },
         {
           "position": 3,
-          "team": "Hawthorn",
+          "team": "Elwood Green",
           "wins": 4,
-          "points": 41,
-          "percentage": 101.72,
+          "points": 47,
+          "percentage": 121.89,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Elwood Green",
-          "wins": 3,
-          "points": 40,
-          "percentage": 120.63,
+          "team": "Hawthorn",
+          "wins": 4,
+          "points": 45,
+          "percentage": 103.46,
           "marker": ""
         },
         {
@@ -3100,41 +3141,41 @@
           "wins": 3,
           "points": 35,
           "percentage": 114.0,
-          "marker": ""
+          "marker": "*"
         },
         {
           "position": 6,
           "team": "Ormond",
           "wins": 3,
-          "points": 30,
-          "percentage": 83.76,
+          "points": 34,
+          "percentage": 83.85,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Tally Ho",
           "wins": 2,
-          "points": 25,
-          "percentage": 92.22,
+          "points": 26,
+          "percentage": 90.27,
           "marker": ""
         },
         {
           "position": 8,
           "team": "Parkdale",
           "wins": 0,
-          "points": 14,
-          "percentage": 68.96,
+          "points": 16,
+          "percentage": 69.78,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 27,
+      "fixtures": 40,
+      "completed_fixtures": 30,
       "draw_fixtures": 56,
       "singles_rubbers": 0,
-      "doubles_rubbers": 108,
-      "latest_round": 9,
+      "doubles_rubbers": 120,
+      "latest_round": 10,
       "validation": "passed",
       "source_warnings": []
     },
@@ -3168,15 +3209,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3192,61 +3233,64 @@
           "position": 2,
           "team": "Highmoor Uniting",
           "wins": 6,
-          "points": 44,
-          "percentage": 138.06,
+          "points": 47,
+          "percentage": 132.0,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Hurlingham Park",
           "wins": 3,
-          "points": 32,
-          "percentage": 97.2,
+          "points": 37,
+          "percentage": 99.63,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Parkdale",
+          "team": "Coatesville",
           "wins": 3,
-          "points": 29,
-          "percentage": 86.94,
+          "points": 36,
+          "percentage": 138.92,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Coatesville",
-          "wins": 2,
-          "points": 28,
-          "percentage": 125.9,
+          "team": "Parkdale",
+          "wins": 3,
+          "points": 29,
+          "percentage": 80.66,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Port Melbourne",
           "wins": 2,
-          "points": 24,
-          "percentage": 83.26,
+          "points": 26,
+          "percentage": 86.07,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Elwood",
-          "wins": 0,
-          "points": 8,
-          "percentage": 64.07,
+          "wins": 1,
+          "points": 14,
+          "percentage": 68.86,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 21,
+      "fixtures": 40,
+      "completed_fixtures": 24,
       "draw_fixtures": 56,
       "singles_rubbers": 0,
-      "doubles_rubbers": 84,
-      "latest_round": 9,
-      "validation": "passed",
-      "source_warnings": []
+      "doubles_rubbers": 96,
+      "latest_round": 10,
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Incomplete TROLS score for AP019104 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP019104 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+      ]
     },
     {
       "competition_code": "AP",
@@ -3278,15 +3322,15 @@
       "calendar_events": [
         {
           "date": "27 Feb 27",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3294,77 +3338,86 @@
           "position": 1,
           "team": "Langwarrin White",
           "wins": 7,
-          "points": 56,
-          "percentage": 153.28,
+          "points": 60,
+          "percentage": 152.75,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Victory Park",
           "wins": 5,
-          "points": 46,
-          "percentage": 119.51,
+          "points": 50,
+          "percentage": 116.67,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Pakenham",
           "wins": 5,
-          "points": 41,
-          "percentage": 99.43,
+          "points": 45,
+          "percentage": 100.27,
           "marker": ""
         },
         {
           "position": 4,
           "team": "Langwarrin Blue",
           "wins": 4,
-          "points": 40,
-          "percentage": 120.14,
+          "points": 44,
+          "percentage": 117.97,
           "marker": ""
         },
         {
           "position": 5,
           "team": "Le Page",
           "wins": 3,
-          "points": 35,
-          "percentage": 104.69,
+          "points": 38,
+          "percentage": 101.9,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Black Rock",
           "wins": 3,
-          "points": 32,
-          "percentage": 77.04,
+          "points": 34,
+          "percentage": 78.22,
           "marker": ""
         },
         {
           "position": 7,
           "team": "Mentone Yellow",
-          "wins": 2,
-          "points": 22,
-          "percentage": 82.04,
+          "wins": 3,
+          "points": 28,
+          "percentage": 85.58,
           "marker": ""
         },
         {
           "position": 8,
           "team": "Mentone Gold",
           "wins": 1,
-          "points": 16,
-          "percentage": 68.15,
+          "points": 21,
+          "percentage": 71.7,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 36,
-      "completed_fixtures": 31,
+      "fixtures": 40,
+      "completed_fixtures": 35,
       "draw_fixtures": 56,
       "singles_rubbers": 0,
-      "doubles_rubbers": 124,
-      "latest_round": 9,
-      "validation": "passed",
-      "source_warnings": []
+      "doubles_rubbers": 140,
+      "latest_round": 10,
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Incomplete TROLS score for AP020102 doubles No. 1: '6-7 4-2'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020102 doubles No. 2: '6-2 4-3'. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020102 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020102 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020103 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020103 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020104 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP020104 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+      ]
     },
     {
       "competition_code": "AP",
@@ -3396,73 +3449,76 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Kooyong",
-          "wins": 6,
-          "points": 52,
-          "percentage": 156.72,
+          "wins": 7,
+          "points": 59.5,
+          "percentage": 157.83,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Hurlingham Park",
           "wins": 4,
-          "points": 47,
-          "percentage": 152.45,
+          "points": 52,
+          "percentage": 157.48,
           "marker": ""
         },
         {
           "position": 3,
           "team": "St Louis de Mont",
           "wins": 5,
-          "points": 40,
-          "percentage": 99.1,
+          "points": 40.5,
+          "percentage": 94.21,
           "marker": ""
         },
         {
           "position": 4,
-          "team": "Legend Park",
+          "team": "Fitzroy",
           "wins": 3,
-          "points": 35,
-          "percentage": 92.25,
+          "points": 38,
+          "percentage": 97.68,
           "marker": ""
         },
         {
           "position": 5,
-          "team": "Fitzroy",
-          "wins": 2,
-          "points": 31,
-          "percentage": 90.77,
+          "team": "Legend Park",
+          "wins": 3,
+          "points": 38,
+          "percentage": 87.32,
           "marker": ""
         },
         {
           "position": 6,
           "team": "Port Melbourne",
           "wins": 0,
-          "points": 10,
-          "percentage": 53.87,
+          "points": 11,
+          "percentage": 54.95,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 27,
-      "completed_fixtures": 21,
+      "fixtures": 30,
+      "completed_fixtures": 24,
       "draw_fixtures": 45,
       "singles_rubbers": 0,
-      "doubles_rubbers": 84,
-      "latest_round": 9,
-      "validation": "passed",
-      "source_warnings": []
+      "doubles_rubbers": 96,
+      "latest_round": 10,
+      "validation": "source discrepancies",
+      "source_warnings": [
+        "Incomplete TROLS score for AP021101 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+        "Incomplete TROLS score for AP021103 doubles No. 3: '7-5 2-3'. Missing score not inferred; excluded from ratings and game totals."
+      ]
     },
     {
       "competition_code": "AP",
@@ -3494,36 +3550,36 @@
       "calendar_events": [
         {
           "date": "13 Mar 27",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "20 Mar 27",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
         {
           "position": 1,
           "team": "Overport Park Green",
-          "wins": 7,
-          "points": 57,
-          "percentage": 149.04,
+          "wins": 8,
+          "points": 64,
+          "percentage": 155.83,
           "marker": ""
         },
         {
           "position": 2,
           "team": "Chadstone",
-          "wins": 5,
-          "points": 48,
+          "wins": 6,
+          "points": 56,
           "percentage": 153.92,
           "marker": ""
         },
         {
           "position": 3,
           "team": "Hawthorn",
-          "wins": 4,
-          "points": 44,
-          "percentage": 138.12,
+          "wins": 5,
+          "points": 52,
+          "percentage": 151.15,
           "marker": ""
         },
         {
@@ -3538,8 +3594,8 @@
           "position": 5,
           "team": "Overport Park Gold",
           "wins": 1,
-          "points": 20,
-          "percentage": 73.09,
+          "points": 21,
+          "percentage": 68.87,
           "marker": ""
         },
         {
@@ -3547,18 +3603,18 @@
           "team": "Ormond",
           "wins": 0,
           "points": 18,
-          "percentage": 48.81,
+          "percentage": 46.22,
           "marker": ""
         }
       ],
       "green_ball": false,
       "results_loaded_by_trols": null,
-      "fixtures": 27,
-      "completed_fixtures": 21,
+      "fixtures": 30,
+      "completed_fixtures": 23,
       "draw_fixtures": 45,
       "singles_rubbers": 0,
-      "doubles_rubbers": 84,
-      "latest_round": 9,
+      "doubles_rubbers": 92,
+      "latest_round": 10,
       "validation": "passed",
       "source_warnings": []
     },
@@ -3597,11 +3653,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3692,15 +3748,15 @@
       "calendar_events": [
         {
           "date": "5 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3816,11 +3872,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -3913,11 +3969,11 @@
       "calendar_events": [
         {
           "date": "12 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "19 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4008,15 +4064,15 @@
       "calendar_events": [
         {
           "date": "10 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "17 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "24 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4131,15 +4187,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4265,15 +4321,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4397,15 +4453,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4529,15 +4585,15 @@
       "calendar_events": [
         {
           "date": "24 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4671,11 +4727,11 @@
       "calendar_events": [
         {
           "date": "1 Dec 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "8 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -4773,15 +4829,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4830,15 +4886,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4889,15 +4945,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -4950,15 +5006,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5007,15 +5063,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5064,15 +5120,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5121,15 +5177,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5178,15 +5234,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5235,15 +5291,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5292,15 +5348,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5349,15 +5405,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5409,15 +5465,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5470,15 +5526,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5527,15 +5583,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5584,15 +5640,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5643,15 +5699,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5700,15 +5756,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5757,15 +5813,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5819,15 +5875,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5876,15 +5932,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5933,15 +5989,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -5990,15 +6046,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6052,15 +6108,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6109,15 +6165,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6166,15 +6222,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6223,15 +6279,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6286,15 +6342,15 @@
       "calendar_events": [
         {
           "date": "22 Nov 26",
-          "label": "Semi Final \u00b7 if qualified"
+          "label": "Semi Final · if qualified"
         },
         {
           "date": "29 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "6 Dec 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [],
@@ -6344,11 +6400,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -6460,11 +6516,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [
@@ -6577,11 +6633,11 @@
       "calendar_events": [
         {
           "date": "11 Nov 26",
-          "label": "Grand Final \u00b7 if qualified"
+          "label": "Grand Final · if qualified"
         },
         {
           "date": "18 Nov 26",
-          "label": "Spare \u00b7 if required"
+          "label": "Spare · if required"
         }
       ],
       "official_standings": [

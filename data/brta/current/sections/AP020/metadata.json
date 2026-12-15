@@ -28,15 +28,15 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
@@ -44,75 +44,84 @@
       "position": 1,
       "team": "Langwarrin White",
       "wins": 7,
-      "points": 56,
-      "percentage": 153.28,
+      "points": 60,
+      "percentage": 152.75,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Victory Park",
       "wins": 5,
-      "points": 46,
-      "percentage": 119.51,
+      "points": 50,
+      "percentage": 116.67,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Pakenham",
       "wins": 5,
-      "points": 41,
-      "percentage": 99.43,
+      "points": 45,
+      "percentage": 100.27,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Langwarrin Blue",
       "wins": 4,
-      "points": 40,
-      "percentage": 120.14,
+      "points": 44,
+      "percentage": 117.97,
       "marker": ""
     },
     {
       "position": 5,
       "team": "Le Page",
       "wins": 3,
-      "points": 35,
-      "percentage": 104.69,
+      "points": 38,
+      "percentage": 101.9,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Black Rock",
       "wins": 3,
-      "points": 32,
-      "percentage": 77.04,
+      "points": 34,
+      "percentage": 78.22,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Mentone Yellow",
-      "wins": 2,
-      "points": 22,
-      "percentage": 82.04,
+      "wins": 3,
+      "points": 28,
+      "percentage": 85.58,
       "marker": ""
     },
     {
       "position": 8,
       "team": "Mentone Gold",
       "wins": 1,
-      "points": 16,
-      "percentage": 68.15,
+      "points": 21,
+      "percentage": 71.7,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 31,
+  "fixtures": 40,
+  "completed_fixtures": 35,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 124,
-  "latest_round": 9,
-  "validation": "passed",
-  "source_warnings": []
+  "doubles_rubbers": 140,
+  "latest_round": 10,
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP020102 doubles No. 1: '6-7 4-2'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020102 doubles No. 2: '6-2 4-3'. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020102 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020102 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020103 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020103 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020104 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP020104 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

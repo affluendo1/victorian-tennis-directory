@@ -28,83 +28,83 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Murrumbeena",
-      "wins": 6,
-      "points": 57,
-      "percentage": 145.63,
+      "wins": 7,
+      "points": 65,
+      "percentage": 145.92,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Black Rock",
-      "wins": 5,
-      "points": 51,
-      "percentage": 122.3,
+      "wins": 6,
+      "points": 59,
+      "percentage": 124.59,
       "marker": ""
     },
     {
       "position": 3,
-      "team": "Coatesville",
-      "wins": 3,
-      "points": 39,
-      "percentage": 110.41,
+      "team": "Maccabi Blue",
+      "wins": 4,
+      "points": 48,
+      "percentage": 103.79,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Maccabi Blue",
+      "team": "Coatesville",
       "wins": 3,
-      "points": 39,
-      "percentage": 95.48,
+      "points": 40,
+      "percentage": 98.58,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Hawthorn",
+      "team": "Maccabi Green",
       "wins": 2,
-      "points": 34,
-      "percentage": 70.33,
+      "points": 30,
+      "percentage": 81.82,
       "marker": ""
     },
     {
       "position": 6,
-      "team": "Maccabi Green",
-      "wins": 2,
-      "points": 28,
-      "percentage": 83.33,
+      "team": "Gardiner",
+      "wins": 1,
+      "points": 29,
+      "percentage": 78.99,
       "marker": ""
     },
     {
       "position": 7,
-      "team": "Gardiner",
+      "team": "Hawthorn",
       "wins": 1,
-      "points": 22,
-      "percentage": 80.61,
+      "points": 29,
+      "percentage": 70.33,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 21,
+  "fixtures": 40,
+  "completed_fixtures": 24,
   "draw_fixtures": 56,
-  "singles_rubbers": 84,
-  "doubles_rubbers": 42,
-  "latest_round": 9,
+  "singles_rubbers": 96,
+  "doubles_rubbers": 48,
+  "latest_round": 10,
   "validation": "passed",
   "source_warnings": []
 }

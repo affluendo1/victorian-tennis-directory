@@ -28,23 +28,23 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Mentone",
-      "wins": 6,
-      "points": 60,
+      "wins": 7,
+      "points": 70,
       "percentage": 143.95,
       "marker": ""
     },
@@ -59,33 +59,33 @@
     {
       "position": 3,
       "team": "Royal Ave",
-      "wins": 5,
-      "points": 44,
-      "percentage": 186.76,
+      "wins": 6,
+      "points": 52.5,
+      "percentage": 188.24,
       "marker": ""
     },
     {
       "position": 4,
       "team": "Le Page",
-      "wins": 3,
-      "points": 38,
-      "percentage": 85.1,
+      "wins": 4,
+      "points": 46,
+      "percentage": 93.79,
       "marker": ""
     },
     {
       "position": 5,
       "team": "St Louis de Mont Blue",
       "wins": 2,
-      "points": 27,
-      "percentage": 69.77,
+      "points": 29,
+      "percentage": 68.36,
       "marker": ""
     },
     {
       "position": 6,
       "team": "BLTC",
       "wins": 2,
-      "points": 23,
-      "percentage": 84.7,
+      "points": 24.5,
+      "percentage": 81.33,
       "marker": ""
     },
     {
@@ -99,12 +99,16 @@
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 21,
+  "fixtures": 40,
+  "completed_fixtures": 23,
   "draw_fixtures": 56,
-  "singles_rubbers": 84,
-  "doubles_rubbers": 42,
-  "latest_round": 9,
-  "validation": "passed",
-  "source_warnings": []
+  "singles_rubbers": 92,
+  "doubles_rubbers": 46,
+  "latest_round": 10,
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP012102 singles No. 1: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP012102 singles No. 2: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP012102 singles No. 3: ''. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

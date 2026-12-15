@@ -28,71 +28,74 @@
   "calendar_events": [
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
       "team": "Kooyong",
-      "wins": 6,
-      "points": 52,
-      "percentage": 156.72,
+      "wins": 7,
+      "points": 59.5,
+      "percentage": 157.83,
       "marker": ""
     },
     {
       "position": 2,
       "team": "Hurlingham Park",
       "wins": 4,
-      "points": 47,
-      "percentage": 152.45,
+      "points": 52,
+      "percentage": 157.48,
       "marker": ""
     },
     {
       "position": 3,
       "team": "St Louis de Mont",
       "wins": 5,
-      "points": 40,
-      "percentage": 99.1,
+      "points": 40.5,
+      "percentage": 94.21,
       "marker": ""
     },
     {
       "position": 4,
-      "team": "Legend Park",
+      "team": "Fitzroy",
       "wins": 3,
-      "points": 35,
-      "percentage": 92.25,
+      "points": 38,
+      "percentage": 97.68,
       "marker": ""
     },
     {
       "position": 5,
-      "team": "Fitzroy",
-      "wins": 2,
-      "points": 31,
-      "percentage": 90.77,
+      "team": "Legend Park",
+      "wins": 3,
+      "points": 38,
+      "percentage": 87.32,
       "marker": ""
     },
     {
       "position": 6,
       "team": "Port Melbourne",
       "wins": 0,
-      "points": 10,
-      "percentage": 53.87,
+      "points": 11,
+      "percentage": 54.95,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 27,
-  "completed_fixtures": 21,
+  "fixtures": 30,
+  "completed_fixtures": 24,
   "draw_fixtures": 45,
   "singles_rubbers": 0,
-  "doubles_rubbers": 84,
-  "latest_round": 9,
-  "validation": "passed",
-  "source_warnings": []
+  "doubles_rubbers": 96,
+  "latest_round": 10,
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP021101 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP021103 doubles No. 3: '7-5 2-3'. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

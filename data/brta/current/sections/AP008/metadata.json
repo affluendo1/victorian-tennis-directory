@@ -28,44 +28,52 @@
   "calendar_events": [
     {
       "date": "27 Feb 27",
-      "label": "Semi Final \u00b7 if qualified"
+      "label": "Semi Final · if qualified"
     },
     {
       "date": "13 Mar 27",
-      "label": "Grand Final \u00b7 if qualified"
+      "label": "Grand Final · if qualified"
     },
     {
       "date": "20 Mar 27",
-      "label": "Spare \u00b7 if required"
+      "label": "Spare · if required"
     }
   ],
   "official_standings": [
     {
       "position": 1,
-      "team": "Clarinda",
-      "wins": 5,
-      "points": 56,
-      "percentage": 108.33,
+      "team": "Mt Eliza Penins",
+      "wins": 7,
+      "points": 62,
+      "percentage": 149.24,
       "marker": ""
     },
     {
       "position": 2,
-      "team": "Mt Eliza Penins",
-      "wins": 6,
-      "points": 55,
-      "percentage": 155.61,
+      "team": "Clarinda",
+      "wins": 5,
+      "points": 59,
+      "percentage": 104.84,
       "marker": ""
     },
     {
       "position": 3,
       "team": "Carmelite",
       "wins": 5,
-      "points": 48,
-      "percentage": 103.33,
+      "points": 51,
+      "percentage": 100.3,
       "marker": ""
     },
     {
       "position": 4,
+      "team": "BLTC",
+      "wins": 3,
+      "points": 43,
+      "percentage": 106.2,
+      "marker": ""
+    },
+    {
+      "position": 5,
       "team": "Sandringham",
       "wins": 3,
       "points": 36,
@@ -73,38 +81,30 @@
       "marker": ""
     },
     {
-      "position": 5,
-      "team": "BLTC",
-      "wins": 2,
-      "points": 35,
-      "percentage": 95.62,
-      "marker": ""
-    },
-    {
       "position": 6,
       "team": "Tennis World",
-      "wins": 1,
-      "points": 25,
-      "percentage": 81.85,
+      "wins": 2,
+      "points": 32,
+      "percentage": 87.58,
       "marker": ""
     },
     {
       "position": 7,
       "team": "Overport Park",
       "wins": 0,
-      "points": 15,
-      "percentage": 58.52,
+      "points": 17,
+      "percentage": 56.39,
       "marker": ""
     }
   ],
   "green_ball": false,
   "results_loaded_by_trols": null,
-  "fixtures": 36,
-  "completed_fixtures": 21,
+  "fixtures": 40,
+  "completed_fixtures": 24,
   "draw_fixtures": 56,
-  "singles_rubbers": 84,
-  "doubles_rubbers": 42,
-  "latest_round": 9,
+  "singles_rubbers": 96,
+  "doubles_rubbers": 48,
+  "latest_round": 10,
   "validation": "source discrepancies",
   "source_warnings": [
     "Incomplete TROLS score for AP008042 singles No. 3: '0-1'. Missing score not inferred; excluded from ratings and game totals.",

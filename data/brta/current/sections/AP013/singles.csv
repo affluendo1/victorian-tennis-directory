@@ -29,12 +29,12 @@ AP013041,24 Oct 26,4,BLTC White,East Malvern Navy,No. 3,Maya Milosevic,Aarya Nor
 AP013041,24 Oct 26,4,BLTC White,East Malvern Navy,No. 4,Myra Janjua,Charlotte Aps,,,0,0,0,0,Unfinished,false,false,false,
 AP013042,24 Oct 26,4,Royal South Yarra,BLTC Light,No. 1,Anya Lo,Lavinia Kolar,Anya Lo,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP013042,24 Oct 26,4,Royal South Yarra,BLTC Light,No. 2,Lola Fromberg,Mischa Harris,Lola Fromberg,8-1,8,1,1,0,Completed,true,false,true,8-1
-AP013042,24 Oct 26,4,Royal South Yarra,BLTC Light,No. 3,Sophie Emilson,Cassandra Neylan,Sophie Emilson,8-3,8,3,1,0,Completed,true,false,true,8-3
+AP013042,24 Oct 26,4,Royal South Yarra,BLTC Light,No. 3,Sofia Emilson,Cassandra Neylan,Sofia Emilson,8-3,8,3,1,0,Completed,true,false,true,8-3
 AP013042,24 Oct 26,4,Royal South Yarra,BLTC Light,No. 4,Mara Tausan,India Illingworth,Mara Tausan,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP013044,24 Oct 26,4,East Malvern Blue,Altona,No. 1,Millie Batoni,Kerrie Clarke,Millie Batoni,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP013044,24 Oct 26,4,East Malvern Blue,Altona,No. 2,Kayla Coster,Elena Papadopoulos,Kayla Coster,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP013044,24 Oct 26,4,East Malvern Blue,Altona,No. 3,Mia Mitris,Bianca Novacevski,Mia Mitris,8-2,8,2,1,0,Completed,true,false,false,8-2
-AP013044,24 Oct 26,4,East Malvern Blue,Altona,No. 4,Caitlin Cassidy,Arya Patel,Arya Patel,7-8,7,8,0,1,Completed,true,false,true,7-8
+AP013044,24 Oct 26,4,East Malvern Blue,Altona,No. 4,Caitlin Cassidy,Arya Patel,Arya Patel,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP013061,14 Nov 26,6,BLTC Light,BLTC Blue,No. 1,Saffron Worsley,Wanda Bacskai,Wanda Bacskai,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP013061,14 Nov 26,6,BLTC Light,BLTC Blue,No. 2,Lavinia Kolar,Kana Tamura,Kana Tamura,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP013061,14 Nov 26,6,BLTC Light,BLTC Blue,No. 3,Mischa Harris,Amrutha Jaladanki,Amrutha Jaladanki,0-8,0,8,0,1,Completed,true,true,false,0-8
@@ -53,7 +53,7 @@ AP013071,21 Nov 26,7,East Malvern Navy,BLTC Blue,No. 3,Aarya Nori,Sezen Yildirim
 AP013071,21 Nov 26,7,East Malvern Navy,BLTC Blue,No. 4,Charlotte Aps,Claudia Popovic,Claudia Popovic,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP013072,21 Nov 26,7,BLTC Light,Altona,No. 1,Saffron Worsley,Anastasia Papadopoulos,Anastasia Papadopoulos,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP013072,21 Nov 26,7,BLTC Light,Altona,No. 2,Olivia Frank,Elena Papadopoulos,Elena Papadopoulos,3-8,3,8,0,1,Completed,true,false,false,3-8
-AP013072,21 Nov 26,7,BLTC Light,Altona,No. 3,India Illingworth,Arya Patel,Arya Patel,1-8,1,8,0,1,Completed,true,false,true,1-8
+AP013072,21 Nov 26,7,BLTC Light,Altona,No. 3,India Illingworth,Arya Patel,Arya Patel,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP013072,21 Nov 26,7,BLTC Light,Altona,No. 4,[Unnamed emergency — TROLS AP013072 home code 4],Bianca Novacevski,Bianca Novacevski,0-8,0,8,0,1,Completed,false,true,false,0-8
 AP013074,21 Nov 26,7,Royal South Yarra,East Malvern Blue,No. 1,Sarah Traficante,Amelia Nadarajah,Amelia Nadarajah,1-8,1,8,0,1,Completed,true,true,true,1-8
 AP013074,21 Nov 26,7,Royal South Yarra,East Malvern Blue,No. 2,Loretta Sheales,Eva Golembiovski,Eva Golembiovski,4-8,4,8,0,1,Completed,true,true,true,4-8
@@ -74,7 +74,7 @@ AP013093,05 Dec 26,9,BLTC Blue,BLTC White,No. 4,Amrutha Jaladanki,Maya Milosevic
 AP013094,05 Dec 26,9,Altona,Royal South Yarra,No. 1,Zara Abdul-Rahim,Lola Fromberg,Zara Abdul-Rahim,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP013094,05 Dec 26,9,Altona,Royal South Yarra,No. 2,Anastasia Papadopoulos,Maia Gurov,Anastasia Papadopoulos,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP013094,05 Dec 26,9,Altona,Royal South Yarra,No. 3,Elena Papadopoulos,Mara Tausan,Elena Papadopoulos,8-6,8,6,1,0,Completed,true,false,false,8-6
-AP013094,05 Dec 26,9,Altona,Royal South Yarra,No. 4,Arya Patel,Sofia Fromberg,Arya Patel,8-1,8,1,1,0,Completed,true,true,true,8-1
+AP013094,05 Dec 26,9,Altona,Royal South Yarra,No. 4,Arya Patel,Sofia Fromberg,Arya Patel,8-1,8,1,1,0,Completed,true,false,true,8-1
 AP013101,12 Dec 26,10,Royal South Yarra,East Malvern Navy,No. 1,Bianca Barbic,Amelia Nadarajah,,,0,0,0,0,Unfinished,false,false,true,
 AP013101,12 Dec 26,10,Royal South Yarra,East Malvern Navy,No. 2,Stella Kephala,Thea Teo,,,0,0,0,0,Unfinished,false,false,false,
 AP013101,12 Dec 26,10,Royal South Yarra,East Malvern Navy,No. 3,Sofia Emilson,Charlotte Crabtree,,,0,0,0,0,Unfinished,false,false,false,

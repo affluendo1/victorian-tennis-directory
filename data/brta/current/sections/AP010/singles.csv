@@ -14,7 +14,7 @@ AP010024,10 Oct 26,2,Maccabi Blue,Murrumbeena,No. 4,Jack Stock,Ishaan Nagpal,Ish
 AP010031,17 Oct 26,3,Coatesville,Maccabi Blue,No. 1,Michael Gershenzon,Ori Diamond,Ori Diamond,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP010031,17 Oct 26,3,Coatesville,Maccabi Blue,No. 2,Sam Basman,Ben Pollak,Ben Pollak,3-8,3,8,0,1,Completed,true,true,false,3-8
 AP010031,17 Oct 26,3,Coatesville,Maccabi Blue,No. 3,Bayden Hill,Stephen Gorenstein,Bayden Hill,8-2,8,2,1,0,Completed,true,false,false,8-2
-AP010031,17 Oct 26,3,Coatesville,Maccabi Blue,No. 4,Trent Misquitta,Jack Stock,Trent Misquitta,8-5,8,5,1,0,Completed,true,true,false,8-5
+AP010031,17 Oct 26,3,Coatesville,Maccabi Blue,No. 4,Trent Misquitta,Jack Stock,Trent Misquitta,8-5,8,5,1,0,Completed,true,false,false,8-5
 AP010033,17 Oct 26,3,Maccabi Green,Black Rock,No. 1,Sebastian Raboy,Jackson Chaponnel,Jackson Chaponnel,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP010033,17 Oct 26,3,Maccabi Green,Black Rock,No. 2,Jonah Stowe-Lindner,James Fletcher,James Fletcher,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP010033,17 Oct 26,3,Maccabi Green,Black Rock,No. 3,Ashley Raboy,Andrew Chaponnel,Andrew Chaponnel,4-8,4,8,0,1,Completed,true,false,false,4-8
@@ -26,7 +26,7 @@ AP010034,17 Oct 26,3,Murrumbeena,Gardiner,No. 4,Ishaan Nagpal,Mark Patrick,Ishaa
 AP010041,24 Oct 26,4,Gardiner,Coatesville,No. 1,Oliver Berman,Theophilus Prokopiou,Theophilus Prokopiou,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP010041,24 Oct 26,4,Gardiner,Coatesville,No. 2,James Thompson,Joel McCulloch,Joel McCulloch,6-8,6,8,0,1,Completed,true,false,false,6-8
 AP010041,24 Oct 26,4,Gardiner,Coatesville,No. 3,Levin Deleon,Bayden Hill,Bayden Hill,3-8,3,8,0,1,Completed,true,false,false,3-8
-AP010041,24 Oct 26,4,Gardiner,Coatesville,No. 4,Mark Patrick,Trent Misquitta,Trent Misquitta,1-8,1,8,0,1,Completed,true,false,true,1-8
+AP010041,24 Oct 26,4,Gardiner,Coatesville,No. 4,Mark Patrick,Trent Misquitta,Trent Misquitta,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP010044,24 Oct 26,4,Black Rock,Murrumbeena,No. 1,Adam Bishop,Pranav Arora,Pranav Arora,5-8,5,8,0,1,Completed,true,false,false,5-8
 AP010044,24 Oct 26,4,Black Rock,Murrumbeena,No. 2,Toby Leeds,Janoah Gray-Taito,Toby Leeds,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP010044,24 Oct 26,4,Black Rock,Murrumbeena,No. 3,Andrew Chaponnel,Ishaan Nagpal,Ishaan Nagpal,0-8,0,8,0,1,Completed,true,false,false,0-8
@@ -66,7 +66,7 @@ AP010074,21 Nov 26,7,Maccabi Blue,Black Rock,No. 4,Jack Stock,David Lim,David Li
 AP010081,28 Nov 26,8,Black Rock,Coatesville,No. 1,Lorenzo Liberalli,Theophilus Prokopiou,Theophilus Prokopiou,3-8,3,8,0,1,Completed,true,true,false,3-8
 AP010081,28 Nov 26,8,Black Rock,Coatesville,No. 2,Thyago Liberalli,Michael Gershenzon,Michael Gershenzon,0-8,0,8,0,1,Completed,true,true,false,0-8
 AP010081,28 Nov 26,8,Black Rock,Coatesville,No. 3,David Lim,Bayden Hill,Bayden Hill,3-8,3,8,0,1,Completed,true,false,false,3-8
-AP010081,28 Nov 26,8,Black Rock,Coatesville,No. 4,Joshua Gilham,Trent Misquitta,Trent Misquitta,0-8,0,8,0,1,Completed,true,true,true,0-8
+AP010081,28 Nov 26,8,Black Rock,Coatesville,No. 4,Joshua Gilham,Trent Misquitta,Trent Misquitta,0-8,0,8,0,1,Completed,true,true,false,0-8
 AP010083,28 Nov 26,8,Maccabi Blue,Maccabi Green,No. 1,Joel Rabinov,Sebastian Raboy,Joel Rabinov,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP010083,28 Nov 26,8,Maccabi Blue,Maccabi Green,No. 2,Ben Pollak,Daniel Brami,Ben Pollak,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP010083,28 Nov 26,8,Maccabi Blue,Maccabi Green,No. 3,Stephen Gorenstein,Ashley Raboy,Stephen Gorenstein,8-7,8,7,1,0,Completed,true,false,false,8-7

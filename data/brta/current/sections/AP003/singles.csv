@@ -1,7 +1,7 @@
 fixture_id,date,round,home_team,away_team,position,home_player,away_player,winning_player,score,home_games,away_games,home_sets,away_sets,status,valid_for_rating,home_emergency,away_emergency,source_score
 AP003021,10 Oct 26,2,Willy Central,Black Rock,No. 1,Luka Milinovic,Ali Roshan,Luka Milinovic,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP003021,10 Oct 26,2,Willy Central,Black Rock,No. 2,Koray Soylemez,Kayaan Saluja,Kayaan Saluja,5-8,5,8,0,1,Completed,true,false,false,5-8
-AP003021,10 Oct 26,2,Willy Central,Black Rock,No. 3,Gabriel Umbach,Cooper Follett,Cooper Follett,2-8,2,8,0,1,Completed,true,true,false,2-8
+AP003021,10 Oct 26,2,Willy Central,Black Rock,No. 3,Gabriel Umbach,Cooper Follett,Cooper Follett,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP003021,10 Oct 26,2,Willy Central,Black Rock,No. 4,Oscar Roeling,Kengo Iwasaka,Kengo Iwasaka,0-8,0,8,0,1,Completed,true,true,false,0-8
 AP003022,10 Oct 26,2,BLTC,Mt Eliza Penins,No. 1,Luca Magro,Nick Geslicki,Luca Magro,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP003022,10 Oct 26,2,BLTC,Mt Eliza Penins,No. 2,Lucas Sleep,Alexander Dodd,Alexander Dodd,4-8,4,8,0,1,Completed,true,true,true,4-8
@@ -28,9 +28,9 @@ AP003042,24 Oct 26,4,Liston Red,Mt Eliza Penins,No. 2,Andrew Protopapas,Alexande
 AP003042,24 Oct 26,4,Liston Red,Mt Eliza Penins,No. 3,Liam Brown,Kento Nguyen,Liam Brown,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP003042,24 Oct 26,4,Liston Red,Mt Eliza Penins,No. 4,James Oosthuizen,Lennard Geiger,James Oosthuizen,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 1,Josh Fleming,Jayden Stewart,Josh Fleming,8-3,8,3,1,0,Completed,true,false,true,8-3
-AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 2,Gabriel Umbach,Joshua Oosthuizen,Gabriel Umbach,8-7,8,7,1,0,Completed,true,true,true,8-7
+AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 2,Gabriel Umbach,Joshua Oosthuizen,Gabriel Umbach,8-7,8,7,1,0,Completed,true,false,true,8-7
 AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 3,Ryan Roper,Leo Di Stefano,Ryan Roper,8-4,8,4,1,0,Completed,true,false,false,8-4
-AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 4,Oscar Roeling,Patrick Siriphromphan,Patrick Siriphromphan,1-8,1,8,0,1,Completed,true,true,true,1-8
+AP003043,24 Oct 26,4,Willy Central,Liston Blue,No. 4,Oscar Roeling,Patrick Siriphromphan,Patrick Siriphromphan,1-8,1,8,0,1,Completed,true,true,false,1-8
 AP003044,24 Oct 26,4,BLTC,Maccabi,No. 1,Luca Magro,Jonny Henquin,,0-2,0,2,0,1,Unfinished,false,false,false,0-2
 AP003044,24 Oct 26,4,BLTC,Maccabi,No. 2,Caleb Jackson Wright,Geoff Rosenberger,,,0,0,0,0,Unfinished,false,false,true,
 AP003044,24 Oct 26,4,BLTC,Maccabi,No. 3,Max Henderson,Robert Minc,,3-2,3,2,1,0,Unfinished,false,false,false,3-2
@@ -50,7 +50,7 @@ AP003054,07 Nov 26,5,Black Rock,Mt Eliza Penins,No. 4,Joseph Desmond,Lennard Gei
 AP003061,14 Nov 26,6,Mt Eliza Penins,Liston Blue,No. 1,Nick Geslicki,Jayden Stewart,Jayden Stewart,6-8,6,8,0,1,Completed,true,false,true,6-8
 AP003061,14 Nov 26,6,Mt Eliza Penins,Liston Blue,No. 2,Jai Smith,Caleb Christian,Jai Smith,8-4,8,4,1,0,Completed,true,false,true,8-4
 AP003061,14 Nov 26,6,Mt Eliza Penins,Liston Blue,No. 3,Lennard Geiger,Leo Di Stefano,Leo Di Stefano,4-8,4,8,0,1,Completed,true,false,false,4-8
-AP003061,14 Nov 26,6,Mt Eliza Penins,Liston Blue,No. 4,Tye Cheasley,Patrick Siriphromphan,Patrick Siriphromphan,2-8,2,8,0,1,Completed,true,false,true,2-8
+AP003061,14 Nov 26,6,Mt Eliza Penins,Liston Blue,No. 4,Tye Cheasley,Patrick Siriphromphan,Patrick Siriphromphan,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP003062,14 Nov 26,6,Maccabi,Black Rock,No. 1,Assaf Drori,Ali Roshan,Assaf Drori,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP003062,14 Nov 26,6,Maccabi,Black Rock,No. 2,Asaf Nagar,Cooper Follett,Asaf Nagar,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP003062,14 Nov 26,6,Maccabi,Black Rock,No. 3,Val Brusylovsky,Dean Ellis,Val Brusylovsky,8-2,8,2,1,0,Completed,true,false,true,8-2
@@ -74,9 +74,9 @@ AP003074,21 Nov 26,7,Liston Red,BLTC,No. 4,Paul Patrick,[Unnamed emergency — T
 AP003083,28 Nov 26,8,Liston Red,Liston Blue,No. 1,Joseph Tomo,Caleb Christian,Joseph Tomo,8-3,8,3,1,0,Completed,true,false,true,8-3
 AP003083,28 Nov 26,8,Liston Red,Liston Blue,No. 2,Andrew Protopapas,Isaac Yacoub,Isaac Yacoub,6-8,6,8,0,1,Completed,true,false,true,6-8
 AP003083,28 Nov 26,8,Liston Red,Liston Blue,No. 3,Liam Brown,Leo Di Stefano,Leo Di Stefano,2-8,2,8,0,1,Completed,true,false,false,2-8
-AP003083,28 Nov 26,8,Liston Red,Liston Blue,No. 4,James Oosthuizen,Patrick Siriphromphan,Patrick Siriphromphan,0-8,0,8,0,1,Completed,true,false,true,0-8
+AP003083,28 Nov 26,8,Liston Red,Liston Blue,No. 4,James Oosthuizen,Patrick Siriphromphan,Patrick Siriphromphan,0-8,0,8,0,1,Completed,true,false,false,0-8
 AP003084,28 Nov 26,8,Willy Central,Maccabi,No. 1,Josh Fleming,Jonny Henquin,Josh Fleming,8-2,8,2,1,0,Completed,true,false,false,8-2
-AP003084,28 Nov 26,8,Willy Central,Maccabi,No. 2,Gabriel Umbach,Geoff Rosenberger,Gabriel Umbach,8-4,8,4,1,0,Completed,true,true,true,8-4
+AP003084,28 Nov 26,8,Willy Central,Maccabi,No. 2,Gabriel Umbach,Geoff Rosenberger,Gabriel Umbach,8-4,8,4,1,0,Completed,true,false,true,8-4
 AP003084,28 Nov 26,8,Willy Central,Maccabi,No. 3,Koray Soylemez,Marcus Frajman,Koray Soylemez,8-7,8,7,1,0,Completed,true,false,false,8-7
 AP003084,28 Nov 26,8,Willy Central,Maccabi,No. 4,Oscar Roeling,Jan Tenenberg,Oscar Roeling,8-1,8,1,1,0,Completed,true,true,true,8-1
 AP003091,05 Dec 26,9,Black Rock,Willy Central,No. 1,Austin Taleb,Ryan Roper,Austin Taleb,8-3,8,3,1,0,Completed,true,false,false,8-3

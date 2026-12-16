@@ -23,7 +23,7 @@ AP002033,17 Oct 26,3,BLTC Blue,Overport Park,No. 1,Ayden Kousis,Andrew Scott,Ayd
 AP002033,17 Oct 26,3,BLTC Blue,Overport Park,No. 2,Jarrod Broadbent,Michael Turlejski,Michael Turlejski,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP002033,17 Oct 26,3,BLTC Blue,Overport Park,No. 3,Jack Broadbent,Jack Bassett,Jack Broadbent,8-2,8,2,1,0,Completed,true,false,true,8-2
 AP002033,17 Oct 26,3,BLTC Blue,Overport Park,No. 4,Brady Watts,Alex Ianculescu,Alex Ianculescu,5-8,5,8,0,1,Completed,true,true,false,5-8
-AP002041,24 Oct 26,4,Overport Park,Carmelite Red,No. 1,Marcus Neild,Ashton Arms,Marcus Neild,8-4,8,4,1,0,Completed,true,true,false,8-4
+AP002041,24 Oct 26,4,Overport Park,Carmelite Red,No. 1,Marcus Neild,Ashton Arms,Marcus Neild,8-4,8,4,1,0,Completed,true,false,false,8-4
 AP002041,24 Oct 26,4,Overport Park,Carmelite Red,No. 2,Alex Ianculescu,Luke Kinsman,Alex Ianculescu,8-3,8,3,1,0,Completed,true,false,false,8-3
 AP002041,24 Oct 26,4,Overport Park,Carmelite Red,No. 3,Nick Wilson,Simon Arms,Simon Arms,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP002041,24 Oct 26,4,Overport Park,Carmelite Red,No. 4,Sebastian Cowan,Olliver Hollis,Olliver Hollis,3-8,3,8,0,1,Completed,true,true,false,3-8
@@ -45,7 +45,7 @@ AP002052,07 Nov 26,5,Overport Park,Carmelite Blue,No. 3,Alex Ianculescu,Arnaud M
 AP002052,07 Nov 26,5,Overport Park,Carmelite Blue,No. 4,Jed Clinch,Josh Kempin,Jed Clinch,8-1,8,1,1,0,Completed,true,true,true,8-1
 AP002053,07 Nov 26,5,BLTC Blue,BLTC White,No. 1,Ayden Kousis,Ibrahim Kibet Yego,Ibrahim Kibet Yego,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP002053,07 Nov 26,5,BLTC Blue,BLTC White,No. 2,Jack Broadbent,Alex Boeve,Jack Broadbent,8-0,8,0,1,0,Completed,true,false,true,8-0
-AP002053,07 Nov 26,5,BLTC Blue,BLTC White,No. 3,Michael Kos,Joshua Fairhurst,Michael Kos,8-1,8,1,1,0,Completed,true,true,false,8-1
+AP002053,07 Nov 26,5,BLTC Blue,BLTC White,No. 3,Michael Kos,Joshua Fairhurst,Michael Kos,8-1,8,1,1,0,Completed,true,false,false,8-1
 AP002053,07 Nov 26,5,BLTC Blue,BLTC White,No. 4,Brady Watts,Matt Reiter,Matt Reiter,2-8,2,8,0,1,Completed,true,true,false,2-8
 AP002061,14 Nov 26,6,Carmelite Blue,Carmelite Red,No. 1,Aris Androutsopoulos,Ashton Arms,Ashton Arms,2-8,2,8,0,1,Completed,true,false,false,2-8
 AP002061,14 Nov 26,6,Carmelite Blue,Carmelite Red,No. 2,Luc Mascitti,Simon Arms,Luc Mascitti,8-0,8,0,1,0,Completed,true,false,false,8-0
@@ -57,13 +57,13 @@ AP002062,14 Nov 26,6,Overport Park,BLTC White,No. 3,Karol Bohm,Matvey Roche,Matv
 AP002062,14 Nov 26,6,Overport Park,BLTC White,No. 4,Nick Wilson,Craig Stewart,Nick Wilson,8-0,8,0,1,0,Completed,true,false,false,8-0
 AP002063,14 Nov 26,6,BLTC Blue,Mt Eliza Penins,No. 1,Michael Korobitsen,Alex McDonald,Michael Korobitsen,8-5,8,5,1,0,Completed,true,true,false,8-5
 AP002063,14 Nov 26,6,BLTC Blue,Mt Eliza Penins,No. 2,Ayden Kousis,John McDonald,Ayden Kousis,8-4,8,4,1,0,Completed,true,false,false,8-4
-AP002063,14 Nov 26,6,BLTC Blue,Mt Eliza Penins,No. 3,Michael Kos,Jack Shurdington,Michael Kos,8-2,8,2,1,0,Completed,true,true,false,8-2
+AP002063,14 Nov 26,6,BLTC Blue,Mt Eliza Penins,No. 3,Michael Kos,Jack Shurdington,Michael Kos,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP002063,14 Nov 26,6,BLTC Blue,Mt Eliza Penins,No. 4,Macgregor Anderson,Jarrod Pepper,Macgregor Anderson,8-6,8,6,1,0,Completed,true,false,false,8-6
 AP002071,21 Nov 26,7,Carmelite Red,BLTC Blue,No. 1,Ashton Arms,Ayden Kousis,Ayden Kousis,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP002071,21 Nov 26,7,Carmelite Red,BLTC Blue,No. 2,Luke Kinsman,Jack Broadbent,Jack Broadbent,2-8,2,8,0,1,Completed,true,false,false,2-8
-AP002071,21 Nov 26,7,Carmelite Red,BLTC Blue,No. 3,Simon Arms,Michael Kos,Michael Kos,1-8,1,8,0,1,Completed,true,false,true,1-8
+AP002071,21 Nov 26,7,Carmelite Red,BLTC Blue,No. 3,Simon Arms,Michael Kos,Michael Kos,1-8,1,8,0,1,Completed,true,false,false,1-8
 AP002071,21 Nov 26,7,Carmelite Red,BLTC Blue,No. 4,Brandon Iredale,Macgregor Anderson,Macgregor Anderson,1-8,1,8,0,1,Completed,true,true,false,1-8
-AP002072,21 Nov 26,7,Mt Eliza Penins,Overport Park,No. 1,Sam Young-Mathers,Marcus Neild,Marcus Neild,3-8,3,8,0,1,Completed,true,false,true,3-8
+AP002072,21 Nov 26,7,Mt Eliza Penins,Overport Park,No. 1,Sam Young-Mathers,Marcus Neild,Marcus Neild,3-8,3,8,0,1,Completed,true,false,false,3-8
 AP002072,21 Nov 26,7,Mt Eliza Penins,Overport Park,No. 2,Evan Atkinson,Seb Tring,Seb Tring,7-8,7,8,0,1,Completed,true,false,false,7-8
 AP002072,21 Nov 26,7,Mt Eliza Penins,Overport Park,No. 3,Enzo Gunther,Michael Turlejski,Enzo Gunther,8-2,8,2,1,0,Completed,true,false,false,8-2
 AP002072,21 Nov 26,7,Mt Eliza Penins,Overport Park,No. 4,Jarrod Pepper,Alex Ianculescu,Alex Ianculescu,5-8,5,8,0,1,Completed,true,false,false,5-8

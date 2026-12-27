@@ -30,7 +30,9 @@ export async function fingerprint(html) {
   // this table follows the season/section form. the form and the page chrome
   // can change without any fixture having changed.
   const table = html.match(/<\/form>\s*(?:<(?:br|hr)\b[^>]*>\s*)*<table\b[^>]*>([\s\S]*?)<\/table>/i)?.[1];
-  if (!table || !/<th\b[^>]*>\s*Home Team/i.test(table)) throw new Error("TROLS result table missing");
+  const hasResults = table && /<th\b[^>]*>\s*Home Team/i.test(table);
+  const noMatches = table && /<th\b[^>]*>\s*No Matches recorded\./i.test(table);
+  if (!hasResults && !noMatches) throw new Error("TROLS result table missing");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(table));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }

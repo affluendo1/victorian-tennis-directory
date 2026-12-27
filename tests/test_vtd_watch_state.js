@@ -2,7 +2,13 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const {check, refreshDispatcher} = await import('../cloudflare/trols-watch/worker.mjs');
+  const {check, fingerprint, refreshDispatcher} = await import('../cloudflare/trols-watch/worker.mjs');
+  const resultsHtml = '<form></form><hr size="1"><table><tr><th>Home Team</th></tr><tr><td>A vs B</td></tr></table>';
+  const emptyHtml = '<form></form><hr size="1"><table align="center"><tr><th class="sr">No Matches recorded.</td></tr></table>';
+  const emptyDigest = await fingerprint(emptyHtml);
+  assert.equal(emptyDigest, await fingerprint(emptyHtml));
+  assert.notEqual(emptyDigest, await fingerprint(resultsHtml));
+  await assert.rejects(() => fingerprint('<html><body>Unavailable</body></html>'), /TROLS result table missing/);
   const legacy = {digests: {'season/section': 'confirmed'}, pending: {runId: 42, digests: {'season/section': 'new'}}};
   const state = new Map([['state', legacy], ['wdta-state', {cursor: 2}]]);
   const env = {

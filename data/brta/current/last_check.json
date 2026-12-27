@@ -1,10 +1,5 @@
 {
-  "changed_sections": [
-    "AP004",
-    "AP007",
-    "AP011",
-    "AP018"
-  ],
+  "changed_sections": [],
   "last_positive": {
     "checked_at_utc": "2026-12-27T03:54:07.047573+00:00",
     "changed_sections": [
@@ -16,8 +11,8 @@
     "previous_completed_fixtures": 2999,
     "completed_fixtures": 3000
   },
-  "checked_at_utc": "2026-12-27T03:54:07.047589+00:00",
-  "new_results": true,
+  "checked_at_utc": "2026-12-27T11:10:31.792028+00:00",
+  "new_results": false,
   "sections": 79,
   "fixtures": 4063,
   "completed_fixtures": 3000,

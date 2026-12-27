@@ -256,6 +256,7 @@ function toBackup(source,now=new Date().toISOString()){
    ...(!r.date?{sourceDateUnknown:true}:{})};
   for(const sourceFixture of r.fixtures.values()){
    const home=teamId(sourceFixture.home),away=teamId(sourceFixture.away);
+   if(r.stage!=='regular'&&!away&&!(sourceFixture.rubbers||[]).some(m=>clean(m.status)==='Completed'))continue;
    const status=clean(sourceFixture.status);
    const f={id:'fixture-'+r.number+'-'+(round.fixtures.length+1),sourceFixtureId:sourceFixture.fixtureId||'',
     homeTeamId:home,awayTeamId:away,status:!away?'Bye':['Scheduled','Completed','Wash Out','Forfeited To','Forfeited By'].includes(status)?status:'Scheduled',
@@ -274,6 +275,7 @@ function toBackup(source,now=new Date().toISOString()){
    }
    round.fixtures.push(f);
   }
+  if(r.stage!=='regular'&&!round.fixtures.length)continue;
   section.rounds.push(round);
  }
  // fill team registrations inferred from results after all source fixtures have been visited.

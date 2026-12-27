@@ -198,4 +198,20 @@ const retirement=clone(Model.build(src));const retiredRubber=retirement.results[
 retiredRubber.status='Retired';retiredRubber.score='3-2 ret.';retiredRubber.winner='';retiredRubber.winnerSide='away';
 const retirementBackup=Exports.toBackup(retirement).sections[0];
 assert.equal(retirementBackup.rounds.find(r=>r.number===4).fixtures[0].rubbers[0].winner,'away');
+const finalsByeData=clone(Model.build(src));
+finalsByeData.teams.push({team:'C'});
+finalsByeData.standings.push({team:'C',points:0,gamesFor:0,gamesAgainst:0});
+finalsByeData.results.push(
+ {round:6,stage:'semi_final',label:'Semi Final',date:'2026-10-25',fixtures:[
+  {fixtureId:'sf-1',home:'A',away:'B',status:'Scheduled',rubbers:[]},
+  {fixtureId:'sf-bye',home:'C',away:'Bye',status:'Bye',rubbers:[]}
+ ]},
+ {round:7,stage:'grand_final',label:'Grand Final',date:'2026-11-01',fixtures:[
+  {fixtureId:'gf-bye',home:'A',away:'Bye',status:'Bye',rubbers:[]}
+ ]}
+);
+const finalsByeBackup=Exports.toBackup(finalsByeData,'2026-11-08T06:00:00.000Z').sections[0];
+Model.validate(finalsByeBackup);
+assert.equal(finalsByeBackup.rounds.find(r=>r.number===6)?.fixtures.length,1,'Finals-round Bye fixture should be omitted while keeping played/scheduled ties');
+assert.equal(finalsByeBackup.rounds.some(r=>r.number===7),false,'Empty finals round after omitting Bye fixtures should be omitted');
 console.log('Export refinements: absent slots, No Contest, winner sides, doubles-only rules and calendar order passed');

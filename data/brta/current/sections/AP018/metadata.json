@@ -44,9 +44,9 @@
       "position": 1,
       "team": "Mordialloc",
       "wins": 7,
-      "points": 55,
-      "percentage": 130.8,
-      "marker": "*"
+      "points": 59,
+      "percentage": 130.64,
+      "marker": ""
     },
     {
       "position": 2,
@@ -76,9 +76,9 @@
       "position": 5,
       "team": "Elwood Yellow",
       "wins": 3,
-      "points": 35,
-      "percentage": 114.0,
-      "marker": "*"
+      "points": 39,
+      "percentage": 111.01,
+      "marker": ""
     },
     {
       "position": 6,
@@ -108,11 +108,14 @@
   "green_ball": false,
   "results_loaded_by_trols": null,
   "fixtures": 40,
-  "completed_fixtures": 30,
+  "completed_fixtures": 31,
   "draw_fixtures": 56,
   "singles_rubbers": 0,
-  "doubles_rubbers": 120,
+  "doubles_rubbers": 124,
   "latest_round": 10,
-  "validation": "passed",
-  "source_warnings": []
+  "validation": "source discrepancies",
+  "source_warnings": [
+    "Incomplete TROLS score for AP018103 doubles No. 3: ''. Missing score not inferred; excluded from ratings and game totals.",
+    "Incomplete TROLS score for AP018103 doubles No. 4: ''. Missing score not inferred; excluded from ratings and game totals."
+  ]
 }

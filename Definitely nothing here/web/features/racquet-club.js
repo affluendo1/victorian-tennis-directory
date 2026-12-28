@@ -183,7 +183,28 @@
 
   const label = r => r.name + (r.parent ? ' ✦' : '');
   const baseOdds = r => r.denominator ? '1 in ' + number(r.denominator) : percent(r.base);
-  const tile = (r, content) => '<article class="rc-card rc-tier-' + r.tier + '">' + content + '</article>';
+  const tile = (r, content) => '<article class="rc-card rc-tier-' + r.tier + (M.activeDeal(r.id) ? ' rc-deal-card' : '') + '">' + content + '</article>';
+  function dealRemaining(deal, now = Date.now()) {
+    const seconds = Math.max(0, Math.ceil((deal.endsAt - now) / 1000));
+    if (!seconds) return '';
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    return (hours ? hours + 'h ' : '') + (hours || minutes ? minutes + 'm ' : '') + secs + 's';
+  }
+  function dealBanner(now = Date.now()) {
+    const deal = M.activeDeal(M.limitedDeal.id, now);
+    if (!deal) return '';
+    const r = M.racquet(deal.id);
+    const regular = Math.round(r.value * 1.5 * M.next(state, now).sale);
+    const owned = state.items[deal.id]?.count || 0;
+    return '<aside class="rc-deal-banner" role="note" aria-label="Limited-time deal">' +
+      '<div><span class="rc-deal-pill">' + deal.label + '</span>' +
+      '<strong>' + r.name + ' sells for ' + cash(deal.price) + '</strong>' +
+      '<span>Normally <s class="rc-deal-strike">' + cash(regular) + '</s> · Ends in <strong data-rc-deal-timer>' + dealRemaining(deal, now) + '</strong></span></div>' +
+      (owned ? '<button type="button" class="button primary" data-rc-deal-open>Sell yours (' + owned + ')</button>' : '') +
+      '</aside>';
+  }
   const badge = r => '<span class="rc-badge">' + r.rarity + (r.parent ? ' · Variant' : '') + '</span>';
   const discovered = () => M.racquets.filter(r => state.items[r.id]?.pulled);
   const rarest = () => discovered().at(-1);
@@ -224,7 +245,7 @@
       '> Enable Gamify the Site</label><p>Earn Tennis Balls while using Victorian Tennis Directory. Spin for racquets and trade duplicates for Club Cash.</p>' +
       '<p>Progress is saved in this browser. Club Cash is fictional.</p>' + (enabled() ?
         '<button class="button primary" data-rc-open data-rc-focus="open">Open Racquet Club</button>' : '') + '</div>' :
-      '<div class="rc-shell"'+(presentation?' inert':'')+'>'+desktopNav+'<div class="rc-body" role="region" aria-label="'+panel+'">' + content() +
+      '<div class="rc-shell"'+(presentation?' inert':'')+'>'+desktopNav+'<div class="rc-body" role="region" aria-label="'+panel+'">' + dealBanner() + content() +
       '<p class="rc-message" role="status">' + actionMessage + '</p></div>'+extraMenu+mobileNav+'</div>') + presentationMarkup();
     dialog.querySelector('.rc-header').inert = !!presentation;
     dialog.querySelector('.rc-body').scrollTop = scroll;
@@ -536,9 +557,11 @@
       '<h3>' + Object.values(state.items).reduce((sum,item)=>sum+item.count,0) + ' racquets owned</h3>';
     const cards = list.map(r => {
       const item = state.items[r.id];
+      const deal = M.activeDeal(r.id);
       const hint = M.racquets.some(variant=>variant.parent===r.id&&!state.items[variant.id]?.pulled);
       return tile(r, '<button class="rc-item" data-rc-focus="detail-' + r.id + '" data-rc-detail="' + r.id + '">' +
-        art(r) + badge(r) + '<strong>' + label(r) + '</strong><span>' + r.brand + (pref('base')?' · '+baseOdds(r):'') + '</span><span>' +
+        art(r) + badge(r) + (deal ? '<span class="rc-deal-pill">Limited Deal · ' + cash(deal.price) + '</span>' : '') +
+        '<strong>' + label(r) + '</strong><span>' + r.brand + (pref('base')?' · '+baseOdds(r):'') + '</span><span>' +
         (item?.first && Date.now()-item.first<86400000 ? 'NEW · ' : '') + (item?.count ? '×' + item.count : item?.pulled ? 'Discovered' : 'Uncollected') +
         (item?.count && !collection ? ' · ' + cash(M.sellValue(state,r.id)) : '') +
         (item?.locked ? ' · Locked' : '') + (state.favourite===r.id?' · Favourite':'') +
@@ -561,10 +584,15 @@
     const links = (r.parent&&known(M.racquet(r.parent))?'<p>Variant of '+M.racquet(r.parent).name+'</p>':'')+
       (undiscovered?'<p>✦ Undiscovered mutation</p>':'')+
       variants.map(v=>'<button class="button secondary" data-rc-detail="'+v.id+'">View '+label(v)+'</button>').join('');
+    const deal = M.activeDeal(r.id);
+    const regular = Math.round(r.value * 1.5 * setup.sale);
+    const dealMarkup = deal ? '<p class="rc-deal-detail"><span class="rc-deal-pill">' + deal.label + '</span> ' +
+      'Sells for <strong>' + cash(deal.price) + '</strong> (normally <s class="rc-deal-strike">' + cash(regular) + '</s>) · ' +
+      'Ends in <strong data-rc-deal-timer>' + dealRemaining(deal) + '</strong></p>' : '';
     return tile(r, '<div class="rc-detail">' + art(r) + '<div>' + badge(r) + '<h3>' + label(r) + '</h3><p>' + r.brand +
       (item.first ? ' · Discovered ' + date(item.first) : ' · Uncollected') + ' · ' + item.count + ' owned</p><p>' + (pref('base')?'Base odds '+baseOdds(r):'') +
       (pref('effective')?(r.tier < 2 ? ' · Next spin ' : ' · Per-roll equivalent ') + percent(M.probabilities(setup.effectiveLuck,setup.mutation)[r.id-1]):'') +
-      ' · Sell value ' + cash(M.sellValue(state,r.id)) + '</p>' + links +
+      ' · Sell value ' + cash(M.sellValue(state,r.id)) + '</p>' + dealMarkup + links +
       '<div class="rc-actions"><button class="button secondary" data-rc-detail="0">Close details</button>'+
       '<button class="button secondary" data-rc-showcase="'+r.id+'">Showcase Mode</button>'+
       (item.pulled&&r.tier>=3?'<button class="button secondary" data-rc-replay="'+r.id+'">Replay reveal</button>':'') +
@@ -681,6 +709,19 @@
       actionMessage='';
       sound('interface');draw();
       dialog.querySelector('.rc-body').scrollTop=scrollPositions.get(panel)||0;
+      return;
+    }
+    if (data.rcDealOpen !== undefined) {
+      panel = 'Inventory';
+      inventoryView = 'Racquets';
+      filter = 'all';
+      query = '';
+      selected = M.limitedDeal.id;
+      confirmId = 0;
+      menu = false;
+      draw();
+      dialog.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'});
+      dialog.querySelector('.rc-detail button')?.focus({preventScroll:true});
       return;
     }
     if (data.rcDetail !== undefined) {
@@ -823,6 +864,14 @@
     if(luck)luck.innerHTML=luckText(setup);
     if(top)top.textContent=ratio(setup.effectiveLuck)+' luck';
     if(boosts)boosts.textContent=setup.boosts.length+' boosts';
+    const deal = M.activeDeal(M.limitedDeal.id);
+    const timers = dialog.querySelectorAll('[data-rc-deal-timer]');
+    if (deal) {
+      const remaining = dealRemaining(deal);
+      timers.forEach(el => { el.textContent = remaining; });
+    } else if (timers.length || dialog.querySelector('.rc-deal-banner,.rc-deal-detail')) {
+      draw();
+    }
   },1000);
   sync();
 })();

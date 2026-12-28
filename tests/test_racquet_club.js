@@ -175,3 +175,15 @@ assert(M.buyFuel(starter,'gel'));
 assert.equal(M.sellFuel(starter,'gel'),90);
 assert.equal(M.sellFuel(starter,'gel'),0);
 console.log('Daily packs, cash rewards, craft-only potions and fuel resale passed.');
+
+const dealState=M.initial();
+const beforeEnd=M.limitedDeal.endsAt-1000;
+const afterEnd=M.limitedDeal.endsAt;
+dealState.items[48]={count:2,pulled:2,first:beforeEnd,last:beforeEnd,locked:false};
+assert.equal(M.activeDeal(48,beforeEnd)?.price,9999999);
+assert.equal(M.activeDeal(48,afterEnd),null);
+assert.equal(M.activeDeal(60,beforeEnd),null);
+assert.equal(M.sellValue(dealState,48,beforeEnd),9999999);
+assert.equal(M.sell(dealState,48,1,true,beforeEnd),9999999);
+assert.equal(M.sellValue(dealState,48,afterEnd),Math.round(M.racquet(48).value*1.5*M.next(dealState,afterEnd).sale));
+console.log('Limited-time Prince Phantom 93P deal pricing and expiry passed.');

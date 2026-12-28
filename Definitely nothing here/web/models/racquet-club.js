@@ -95,6 +95,15 @@
   ].map(([id,name,slot,price,effect])=>({id,name,slot,price,effect}));
   const racquet = id => racquets[Number(id) - 1];
   const accessory = id => accessories.find(item => item.id === id);
+  const limitedDeal = Object.freeze({
+    id: 48,
+    price: 9999999,
+    endsAt: Date.parse('2026-12-28T20:30:00+11:00'),
+    label: 'Limited-Time Deal',
+  });
+  function activeDeal(id, now = Date.now()) {
+    return Number(id) === limitedDeal.id && now < limitedDeal.endsAt ? limitedDeal : null;
+  }
   const config = {maxLuck:75, bonusEvery:10, dailyLimit:85, dailyPack:{cash:100,balls:5}, rewards:{
     player:{amount:3,cap:25,cooldown:1500}, tab:{amount:2,cap:5,cooldown:2500},
     comparison:{amount:4,cap:5,cooldown:3000}, filter:{amount:2,cap:7,cooldown:3000},
@@ -363,6 +372,8 @@
   }
 
   function sellValue(state, id, now = Date.now()) {
+    const deal = activeDeal(id, now);
+    if (deal) return deal.price;
     return Math.round(racquet(id).value * 1.5 * combined(state,now).sale);
   }
 
@@ -404,7 +415,7 @@
     return true;
   }
 
-  const api = {config, tiers, slots, racquets, racquet, accessories, accessory, initial, effects, probabilities,
+  const api = {config, tiers, slots, racquets, racquet, accessories, accessory, limitedDeal, activeDeal, initial, effects, probabilities,
     pick, next, spin, reward, canClaimDaily, claimDaily, fuelSellValue, sellFuel, sellValue, sell, sellDuplicates, equip, buy, keyName, keyTiers, wheel, select,
     makeKey, redeem, fuel, fuelItem, recipes, buyFuel, craft, activate, activeBoosts};
   if (typeof module === 'object') module.exports = api;

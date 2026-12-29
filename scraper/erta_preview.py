@@ -6,11 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from generate_site_data import build_section
-from scraper.erta_import import capture_html, parse_ladder, result_page
+from scraper.erta_import import normalize_section
 from scraper.erta_rules import competition_rules
+from scraper.erta_verify import verify_historical_finals
 from scraper.sync_trols import (
     DOUBLES_FIELDS, DRAW_FIELDS, FIXTURE_FIELDS, SINGLES_FIELDS,
-    parse_results_page, write_csv,
+    write_csv,
 )
 from scraper.vtd_stage import entity_file, read_json
 
@@ -144,37 +145,76 @@ def build(source, output, scratch, checked_at, publication):
     for row in payload['standings']:
         if row.get('officialWins') is not None:
             row['wins'] = int(row['officialWins'])
-    payload['note'] = ('Official TROLS standings and match totals. This archive preview includes the published match results.'
+    payload['note'] = ('Official TROLS standings and match totals. Historical scorecards include unfinished matches. Ratings are provisional for ERTA.'
                        if archive else 'Official TROLS standings and scorecards. Ratings are provisional for ERTA.')
     payload['sync'].update(checkedAt=checked_at, source='erta', newResultsLastCheck=None)
     save(output / 'sections' / f'{asset}.json', payload, packed=True)
     return catalog_row
 
 
+WINTER_SECTIONS = ('UA023', 'UA024', 'UA025')
+
+
+def check_card(fixture):
+    """Reconcile ERTA's team ledger separately from ordinary games used for ratings."""
+    rubbers = fixture.get('rubbers', [])
+    totals = fixture.get('sourceScorecardTotals')
+    if not totals or Counter(r['type'] for r in rubbers) != {'singles': 2, 'doubles': 1}:
+        raise ValueError(f"{fixture['fixture_id']}: incomplete historical scorecard")
+    left, games, right = totals[0]
+    for side, line in (('home', left.split()), ('away', right.split()[::-1])):
+        wins = sum(r['winnerSide'] == side for r in rubbers)
+        sets = sum(part.get('winner') == side for r in rubbers for part in r['scoreComponents']
+                   if r['status'] == 'Completed')
+        # TROLS credits one game for winning a match tiebreak, even with no point score.
+        played = sum(r['ordinaryGames'][side] for r in rubbers) + sum(
+            part['mt'] and part.get('winner') == side for r in rubbers for part in r['scoreComponents'])
+        if (list(map(int, line)) != [wins, sets] or sets != fixture[side + '_sets']
+                or played != fixture[side + '_games']):
+            raise ValueError(f"{fixture['fixture_id']}: inconsistent {side} scorecard totals")
+    if games != f"{fixture['home_games']}-{fixture['away_games']}":
+        raise ValueError(f"{fixture['fixture_id']}: inconsistent game totals")
+
+
 def historical(winter):
     root = (winter / 'erta').resolve()
     manifest = read_json(root / 'manifest.json')
-    section = entity_file(root, manifest['sections'][0]['path'], 'erta')
-    assert (section['native_season_id'], section['native_id']) == ('UA66', 'UA024')
-    html, _ = result_page(capture_html(root, section['results']['raw_path']))
-    fixtures, _ = parse_results_page(html, 'UA024', preliminary=True)
-    totals = {card['native_id']: entity_file(root, card['path'], 'erta')['data']['totals']
-              for card in section['matches']}
-    for row in fixtures:
-        if row['status'] == 'Completed' and row['home_sets'] == '':
-            for side in ('home', 'away'):
-                row[f'{side}_sets'] = row.pop(f'{side}_rubbers')
-            row['sourceScorecardTotals'] = totals[row['fixture_id']]
-    standings = parse_ladder(capture_html(root, section['ladder']['raw_path']))
-    # Use published result rows and ladder only for this historical proof section.
-    # Older scorecard playing formats need separate verification.
-    rules = competition_rules('UA', 'Rubbers 24', section_code='UA024')
-    return {'meta': dict(competition_code='UA', season_id='UA66', section_code='UA024',
-                         section_label='Rubbers 24', is_archive=True),
-            'fixtures': fixtures, 'draw': [], 'standings': standings, 'competitionRules': rules}
+    reviews = verify_historical_finals(winter)
+    codes = [row['section'] for row in reviews]
+    if (manifest['scope']['history'] != 'past' or len(codes) != len(set(codes))
+            or set(codes) != set(WINTER_SECTIONS) or any(row['season'] != 'UA66' for row in reviews)):
+        raise ValueError('Expected complete Winter 2026 Sunday AM Rubbers 23–25')
+    archive = []
+    for entry in manifest['sections']:
+        section = entity_file(root, entry['path'], 'erta')
+        code = section['native_id']
+        label = section['section_label']
+        if section['competition_code'] != 'UA' or label != f'Rubbers {int(code[2:])}':
+            raise ValueError(f'{code}: unexpected historical format')
+        rules = competition_rules('UA', label, section_code=code)
+        rules['source'] = 'https://www.trols.org.au/erta/p_results.php'
+        source = normalize_section(root, section, rules)
+        audit = source['audit']
+        if not (audit['scorecards'] == audit['scorecardsAvailable'] == entry['matches_available']
+                == entry['matches_collected'] and audit['scorecards']):
+            raise ValueError(f'{code}: incomplete historical coverage')
+        for fixture in source['fixtures']:
+            if fixture['status'] == 'Completed':
+                check_card(fixture)
+        source['meta'] = dict(competition_code='UA', season_id='UA66', section_code=code,
+                              section_label=label, is_archive=True)
+        archive.append(source)
+    return sorted(archive, key=lambda row: row['meta']['section_code'])
 
 
-def build_bundle(verified, winter, output, publication, checked_at):
+def build_archive(sources, output, scratch, checked_at, publication):
+    rows = [build(source, output, scratch, checked_at, publication) for source in sources]
+    first = rows[0]
+    return {**{key: first[key] for key in ('competition_code', 'competition_label', 'season_id', 'season_label')},
+            'id': 'UA:UA66', 'is_current': False, 'sections': rows}
+
+
+def build_bundle(verified, historical_sources, output, publication, checked_at):
     audit = read_json(verified / 'reconciliation.json')
     if audit['missingSections'] or any(row['scorecards'] != row['scorecardsAvailable'] for row in audit['sections']):
         raise ValueError('Complete, verified ERTA current data is required')
@@ -184,7 +224,7 @@ def build_bundle(verified, winter, output, publication, checked_at):
     with TemporaryDirectory() as directory:
         scratch = Path(directory)
         catalog = [build(source, output, scratch, checked_at, publication) for source in assets]
-        archive = build(historical(winter), output, scratch, checked_at, publication)
+        archive = build_archive(historical_sources, output, scratch, checked_at, publication)
     catalog.sort(key=lambda row: (row['competition_code'], row['section_code']))
     default = next((row['section_code'] for row in catalog if row['section_code'] == 'UA024'),
                    catalog[0]['section_code'])
@@ -196,7 +236,6 @@ def build_bundle(verified, winter, output, publication, checked_at):
         first = current[0]
         seasons.append({**{key: first[key] for key in ('competition_code', 'competition_label', 'season_id', 'season_label')},
                         'id': f'{comp}:current', 'is_current': True, 'sections': current})
-    seasons.append({**{key: archive[key] for key in ('competition_code', 'competition_label', 'season_id', 'season_label')},
-                    'id': 'UA:UA66', 'is_current': False, 'sections': [archive]})
+    seasons.append(archive)
     save(output / 'archive/catalog.json', {'association': 'erta', 'seasons': seasons})
     return catalog

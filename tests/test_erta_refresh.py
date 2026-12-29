@@ -26,7 +26,7 @@ class ErtaRefreshTest(unittest.TestCase):
                 return rows
 
             with (patch('scraper.erta_refresh.verify_current', return_value=report) as verify,
-                  patch('scraper.erta_refresh.verify_historical_finals', return_value=winter),
+                  patch('scraper.erta_refresh.historical', return_value=winter),
                   patch('scraper.erta_refresh.build_bundle', side_effect=build) as builder):
                 first = refresh([source], base / 'winter', out)
                 self.assertEqual(refresh([source], base / 'winter', out), first)
@@ -37,3 +37,30 @@ class ErtaRefreshTest(unittest.TestCase):
                     refresh([source], base / 'winter', out)
                 self.assertEqual((out / 'current.json').read_bytes(), pointer)
                 self.assertTrue((out / first['catalog']).is_file())
+
+
+class ErtaWinterCardTest(unittest.TestCase):
+    def test_outcome_only_deciders_count_once_in_the_team_ledger(self):
+        from scraper.erta_import import normalize_score
+        from scraper.erta_preview import check_card
+        from scraper.erta_rules import competition_rules
+
+        rules = competition_rules('UA', 'Rubbers 24')
+        def rubber(kind, score):
+            return {'type': kind, **normalize_score(score, rules[kind + 'Format'])}
+
+        fixture = {
+            'fixture_id': 'final', 'home_games': 28, 'away_games': 18,
+            'home_sets': 3, 'away_sets': 4,
+            'sourceScorecardTotals': [['1 3', '28-18', '4 2']],
+            'rubbers': [rubber('doubles', '6-0'), rubber('singles', '6-1 5-7 0-1'),
+                        rubber('singles', '6-1 5-7 0-1')],
+        }
+        check_card(fixture)
+        self.assertEqual(fixture['rubbers'][1]['ordinaryGames']['away'], 8)
+        fixture['away_games'] = 16
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            check_card(fixture)
+        fixture['rubbers'].pop()
+        with self.assertRaisesRegex(ValueError, 'incomplete'):
+            check_card(fixture)

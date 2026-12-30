@@ -1,7 +1,7 @@
 {
   "association": "wdta",
   "source": "https://www.trols.org.au/wdta/p_results.php",
-  "checkedAt": "2026-12-29T23:01:45.284025+00:00",
+  "checkedAt": "2026-12-30T22:56:56.736549+00:00",
   "competitions": [
     {
       "code": "AA",
@@ -1915,15 +1915,8 @@
           "id": "MN14",
           "label": "Spring 2015",
           "availableGrades": 6,
-          "importedGrades": 0,
-          "missingGrades": [
-            "MN001",
-            "MN002",
-            "MN003",
-            "MN004",
-            "MN005",
-            "MN006"
-          ]
+          "importedGrades": 6,
+          "missingGrades": []
         },
         {
           "id": "MN13",
@@ -2280,16 +2273,12 @@
           "id": "TN14",
           "label": "Spring 2015",
           "availableGrades": 8,
-          "importedGrades": 0,
+          "importedGrades": 4,
           "missingGrades": [
             "TN007",
             "TN008",
             "TN009",
-            "TN010",
-            "TN011",
-            "TN012",
-            "TN013",
-            "TN014"
+            "TN010"
           ]
         },
         {
@@ -2601,13 +2590,8 @@
           "id": "WA15",
           "label": "Spring 2015",
           "availableGrades": 4,
-          "importedGrades": 0,
-          "missingGrades": [
-            "WA001",
-            "WA002",
-            "WA003",
-            "WA004"
-          ]
+          "importedGrades": 4,
+          "missingGrades": []
         },
         {
           "id": "WA14",
@@ -2884,16 +2868,8 @@
           "id": "HA11",
           "label": "2016 - Season 1",
           "availableGrades": 7,
-          "importedGrades": 0,
-          "missingGrades": [
-            "HA001",
-            "HA002",
-            "HA003",
-            "HA004",
-            "HA005",
-            "HA006",
-            "HA007"
-          ]
+          "importedGrades": 7,
+          "missingGrades": []
         },
         {
           "id": "HA10",
